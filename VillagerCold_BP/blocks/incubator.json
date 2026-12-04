@@ -1,0 +1,79 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:block": {
+    "description": {
+      "identifier": "vc:incubator",
+      "menu_category": {
+        "category": "items"
+      },
+      "states": {
+        "vc:stage": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    },
+    "components": {
+      "minecraft:geometry": {
+        "identifier": "geometry.vc_incubator",
+        "bone_visibility": {
+          "egg_clean": "q.block_state('vc:stage') == 1",
+          "egg_sick": "q.block_state('vc:stage') == 2",
+          "egg_grown": "q.block_state('vc:stage') == 3",
+          "egg_done": "q.block_state('vc:stage') == 4"
+        }
+      },
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "vc_incubator",
+          "render_method": "alpha_test",
+          "ambient_occlusion": false
+        }
+      },
+      "minecraft:collision_box": {
+        "origin": [
+          -7,
+          0,
+          -7
+        ],
+        "size": [
+          14,
+          12,
+          14
+        ]
+      },
+      "minecraft:selection_box": {
+        "origin": [
+          -7,
+          0,
+          -7
+        ],
+        "size": [
+          14,
+          12,
+          14
+        ]
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 1.0
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 2
+      },
+      "minecraft:light_dampening": 0,
+      "minecraft:map_color": "#b08040",
+      "minecraft:display_name": "tile.vc:incubator.name"
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('vc:stage') == 3",
+        "components": {
+          "minecraft:light_emission": 5
+        }
+      }
+    ]
+  }
+}

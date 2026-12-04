@@ -33,5 +33,8 @@
   },
   "vc:rocks_basalt": {
     "sound": "gravel"
+  },
+  "vc:incubator": {
+    "sound": "metal"
   }
 }

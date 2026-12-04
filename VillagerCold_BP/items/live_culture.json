@@ -1,0 +1,18 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "vc:live_culture",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "vc:live_culture",
+      "minecraft:display_name": {
+        "value": "item.vc:live_culture.name"
+      },
+      "minecraft:max_stack_size": 16
+    }
+  }
+}

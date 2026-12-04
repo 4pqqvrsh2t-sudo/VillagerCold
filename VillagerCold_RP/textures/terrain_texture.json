@@ -48,6 +48,9 @@
     },
     "vc_rocks_basalt": {
       "textures": "textures/blocks/vc_rocks_basalt"
+    },
+    "vc_incubator": {
+      "textures": "textures/blocks/vc_incubator"
     }
   }
 }

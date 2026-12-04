@@ -121,6 +121,18 @@
     },
     "vc:rocks_basalt": {
       "textures": "textures/items/rocks_basalt"
+    },
+    "vc:raw_vaccine": {
+      "textures": "textures/items/raw_vaccine"
+    },
+    "vc:live_culture": {
+      "textures": "textures/items/live_culture"
+    },
+    "vc:vial": {
+      "textures": "textures/items/vial"
+    },
+    "vc:vaccine_vial": {
+      "textures": "textures/items/vaccine_vial"
     }
   }
 }

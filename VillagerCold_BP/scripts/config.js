@@ -992,3 +992,26 @@ export const ROCKS_CHAMBER = 0.22; // share of a chamber's floor strewn with peb
 export const ROCKS_TUNNEL = 0.05; // per step of a tunnel
 export const ROCKS_PIT = 0.06; // per block of the scorched pit floor
 export const ROCKS_SNEAK_VIBRATION = true; // sneaking over pebbles still sets off sculk and wardens (a dropped "pebble" lands)
+
+// ---- Vaccines (v0.48): egg culture in the Culture Incubator, a campfire beneath neutralises it, a vial takes adjuvants
+export const VAX_CULTURE_DAYS = 0.5; // an injected egg needs this long to grow the culture
+export const VAX_HEAT_SECS = 45; // a lit campfire under a cultured egg this long neutralises it
+export const VAX_BATCH_DOSES = 3; // syringes one egg yields
+export const VAX_VIAL_DOSES = 2; // doses in a vial (the raw syringe is one)
+export const VAX_MAX_ADJUVANTS = 3;
+export const VAX_EXEMPT = ["cave"]; // nothing grows from these: the cave disease can't be vaccinated against (yet)
+export const VAX_BASE = { pot: 0.5, days: 3, broad: 0, onset: 0.5, reaction: 0.35 }; // a plain raw vaccine: protection, days it lasts, share carried over to related strains, days to kick in, sore-arm chance
+// each ore / crystal does a different thing. pot: + protection; dur: x lasts; broad: + protection from related strains; onset: kicks in after this many days;
+// gentle: no sore arm; trust: + goodwill from the villager; doses: + doses in the vial
+export const ADJUVANTS = [
+  { id: "minecraft:iron_ingot", name: "Iron Ingot", note: "stronger shot", pot: 0.12 },
+  { id: "minecraft:diamond", name: "Diamond", note: "much stronger shot", pot: 0.25 },
+  { id: "minecraft:gold_ingot", name: "Gold Ingot", note: "lasts 1.6x longer", dur: 1.6 },
+  { id: "minecraft:quartz", name: "Quartz", note: "slightly stronger, lasts longer", pot: 0.06, dur: 1.25 },
+  { id: "minecraft:copper_ingot", name: "Copper Ingot", note: "partly guards against related diseases", broad: 0.4 },
+  { id: "minecraft:amethyst_shard", name: "Amethyst Shard", note: "strongly guards against related diseases", broad: 0.7 },
+  { id: "minecraft:redstone", name: "Redstone", note: "works within an hour", onset: 0.04 },
+  { id: "minecraft:lapis_lazuli", name: "Lapis Lazuli", note: "gentle: no sore arm", gentle: true },
+  { id: "minecraft:emerald", name: "Emerald", note: "villagers trust you more for it", trust: 0.08 },
+  { id: "minecraft:coal", name: "Coal", note: "+2 doses, but diluted", doses: 2, pot: -0.05 },
+];

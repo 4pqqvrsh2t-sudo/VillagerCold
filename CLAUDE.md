@@ -30,6 +30,7 @@ VillagerCold_BP/                 behavior pack
   loot_tables/vc/none.json
 tools/
   gen_critters.py                generates the critter models and skins
+  gen_vaccine.py                 generates the incubator block/model, vaccine items, vials, recipes
   gen_rocks.py                   generates every Rocks file (blocks, items, features, model, textures, lang)
 VillagerCold_RP/                 resource pack
   manifest.json
@@ -145,6 +146,12 @@ VillagerCold_RP/                 resource pack
   - Spawn on cave floors in new chunks (feature rules; blackstone and basalt only at meteor sites), and thickly in Critter chambers (`ROCKS_CHAMBER`), tunnels and the pit (`meteorPlan`).
   - Stepping onto a pile (`pebbleStep`, every 4 ticks) is always a hush sound, even sneaking. Walking sets off sculk/wardens as a normal step; sneaking drops a snowball beside your feet so its landing is a vibration (`ROCKS_SNEAK_VIBRATION`).
 
+- **Vaccines** (Dec 4, `vaccine` section of main.js, `VAX_*` and `ADJUVANTS` in config.js; art from `tools/gen_vaccine.py`):
+  - **Culture Incubator** (`vc:incubator`, state `vc:stage` 0-4). Egg in the cradle, a blood sample injected (the empty syringe comes back), about half a day to grow (it glows green), then a lit campfire directly under it for `VAX_HEAT_SECS` neutralises it. Each egg gives `VAX_BATCH_DOSES` syringe draws.
+  - A syringe on a teeming egg draws a **Live Culture** (infects the villager); on a neutralised one a **Raw Vaccine** (one dose). `VAX_EXEMPT` strains (the cave disease) won't grow.
+  - At a **lab bench**, a raw syringe + an empty **Vial** opens a form: up to 3 adjuvants, one each of iron, diamond, gold, quartz, copper, amethyst, redstone, lapis, emerald, coal (potency, duration, related-strain cover, onset, no sore arm, trust, doses). The vial holds `VAX_VIAL_DOSES` doses (+ coal).
+  - Numbers live in the item's lore (`§8vx|...`). A vaccinated villager gets `st.vax`; `infect()` and `startNoro()` call `vaxBlocks()`. Refusal and trust follow the same rules as blood samples.
+
 ### Animation hooks already in place
 - Tags: `vc_elder`, `vc_homeless`, `vc_washing` (hand scrub), `vc_slumber` (sleeping), `vc_educated`, `vc_scientist`, `vc_reading`, `vc_sleeping`, `vc_heckler`.
 - Entity properties: `vc:reading`, `vc:sleeping`, `vc:hostile`, `vc:screaming`, `vc:hardened`.
@@ -164,6 +171,7 @@ VillagerCold_RP/                 resource pack
   - block breaking;
   - shade-finding;
   - the light hunt.
+- **Vaccines:** that `bone_visibility` swaps the egg models, the campfire check (`extinguished` state), the lab bench form opening on a raw syringe, and a thrown egg being cancelled at the incubator.
 - **Rocks:** that the feature rules place pebbles in caves (and aren't too many/few); that the snowball trick sets off sculk sensors and wardens without hitting the player; the model's cube rotations render.
 
 ## Ground rules
