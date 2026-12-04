@@ -1,0 +1,30 @@
+name: Build mcaddon
+
+on:
+  push:
+    branches: ['**']
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Zip packs into VillagerCold.mcaddon
+        run: zip -r -X VillagerCold.mcaddon VillagerCold_BP VillagerCold_RP
+
+      - name: Check size
+        id: size
+        run: |
+          bytes=$(stat -c %s VillagerCold.mcaddon)
+          echo "VillagerCold.mcaddon is $bytes bytes"
+          # Anything under 1 KB is not a real build, so don't publish it
+          if [ "$bytes" -lt 1024 ]; then echo "upload=false" >> "$GITHUB_OUTPUT"; else echo "upload=true" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Upload build artifact
+        if: steps.size.outputs.upload == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: VillagerCold.mcaddon
+          path: VillagerCold.mcaddon
+          if-no-files-found: error
