@@ -973,3 +973,15 @@ export const CRITTER_ORE_EVERY_SECS = 90; // how often one goes looking for ore
 export const CRITTER_ORE_R = 12;
 export const CRITTER_ORE_PER_HATCH = 3; // ore eaten at a site per new critter
 export const CRITTER_SPENT_COAL = "vc:spent_coal"; // what a coal ore becomes once eaten (placeholder: to be defined)
+
+// ---- The hush (v0.48): a sound in the cave silences the nest; every head twists round to stare at you
+export const HUSH_HEAR_R = 34; // blocks from a chamber centre (and roofed over) that count as "in the cave"
+export const HUSH_TRIES = 3; // more sounds after the first stare; the last of these starts the chase
+export const HUSH_GAP_SECS = 3; // sounds closer together than this count once
+export const HUSH_FORGET_SECS = 60; // silent this long (or gone) and they go back to whimpering; the count resets
+export const HUSH_STARE_R = 60; // critters this close to the sound turn to stare
+export const HUSH_MUSIC_EVERY_SECS = 8; // music and sounds are stopped again this often while they stare
+export const HUSH_STEP_CHANCE = 0.3; // per second of walking on rock (sprinting always makes noise; sneaking never does)
+export const HUSH_TWIST_MAX = 225; // degrees the head can twist past the body
+export const WHIMPER_CHANCE = 0.07; // per second, per sleeping critter with a player near
+export const ROCK_BLOCKS = ["minecraft:stone", "minecraft:cobblestone", "minecraft:mossy_cobblestone", "minecraft:gravel", "minecraft:tuff", "minecraft:deepslate", "minecraft:cobbled_deepslate", "minecraft:andesite", "minecraft:diorite", "minecraft:granite", "minecraft:calcite", "minecraft:blackstone", "minecraft:basalt", "minecraft:smooth_basalt", "minecraft:bone_block", "minecraft:dripstone_block", "minecraft:pointed_dripstone", "minecraft:magma", "minecraft:obsidian", "minecraft:coal_ore", "minecraft:deepslate_coal_ore", "minecraft:iron_ore", "minecraft:deepslate_iron_ore", "vc:spent_coal"];

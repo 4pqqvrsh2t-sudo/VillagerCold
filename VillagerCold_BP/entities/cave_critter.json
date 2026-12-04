@@ -26,6 +26,29 @@
           "type": "bool",
           "default": false,
           "client_sync": true
+        },
+        "vc:staring": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        },
+        "vc:stare_yaw": {
+          "type": "int",
+          "range": [
+            -230,
+            230
+          ],
+          "default": 0,
+          "client_sync": true
+        },
+        "vc:stare_pitch": {
+          "type": "int",
+          "range": [
+            -70,
+            70
+          ],
+          "default": 0,
+          "client_sync": true
         }
       }
     },

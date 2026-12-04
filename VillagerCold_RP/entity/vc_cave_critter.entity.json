@@ -20,9 +20,14 @@
         "sleep": "animation.vc_cave_critter.sleep",
         "hostile": "animation.vc_cave_critter.hostile",
         "scream": "animation.vc_cave_critter.scream",
-        "pose": "controller.animation.vc_cave_critter.pose"
+        "pose": "controller.animation.vc_cave_critter.pose",
+        "stare": "animation.vc_cave_critter.stare"
       },
       "scripts": {
+        "pre_animation": [
+          "v.stare = math.lerp(v.stare, q.property('vc:staring') ? q.property('vc:stare_yaw') : 0, 0.035);",
+          "v.stare_p = math.lerp(v.stare_p, q.property('vc:staring') ? q.property('vc:stare_pitch') : 0, 0.05);"
+        ],
         "animate": [
           "pose"
         ]

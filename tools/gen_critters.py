@@ -220,80 +220,91 @@ def mouth_inside(i, j, pw, ph, gum, tooth):
     return mul(gum, 0.75 + 0.25 * (1 - min(edge, 3) / 3))
 
 # ---------------------------------------------------------------- CAVE CRITTER
+FINGERS = [(-1.25, 4.5), (-0.5, 5.0), (0.25, 5.0), (1.0, 4.0)]  # (z, length of the first joint)
+
 def cave_critter():
     m = Model("vc_cave_critter")
     m.bone("root", [0, 0, 0])
     # legs: long, thin, knee joint
     for n, sx in ((0, -1), (1, 1)):
-        lx = 1.5 * sx
+        lx = 1.75 * sx
         m.bone(f"leg{n}", [lx, 24, 0], "root")
-        m.cube(f"leg{n}", [lx - 1, 12, -1] if sx < 0 else [lx - 1, 12, -1], [2, 12.5, 2])
+        m.cube(f"leg{n}", [lx - 1.25, 12, -1.25], [2.5, 12.5, 2.5])
         m.bone(f"shin{n}", [lx, 12, 0], f"leg{n}")
-        m.cube(f"shin{n}", [lx - 0.75, 1, -0.75], [1.5, 11.5, 1.5])
-        m.cube(f"shin{n}", [lx - 1, 0, -3], [2, 1, 4], "foot")
-    # torso: narrow pelvis, starved waist, tall ribcage, spine ridge
+        m.cube(f"shin{n}", [lx - 1, 1, -1], [2, 11.5, 2])
+        m.cube(f"shin{n}", [lx - 1.25, 0, -3.5], [2.5, 1, 4.5], "foot")
+    # torso: pelvis, starved waist, a broad heavy ribcage wider than everything below it
     m.bone("body", [0, 24, 0], "root")
-    m.cube("body", [-2.5, 23, -1.25], [5, 3, 2.5])
-    m.cube("body", [-1.75, 26, -1], [3.5, 4.5, 2], "waist")
-    m.cube("body", [-3.5, 30, -1.75], [7, 8, 3.5], "chest")
-    m.cube("body", [-0.5, 26.5, 1], [1, 11, 1], "bone")
-    m.bone("neck", [0, 38, 0], "body")
-    m.cube("neck", [-0.75, 37.5, -1.25], [1.5, 4, 1.5])
+    m.cube("body", [-3, 23, -1.5], [6, 3.5, 3])
+    m.cube("body", [-2.25, 26.5, -1.25], [4.5, 3, 2.5], "waist")
+    m.cube("body", [-4.75, 29.5, -2.25], [9.5, 9, 4.5], "chest")
+    m.cube("body", [-3.5, 34, 2.25], [7, 4, 1])
+    m.cube("body", [-0.5, 26.5, 1.25], [1, 3, 0.75], "bone")
+    m.bone("neck", [0, 38.5, 0], "body")
+    m.cube("neck", [-1, 38, -1.5], [2, 4, 2])
     # head: smooth, elongated, near-faceless; separate jaw that drops open
-    m.bone("head", [0, 41, -0.5], "neck")
-    m.cube("head", [-2.5, 42.5, -3.25], [5, 6.5, 5], "face")
-    m.cube("head", [-2, 43.5, 1.75], [4, 5, 1.5])
-    m.bone("jaw", [0, 42.5, 1.25], "head")
-    m.cube("jaw", [-2.25, 40.5, -3], [4.5, 2, 4.25], "jaw")
-    # arms: shoulder, upper arm, forearm, hand with long fingers
+    m.bone("head", [0, 41.5, -0.5], "neck")
+    m.cube("head", [-2.75, 43, -3.5], [5.5, 6.5, 5.25], "face")
+    m.cube("head", [-2.25, 44, 1.75], [4.5, 5, 1.5])
+    m.bone("jaw", [0, 43, 1.25], "head")
+    m.cube("jaw", [-2.5, 41, -3.25], [5, 2, 4.5], "jaw")
+    # arms: shoulder, upper arm, forearm, hand; four jointed hooked fingers and a thumb
     for n, sx in ((0, -1), (1, 1)):
-        ax = 4.5 * sx
         def X(x0, w): return x0 if sx < 0 else -(x0 + w)
-        m.bone(f"arm{n}", [ax, 37.5, 0], "body")
-        m.cube(f"arm{n}", [X(-5.75, 2.5), 35.5, -1.25], [2.5, 2.5, 2.5])
-        m.cube(f"arm{n}", [X(-5.5, 2), 25, -1], [2, 11, 2])
-        m.bone(f"forearm{n}", [ax, 25, 0], f"arm{n}")
-        m.cube(f"forearm{n}", [X(-5.25, 1.5), 12, -0.75], [1.5, 13.5, 1.5])
-        m.bone(f"hand{n}", [ax, 12, 0], f"forearm{n}")
-        m.cube(f"hand{n}", [X(-5.25, 1.5), 10, -1], [1.5, 2, 2])
-        for k, z in enumerate((-1.0, -0.25, 0.5)):
-            m.cube(f"hand{n}", [X(-4.75, 0.5), 4 + (k == 1) * -0.5, z], [0.5, 6 - (k == 1) * -0.5, 0.5], "finger")
+        m.bone(f"arm{n}", [5.75 * sx, 37.5, 0], "body")
+        m.cube(f"arm{n}", [X(-7.25, 3), 35.25, -1.5], [3, 3, 3])
+        m.cube(f"arm{n}", [X(-6.75, 2.5), 25, -1.25], [2.5, 11, 2.5])
+        m.bone(f"forearm{n}", [5.5 * sx, 25, 0], f"arm{n}")
+        m.cube(f"forearm{n}", [X(-6.5, 2), 12, -1], [2, 13.5, 2])
+        m.bone(f"hand{n}", [5.5 * sx, 12, 0], f"forearm{n}")
+        m.cube(f"hand{n}", [X(-6.5, 2), 9.5, -1.25], [2, 2.5, 2.5])
+        for k, (z, ln) in enumerate(FINGERS):
+            top = 9.5
+            m.bone(f"finger{n}{k}", [5.5 * sx, top, z + 0.25], f"hand{n}", [0, 0, (k - 1.5) * 3 * -sx])
+            m.cube(f"finger{n}{k}", [X(-5.75, 0.5), top - ln, z], [0.5, ln, 0.5], "finger")
+            m.bone(f"tip{n}{k}", [5.5 * sx, top - ln, z + 0.25], f"finger{n}{k}", [-22, 0, 0])
+            m.cube(f"tip{n}{k}", [X(-5.75, 0.5), top - ln - 3.5, z], [0.5, 3.5, 0.5], "nail")
+        m.bone(f"thumb{n}", [4.75 * sx, 10, -1], f"hand{n}", [-15, 0, 12 * sx])
+        m.cube(f"thumb{n}", [X(-5, 0.5), 6.5, -1.25], [0.5, 3.5, 0.5], "nail")
     # erupted stone: only visible while enraged (render controller part_visibility)
     m.bone("stone_body", [0, 24, 0], "body")
-    for o, s, r in [([-3, 33, 1.25], [2, 2.5, 1.5], [10, 0, 12]), ([0.75, 34.75, 1.25], [2.5, 2, 1.5], [-8, 6, -10]),
-                    ([1.25, 30.5, 1.25], [1.5, 1.5, 1], [0, 15, 20]), ([-2.5, 29.5, 1], [1.5, 1.5, 1], [15, 0, -15]),
-                    ([1, 34, -2.5], [2, 2, 1.25], [-12, 0, 8]), ([-3, 31, -2.25], [1.5, 1.5, 1], [10, 10, 0]),
-                    ([-4.75, 37.25, -1.25], [2, 1.75, 2.25], [0, 0, 22]), ([2.75, 37.25, -1], [2, 1.75, 2], [0, 0, -18]),
-                    ([1.75, 23.75, -1], [1.25, 1.5, 1.5], [0, 0, 15]), ([-0.75, 31.5, 1.75], [1.5, 2.5, 1], [10, 0, 0])]:
-        m.cube("stone_body", o, s, "stone", r)
-    m.bone("stone_head", [0, 41, -0.5], "head")
-    for o, s, r in [([-2, 48.5, -1.75], [2, 1.5, 2], [10, 0, 15]), ([0.5, 48.75, -0.25], [1.5, 1.5, 1.5], [-10, 20, -10]),
-                    ([1.75, 45, -1.25], [1.25, 2, 2], [0, 0, -18]), ([-3, 46, -0.75], [1, 2, 1.5], [0, 0, 20]),
-                    ([-1, 45, 2.75], [2, 2, 1.25], [-15, 0, 0]), ([-2.75, 43, -2.75], [0.75, 1, 1], [0, 0, 0]),
-                    ([0.75, 47.5, -3.5], [1, 1, 0.75], [20, 0, 0])]:
-        m.cube("stone_head", o, s, "stone", r)
+    for o, sz, r in [([-3.5, 32, 2], [2, 2.5, 1.5], [10, 0, 12]), ([1, 35, 3], [2.5, 2, 1.25], [-8, 6, -10]),
+                     ([1.75, 30.5, 2], [1.5, 1.5, 1], [0, 15, 20]), ([-3, 29.75, 2], [1.5, 1.5, 1], [15, 0, -15]),
+                     ([1.25, 34, -3], [2, 2, 1.25], [-12, 0, 8]), ([-3.5, 31, -2.75], [1.5, 1.5, 1], [10, 10, 0]),
+                     ([-5.5, 38, -1.25], [2, 1.75, 2.5], [0, 0, 22]), ([3.5, 38, -1], [2, 1.75, 2], [0, 0, -18]),
+                     ([2.25, 24, -1.25], [1.25, 1.5, 1.5], [0, 0, 15]), ([-1, 35.5, 3], [1.75, 2.25, 1], [10, 0, 0]),
+                     ([4.25, 32, -0.75], [1, 2, 1.5], [0, 0, -12])]:
+        m.cube("stone_body", o, sz, "stone", r)
+    m.bone("stone_head", [0, 41.5, -0.5], "head")
+    for o, sz, r in [([-2.25, 49, -2], [2, 1.5, 2], [10, 0, 15]), ([0.5, 49.25, -0.5], [1.5, 1.5, 1.5], [-10, 20, -10]),
+                     ([2, 45.5, -1.5], [1.25, 2, 2], [0, 0, -18]), ([-3.25, 46.5, -1], [1, 2, 1.5], [0, 0, 20]),
+                     ([-1, 45.5, 3], [2, 2, 1.25], [-15, 0, 0]), ([-3, 43.5, -3], [0.75, 1, 1], None),
+                     ([0.75, 48, -3.75], [1, 1, 0.75], [20, 0, 0])]:
+        m.cube("stone_head", o, sz, "stone", r)
     for n, sx in ((0, -1), (1, 1)):
         def X(x0, w): return x0 if sx < 0 else -(x0 + w)
-        m.bone(f"stone_arm{n}", [4.5 * sx, 37.5, 0], f"arm{n}")
-        m.cube(f"stone_arm{n}", [X(-6, 1), 31, -1], [1, 2.5, 1.5], "stone", [0, 0, 18 * sx])
-        m.cube(f"stone_arm{n}", [X(-5.75, 1.5), 27, 0.5], [1.5, 1.5, 1.25], "stone", [15, 0, 0])
-        m.cube(f"stone_arm{n}", [X(-6.25, 1.5), 37, -1], [1.5, 1.5, 2], "stone", [0, 0, 25 * sx])
-        m.bone(f"stone_fore{n}", [4.5 * sx, 25, 0], f"forearm{n}")
-        m.cube(f"stone_fore{n}", [X(-5.75, 1), 19, -1], [1, 2, 1.25], "stone", [0, 0, 15 * sx])
-        m.cube(f"stone_fore{n}", [X(-4.75, 1), 15, 0.25], [1, 1.5, 1], "stone", [-15, 0, 0])
-        m.cube(f"stone_fore{n}", [X(-5.25, 1.5), 23.5, 0.25], [1.5, 1.5, 1], "stone", [20, 0, 0])
-        lx = 1.5 * sx
+        m.bone(f"stone_arm{n}", [5.75 * sx, 37.5, 0], f"arm{n}")
+        m.cube(f"stone_arm{n}", [X(-7.25, 1), 31, -1.25], [1, 2.5, 1.5], "stone", [0, 0, 18 * sx])
+        m.cube(f"stone_arm{n}", [X(-6.25, 1.5), 27, 0.75], [1.5, 1.5, 1.25], "stone", [15, 0, 0])
+        m.cube(f"stone_arm{n}", [X(-7.75, 1.5), 37.5, -1.25], [1.5, 1.5, 2], "stone", [0, 0, 25 * sx])
+        m.bone(f"stone_fore{n}", [5.5 * sx, 25, 0], f"forearm{n}")
+        m.cube(f"stone_fore{n}", [X(-7, 1), 19, -1.25], [1, 2, 1.25], "stone", [0, 0, 15 * sx])
+        m.cube(f"stone_fore{n}", [X(-5.75, 1), 15, 0.5], [1, 1.5, 1], "stone", [-15, 0, 0])
+        m.cube(f"stone_fore{n}", [X(-6.25, 1.5), 23.5, 0.5], [1.5, 1.5, 1], "stone", [20, 0, 0])
+        lx = 1.75 * sx
         m.bone(f"stone_leg{n}", [lx, 24, 0], f"leg{n}")
-        m.cube(f"stone_leg{n}", [X(-3, 1), 17, -1.25], [1, 2, 1.5], "stone", [0, 0, 15 * sx])
-        m.cube(f"stone_leg{n}", [X(-2.25, 1.25), 20, 0.5], [1.25, 1.5, 1], "stone", [12, 0, 0])
+        m.cube(f"stone_leg{n}", [X(-3.5, 1), 17, -1.5], [1, 2, 1.5], "stone", [0, 0, 15 * sx])
+        m.cube(f"stone_leg{n}", [X(-2.5, 1.25), 20, 0.75], [1.25, 1.5, 1], "stone", [12, 0, 0])
         m.bone(f"stone_shin{n}", [lx, 12, 0], f"shin{n}")
-        m.cube(f"stone_shin{n}", [X(-2.5, 1.5), 10.5, -1.5], [1.5, 1.5, 1], "stone", [-15, 0, 0])
-        m.cube(f"stone_shin{n}", [X(-2.5, 1), 5, 0.25], [1, 1.5, 1], "stone", [10, 0, 0])
+        m.cube(f"stone_shin{n}", [X(-3, 1.5), 10.5, -1.75], [1.5, 1.5, 1], "stone", [-15, 0, 0])
+        m.cube(f"stone_shin{n}", [X(-3.25, 1), 5, 0.5], [1, 1.5, 1], "stone", [10, 0, 0])
     return m
 
-CC_SKIN_HI, CC_SKIN_LO = (222, 219, 211), (190, 186, 178)
-CC_CRACK = (54, 52, 52)
-STONE_HI, STONE_LO = (152, 149, 144), (96, 94, 92)
+# pale stone: calcite white over grey stone, with flecks; cracks are near-black with a lit lip so they never blend in
+CC_CALCITE, CC_STONE = (230, 228, 222), (160, 158, 154)
+CC_CRACK = (24, 21, 23)
+STONE_HI, STONE_LO = (140, 137, 132), (88, 86, 84)
+PLATE_HI, PLATE_LO = (150, 147, 141), (104, 102, 99)
 GUM, TOOTH = (46, 22, 24), (214, 206, 186)
 
 def cc_shader(enraged):
@@ -302,51 +313,53 @@ def cc_shader(enraged):
         if kind == "stone":
             n = fbm(x * 1.6, y * 1.6, z * 1.6, 91)
             col = mix(STONE_LO, STONE_HI, n)
-            if h3(int(x * 4), int(y * 4), int(z * 4), 5) > 0.86: col = mul(col, 0.75)
-            if b < 0.25 and face not in ("up", "down"): col = mul(col, 1.1)
+            if h3(int(x * 4), int(y * 4), int(z * 4), 5) > 0.86: col = mul(col, 0.78)
+            if b < 0.25 and face not in ("up", "down"): col = mul(col, 1.12)
             return col
-        # pale stony skin
-        n = fbm(x * 0.45, y * 0.45, z * 0.45, 7)
-        col = mix(CC_SKIN_LO, CC_SKIN_HI, n)
-        col = mix(col, (150, 150, 152), 0.18 * fbm(x * 1.7, y * 1.7, z * 1.7, 3))  # grey mottling
-        if y < 3: col = mix(col, (120, 112, 100), (3 - y) / 3 * 0.45)               # cave grime on feet
-        if kind == "finger": col = mix(col, (190, 186, 178), 0.2)
-        # hairline cracks: borders of large cells, only where a mask lets them through
+        if kind == "nail":
+            return mix((70, 66, 62), (120, 116, 110), b < 0.5 and 0.7 or 0.2)
+        # stone body: broad calcite/stone mottling, faint strata, fine flecks
+        n = fbm(x * 0.32, y * 0.32, z * 0.32, 7)
+        col = mix(CC_STONE, CC_CALCITE, min(1, max(0, (n - 0.3) * 2.2)))
+        col = mul(col, 0.96 + 0.06 * math.sin(y * 2.3 + fbm(x * 0.5, y * 0.2, z * 0.5, 4) * 6))   # strata
+        f = h3(int(x * S * 1.0 + 999), int(y * S), int(z * S + 999), 13)
+        if f > 0.93: col = mul(col, 0.85)          # dark grains
+        elif f < 0.06: col = mul(col, 1.07)        # sparkle
+        col = mul(col, 0.97 + 0.06 * h3(int(x * S), int(y * S), int(z * S), 2))
+        if y < 2.5: col = mix(col, (118, 110, 98), (2.5 - y) / 2.5 * 0.4)          # cave grime on feet
+        if kind == "finger": col = mix(col, (196, 192, 184), 0.25)
+        if kind == "bone": col = mix(col, (232, 228, 218), 0.4)
+        if kind == "waist": col = mul(col, 0.94)
+        if kind == "chest" and face in ("north", "east", "west") and not enraged and y < 37 and int(y * S) % 3 == 0:
+            col = mul(col, 0.88)                    # ribs under the stone
+        if enraged:
+            # darker stone plates erupt through: raised, lit from above, outlined
+            g1, g2, ch, vec = worley(x * 0.3, y * 0.3, z * 0.3, 33)
+            if ch < 0.55:
+                plate = mix(PLATE_LO, PLATE_HI, fbm(x * 1.2, y * 1.2, z * 1.2, 44))
+                col = mix(plate, col, 0.12 * min(1.0, g1 / 0.8))
+                lit = max(-1, min(1, (vec[1] * 0.9 - vec[2] * 0.3) * 1.6))
+                col = mul(col, 1.0 + 0.3 * lit)
+                if g2 - g1 < 0.11: col = mul(col, 0.8)   # plate rim shadow (cracks stay darker)
+        # cracks: cell borders behind a mask, a black core and a pale lip beside it
         f1, f2, _, _ = worley(x * 0.22, y * 0.22, z * 0.22, 21)
         edge = f2 - f1
         mask = fbm(x * 0.2, y * 0.2, z * 0.2, 77)
-        cut = 0.055 if not enraged else 0.09
-        if mask > (0.5 if not enraged else 0.3):
-            if edge < cut: col = mix(col, CC_CRACK, 0.9)
-            elif edge < cut * 1.8: col = mul(col, 0.86)
+        cut = 0.04 if not enraged else 0.065
+        if mask > (0.52 if not enraged else 0.38):
+            if edge < cut: col = CC_CRACK
+            elif edge < cut * 1.9: col = mix(mul(col, 1.15), (240, 238, 232), 0.25)
         if enraged:
-            # stone plates erupt through the skin: cell lumps with lit/shadowed rims
-            g1, g2, ch, vec = worley(x * 0.3, y * 0.3, z * 0.3, 33)
-            if ch < 0.5:
-                t = min(1.0, g1 / 0.8)
-                plate = mix((132, 130, 126), (186, 183, 176), n)
-                col = mix(plate, col, 0.15 + 0.35 * t)
-                lit = (vec[1] * 0.9 - vec[2] * 0.3)       # raised: lit from above
-                col = mul(col, 1.0 + 0.28 * max(-1, min(1, lit * 1.6)))
-                if g2 - g1 < 0.07: col = mix(col, CC_CRACK, 0.95)
-                elif g2 - g1 < 0.13: col = mul(col, 0.72)
-            elif g2 - g1 < 0.05:
-                col = mul(col, 0.8)
-        if kind == "bone":
-            col = mix(col, (226, 222, 212), 0.35)
-        if kind == "chest" and face in ("north", "east", "west") and not enraged:
-            # ribs showing through
-            if int(y * S) % 3 == 0 and y < 36: col = mul(col, 0.84)
-        if kind == "waist": col = mul(col, 0.93)
+            g1, g2, ch, _ = worley(x * 0.3, y * 0.3, z * 0.3, 33)
+            if ch < 0.55 and g2 - g1 < 0.045: col = CC_CRACK
         if kind == "face" and face == "north":
-            col = eye_sockets(i, j, pw, ph, col, 0.42, (18, 16, 18))
-            if enraged and j > ph * 0.55: col = mul(col, 0.9)
+            col = eye_sockets(i, j, pw, ph, col, 0.42, (10, 8, 10))
         if kind == "face" and face == "down":
             return mouth_inside(i, j, pw, ph, GUM, TOOTH)
         if kind == "jaw" and face == "up":
             return mouth_inside(i, j, pw, ph, GUM, TOOTH)
         if kind == "jaw" and face == "north" and j == 0:
-            col = mul(col, 0.55)  # the lips' seam
+            col = mul(col, 0.5)
         return col
     return sh
 

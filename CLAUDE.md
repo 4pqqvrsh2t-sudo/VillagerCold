@@ -126,6 +126,14 @@ VillagerCold_RP/                 resource pack
   - **Cave Critter:** Slenderman/SCP-096 look. Tall and starved, with very long arms, knee and elbow joints, and long fingers. Pale stony skin with hairline cracks, a near-faceless head with tiny eyes, and a jaw that drops open.
   - **Enraged** (`vc:hostile`): the skin swaps to `vc_cave_critter_enraged.png`, with stone plates erupting and deeper cracks. The `stone_*` bones (rock lumps on the skull, shoulders, back and limbs) become visible. Hardened keeps the dark overlay.
   - **Critter:** small, whiter, and crawling on four spindly bent limbs (`hip`/`leg`/`shin` bones), with a chattering jaw.
+  - **Body update** (Dec 4): bulkier, with a broad chest wider than the waist. Four jointed, hooked fingers and a thumb per hand. The skin is pale calcite over grey stone, with near-black cracks that keep a pale lip so they never blend in.
+- **The hush** (Dec 4, `hushStep`/`caveNoise` in main.js, `HUSH_*` in config.js):
+  - Sleeping critters whimper.
+  - Walking into a chamber no longer wakes them; sounds in the cave do. The cave is a roofed spot within `HUSH_HEAR_R` of a chamber.
+  - Sounds are placing a block, or walking on rock without sneaking (sprinting always counts).
+  - The first sound stops the whimpering, stops music and sounds for players in the cave, and freezes every critter. Each one twists its head (neck plus head, up to 225°, the long way round when you're behind it) to stare (`vc:staring`, `vc:stare_yaw`, `vc:stare_pitch`).
+  - The `HUSH_TRIES`-th further sound starts the chase. A light placed in the cave starts the chase at once.
+  - Silent for `HUSH_FORGET_SECS`: they go back to sleep and the count resets.
 - A distinct notebook icon (it's currently a copy of the clipboard).
 - Custom sounds, including the critters' scream (it borrows ghast and enderman sounds for now).
 - A green zombie skin.
@@ -144,6 +152,7 @@ VillagerCold_RP/                 resource pack
 - **Lab and remedies:** lab hut placement, the lab bench block, remedy lore.
 - **Meteor sites:** a site being laid down while exploring.
 - **Cave Critters:**
+  - the hush: `stopsound`/`music stop` from a player, the head twist direction, and footstep detection (`isOnGround`, `isSprinting`);
   - the rage chase speed (the lab caps it near 2 blocks a second; it's meant to be about 4);
   - block breaking;
   - shade-finding;

@@ -5,37 +5,96 @@
       "initial_state": "idle",
       "states": {
         "idle": {
-          "animations": ["look", "idle", "walk"],
+          "animations": [
+            "look",
+            "idle",
+            "walk"
+          ],
           "transitions": [
-            { "scream": "query.property('vc:screaming')" },
-            { "sleep": "query.property('vc:sleeping')" },
-            { "hostile": "query.property('vc:hostile')" }
+            {
+              "scream": "query.property('vc:screaming')"
+            },
+            {
+              "stare": "q.property('vc:staring')"
+            },
+            {
+              "sleep": "query.property('vc:sleeping')"
+            },
+            {
+              "hostile": "query.property('vc:hostile')"
+            }
           ],
           "blend_transition": 0.3
         },
         "sleep": {
-          "animations": ["sleep"],
+          "animations": [
+            "sleep"
+          ],
           "transitions": [
-            { "scream": "query.property('vc:screaming')" },
-            { "idle": "!query.property('vc:sleeping')" }
+            {
+              "scream": "query.property('vc:screaming')"
+            },
+            {
+              "stare": "q.property('vc:staring')"
+            },
+            {
+              "idle": "!query.property('vc:sleeping')"
+            }
           ],
           "blend_transition": 0.6
         },
         "hostile": {
-          "animations": ["look", "walk", "hostile"],
+          "animations": [
+            "look",
+            "walk",
+            "hostile"
+          ],
           "transitions": [
-            { "scream": "query.property('vc:screaming')" },
-            { "idle": "!query.property('vc:hostile')" }
+            {
+              "scream": "query.property('vc:screaming')"
+            },
+            {
+              "stare": "q.property('vc:staring')"
+            },
+            {
+              "idle": "!query.property('vc:hostile')"
+            }
           ],
           "blend_transition": 0.3
         },
         "scream": {
-          "animations": ["scream"],
+          "animations": [
+            "scream"
+          ],
           "transitions": [
-            { "hostile": "!query.property('vc:screaming') && query.property('vc:hostile')" },
-            { "idle": "!query.property('vc:screaming')" }
+            {
+              "hostile": "!query.property('vc:screaming') && query.property('vc:hostile')"
+            },
+            {
+              "idle": "!query.property('vc:screaming')"
+            }
           ],
           "blend_transition": 0.15
+        },
+        "stare": {
+          "animations": [
+            "stare"
+          ],
+          "transitions": [
+            {
+              "scream": "q.property('vc:screaming')"
+            },
+            {
+              "hostile": "!q.property('vc:staring') && q.property('vc:hostile')"
+            },
+            {
+              "sleep": "!q.property('vc:staring') && q.property('vc:sleeping')"
+            },
+            {
+              "idle": "!q.property('vc:staring')"
+            }
+          ],
+          "blend_transition": 0.4
         }
       }
     }

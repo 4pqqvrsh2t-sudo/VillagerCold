@@ -3,7 +3,7 @@
 // Spread: sneezes/coughs only (surface/hand spread comes in a later version).
 
 import { world, system, ItemStack } from "@minecraft/server";
-import { DAY, TYPES, STAGE_DAYS, NEXT, CONTAG, RATES, SEVERITY, SNEEZE, COUGH, BABY_SUSCEPTIBILITY, SEEKER_SUSCEPTIBILITY, SEEKER_CHANCE, EXTREME_CHANCE, GERM_BOOST, FIT_CHANCE, PERCEIVE, LEVELS, MEMORY_DAYS, REP_DAYS, SIM_RADIUS, SCAN_TICKS, STRESS_RAIN, STRESS_COLD, STRESS_SLEEPLESS, STRESS_DECAY, STRESS_SLEEP_DECAY, STRESS_FED, ACQUIRED_DAYS, HARD_LIFE_DAYS, SOFT_LIFE_DAYS, TOUCH_CHANCE, FACE_TOUCH_SECS, HAND_INFECT, REST_BONUS, SICKDAY_CHANCE, WELL_QUALITY, CISTERN_MAX, CISTERN_LOW, POUR_UNITS, STATION_RANGE, STATION_MAX, BOTTLE_EVERY, BOTTLE_BATCH, BOTTLE_STOCK_MAX, RIVER_SEARCH, STALE_PER_DAY, FORGE, HUNGER_PER_DAY, HUNGRY_AT, SATED_AT, STRESS_HUNGRY, LARDER_RANGE, LARDER_MAX, CRAFT_MIN_WHEAT, KEEP_BREAD, TAKE_HOME_CHANCE, ERRAND_TICKS, FOOD_VALUE, DRINK_STRESS, IRRITATION, GI_BASE, STRAINS, STRAIN_ORDER, BREATH_BASE, TOUCH_BASE, sdef, normPath, NORO, RELATED, NORO_SEV_CONTAG, GI_SEVERITY_DAYS, VIRAL_WATER, SPLASH_RADIUS, SPLASH_BASE, PUDDLE_INFECT_DAYS, PUDDLE_TOUCH, AIR_SYDNEY, BURST_SYDNEY, FOOD_INFECT, STRESS_DEHYDRATION, RUNOFF_PER_PUDDLE, BIOME_RULES, PUDDLE_DAYS, CLEAN_GERM, CLEAN_CHANCE, VOMIT_PERCEIVE, FP_DAYS, QUARANTINE_DAYS, GOSSIP_DAYS, GOSSIP_RADIUS, GOSSIP_BONUS, LONELY_TICKS, WATER_SEARCH, NIGHT_COUGH, DISTURB_RADIUS, DISTURB_STRESS, REFUSE_TRADE, APPETITE_TARGET, APPETITE_SEV, HARD_BLOCKS, WELL_MAX, WELL_SEEP_PER_DAY, BREAK_CHANCE, STUMBLE_CHANCE, WAKE_CHANCE, DEADLY_WEAK_IMMUNE, WEAK_LIFE_MAX, ANIMALS, ANIMAL_INFECT_CHANCE, ANIMAL_SPILLOVER, TAINT_INFECT, FEAR_RADIUS, BLEED_EVERY, RAW_MEATS, BUDGET_MS, SURFACE_CAP, STALE_TICKS, VILLAGE_LINK, WORKERS_MIN, WORKERS_CRISIS, ONE_NEED_HARDSHIP, NEGLECT_RAMP, UNSUP_DECLINE, LEAVE_BASE, STAY_DEATH_AFTER, STAY_DEATH_CHANCE, TREK_MAX, TREK_SUCCESS, TRANSIT_TICKS_PER_BLOCK, ROAD_SPEED, ROAD_MIN, ROAD_MAX, ROAD_CHANCE, ROADS_MAX, ROAD_TILES_PER_SEC, CELL, CELL_MIN_TILES, AID_MAX, AID_KEEP_PER_VILLAGER, GHOST_RANGE, VILLAGES_MAX, TRANSIT_MAX, PATH_CONVERTIBLE, PATH_IDS, ROUTES, CATEGORIES, TAXONOMY, RETIRED, RAW_COOKED, TAPEWORM_MEATS, COOK_BLOCKS, COOK_RANGE, RAW_FOODPOISON, RAW_TAPEWORM, STAPH_CROSS, CUT_FORGE_CHANCE, CUT_DAYS, LEPTO_QUALITY, LEPTO_WADE, CAVE_CUT_HIT, CAVE_DIE, CAVE_TURN, CAVE_FOOD_INFECT, CAVE_HANDS_INFECT, CAVE_FARM_DAYS, CAVE_FARM_CELL, CAVE_SEARCH, CAVE_ATTACK, CAVE_SAFE_FOOD, ZOMBIE_TYPES, CROP_BLOCKS, WATER_GIARDIA, WATER_HEPA, ANIMAL_INFECT_MILD, ANIMAL_SEED_MILD, ANIMAL_SPILL_MILD, CAT_STRAINS, CAT_WILD_INFECT, CAT_VILLAGE_DIST, CAT_WILD_CAP, CAT_WILD_CHANCE, CAVE_NIGHT_FROM, CAVE_NIGHT_TO, CAVE_PATH_FACTOR, CAVE_CLUSTER_WEIGHT, CAVE_SITE_SCATTER, PROF_EVENTS, CAVE_SHADE_RANGE, AREA_CAP, AREA_CHUNKS, VISIT_RADIUS, AREA_VISITED_LOAD, AREA_VISITED_DROP, AREA_RING_MIN, AREA_RING_MAX, AREA_RING_DROP, AREA_EVERY, WATER_CHOLERA, WATER_CRYPTO, WATER_TYPHOID, WATER_FLUKE, CARRIER_HANDS, LISTERIA_DAYS, LISTERIA_OLD, BOTULISM_DAYS, BOTULISM_OLD, ERGOT_DAYS, ERGOT_OLD, RABIES_DIE, RABIES_BITE, RABIES_BITE_RATE, WASTING_TURN, FLUKE_RANGE, MOB_STRAINS, TRADER_GIFT, TRADER_RANGE, TRADER_GIVE_DIST, TRADER_POTION, IRON_DUST, POOP_ANIMALS, POOP_EVERY_DAYS, POOP_BLOCK_CHANCE, POOP_RADIUS, POOP_TAINT, POOP_TAINT_MAX, POOP_PUFF_DROP, DIP_DAYS, POOP_LIFE_DAYS, POOP_RAIN_SPEED, POOP_FARMER_CLEAR, POOP_MAX, POOP_RANGE, STAIN_BUTCHER, STAIN_FARMER, STAIN_OTHER, RINSE_CHANCE, STAIN_RED_Q, STAIN_BROWN_Q, STAIN_GREY_Q, STAIN_SHOW, STAIN_DECAY_FLOW, STAIN_DECAY_STILL, MIX_DIRTY_BIAS, LEAK_Q, TABLET_Q, DRINK_RINSE, LINGER, CLOUD_OUT_HALF, CLOUD_HALF_OPEN, CLOUD_BASE, CLOUD_RADIUS, CLOUD_MAX, CLOUD_MERGE, CONE, INDOOR_WALLS, WALL_REACH, POP_PLOT_FEEDS, POP_ITEMS_PER_HEAD, POP_WATER_PER_HEAD, POP_EXTRA_MID, POP_EXTRA_BIG, BED_SCAN_DAYS, BREED_UPKEEP_PER_DAY, BREED_URGENT_GAP, BREED_URGENT_SHARE, BREED_URGENT_PER_GAP, BREED_URGENT_MIN, BREED_URGENT_MAX, BREED_COOLDOWN_DAYS, BREED_COOLDOWN_URGENT, BREED_HUNGER_MIN, BREED_WEAK_MAX, BREED_STRESS_MAX, BREED_PAIR_RANGE, COURT_SECS, BIRTH_FOOD, BREED_DAY_SHARE, BABY_BASE_SPREAD, ROUGH_FROM, ROUGH_TO, ROUGH_RATE, ROUGH_CEIL, ROUGH_SLEEP, ROUGH_RANGE, RESETTLE_DAYS, RESETTLE_CHANCE, STUB_ADOPT_DAYS, STUB_STAY, ELDER_AGE_DAYS, ELDER_SPAWN, ELDER_MIN, ELDER_IMMUNE, TRUST_PERSONAL, TRUST_CHAT, TRUST_GIFT, TRUST_CAUGHT, TRUST_THREAT, TRUST_WITNESS, TRUST_HIT, TRUST_HELP, ROAD_WORD, GULLIBLE_TRUE, LIE_FIND_PER_DAY, BELIEF_SPREAD, PERSUADE_COOL_DAYS, THREAT_COMPLY_DAYS, NOTEBOOK_MAX, FOLK_MYTH_CHANCE, MISSING_MINUTES, MISSING_ASSUME_DAYS, DANGER_RADIUS, DANGER_SECS, GOSSIP_MIN_SECS, ZOMBIE_CONVERT_KEEP, EDU_TYPE, SCI_TYPE, EDU_VILLAGE_CHANCE, LAB_VILLAGE_CHANCE, SCI_BENCH_RANGE, SCI_BENCH_SECS, READ_WINDOWS, READ_CHANCE, READ_SECS, READ_STRESS, SCI_ASK_SECS, SCI_SAMPLE_BASE, SCI_REFUSE_COOL_DAYS, SCI_BENCH_WORK_SECS, SCI_TREAT_BASE, REMEDY_WAIT_DAYS, REMEDY_STAGE_CUT, REMEDY_HARM_STRESS, REMEDY_LOG_MAX, REMEDY_BASES, KIT_START, KIT_MAX, NEEDLE_RISK, NEEDLE_RISK_BY, RINSE_CLEAR, RINSE_CLEAR_BY, RINSE_LOAD, STERILE_FAIL_BY, SYRINGE_BREAK, KIT_LOSS_PER_DAY, KIT_ASK_DAYS, KIT_PAY, TEACH_STERILE_BASE, HECK_VILLAGE_CHANCE, HECK_TRUST, HECK_THREATS, HECK_LIES, HECK_FAILS, HECK_CRISIS, HECK_PERSUADE, HECK_EVERY_SECS, HECK_RANGE, HECK_MYTH, HECK_TRUST_HIT, HECK_STRESS, HECK_DRAG, SERUM_DAYS, PLAYER_BLOOD_BASE, CRITTER_TYPE, METEOR_CELL, METEOR_CELL_CHANCE, METEOR_DIST, METEOR_EDITS_PER_TICK, CRATER_R, CRATER_DEPTH, TUNNELS, TUNNEL_LEN, CHAMBERS, CHAMBER_R, CRITTERS_PER_CHAMBER, CRITTER_WAKE_R, CRITTER_CALM_SECS, CRITTER_ROAM_CHANCE, CRITTER_ROAM_R, CRITTER_SEE_LIGHT, CRITTER_LIGHT_SITE_R, LIGHT_BLOCKS, RAGE_WINDUP_SECS, RAGE_PUSH, RAGE_DAMAGE, RAGE_GIVE_UP, RAGE_HARD_SECS, RAGE_AGONY_SECS, RAGE_SPRINT_SECS, RAGE_STALK_HEALTH, RAGE_BREAK_NIGHT_SECS, RAGE_STUCK_SECS, RAGE_SWIPE_KNOCK, RAGE_STIR, GRAB_R, BREAK_HITS, SMALL_TYPE, CRITTERS_AT_SITE, CRITTER_CAP, CRITTER_SUN_SECS, CRITTER_SHADE_SECS, CRITTER_RETREAT_AT, CRITTER_PACK, CRITTER_BITE, CRITTER_ORE_EVERY_SECS, CRITTER_ORE_R, CRITTER_ORE_PER_HATCH, CRITTER_SPENT_COAL } from "./config.js";
+import { DAY, TYPES, STAGE_DAYS, NEXT, CONTAG, RATES, SEVERITY, SNEEZE, COUGH, BABY_SUSCEPTIBILITY, SEEKER_SUSCEPTIBILITY, SEEKER_CHANCE, EXTREME_CHANCE, GERM_BOOST, FIT_CHANCE, PERCEIVE, LEVELS, MEMORY_DAYS, REP_DAYS, SIM_RADIUS, SCAN_TICKS, STRESS_RAIN, STRESS_COLD, STRESS_SLEEPLESS, STRESS_DECAY, STRESS_SLEEP_DECAY, STRESS_FED, ACQUIRED_DAYS, HARD_LIFE_DAYS, SOFT_LIFE_DAYS, TOUCH_CHANCE, FACE_TOUCH_SECS, HAND_INFECT, REST_BONUS, SICKDAY_CHANCE, WELL_QUALITY, CISTERN_MAX, CISTERN_LOW, POUR_UNITS, STATION_RANGE, STATION_MAX, BOTTLE_EVERY, BOTTLE_BATCH, BOTTLE_STOCK_MAX, RIVER_SEARCH, STALE_PER_DAY, FORGE, HUNGER_PER_DAY, HUNGRY_AT, SATED_AT, STRESS_HUNGRY, LARDER_RANGE, LARDER_MAX, CRAFT_MIN_WHEAT, KEEP_BREAD, TAKE_HOME_CHANCE, ERRAND_TICKS, FOOD_VALUE, DRINK_STRESS, IRRITATION, GI_BASE, STRAINS, STRAIN_ORDER, BREATH_BASE, TOUCH_BASE, sdef, normPath, NORO, RELATED, NORO_SEV_CONTAG, GI_SEVERITY_DAYS, VIRAL_WATER, SPLASH_RADIUS, SPLASH_BASE, PUDDLE_INFECT_DAYS, PUDDLE_TOUCH, AIR_SYDNEY, BURST_SYDNEY, FOOD_INFECT, STRESS_DEHYDRATION, RUNOFF_PER_PUDDLE, BIOME_RULES, PUDDLE_DAYS, CLEAN_GERM, CLEAN_CHANCE, VOMIT_PERCEIVE, FP_DAYS, QUARANTINE_DAYS, GOSSIP_DAYS, GOSSIP_RADIUS, GOSSIP_BONUS, LONELY_TICKS, WATER_SEARCH, NIGHT_COUGH, DISTURB_RADIUS, DISTURB_STRESS, REFUSE_TRADE, APPETITE_TARGET, APPETITE_SEV, HARD_BLOCKS, WELL_MAX, WELL_SEEP_PER_DAY, BREAK_CHANCE, STUMBLE_CHANCE, WAKE_CHANCE, DEADLY_WEAK_IMMUNE, WEAK_LIFE_MAX, ANIMALS, ANIMAL_INFECT_CHANCE, ANIMAL_SPILLOVER, TAINT_INFECT, FEAR_RADIUS, BLEED_EVERY, RAW_MEATS, BUDGET_MS, SURFACE_CAP, STALE_TICKS, VILLAGE_LINK, WORKERS_MIN, WORKERS_CRISIS, ONE_NEED_HARDSHIP, NEGLECT_RAMP, UNSUP_DECLINE, LEAVE_BASE, STAY_DEATH_AFTER, STAY_DEATH_CHANCE, TREK_MAX, TREK_SUCCESS, TRANSIT_TICKS_PER_BLOCK, ROAD_SPEED, ROAD_MIN, ROAD_MAX, ROAD_CHANCE, ROADS_MAX, ROAD_TILES_PER_SEC, CELL, CELL_MIN_TILES, AID_MAX, AID_KEEP_PER_VILLAGER, GHOST_RANGE, VILLAGES_MAX, TRANSIT_MAX, PATH_CONVERTIBLE, PATH_IDS, ROUTES, CATEGORIES, TAXONOMY, RETIRED, RAW_COOKED, TAPEWORM_MEATS, COOK_BLOCKS, COOK_RANGE, RAW_FOODPOISON, RAW_TAPEWORM, STAPH_CROSS, CUT_FORGE_CHANCE, CUT_DAYS, LEPTO_QUALITY, LEPTO_WADE, CAVE_CUT_HIT, CAVE_DIE, CAVE_TURN, CAVE_FOOD_INFECT, CAVE_HANDS_INFECT, CAVE_FARM_DAYS, CAVE_FARM_CELL, CAVE_SEARCH, CAVE_ATTACK, CAVE_SAFE_FOOD, ZOMBIE_TYPES, CROP_BLOCKS, WATER_GIARDIA, WATER_HEPA, ANIMAL_INFECT_MILD, ANIMAL_SEED_MILD, ANIMAL_SPILL_MILD, CAT_STRAINS, CAT_WILD_INFECT, CAT_VILLAGE_DIST, CAT_WILD_CAP, CAT_WILD_CHANCE, CAVE_NIGHT_FROM, CAVE_NIGHT_TO, CAVE_PATH_FACTOR, CAVE_CLUSTER_WEIGHT, CAVE_SITE_SCATTER, PROF_EVENTS, CAVE_SHADE_RANGE, AREA_CAP, AREA_CHUNKS, VISIT_RADIUS, AREA_VISITED_LOAD, AREA_VISITED_DROP, AREA_RING_MIN, AREA_RING_MAX, AREA_RING_DROP, AREA_EVERY, WATER_CHOLERA, WATER_CRYPTO, WATER_TYPHOID, WATER_FLUKE, CARRIER_HANDS, LISTERIA_DAYS, LISTERIA_OLD, BOTULISM_DAYS, BOTULISM_OLD, ERGOT_DAYS, ERGOT_OLD, RABIES_DIE, RABIES_BITE, RABIES_BITE_RATE, WASTING_TURN, FLUKE_RANGE, MOB_STRAINS, TRADER_GIFT, TRADER_RANGE, TRADER_GIVE_DIST, TRADER_POTION, IRON_DUST, POOP_ANIMALS, POOP_EVERY_DAYS, POOP_BLOCK_CHANCE, POOP_RADIUS, POOP_TAINT, POOP_TAINT_MAX, POOP_PUFF_DROP, DIP_DAYS, POOP_LIFE_DAYS, POOP_RAIN_SPEED, POOP_FARMER_CLEAR, POOP_MAX, POOP_RANGE, STAIN_BUTCHER, STAIN_FARMER, STAIN_OTHER, RINSE_CHANCE, STAIN_RED_Q, STAIN_BROWN_Q, STAIN_GREY_Q, STAIN_SHOW, STAIN_DECAY_FLOW, STAIN_DECAY_STILL, MIX_DIRTY_BIAS, LEAK_Q, TABLET_Q, DRINK_RINSE, LINGER, CLOUD_OUT_HALF, CLOUD_HALF_OPEN, CLOUD_BASE, CLOUD_RADIUS, CLOUD_MAX, CLOUD_MERGE, CONE, INDOOR_WALLS, WALL_REACH, POP_PLOT_FEEDS, POP_ITEMS_PER_HEAD, POP_WATER_PER_HEAD, POP_EXTRA_MID, POP_EXTRA_BIG, BED_SCAN_DAYS, BREED_UPKEEP_PER_DAY, BREED_URGENT_GAP, BREED_URGENT_SHARE, BREED_URGENT_PER_GAP, BREED_URGENT_MIN, BREED_URGENT_MAX, BREED_COOLDOWN_DAYS, BREED_COOLDOWN_URGENT, BREED_HUNGER_MIN, BREED_WEAK_MAX, BREED_STRESS_MAX, BREED_PAIR_RANGE, COURT_SECS, BIRTH_FOOD, BREED_DAY_SHARE, BABY_BASE_SPREAD, ROUGH_FROM, ROUGH_TO, ROUGH_RATE, ROUGH_CEIL, ROUGH_SLEEP, ROUGH_RANGE, RESETTLE_DAYS, RESETTLE_CHANCE, STUB_ADOPT_DAYS, STUB_STAY, ELDER_AGE_DAYS, ELDER_SPAWN, ELDER_MIN, ELDER_IMMUNE, TRUST_PERSONAL, TRUST_CHAT, TRUST_GIFT, TRUST_CAUGHT, TRUST_THREAT, TRUST_WITNESS, TRUST_HIT, TRUST_HELP, ROAD_WORD, GULLIBLE_TRUE, LIE_FIND_PER_DAY, BELIEF_SPREAD, PERSUADE_COOL_DAYS, THREAT_COMPLY_DAYS, NOTEBOOK_MAX, FOLK_MYTH_CHANCE, MISSING_MINUTES, MISSING_ASSUME_DAYS, DANGER_RADIUS, DANGER_SECS, GOSSIP_MIN_SECS, ZOMBIE_CONVERT_KEEP, EDU_TYPE, SCI_TYPE, EDU_VILLAGE_CHANCE, LAB_VILLAGE_CHANCE, SCI_BENCH_RANGE, SCI_BENCH_SECS, READ_WINDOWS, READ_CHANCE, READ_SECS, READ_STRESS, SCI_ASK_SECS, SCI_SAMPLE_BASE, SCI_REFUSE_COOL_DAYS, SCI_BENCH_WORK_SECS, SCI_TREAT_BASE, REMEDY_WAIT_DAYS, REMEDY_STAGE_CUT, REMEDY_HARM_STRESS, REMEDY_LOG_MAX, REMEDY_BASES, KIT_START, KIT_MAX, NEEDLE_RISK, NEEDLE_RISK_BY, RINSE_CLEAR, RINSE_CLEAR_BY, RINSE_LOAD, STERILE_FAIL_BY, SYRINGE_BREAK, KIT_LOSS_PER_DAY, KIT_ASK_DAYS, KIT_PAY, TEACH_STERILE_BASE, HECK_VILLAGE_CHANCE, HECK_TRUST, HECK_THREATS, HECK_LIES, HECK_FAILS, HECK_CRISIS, HECK_PERSUADE, HECK_EVERY_SECS, HECK_RANGE, HECK_MYTH, HECK_TRUST_HIT, HECK_STRESS, HECK_DRAG, SERUM_DAYS, PLAYER_BLOOD_BASE, CRITTER_TYPE, METEOR_CELL, METEOR_CELL_CHANCE, METEOR_DIST, METEOR_EDITS_PER_TICK, CRATER_R, CRATER_DEPTH, TUNNELS, TUNNEL_LEN, CHAMBERS, CHAMBER_R, CRITTERS_PER_CHAMBER, CRITTER_WAKE_R, CRITTER_CALM_SECS, CRITTER_ROAM_CHANCE, CRITTER_ROAM_R, CRITTER_SEE_LIGHT, CRITTER_LIGHT_SITE_R, LIGHT_BLOCKS, RAGE_WINDUP_SECS, RAGE_PUSH, RAGE_DAMAGE, RAGE_GIVE_UP, RAGE_HARD_SECS, RAGE_AGONY_SECS, RAGE_SPRINT_SECS, RAGE_STALK_HEALTH, RAGE_BREAK_NIGHT_SECS, RAGE_STUCK_SECS, RAGE_SWIPE_KNOCK, RAGE_STIR, GRAB_R, BREAK_HITS, SMALL_TYPE, CRITTERS_AT_SITE, CRITTER_CAP, CRITTER_SUN_SECS, CRITTER_SHADE_SECS, CRITTER_RETREAT_AT, CRITTER_PACK, CRITTER_BITE, CRITTER_ORE_EVERY_SECS, CRITTER_ORE_R, CRITTER_ORE_PER_HATCH, CRITTER_SPENT_COAL, HUSH_HEAR_R, HUSH_TRIES, HUSH_GAP_SECS, HUSH_FORGET_SECS, HUSH_STARE_R, HUSH_MUSIC_EVERY_SECS, HUSH_STEP_CHANCE, HUSH_TWIST_MAX, WHIMPER_CHANCE, ROCK_BLOCKS } from "./config.js";
 import { REGION_BY_MARK, REGIONS, PERSONALITIES, PERSONALITY_BITS, ELDER_BITS, BABBLE, SYMPTOMS, FOOD_WORDS, MYTHS, GOAL_MYTH, LIES, TRUST_WORDS, TALES, STORIES, CONF_TAILS, PERSON_DESC, REGION_TALK, PASTIMES } from "./talk_data.js";
 import { ActionFormData } from "@minecraft/server-ui";
 import { walk, setDrive, stopDrive, driveTick, WALK_SPEED, noDrive, holdStill, isOpen } from "./path.js";
@@ -11494,7 +11494,6 @@ function outdoorLight(dim, l) {
 }
 const watchedNear = (l, r) => playerPos.some((p) => Math.hypot(p.x - l.x, p.z - l.z) < r);
 // ---- each second: what every critter is doing
-const chamberIn = new Map(); // player|site|chamber -> last second they were seen inside
 // ---- shared: sun, shade, entities by id
 function entityById(id) {
   try {
@@ -11581,6 +11580,7 @@ function startRage(e, c, target, real, now) {
   stopDrive(e.id);
   holdStill(e, target.location.x, target.location.z);
   setProp(e, "vc:sleeping", false);
+  setProp(e, "vc:staring", false);
   setProp(e, "vc:hostile", true);
   try {
     e.triggerEvent("vc:rage");
@@ -11598,36 +11598,12 @@ function endRage(e, c) {
     e.triggerEvent("vc:calm");
   } catch (err) {}
 }
-// something disturbed a chamber: the nearest sleeper wakes, and the others may stir
-function disturb(s, ci, target, real, now, all) {
-  const ch = s.ch[ci];
-  const here = all.filter((x) => {
-    const h = siteOf(x);
-    return h && h.s === s && h.ch === ch;
-  });
-  if (!here.length) return;
-  here.sort((a, b) => dist(a.location, target.location) - dist(b.location, target.location));
-  here.forEach((x, k) => {
-    const c = critters.get(x.id) || { m: "sleep", w: {} };
-    critters.set(x.id, c);
-    if (c.m === "grab" || k === 0 || Math.random() < RAGE_STIR) startRage(x, c, target, real, now);
-  });
-}
-// a light put down inside a chamber is a disturbance too
+// placing a block in the cave is a sound (the hush); a light starts the chase at once
 try {
   world.afterEvents.playerPlaceBlock.subscribe((ev) => {
     const b = ev.block;
-    if (!b || !LIGHT_SET.has(b.typeId) || !ev.player) return;
-    for (const s of loadSites()) {
-      if (s.d !== b.dimension.id) continue;
-      const ci = inChamber(s, b.location);
-      if (ci < 0) continue;
-      let all = [];
-      try {
-        all = b.dimension.getEntities({ type: CRITTER_TYPE });
-      } catch (err) {}
-      disturb(s, ci, ev.player, system.currentTick, nowTicks(), all);
-    }
+    if (!b || !ev.player) return;
+    caveNoise(ev.player, b.location, LIGHT_SET.has(b.typeId) ? "light" : "block");
   });
 } catch (e) {}
 // hurting one: the attacker becomes its target, unless it already has one: then it swats them away
@@ -11787,6 +11763,174 @@ function rageStep(e, c, now, real, night) {
     bangThrough(e, c, T);
   }
 }
+// ---- the hush (v0.48): one sound in the cave and the whimpering stops. Every head twists round to stare at you.
+// A few more sounds are tolerated (HUSH_TRIES); the last of them, or any light put down, starts the chase.
+const ROCK_SET = new Set(ROCK_BLOCKS);
+const hushes = new Map(); // site key -> { pid, tries, last, music }
+const stepFrom = new Map(); // player id -> last second's position
+const siteKey = (s) => s.d + "|" + s.x + "," + s.z;
+function roofed(dim, l) {
+  try {
+    const t = dim.getTopmostBlock({ x: Math.floor(l.x), z: Math.floor(l.z) });
+    return !!t && t.y > l.y + 1.5;
+  } catch (err) {
+    return false;
+  }
+}
+// the site whose cave this spot is in (near a chamber and under rock), or null
+function caveSiteAt(dim, l) {
+  for (const s of loadSites()) {
+    if (s.d !== dim.id) continue;
+    for (const c of s.ch || []) if (Math.hypot(l.x - c[0], l.z - c[2]) <= HUSH_HEAR_R && Math.abs(l.y - c[1]) < 12 && roofed(dim, l)) return s;
+  }
+  return null;
+}
+function nestOf(s, dim) {
+  try {
+    return dim.getEntities({ type: CRITTER_TYPE }).filter((x) => {
+      const h = siteOf(x);
+      return h && h.s === s;
+    });
+  } catch (err) {
+    return [];
+  }
+}
+const hushOn = (s, real) => {
+  const H = hushes.get(siteKey(s));
+  return !!H && real - H.last < HUSH_FORGET_SECS * 20;
+};
+// silence the world for the players in that cave: no music, no lingering sounds
+function silence(s, dim) {
+  for (const p of world.getPlayers()) {
+    try {
+      if (p.dimension.id !== s.d || caveSiteAt(dim, p.location) !== s) continue;
+      p.runCommand("stopsound @s");
+      p.runCommand("music stop 0.5");
+    } catch (err) {}
+  }
+}
+function neckCrack(e) {
+  try {
+    e.dimension.playSound("dig.stone", e.location, { pitch: 0.5 + Math.random() * 0.15, volume: 0.7 });
+  } catch (err) {}
+}
+function caveNoise(player, l, kind) {
+  const dim = player.dimension;
+  const s = caveSiteAt(dim, l);
+  if (!s) return;
+  const real = system.currentTick;
+  const nest = nestOf(s, dim).filter((x) => dist(x.location, l) <= HUSH_STARE_R);
+  if (!nest.length) return;
+  const key = siteKey(s);
+  const wake = () => {
+    hushes.delete(key);
+    for (const x of nest) {
+      const c = critters.get(x.id) || { m: "sleep", w: {} };
+      critters.set(x.id, c);
+      startRage(x, c, player, real, nowTicks());
+    }
+    dbg("the nest wakes: " + kind);
+  };
+  if (kind === "light") return wake();
+  let H = hushes.get(key);
+  if (!H || real - H.last > HUSH_FORGET_SECS * 20) {
+    hushes.set(key, (H = { pid: player.id, tries: 0, last: real, music: real }));
+  } else {
+    if (real - H.last < HUSH_GAP_SECS * 20) return;
+    H.last = real;
+    H.pid = player.id;
+    if (++H.tries >= HUSH_TRIES) return wake();
+  }
+  // every critter in earshot freezes and turns its head to the sound's maker
+  for (const x of nest) {
+    const c = critters.get(x.id) || { m: "sleep", w: {} };
+    critters.set(x.id, c);
+    if (["windup", "rage", "agony", "stalk", "hide", "grab"].includes(c.m)) continue;
+    if (c.m !== "stare") c.prev = c.m;
+    c.m = "stare";
+    c.vic = player.id;
+    c.until = real + HUSH_FORGET_SECS * 20;
+    stopDrive(x.id);
+    setProp(x, "vc:sleeping", false);
+    setProp(x, "vc:staring", true);
+    stareAt(x, player);
+    neckCrack(x);
+  }
+  silence(s, dim);
+  dbg("hush at a site: try " + H.tries + "/" + HUSH_TRIES + " (" + kind + ")");
+}
+// head yaw/pitch toward the target, relative to the body. Behind it, the head goes the long way round (up to 225°)
+function stareAt(e, T) {
+  const p = e.location;
+  const dx = T.location.x - p.x;
+  const dz = T.location.z - p.z;
+  const want = (Math.atan2(-dx, dz) * 180) / Math.PI;
+  let body = 0;
+  try {
+    body = e.getRotation().y;
+  } catch (err) {}
+  let rel = (((want - body) % 360) + 540) % 360 - 180;
+  if (Math.abs(rel) > 120) rel -= 360 * Math.sign(rel);
+  rel = Math.max(-HUSH_TWIST_MAX, Math.min(HUSH_TWIST_MAX, rel));
+  const dy = T.location.y + 1.6 - (p.y + 2.7);
+  const pitch = Math.max(-70, Math.min(70, (-Math.atan2(dy, Math.hypot(dx, dz)) * 180) / Math.PI));
+  setProp(e, "vc:stare_yaw", Math.round(rel));
+  setProp(e, "vc:stare_pitch", Math.round(pitch));
+}
+function endStare(e, c) {
+  setProp(e, "vc:staring", false);
+  setProp(e, "vc:stare_yaw", 0);
+  setProp(e, "vc:stare_pitch", 0);
+  c.vic = null;
+  c.m = c.prev === "sleep" ? "sleep" : "home";
+  if (c.m === "sleep") setProp(e, "vc:sleeping", true);
+}
+function stareStep(e, c, real) {
+  const T = entityById(c.vic);
+  if (!T || real > c.until || T.dimension.id !== e.dimension.id || dist(T.location, e.location) > HUSH_STARE_R + 20) return endStare(e, c);
+  // frozen where it stands, body kept facing the way it was
+  let yaw = 0;
+  try {
+    yaw = (e.getRotation().y * Math.PI) / 180;
+  } catch (err) {}
+  holdStill(e, e.location.x - Math.sin(yaw) * 3, e.location.z + Math.cos(yaw) * 3);
+  stareAt(e, T);
+}
+// each second: footsteps on rock, the whimpering, keeping the music stopped
+function hushStep(list, sites, real) {
+  const dim = world.getDimension("minecraft:overworld");
+  for (const p of world.getPlayers()) {
+    try {
+      if (p.dimension.id !== "minecraft:overworld") continue;
+      const l = p.location;
+      const was = stepFrom.get(p.id);
+      stepFrom.set(p.id, { x: l.x, z: l.z });
+      if (!was || p.isSneaking === true || p.isOnGround === false) continue;
+      if (Math.hypot(l.x - was.x, l.z - was.z) < 0.6) continue;
+      const below = dim.getBlock({ x: Math.floor(l.x), y: Math.floor(l.y - 0.1), z: Math.floor(l.z) });
+      if (!below || !ROCK_SET.has(below.typeId)) continue;
+      if (p.isSprinting === true || Math.random() < HUSH_STEP_CHANCE) caveNoise(p, l, "step");
+    } catch (err) {}
+  }
+  for (const s of sites) {
+    const H = hushes.get(siteKey(s));
+    if (H && real - H.last > HUSH_FORGET_SECS * 20) hushes.delete(siteKey(s));
+    else if (H && real - H.music > HUSH_MUSIC_EVERY_SECS * 20) {
+      H.music = real;
+      silence(s, dim);
+    }
+  }
+  // asleep and undisturbed, they whimper
+  for (const e of list) {
+    const c = critters.get(e.id);
+    if (!c || c.m !== "sleep" || Math.random() >= WHIMPER_CHANCE || !watchedNear(e.location, 40)) continue;
+    const h = siteOf(e);
+    if (h && hushOn(h.s, real)) continue;
+    try {
+      e.dimension.playSound("mob.ghast.moan", e.location, { pitch: 1.35 + Math.random() * 0.3, volume: 0.35 });
+    } catch (err) {}
+  }
+}
 // ---- each second: what every Cave Critter is doing
 function critterStep(now, real) {
   let list = [];
@@ -11801,19 +11945,12 @@ function critterStep(now, real) {
   const tod = timeOfDay(now);
   const night = tod >= 13000 && tod < 22800;
   const sites = loadSites();
-  // intruders in a chamber: a player wakes it; a villager is seized
-  for (const s of sites)
-    for (let ci = 0; ci < (s.ch || []).length; ci++) {
-      const ch = s.ch[ci];
-      for (const p of world.getPlayers()) {
-        try {
-          if (p.dimension.id !== s.d || inChamber(s, p.location) !== ci) continue;
-          const key = p.id + "|" + s.x + "," + s.z + "|" + ci;
-          if (!(chamberIn.get(key) > real - 40)) disturb(s, ci, p, real, now, list); // once per entry, not every second inside
-          chamberIn.set(key, real);
-        } catch (err) {}
-      }
-    }
+  // walking in quietly doesn't wake them: sounds do (the hush). A villager is still seized (critterOne)
+  try {
+    hushStep(list, sites, real);
+  } catch (err) {
+    console.warn("[Cold] hush error: " + err);
+  }
   for (const e of list) {
     try {
       critterOne(e, now, real, night, sites);
@@ -11834,6 +11971,7 @@ function critterOne(e, now, real, night, sites) {
   if (!c) critters.set(e.id, (c = { m: "sleep", w: {} }));
   const p = e.location;
   if (["windup", "rage", "agony", "stalk", "hide"].includes(c.m)) return rageStep(e, c, now, real, night);
+  if (c.m === "stare") return stareStep(e, c, real);
   if (!h) return; // a critter with no nest just wanders (spawn egg)
   const home = { x: h.ch[0] + 0.5, y: h.ch[1], z: h.ch[2] + 0.5 };
   const atHome = Math.hypot(p.x - home.x, p.z - home.z) < 5 && Math.abs(p.y - home.y) < 4;
