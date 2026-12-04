@@ -7,13 +7,15 @@
         "default": "entity_alphatest"
       },
       "textures": {
-        "default": "textures/entity/vc_cave_critter"
+        "default": "textures/entity/vc_cave_critter",
+        "enraged": "textures/entity/vc_cave_critter_enraged"
       },
       "geometry": {
         "default": "geometry.vc_cave_critter"
       },
       "animations": {
         "look": "animation.vc_cave_critter.look",
+        "idle": "animation.vc_cave_critter.idle",
         "walk": "animation.vc_cave_critter.walk",
         "sleep": "animation.vc_cave_critter.sleep",
         "hostile": "animation.vc_cave_critter.hostile",
@@ -29,8 +31,8 @@
         "controller.render.vc_cave_critter"
       ],
       "spawn_egg": {
-        "base_color": "#c9c6bd",
-        "overlay_color": "#3b3f45"
+        "base_color": "#d6d2c8",
+        "overlay_color": "#4a4a4e"
       }
     }
   }

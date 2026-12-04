@@ -5,10 +5,7 @@
       "initial_state": "idle",
       "states": {
         "idle": {
-          "animations": [
-            "look",
-            "walk"
-          ]
+          "animations": ["look", "idle", "walk"]
         }
       }
     }

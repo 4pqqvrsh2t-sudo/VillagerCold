@@ -27,6 +27,8 @@ VillagerCold_BP/                 behavior pack
   recipes/                       shapeless recipes, plus one furnace recipe (tainted meat)
   trading/                       vc_scientist.json, vc_scholar.json
   loot_tables/vc/none.json
+tools/
+  gen_critters.py                generates the critter models and skins
 VillagerCold_RP/                 resource pack
   manifest.json
   pack_icon.png
@@ -119,7 +121,11 @@ VillagerCold_RP/                 resource pack
 
 ## Art and sound (the owner makes these)
 
-- Sprites and animations for the Educated Villager, Scientist, Cave Critter and Critter (placeholder skins are in).
+- Sprites and animations for the Educated Villager and Scientist (placeholder skins are in).
+- **Cave Critter and Critter art is done** (v0.47, Dec 3 2026). Both come from `tools/gen_critters.py` (pure Python): it writes the two `.geo.json` files (format 1.16.0, per-face UV) and the 2x skins. Edit the script and re-run it rather than hand-editing those files, or the UVs and skins drift apart.
+  - **Cave Critter:** Slenderman/SCP-096 look. Tall and starved, with very long arms, knee and elbow joints, and long fingers. Pale stony skin with hairline cracks, a near-faceless head with tiny eyes, and a jaw that drops open.
+  - **Enraged** (`vc:hostile`): the skin swaps to `vc_cave_critter_enraged.png`, with stone plates erupting and deeper cracks. The `stone_*` bones (rock lumps on the skull, shoulders, back and limbs) become visible. Hardened keeps the dark overlay.
+  - **Critter:** small, whiter, and crawling on four spindly bent limbs (`hip`/`leg`/`shin` bones), with a chattering jaw.
 - A distinct notebook icon (it's currently a copy of the clipboard).
 - Custom sounds, including the critters' scream (it borrows ghast and enderman sounds for now).
 - A green zombie skin.
@@ -127,6 +133,7 @@ VillagerCold_RP/                 resource pack
 ### Animation hooks already in place
 - Tags: `vc_elder`, `vc_homeless`, `vc_washing` (hand scrub), `vc_slumber` (sleeping), `vc_educated`, `vc_scientist`, `vc_reading`, `vc_sleeping`, `vc_heckler`.
 - Entity properties: `vc:reading`, `vc:sleeping`, `vc:hostile`, `vc:screaming`, `vc:hardened`.
+- Cave Critter bones: `root, body, neck, head, jaw, leg0/1, shin0/1, arm0/1, forearm0/1, hand0/1, stone_*`. Critter bones: `body, head, jaw, hip0-3, leg0-3, shin0-3`.
 
 ## Still to check on a real device
 

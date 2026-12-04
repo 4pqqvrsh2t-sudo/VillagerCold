@@ -2,14 +2,26 @@
   "format_version": "1.8.0",
   "render_controllers": {
     "controller.render.vc_cave_critter": {
-      "geometry": "Geometry.default",
-      "materials": [
-        {
-          "*": "Material.default"
+      "arrays": {
+        "textures": {
+          "Array.skin": ["Texture.default", "Texture.enraged"]
         }
-      ],
-      "textures": [
-        "Texture.default"
+      },
+      "geometry": "Geometry.default",
+      "materials": [{ "*": "Material.default" }],
+      "textures": ["Array.skin[query.property('vc:hostile') ? 1 : 0]"],
+      "part_visibility": [
+        { "*": true },
+        { "stone_body": "query.property('vc:hostile')" },
+        { "stone_head": "query.property('vc:hostile')" },
+        { "stone_arm0": "query.property('vc:hostile')" },
+        { "stone_arm1": "query.property('vc:hostile')" },
+        { "stone_fore0": "query.property('vc:hostile')" },
+        { "stone_fore1": "query.property('vc:hostile')" },
+        { "stone_leg0": "query.property('vc:hostile')" },
+        { "stone_leg1": "query.property('vc:hostile')" },
+        { "stone_shin0": "query.property('vc:hostile')" },
+        { "stone_shin1": "query.property('vc:hostile')" }
       ],
       "overlay_color": {
         "r": 0.15,

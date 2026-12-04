@@ -14,6 +14,7 @@
       },
       "animations": {
         "look": "animation.vc_critter.look",
+        "idle": "animation.vc_critter.idle",
         "walk": "animation.vc_critter.walk",
         "pose": "controller.animation.vc_critter.pose"
       },
@@ -26,8 +27,8 @@
         "controller.render.vc_critter"
       ],
       "spawn_egg": {
-        "base_color": "#b9b5aa",
-        "overlay_color": "#4a4f57"
+        "base_color": "#f0eee8",
+        "overlay_color": "#9a9894"
       }
     }
   }
