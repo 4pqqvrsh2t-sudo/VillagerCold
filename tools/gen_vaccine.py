@@ -105,6 +105,45 @@ def vial_icon(kind, fluid):
                 put(x, y, (clamp(fluid[0] * shade * top), clamp(fluid[1] * shade * top), clamp(fluid[2] * shade * top), 255))
     return px
 
+
+def bottle_icon(fluid, flask=False):
+    """A clear bottle holding a sickly liquid (the distilled culture), or a round-bellied flask (the thrown contagion)."""
+    px = [(0, 0, 0, 0)] * 256
+    def put(x, y, c): px[y * 16 + x] = c
+    cork = (150, 110, 70, 255)
+    for y in range(1, 3):
+        for x in range(6, 10): put(x, y, cork)
+    for y in range(3, 6 if flask else 7):  # neck
+        for x in (6, 9): put(x, y, OUT)
+        for x in (7, 8): put(x, y, GLASS)
+    if flask:
+        rows = {6: (5, 10), 7: (4, 11), 8: (3, 12), 9: (3, 12), 10: (3, 12), 11: (3, 12), 12: (4, 11), 13: (5, 10)}
+    else:
+        rows = {7: (4, 11), 8: (4, 11), 9: (4, 11), 10: (4, 11), 11: (4, 11), 12: (4, 11), 13: (4, 11)}
+    for y, (a, b) in rows.items():
+        for x in range(a, b + 1):
+            put(x, y, OUT if x in (a, b) or y == 13 else GLASS)
+    for y, (a, b) in rows.items():
+        if y > 7 and y < 13:
+            put(a + 1, y, GLASS_HI)
+            top = 9 if not flask else 8
+            if y >= top:
+                for x in range(a + 1, b):
+                    shade = 1.15 if x == a + 1 else 0.8 if x >= b - 1 else 1.0
+                    lift = 1.2 if y == top else 1.0
+                    put(x, y, (clamp(fluid[0] * shade * lift), clamp(fluid[1] * shade * lift), clamp(fluid[2] * shade * lift), 255))
+    if flask:  # a few bubbles so it reads as dangerous
+        put(6, 10, (210, 235, 150, 255)); put(9, 11, (210, 235, 150, 255))
+    return px
+
+def food_item_json(ident, stack):
+    j = item_json(ident, stack)
+    c = j["minecraft:item"]["components"]
+    c["minecraft:use_modifiers"] = {"use_duration": 1.6, "movement_modifier": 0.35}
+    c["minecraft:use_animation"] = "drink"
+    c["minecraft:food"] = {"nutrition": 0, "saturation_modifier": "poor", "can_always_eat": True, "using_converts_to": "minecraft:glass_bottle"}
+    return j
+
 def large_egg_icon():
     px = [(0, 0, 0, 0)] * 256
     cx, cy, rx, ry = 7.5, 8.2, 5.4, 6.8
@@ -267,6 +306,8 @@ def main():
         "live_culture": syringe_icon((120, 210, 70)),  # green: still alive
         "large_egg": large_egg_icon(),
         "foul_vaccine": syringe_icon((96, 98, 36)),  # overheated: murky brown-green
+        "culture_bottle": bottle_icon((140, 190, 60)),  # a distilled culture
+        "contagion_flask": bottle_icon((110, 160, 40), True),  # brewed, thrown
     }
     for kind, suffix in (("glass", ""), ("iron", "_iron"), ("copper", "_copper")):
         icons["vial" + suffix] = vial_icon(kind, None)
@@ -282,6 +323,8 @@ def main():
     for k in ("raw_vaccine", "live_culture"): dump(os.path.join(BP, "items/%s.json" % k), item_json(k, 16))
     dump(os.path.join(BP, "items/large_egg.json"), item_json("large_egg", 16))
     dump(os.path.join(BP, "items/foul_vaccine.json"), item_json("foul_vaccine", 16))
+    dump(os.path.join(BP, "items/culture_bottle.json"), food_item_json("culture_bottle", 16))
+    dump(os.path.join(BP, "items/contagion_flask.json"), item_json("contagion_flask", 16))
     for suffix in ("", "_iron", "_copper"):
         dump(os.path.join(BP, "items/vial%s.json" % suffix), item_json("vial" + suffix, 16))
         dump(os.path.join(BP, "items/vaccine_vial%s.json" % suffix), item_json("vaccine_vial" + suffix, 1))
@@ -311,7 +354,7 @@ def main():
     b["vc:critter_egg"] = {"sound": "stone"}
     dump(bp, b)
     names = {"tile.vc:incubator.name": "Culture Incubator", "tile.vc:critter_egg.name": "Cave Critter Eggs", "item.vc:raw_vaccine.name": "Raw Vaccine",
-             "item.vc:live_culture.name": "Live Culture", "item.vc:large_egg.name": "Large Egg", "item.vc:foul_vaccine.name": "Foul Syringe",
+             "item.vc:live_culture.name": "Live Culture", "item.vc:large_egg.name": "Large Egg", "item.vc:foul_vaccine.name": "Foul Syringe", "item.vc:culture_bottle.name": "Culture Bottle", "item.vc:contagion_flask.name": "Contagion Flask",
              "item.vc:vial.name": "Glass Vial", "item.vc:vial_iron.name": "Iron-Sealed Vial", "item.vc:vial_copper.name": "Copper-Sealed Vial",
              "item.vc:vaccine_vial.name": "Vaccine Vial", "item.vc:vaccine_vial_iron.name": "Iron-Sealed Vaccine Vial", "item.vc:vaccine_vial_copper.name": "Copper-Sealed Vaccine Vial"}
     lp = os.path.join(RP, "texts/en_US.lang")

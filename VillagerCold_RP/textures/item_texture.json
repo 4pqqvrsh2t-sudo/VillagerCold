@@ -151,6 +151,12 @@
     },
     "vc:foul_vaccine": {
       "textures": "textures/items/foul_vaccine"
+    },
+    "vc:culture_bottle": {
+      "textures": "textures/items/culture_bottle"
+    },
+    "vc:contagion_flask": {
+      "textures": "textures/items/contagion_flask"
     }
   }
 }

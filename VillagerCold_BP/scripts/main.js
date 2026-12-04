@@ -3,7 +3,7 @@
 // Spread: sneezes/coughs only (surface/hand spread comes in a later version).
 
 import { world, system, ItemStack, BlockPermutation } from "@minecraft/server";
-import { DAY, TYPES, STAGE_DAYS, NEXT, CONTAG, RATES, SEVERITY, SNEEZE, COUGH, BABY_SUSCEPTIBILITY, SEEKER_SUSCEPTIBILITY, SEEKER_CHANCE, EXTREME_CHANCE, GERM_BOOST, FIT_CHANCE, PERCEIVE, LEVELS, MEMORY_DAYS, REP_DAYS, SIM_RADIUS, SCAN_TICKS, STRESS_RAIN, STRESS_COLD, STRESS_SLEEPLESS, STRESS_DECAY, STRESS_SLEEP_DECAY, STRESS_FED, ACQUIRED_DAYS, HARD_LIFE_DAYS, SOFT_LIFE_DAYS, TOUCH_CHANCE, FACE_TOUCH_SECS, HAND_INFECT, REST_BONUS, SICKDAY_CHANCE, WELL_QUALITY, CISTERN_MAX, CISTERN_LOW, POUR_UNITS, STATION_RANGE, STATION_MAX, BOTTLE_EVERY, BOTTLE_BATCH, BOTTLE_STOCK_MAX, RIVER_SEARCH, STALE_PER_DAY, FORGE, HUNGER_PER_DAY, HUNGRY_AT, SATED_AT, STRESS_HUNGRY, LARDER_RANGE, LARDER_MAX, CRAFT_MIN_WHEAT, KEEP_BREAD, TAKE_HOME_CHANCE, ERRAND_TICKS, FOOD_VALUE, DRINK_STRESS, IRRITATION, GI_BASE, STRAINS, STRAIN_ORDER, BREATH_BASE, TOUCH_BASE, sdef, normPath, NORO, RELATED, NORO_SEV_CONTAG, GI_SEVERITY_DAYS, VIRAL_WATER, SPLASH_RADIUS, SPLASH_BASE, PUDDLE_INFECT_DAYS, PUDDLE_TOUCH, AIR_SYDNEY, BURST_SYDNEY, FOOD_INFECT, STRESS_DEHYDRATION, RUNOFF_PER_PUDDLE, BIOME_RULES, PUDDLE_DAYS, CLEAN_GERM, CLEAN_CHANCE, VOMIT_PERCEIVE, FP_DAYS, QUARANTINE_DAYS, GOSSIP_DAYS, GOSSIP_RADIUS, GOSSIP_BONUS, LONELY_TICKS, WATER_SEARCH, NIGHT_COUGH, DISTURB_RADIUS, DISTURB_STRESS, REFUSE_TRADE, APPETITE_TARGET, APPETITE_SEV, HARD_BLOCKS, WELL_MAX, WELL_SEEP_PER_DAY, BREAK_CHANCE, STUMBLE_CHANCE, WAKE_CHANCE, DEADLY_WEAK_IMMUNE, WEAK_LIFE_MAX, ANIMALS, ANIMAL_INFECT_CHANCE, ANIMAL_SPILLOVER, TAINT_INFECT, FEAR_RADIUS, BLEED_EVERY, RAW_MEATS, BUDGET_MS, SURFACE_CAP, STALE_TICKS, VILLAGE_LINK, WORKERS_MIN, WORKERS_CRISIS, ONE_NEED_HARDSHIP, NEGLECT_RAMP, UNSUP_DECLINE, LEAVE_BASE, STAY_DEATH_AFTER, STAY_DEATH_CHANCE, TREK_MAX, TREK_SUCCESS, TRANSIT_TICKS_PER_BLOCK, ROAD_SPEED, ROAD_MIN, ROAD_MAX, ROAD_CHANCE, ROADS_MAX, ROAD_TILES_PER_SEC, CELL, CELL_MIN_TILES, AID_MAX, AID_KEEP_PER_VILLAGER, GHOST_RANGE, VILLAGES_MAX, TRANSIT_MAX, PATH_CONVERTIBLE, PATH_IDS, ROUTES, CATEGORIES, TAXONOMY, RETIRED, RAW_COOKED, TAPEWORM_MEATS, COOK_BLOCKS, COOK_RANGE, RAW_FOODPOISON, RAW_TAPEWORM, STAPH_CROSS, CUT_FORGE_CHANCE, CUT_DAYS, LEPTO_QUALITY, LEPTO_WADE, CAVE_CUT_HIT, CAVE_DIE, CAVE_TURN, CAVE_FOOD_INFECT, CAVE_HANDS_INFECT, CAVE_FARM_DAYS, CAVE_FARM_CELL, CAVE_SEARCH, CAVE_ATTACK, CAVE_SAFE_FOOD, ZOMBIE_TYPES, CROP_BLOCKS, WATER_GIARDIA, WATER_HEPA, ANIMAL_INFECT_MILD, ANIMAL_SEED_MILD, ANIMAL_SPILL_MILD, CAT_STRAINS, CAT_WILD_INFECT, CAT_VILLAGE_DIST, CAT_WILD_CAP, CAT_WILD_CHANCE, CAVE_NIGHT_FROM, CAVE_NIGHT_TO, CAVE_PATH_FACTOR, CAVE_CLUSTER_WEIGHT, CAVE_SITE_SCATTER, PROF_EVENTS, CAVE_SHADE_RANGE, AREA_CAP, AREA_CHUNKS, VISIT_RADIUS, AREA_VISITED_LOAD, AREA_VISITED_DROP, AREA_RING_MIN, AREA_RING_MAX, AREA_RING_DROP, AREA_EVERY, WATER_CHOLERA, WATER_CRYPTO, WATER_TYPHOID, WATER_FLUKE, CARRIER_HANDS, LISTERIA_DAYS, LISTERIA_OLD, BOTULISM_DAYS, BOTULISM_OLD, ERGOT_DAYS, ERGOT_OLD, RABIES_DIE, RABIES_BITE, RABIES_BITE_RATE, WASTING_TURN, FLUKE_RANGE, MOB_STRAINS, TRADER_GIFT, TRADER_RANGE, TRADER_GIVE_DIST, TRADER_POTION, IRON_DUST, POOP_ANIMALS, POOP_EVERY_DAYS, POOP_BLOCK_CHANCE, POOP_RADIUS, POOP_TAINT, POOP_TAINT_MAX, POOP_PUFF_DROP, DIP_DAYS, POOP_LIFE_DAYS, POOP_RAIN_SPEED, POOP_FARMER_CLEAR, POOP_MAX, POOP_RANGE, STAIN_BUTCHER, STAIN_FARMER, STAIN_OTHER, RINSE_CHANCE, STAIN_RED_Q, STAIN_BROWN_Q, STAIN_GREY_Q, STAIN_SHOW, STAIN_DECAY_FLOW, STAIN_DECAY_STILL, MIX_DIRTY_BIAS, LEAK_Q, TABLET_Q, DRINK_RINSE, LINGER, CLOUD_OUT_HALF, CLOUD_HALF_OPEN, CLOUD_BASE, CLOUD_RADIUS, CLOUD_MAX, CLOUD_MERGE, CONE, INDOOR_WALLS, WALL_REACH, POP_PLOT_FEEDS, POP_ITEMS_PER_HEAD, POP_WATER_PER_HEAD, POP_EXTRA_MID, POP_EXTRA_BIG, BED_SCAN_DAYS, BREED_UPKEEP_PER_DAY, BREED_URGENT_GAP, BREED_URGENT_SHARE, BREED_URGENT_PER_GAP, BREED_URGENT_MIN, BREED_URGENT_MAX, BREED_COOLDOWN_DAYS, BREED_COOLDOWN_URGENT, BREED_HUNGER_MIN, BREED_WEAK_MAX, BREED_STRESS_MAX, BREED_PAIR_RANGE, COURT_SECS, BIRTH_FOOD, BREED_DAY_SHARE, BABY_BASE_SPREAD, ROUGH_FROM, ROUGH_TO, ROUGH_RATE, ROUGH_CEIL, ROUGH_SLEEP, ROUGH_RANGE, RESETTLE_DAYS, RESETTLE_CHANCE, STUB_ADOPT_DAYS, STUB_STAY, ELDER_AGE_DAYS, ELDER_SPAWN, ELDER_MIN, ELDER_IMMUNE, TRUST_PERSONAL, TRUST_CHAT, TRUST_GIFT, TRUST_CAUGHT, TRUST_THREAT, TRUST_WITNESS, TRUST_HIT, TRUST_HELP, ROAD_WORD, GULLIBLE_TRUE, LIE_FIND_PER_DAY, BELIEF_SPREAD, PERSUADE_COOL_DAYS, THREAT_COMPLY_DAYS, NOTEBOOK_MAX, FOLK_MYTH_CHANCE, MISSING_MINUTES, MISSING_ASSUME_DAYS, DANGER_RADIUS, DANGER_SECS, GOSSIP_MIN_SECS, ZOMBIE_CONVERT_KEEP, EDU_TYPE, SCI_TYPE, EDU_VILLAGE_CHANCE, LAB_VILLAGE_CHANCE, SCI_BENCH_RANGE, SCI_BENCH_SECS, READ_WINDOWS, READ_CHANCE, READ_SECS, READ_STRESS, SCI_ASK_SECS, SCI_SAMPLE_BASE, SCI_REFUSE_COOL_DAYS, SCI_BENCH_WORK_SECS, SCI_TREAT_BASE, REMEDY_WAIT_DAYS, REMEDY_STAGE_CUT, REMEDY_HARM_STRESS, REMEDY_LOG_MAX, REMEDY_BASES, KIT_START, KIT_MAX, NEEDLE_RISK, NEEDLE_RISK_BY, RINSE_CLEAR, RINSE_CLEAR_BY, RINSE_LOAD, STERILE_FAIL_BY, SYRINGE_BREAK, KIT_LOSS_PER_DAY, KIT_ASK_DAYS, KIT_PAY, TEACH_STERILE_BASE, HECK_VILLAGE_CHANCE, HECK_TRUST, HECK_THREATS, HECK_LIES, HECK_FAILS, HECK_CRISIS, HECK_PERSUADE, HECK_EVERY_SECS, HECK_RANGE, HECK_MYTH, HECK_TRUST_HIT, HECK_STRESS, HECK_DRAG, SERUM_DAYS, PLAYER_BLOOD_BASE, CRITTER_TYPE, METEOR_CELL, METEOR_CELL_CHANCE, METEOR_DIST, METEOR_EDITS_PER_TICK, CRATER_R, CRATER_DEPTH, TUNNELS, TUNNEL_LEN, CHAMBERS, CHAMBER_R, CRITTERS_PER_CHAMBER, CRITTER_WAKE_R, CRITTER_CALM_SECS, CRITTER_ROAM_CHANCE, CRITTER_ROAM_R, CRITTER_SEE_LIGHT, CRITTER_LIGHT_SITE_R, LIGHT_BLOCKS, RAGE_WINDUP_SECS, RAGE_PUSH, RAGE_DAMAGE, RAGE_GIVE_UP, RAGE_HARD_SECS, RAGE_AGONY_SECS, RAGE_SPRINT_SECS, RAGE_STALK_HEALTH, RAGE_BREAK_NIGHT_SECS, RAGE_STUCK_SECS, RAGE_SWIPE_KNOCK, RAGE_STIR, GRAB_R, BREAK_HITS, SMALL_TYPE, CRITTERS_AT_SITE, CRITTER_CAP, CRITTER_SUN_SECS, CRITTER_SHADE_SECS, CRITTER_RETREAT_AT, CRITTER_PACK, CRITTER_BITE, CRITTER_ORE_EVERY_SECS, CRITTER_ORE_R, CRITTER_ORE_PER_HATCH, CRITTER_SPENT_COAL, HUSH_HEAR_R, HUSH_TRIES, HUSH_GAP_SECS, HUSH_FORGET_SECS, HUSH_STARE_R, HUSH_MUSIC_EVERY_SECS, HUSH_STEP_CHANCE, HUSH_TWIST_MAX, WHIMPER_CHANCE, ROCK_BLOCKS, ROCKS_CHAMBER, ROCKS_TUNNEL, ROCKS_PIT, ROCKS_SNEAK_VIBRATION, VAX_WATER_BOTTLES, VAX_GROW_DAYS, VAX_FEED_WINDOW, VAX_BOIL_SECS, VAX_EGG_DOSES, VAX_EGG_KIND, VAX_VIAL_MAX, VAX_SHELF, VAX_MAX_ADJUVANTS, VAX_EXEMPT, VAX_BASE, GORGE_SEEDS, GORGE_DAYS, GORGE_ITEMS, CRITTER_EGG_SECS, CRITTER_EGG_CAP, VAX_COLD_RATES, VAX_COLD_CHESTS, VAX_SCAN_SECS, VAX_COLD_CAP_DAYS, VAX_WEAK_BELOW, ADJUVANTS } from "./config.js";
+import { DAY, TYPES, STAGE_DAYS, NEXT, CONTAG, RATES, SEVERITY, SNEEZE, COUGH, BABY_SUSCEPTIBILITY, SEEKER_SUSCEPTIBILITY, SEEKER_CHANCE, EXTREME_CHANCE, GERM_BOOST, FIT_CHANCE, PERCEIVE, LEVELS, MEMORY_DAYS, REP_DAYS, SIM_RADIUS, SCAN_TICKS, STRESS_RAIN, STRESS_COLD, STRESS_SLEEPLESS, STRESS_DECAY, STRESS_SLEEP_DECAY, STRESS_FED, ACQUIRED_DAYS, HARD_LIFE_DAYS, SOFT_LIFE_DAYS, TOUCH_CHANCE, FACE_TOUCH_SECS, HAND_INFECT, REST_BONUS, SICKDAY_CHANCE, WELL_QUALITY, CISTERN_MAX, CISTERN_LOW, POUR_UNITS, STATION_RANGE, STATION_MAX, BOTTLE_EVERY, BOTTLE_BATCH, BOTTLE_STOCK_MAX, RIVER_SEARCH, STALE_PER_DAY, FORGE, HUNGER_PER_DAY, HUNGRY_AT, SATED_AT, STRESS_HUNGRY, LARDER_RANGE, LARDER_MAX, CRAFT_MIN_WHEAT, KEEP_BREAD, TAKE_HOME_CHANCE, ERRAND_TICKS, FOOD_VALUE, DRINK_STRESS, IRRITATION, GI_BASE, STRAINS, STRAIN_ORDER, BREATH_BASE, TOUCH_BASE, sdef, normPath, NORO, RELATED, NORO_SEV_CONTAG, GI_SEVERITY_DAYS, VIRAL_WATER, SPLASH_RADIUS, SPLASH_BASE, PUDDLE_INFECT_DAYS, PUDDLE_TOUCH, AIR_SYDNEY, BURST_SYDNEY, FOOD_INFECT, STRESS_DEHYDRATION, RUNOFF_PER_PUDDLE, BIOME_RULES, PUDDLE_DAYS, CLEAN_GERM, CLEAN_CHANCE, VOMIT_PERCEIVE, FP_DAYS, QUARANTINE_DAYS, GOSSIP_DAYS, GOSSIP_RADIUS, GOSSIP_BONUS, LONELY_TICKS, WATER_SEARCH, NIGHT_COUGH, DISTURB_RADIUS, DISTURB_STRESS, REFUSE_TRADE, APPETITE_TARGET, APPETITE_SEV, HARD_BLOCKS, WELL_MAX, WELL_SEEP_PER_DAY, BREAK_CHANCE, STUMBLE_CHANCE, WAKE_CHANCE, DEADLY_WEAK_IMMUNE, WEAK_LIFE_MAX, ANIMALS, ANIMAL_INFECT_CHANCE, ANIMAL_SPILLOVER, TAINT_INFECT, FEAR_RADIUS, BLEED_EVERY, RAW_MEATS, BUDGET_MS, SURFACE_CAP, STALE_TICKS, VILLAGE_LINK, WORKERS_MIN, WORKERS_CRISIS, ONE_NEED_HARDSHIP, NEGLECT_RAMP, UNSUP_DECLINE, LEAVE_BASE, STAY_DEATH_AFTER, STAY_DEATH_CHANCE, TREK_MAX, TREK_SUCCESS, TRANSIT_TICKS_PER_BLOCK, ROAD_SPEED, ROAD_MIN, ROAD_MAX, ROAD_CHANCE, ROADS_MAX, ROAD_TILES_PER_SEC, CELL, CELL_MIN_TILES, AID_MAX, AID_KEEP_PER_VILLAGER, GHOST_RANGE, VILLAGES_MAX, TRANSIT_MAX, PATH_CONVERTIBLE, PATH_IDS, ROUTES, CATEGORIES, TAXONOMY, RETIRED, RAW_COOKED, TAPEWORM_MEATS, COOK_BLOCKS, COOK_RANGE, RAW_FOODPOISON, RAW_TAPEWORM, STAPH_CROSS, CUT_FORGE_CHANCE, CUT_DAYS, LEPTO_QUALITY, LEPTO_WADE, CAVE_CUT_HIT, CAVE_DIE, CAVE_TURN, CAVE_FOOD_INFECT, CAVE_HANDS_INFECT, CAVE_FARM_DAYS, CAVE_FARM_CELL, CAVE_SEARCH, CAVE_ATTACK, CAVE_SAFE_FOOD, ZOMBIE_TYPES, CROP_BLOCKS, WATER_GIARDIA, WATER_HEPA, ANIMAL_INFECT_MILD, ANIMAL_SEED_MILD, ANIMAL_SPILL_MILD, CAT_STRAINS, CAT_WILD_INFECT, CAT_VILLAGE_DIST, CAT_WILD_CAP, CAT_WILD_CHANCE, CAVE_NIGHT_FROM, CAVE_NIGHT_TO, CAVE_PATH_FACTOR, CAVE_CLUSTER_WEIGHT, CAVE_SITE_SCATTER, PROF_EVENTS, CAVE_SHADE_RANGE, AREA_CAP, AREA_CHUNKS, VISIT_RADIUS, AREA_VISITED_LOAD, AREA_VISITED_DROP, AREA_RING_MIN, AREA_RING_MAX, AREA_RING_DROP, AREA_EVERY, WATER_CHOLERA, WATER_CRYPTO, WATER_TYPHOID, WATER_FLUKE, CARRIER_HANDS, LISTERIA_DAYS, LISTERIA_OLD, BOTULISM_DAYS, BOTULISM_OLD, ERGOT_DAYS, ERGOT_OLD, RABIES_DIE, RABIES_BITE, RABIES_BITE_RATE, WASTING_TURN, FLUKE_RANGE, MOB_STRAINS, TRADER_GIFT, TRADER_RANGE, TRADER_GIVE_DIST, TRADER_POTION, IRON_DUST, POOP_ANIMALS, POOP_EVERY_DAYS, POOP_BLOCK_CHANCE, POOP_RADIUS, POOP_TAINT, POOP_TAINT_MAX, POOP_PUFF_DROP, DIP_DAYS, POOP_LIFE_DAYS, POOP_RAIN_SPEED, POOP_FARMER_CLEAR, POOP_MAX, POOP_RANGE, STAIN_BUTCHER, STAIN_FARMER, STAIN_OTHER, RINSE_CHANCE, STAIN_RED_Q, STAIN_BROWN_Q, STAIN_GREY_Q, STAIN_SHOW, STAIN_DECAY_FLOW, STAIN_DECAY_STILL, MIX_DIRTY_BIAS, LEAK_Q, TABLET_Q, DRINK_RINSE, LINGER, CLOUD_OUT_HALF, CLOUD_HALF_OPEN, CLOUD_BASE, CLOUD_RADIUS, CLOUD_MAX, CLOUD_MERGE, CONE, INDOOR_WALLS, WALL_REACH, POP_PLOT_FEEDS, POP_ITEMS_PER_HEAD, POP_WATER_PER_HEAD, POP_EXTRA_MID, POP_EXTRA_BIG, BED_SCAN_DAYS, BREED_UPKEEP_PER_DAY, BREED_URGENT_GAP, BREED_URGENT_SHARE, BREED_URGENT_PER_GAP, BREED_URGENT_MIN, BREED_URGENT_MAX, BREED_COOLDOWN_DAYS, BREED_COOLDOWN_URGENT, BREED_HUNGER_MIN, BREED_WEAK_MAX, BREED_STRESS_MAX, BREED_PAIR_RANGE, COURT_SECS, BIRTH_FOOD, BREED_DAY_SHARE, BABY_BASE_SPREAD, ROUGH_FROM, ROUGH_TO, ROUGH_RATE, ROUGH_CEIL, ROUGH_SLEEP, ROUGH_RANGE, RESETTLE_DAYS, RESETTLE_CHANCE, STUB_ADOPT_DAYS, STUB_STAY, ELDER_AGE_DAYS, ELDER_SPAWN, ELDER_MIN, ELDER_IMMUNE, TRUST_PERSONAL, TRUST_CHAT, TRUST_GIFT, TRUST_CAUGHT, TRUST_THREAT, TRUST_WITNESS, TRUST_HIT, TRUST_HELP, ROAD_WORD, GULLIBLE_TRUE, LIE_FIND_PER_DAY, BELIEF_SPREAD, PERSUADE_COOL_DAYS, THREAT_COMPLY_DAYS, NOTEBOOK_MAX, FOLK_MYTH_CHANCE, MISSING_MINUTES, MISSING_ASSUME_DAYS, DANGER_RADIUS, DANGER_SECS, GOSSIP_MIN_SECS, ZOMBIE_CONVERT_KEEP, EDU_TYPE, SCI_TYPE, EDU_VILLAGE_CHANCE, LAB_VILLAGE_CHANCE, SCI_BENCH_RANGE, SCI_BENCH_SECS, READ_WINDOWS, READ_CHANCE, READ_SECS, READ_STRESS, SCI_ASK_SECS, SCI_SAMPLE_BASE, SCI_REFUSE_COOL_DAYS, SCI_BENCH_WORK_SECS, SCI_TREAT_BASE, REMEDY_WAIT_DAYS, REMEDY_STAGE_CUT, REMEDY_HARM_STRESS, REMEDY_LOG_MAX, REMEDY_BASES, KIT_START, KIT_MAX, NEEDLE_RISK, NEEDLE_RISK_BY, RINSE_CLEAR, RINSE_CLEAR_BY, RINSE_LOAD, STERILE_FAIL_BY, SYRINGE_BREAK, KIT_LOSS_PER_DAY, KIT_ASK_DAYS, KIT_PAY, TEACH_STERILE_BASE, HECK_VILLAGE_CHANCE, HECK_TRUST, HECK_THREATS, HECK_LIES, HECK_FAILS, HECK_CRISIS, HECK_PERSUADE, HECK_EVERY_SECS, HECK_RANGE, HECK_MYTH, HECK_TRUST_HIT, HECK_STRESS, HECK_DRAG, SERUM_DAYS, PLAYER_BLOOD_BASE, CRITTER_TYPE, METEOR_CELL, METEOR_CELL_CHANCE, METEOR_DIST, METEOR_EDITS_PER_TICK, CRATER_R, CRATER_DEPTH, TUNNELS, TUNNEL_LEN, CHAMBERS, CHAMBER_R, CRITTERS_PER_CHAMBER, CRITTER_WAKE_R, CRITTER_CALM_SECS, CRITTER_ROAM_CHANCE, CRITTER_ROAM_R, CRITTER_SEE_LIGHT, CRITTER_LIGHT_SITE_R, LIGHT_BLOCKS, RAGE_WINDUP_SECS, RAGE_PUSH, RAGE_DAMAGE, RAGE_GIVE_UP, RAGE_HARD_SECS, RAGE_AGONY_SECS, RAGE_SPRINT_SECS, RAGE_STALK_HEALTH, RAGE_BREAK_NIGHT_SECS, RAGE_STUCK_SECS, RAGE_SWIPE_KNOCK, RAGE_STIR, GRAB_R, BREAK_HITS, SMALL_TYPE, CRITTERS_AT_SITE, CRITTER_CAP, CRITTER_SUN_SECS, CRITTER_SHADE_SECS, CRITTER_RETREAT_AT, CRITTER_PACK, CRITTER_BITE, CRITTER_ORE_EVERY_SECS, CRITTER_ORE_R, CRITTER_ORE_PER_HATCH, CRITTER_SPENT_COAL, HUSH_HEAR_R, HUSH_TRIES, HUSH_GAP_SECS, HUSH_FORGET_SECS, HUSH_STARE_R, HUSH_MUSIC_EVERY_SECS, HUSH_STEP_CHANCE, HUSH_TWIST_MAX, WHIMPER_CHANCE, ROCK_BLOCKS, ROCKS_CHAMBER, ROCKS_TUNNEL, ROCKS_PIT, ROCKS_SNEAK_VIBRATION, VAX_WATER_BOTTLES, VAX_GROW_DAYS, VAX_FEED_WINDOW, VAX_BOIL_SECS, VAX_EGG_DOSES, VAX_EGG_KIND, VAX_VIAL_MAX, VAX_SHELF, VAX_MAX_ADJUVANTS, VAX_EXEMPT, VAX_BASE, GORGE_SEEDS, GORGE_DAYS, GORGE_ITEMS, CRITTER_EGG_SECS, CRITTER_EGG_CAP, VAX_COLD_RATES, VAX_COLD_CHESTS, VAX_SCAN_SECS, VAX_COLD_CAP_DAYS, VAX_WEAK_BELOW, ADJUVANTS, DISTIL_BASES, FLASK_BASE, FLASK_HEAT, FLASK_MAX, FLASK_RADIUS, FLASK_BREW_SECS, DRINK_SICK_SECS, DRINK_SICK } from "./config.js";
 import { REGION_BY_MARK, REGIONS, PERSONALITIES, PERSONALITY_BITS, ELDER_BITS, BABBLE, SYMPTOMS, FOOD_WORDS, MYTHS, GOAL_MYTH, LIES, TRUST_WORDS, TALES, STORIES, CONF_TAILS, PERSON_DESC, REGION_TALK, PASTIMES } from "./talk_data.js";
 import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
 import { walk, setDrive, stopDrive, driveTick, WALK_SPEED, noDrive, holdStill, isOpen } from "./path.js";
@@ -4392,7 +4392,7 @@ const TOOL_IDS = new Set(KIT.filter((id) => !NEW_IN_V4.includes(id) && !KIT_IDS.
 TOOL_IDS.add("vc:remedy"); // not in the starter kit: made at a lab bench
 TOOL_IDS.add("vc:syringe");
 TOOL_IDS.add("vc:serum_syringe");
-for (const id of ["vc:raw_vaccine", "vc:live_culture", "vc:vaccine_vial", "vc:vaccine_vial_iron", "vc:vaccine_vial_copper"]) TOOL_IDS.add(id);
+for (const id of ["vc:raw_vaccine", "vc:live_culture", "vc:vaccine_vial", "vc:vaccine_vial_iron", "vc:vaccine_vial_copper", "vc:contagion_flask"]) TOOL_IDS.add(id);
 const lastUse = new Map();
 
 function bar(player, text) {
@@ -4433,6 +4433,7 @@ function useItem(player, typeId, target) {
   if (tNow - (lastUse.get(key) ?? -100) < 8) return; // ignore double-fires
   lastUse.set(key, tNow);
   if (typeId === "vc:remedy") return target ? giveRemedy(player, target) : bar(player, "\u00a77Aim at someone who is ill and use it to offer them the remedy.");
+  if (typeId === "vc:contagion_flask") return throwFlask(player);
   if (isVaxItem(typeId)) return target ? giveVaccine(player, target, typeId) : bar(player, typeId.startsWith("vc:vaccine_vial") ? "\u00a77Aim at a healthy villager to vaccinate them." : "\u00a77Aim at a healthy villager to vaccinate them. A raw syringe can also be formulated into a vial at a lab bench.");
   if (typeId === "vc:syringe" || typeId === "vc:serum_syringe") return target ? playerSyringe(player, target, typeId) : bar(player, typeId === "vc:syringe" ? "\u00a77Aim at someone who is ill to ask for a blood sample." : "\u00a77Aim at a heckler to calm them.");
   const now = nowTicks();
@@ -12000,17 +12001,18 @@ function isWaterBottle(it) {
   }
 }
 // a vaccine's numbers travel in the item's lore: "§8vx|strain|pot|days|broad|onset|gentle|trust|doses|goes-off (thousands of ticks)" plus readable lines
+const TEMP = (f) => (f > 0.66 ? "Cool" : f > 0.33 ? "Warm" : "Hot");
 const COND = (f) => (f > 0.66 ? "Fresh" : f > 0.33 ? "Warming" : "Overheating");
 // 1 = just made (or kept cold), 0 = gone foul
 function freshness(v, now) {
-  if (v.live || !v.exp) return 1;
+  if (!v.exp) return 1;
   const span = Math.max(1, v.exp - (v.made || v.exp - DAY));
   return clamp((v.exp - now) / span, 0, 1);
 }
 function vaxLore(v, now) {
   const hrs = v.onset * 24;
   const L = ["§7" + strainShort(v.sid), "§8vx|" + [v.sid, v.pot.toFixed(2), v.days.toFixed(1), v.broad.toFixed(2), v.onset.toFixed(2), v.gentle ? 1 : 0, v.trust.toFixed(2), v.doses, Math.round((v.exp || 0) / 10), Math.round((v.made || 0) / 10)].join("|")];
-  if (v.live) return L.concat(["§cStill alive: not safe to inject", "§8Boil it first"]);
+  if (v.live) return L.concat(["§cStill alive: not safe to inject", "§8Boil it first", ...(v.exp ? ["§8Temperature: " + TEMP(freshness(v, now ?? nowTicks())) + " §8(keep it cold)"] : [])]);
   L.push("§8Protection: " + Math.round(v.pot * 100) + "%", "§8Lasts: " + v.days.toFixed(1) + " days", "§8Works after: " + (hrs < 1.5 ? "about an hour" : Math.round(hrs) + " hours"));
   if (v.broad > 0) L.push("§8Related diseases: " + Math.round(v.broad * 100) + "%");
   if (v.gentle) L.push("§8Gentle: no sore arm");
@@ -12141,7 +12143,7 @@ function incubatorUse(p, b, id, it) {
   if (id === "vc:syringe") {
     consumeHeld(p);
     const live = stage === 4;
-    const v = { sid: d.s, pot: VAX_BASE.pot, days: VAX_BASE.days, broad: VAX_BASE.broad, onset: VAX_BASE.onset, gentle: false, trust: 0, doses: 1, live, exp: live ? 0 : now + VAX_SHELF.syringe * DAY, made: now };
+    const v = { sid: d.s, pot: VAX_BASE.pot, days: VAX_BASE.days, broad: VAX_BASE.broad, onset: VAX_BASE.onset, gentle: false, trust: 0, doses: 1, live, exp: now + VAX_SHELF.syringe * DAY, made: now };
     giveTo(p, vaxStack(live ? "vc:live_culture" : "vc:raw_vaccine", v));
     d.n -= 1;
     if (d.n <= 0) {
@@ -12179,6 +12181,18 @@ try {
           console.warn("[Cold] incubator: " + err);
         }
       });
+    } else if (b.typeId === "minecraft:brewing_stand" && id === "vc:culture_bottle") {
+      ev.cancel = true;
+      const t = system.currentTick;
+      if (t - (lastUse.get(p.id + "brew") ?? -100) < 10) return;
+      lastUse.set(p.id + "brew", t);
+      system.run(() => brewStart(p, b));
+    } else if (b.typeId === "vc:lab_bench" && (id === "vc:live_culture" || id === "vc:blood_sample")) {
+      ev.cancel = true;
+      const t = system.currentTick;
+      if (t - (lastUse.get(p.id + "dist") ?? -100) < 20) return;
+      lastUse.set(p.id + "dist", t);
+      system.run(() => distil(p));
     } else if (b.typeId === "vc:lab_bench" && id === "vc:raw_vaccine") {
       ev.cancel = true;
       const t = system.currentTick;
@@ -12466,7 +12480,7 @@ try {
 function ageItem(it, now, ext) {
   const v = vaxOf(it);
   if (!v) return null;
-  if (ext && !v.live && v.exp) v.exp += ext;
+  if (ext && v.exp) v.exp += ext;
   if (spoiled(v, now)) return it.typeId === "vc:raw_vaccine" ? foulStack(it.amount) : FILLED_VIALS.includes(it.typeId) ? new ItemStack(it.typeId.replace("vaccine_vial", "vial"), 1) : null;
   const lore = vaxLore(v, now);
   try {
@@ -12528,6 +12542,277 @@ function vaxScan() {
   coldSave();
 }
 system.runInterval(vaxScan, VAX_SCAN_SECS * 20);
+// ---- distilling: don't throw old needles away. A Live Culture (or a blood sample) + a bottle of water + string, at a lab bench,
+// empties the syringe into the bottle: a Culture Bottle. Drinking it makes you ill; brewed with gunpowder at a brewing stand it becomes a
+// Contagion Flask, thrown like a splash potion at FLASK_BASE + the syringe's temperature + the water's kind (mundane, thick).
+const BREW_PREFIX = "vc:brew|";
+// "§8dw|strain|heat|base"
+function bottleOf(it) {
+  try {
+    for (const l of it.getLore() || []) {
+      if (!l.startsWith("§8dw|")) continue;
+      const q = l.slice(5).split("|");
+      return { sid: q[0], heat: +q[1] || 0, base: DISTIL_BASES[q[2]] ? q[2] : "water" };
+    }
+  } catch (err) {}
+  return null;
+}
+const flaskPot = (b) => clamp(FLASK_BASE + b.heat * FLASK_HEAT + DISTIL_BASES[b.base].pot, 0, FLASK_MAX);
+function bottleStack(b) {
+  const it = new ItemStack("vc:culture_bottle", 1);
+  try {
+    it.setLore(["§7" + strainShort(b.sid), "§8dw|" + [b.sid, b.heat.toFixed(2), b.base].join("|"), "§8Water: " + DISTIL_BASES[b.base].name, "§8Temperature: " + TEMP(1 - b.heat), "§cDrinking it makes you ill", "§8Brew it with gunpowder at a brewing stand"]);
+  } catch (err) {}
+  return it;
+}
+// which kind of clean water a stack is (null when it isn't one)
+function waterKind(it) {
+  try {
+    if (it.typeId === "vc:water_bottle") return "water";
+    if (it.typeId !== "minecraft:potion") return null;
+    const id = String(it.getComponent("minecraft:potion").potionEffectType.id).toLowerCase();
+    return id.includes("mundane") ? "mundane" : id.includes("thick") ? "thick" : id.includes("water") ? "water" : null;
+  } catch (err) {
+    return null;
+  }
+}
+function waterHave(inv) {
+  const have = {};
+  for (let i = 0; i < inv.size; i++) {
+    const it = inv.getItem(i);
+    const k = it && waterKind(it);
+    if (k) have[k] = (have[k] || 0) + it.amount;
+  }
+  return have;
+}
+function takeWater(inv, kind) {
+  for (let i = 0; i < inv.size; i++) {
+    const it = inv.getItem(i);
+    if (!it || waterKind(it) !== kind) continue;
+    if (it.amount <= 1) inv.setItem(i, undefined);
+    else {
+      it.amount -= 1;
+      inv.setItem(i, it);
+    }
+    return true;
+  }
+  return false;
+}
+function distil(p) {
+  const held = heldStack(p);
+  if (!held || (held.typeId !== "vc:live_culture" && held.typeId !== "vc:blood_sample")) return;
+  const inv = invOf(p);
+  let sid, heat = 0;
+  if (held.typeId === "vc:live_culture") {
+    const v = vaxOf(held);
+    if (!v) return bar(p, "§7This one isn't labelled.");
+    sid = v.sid;
+    heat = 1 - freshness(v, nowTicks());
+  } else {
+    try {
+      sid = ((held.getLore() || [])[1] || "").replace(/^§8/, "");
+    } catch (err) {}
+    if (!sid || !(STRAINS[sid] || NORO[sid] || sid === "_fp")) return bar(p, "§7This sample isn't labelled.");
+  }
+  if (!countItem(inv, "minecraft:string")) return bar(p, "§7Distilling needs string, and a bottle of water, in your pack.");
+  const have = waterHave(inv);
+  const kinds = Object.keys(DISTIL_BASES).filter((k) => have[k] > 0);
+  if (!kinds.length) return bar(p, "§7Distilling needs a bottle of clean water in your pack (mundane or thick water makes a stronger potion).");
+  const done = (kind) => {
+    const cur = heldStack(p);
+    if (!cur || cur.typeId !== held.typeId || !countItem(inv, "minecraft:string") || !(waterHave(inv)[kind] > 0)) return;
+    consumeHeld(p);
+    removeItems(inv, "minecraft:string", 1);
+    takeWater(inv, kind);
+    giveTo(p, new ItemStack("vc:syringe", 1)); // the needle comes back empty and clean
+    giveTo(p, bottleStack({ sid, heat, base: kind }));
+    try {
+      p.dimension.playSound("random.pop", p.location, { pitch: 0.6 });
+    } catch (err) {}
+    bar(p, "§aDistilled: " + strainShort(sid) + " in " + DISTIL_BASES[kind].name.toLowerCase() + " water. §7Don't drink it. Brew it with gunpowder to make a flask.");
+  };
+  if (kinds.length === 1) return done(kinds[0]);
+  const f = new ModalFormData().title("Distil " + strainShort(sid));
+  f.dropdown("Water", kinds.map((k) => DISTIL_BASES[k].name + " water x" + have[k] + (DISTIL_BASES[k].pot ? " (stronger)" : "")), { defaultValueIndex: 0 });
+  const go = (tries) => {
+    f.show(p).then(
+      (r) => {
+        if (!r || r.canceled) {
+          if (r && r.cancelationReason === "UserBusy" && tries < 4) system.runTimeout(() => go(tries + 1), 10);
+          return;
+        }
+        done(kinds[(r.formValues || [0])[0]] || kinds[0]);
+      },
+      () => {}
+    );
+  };
+  go(0);
+}
+// drinking a culture bottle: symptoms for a while (the full player illness comes with the player circle)
+function playerSick(p, sid, heat) {
+  const list = DRINK_SICK[circleOf(sid)] || DRINK_SICK.air;
+  const ticks = Math.round(DRINK_SICK_SECS * 20 * (0.7 + 0.6 * heat));
+  for (const [fx, amp] of list) {
+    try {
+      p.addEffect(fx, ticks, { amplifier: amp, showParticles: false });
+    } catch (err) {}
+  }
+  bar(p, "§2That was a mistake. §7You feel the " + strainShort(sid) + " settling in.");
+}
+try {
+  world.afterEvents.itemCompleteUse.subscribe((ev) => {
+    const it = ev.itemStack;
+    if (!it || it.typeId !== "vc:culture_bottle") return;
+    const b = bottleOf(it);
+    if (b) playerSick(ev.source, b.sid, b.heat);
+  });
+} catch (e) {
+  console.warn("[Cold] itemCompleteUse unavailable: " + e);
+}
+// brewing: a culture bottle + gunpowder on a brewing stand, a few seconds later a Contagion Flask pops out above it
+const brewKey = (b) => BREW_PREFIX + b.dimension.id + "|" + b.location.x + "," + b.location.y + "," + b.location.z;
+function brewStart(p, b) {
+  const held = heldStack(p);
+  const bt = held && held.typeId === "vc:culture_bottle" ? bottleOf(held) : null;
+  if (!bt) return bar(p, "§7This bottle isn't labelled.");
+  const inv = invOf(p);
+  if (!countItem(inv, "minecraft:gunpowder")) return bar(p, "§7Brewing it into a throwable flask needs gunpowder in your pack.");
+  try {
+    if (world.getDynamicProperty(brewKey(b))) return bar(p, "§7This stand is already brewing something.");
+    consumeHeld(p);
+    removeItems(inv, "minecraft:gunpowder", 1);
+    world.setDynamicProperty(brewKey(b), JSON.stringify({ s: bt.sid, h: bt.heat, b: bt.base, end: nowTicks() + FLASK_BREW_SECS * 20 }));
+  } catch (err) {
+    return;
+  }
+  try {
+    p.dimension.playSound("random.fizz", b.location, { pitch: 0.7 });
+  } catch (err) {}
+  bar(p, "§bBrewing... §7a flask will appear above the stand in " + FLASK_BREW_SECS + " seconds.");
+}
+system.runInterval(() => {
+  let ids = [];
+  try {
+    ids = world.getDynamicPropertyIds().filter((k) => k.startsWith(BREW_PREFIX));
+  } catch (err) {
+    return;
+  }
+  const now = nowTicks();
+  for (const k of ids) {
+    try {
+      const [, dimId, pos] = k.split("|");
+      const [x, y, z] = pos.split(",").map(Number);
+      const dim = world.getDimension(dimId);
+      const blk = dim.getBlock({ x, y, z });
+      if (!blk) continue; // not loaded
+      if (blk.typeId !== "minecraft:brewing_stand") {
+        world.setDynamicProperty(k, undefined);
+        continue;
+      }
+      const d = JSON.parse(world.getDynamicProperty(k));
+      const top = { x: x + 0.5, y: y + 1.0, z: z + 0.5 };
+      if (now < d.end) {
+        dim.spawnParticle("vc:haze_brown", top);
+        continue;
+      }
+      world.setDynamicProperty(k, undefined);
+      const pot = flaskPot({ heat: d.h, base: d.b });
+      const it = new ItemStack("vc:contagion_flask", 1);
+      try {
+        it.setLore(["§7" + strainShort(d.s), "§8cf|" + [d.s, pot.toFixed(2)].join("|"), "§8Potency: " + Math.round(pot * 100) + "%", "§8Water: " + DISTIL_BASES[d.b].name, "§cThrow it at someone"]);
+      } catch (err) {}
+      dim.spawnItem(it, top);
+      dim.playSound("random.pop", top, { pitch: 0.9 });
+    } catch (err) {}
+  }
+}, 40);
+// throwing: a snowball carries the flask (tag vc_fl|strain|potency); where it lands the flask breaks
+function throwFlask(p) {
+  const held = heldStack(p);
+  if (!held || held.typeId !== "vc:contagion_flask") return;
+  let data = null;
+  try {
+    for (const l of held.getLore() || []) if (l.startsWith("§8cf|")) data = l.slice(5).split("|");
+  } catch (err) {}
+  if (!data) return bar(p, "§7This flask isn't labelled.");
+  consumeHeld(p);
+  try {
+    const dir = p.getViewDirection();
+    const h = p.getHeadLocation();
+    const sb = p.dimension.spawnEntity("minecraft:snowball", { x: h.x + dir.x * 0.8, y: h.y + dir.y * 0.8, z: h.z + dir.z * 0.8 });
+    sb.addTag("vc_fl|" + data[0] + "|" + data[1]);
+    const pr = sb.getComponent("minecraft:projectile");
+    if (pr) {
+      try {
+        pr.owner = p;
+      } catch (err) {}
+      pr.shoot({ x: dir.x * 1.3, y: dir.y * 1.3 + 0.1, z: dir.z * 1.3 });
+    }
+    p.dimension.playSound("random.bow", p.location, { pitch: 1.3 });
+  } catch (err) {
+    giveTo(p, held); // couldn't throw: keep it
+  }
+}
+function flaskBurst(proj, loc, dim) {
+  let tag = null;
+  try {
+    for (const t of proj.getTags()) if (t.startsWith("vc_fl|")) tag = t;
+  } catch (err) {
+    return;
+  }
+  if (!tag) return;
+  const [, sid, ps] = tag.split("|");
+  const pot = +ps || FLASK_BASE;
+  let thrower = null;
+  try {
+    const pr = proj.getComponent("minecraft:projectile");
+    thrower = pr && pr.owner;
+  } catch (err) {}
+  try {
+    proj.remove();
+  } catch (err) {}
+  const now = nowTicks();
+  let hitV = 0, hitM = 0;
+  try {
+    dim.playSound("random.glass", loc, { pitch: 0.9 });
+    for (let i = 0; i < 10; i++) dim.spawnParticle("vc:haze_brown", { x: loc.x + (Math.random() - 0.5) * 2, y: loc.y + Math.random() * 1.2, z: loc.z + (Math.random() - 0.5) * 2 });
+  } catch (err) {}
+  let list = [];
+  try {
+    list = dim.getEntities({ location: loc, maxDistance: FLASK_RADIUS });
+  } catch (err) {}
+  for (const e of list) {
+    try {
+      if (e.typeId === "minecraft:player" || e.typeId === "minecraft:item" || e.typeId === "minecraft:snowball" || e.typeId.startsWith("vc:") && !TYPES.includes(e.typeId)) continue;
+      const d = Math.hypot(e.location.x - loc.x, e.location.y - loc.y, e.location.z - loc.z);
+      const chance = pot * Math.max(0.2, 1 - d / FLASK_RADIUS);
+      if (TYPES.includes(e.typeId)) {
+        const st = getState(e);
+        const v = { e, st, baby: isBaby(e) };
+        const sick = exposeTo(v, now, sid, chance, "a thrown flask", 0.8, null);
+        if (thrower && thrower.typeId === "minecraft:player") addTrust(st, pkey(thrower), -TRUST_HIT);
+        st.stress = Math.min(1, (st.stress || 0) + 0.15);
+        saveState(e, st);
+        hitV++;
+        if (sick) dbg(who(st) + " was splashed with " + sid);
+      } else if (typeof e.addEffect === "function") {
+        if (Math.random() < chance) {
+          if (STRAINS[sid] && !e.hasTag("vc_inf")) infectAnimal(e, sid);
+          e.addEffect("weakness", 300, { amplifier: 0, showParticles: true });
+          e.addEffect("slowness", 200, { amplifier: 0, showParticles: false });
+        }
+        hitM++;
+      }
+    } catch (err) {}
+  }
+  if (thrower && thrower.typeId === "minecraft:player") bar(thrower, "§7The flask breaks." + (hitV + hitM ? " It caught " + (hitV ? hitV + " villager(s)" : "") + (hitV && hitM ? " and " : "") + (hitM ? hitM + " other creature(s)" : "") + "." : ""));
+}
+try {
+  world.afterEvents.projectileHitBlock.subscribe((ev) => flaskBurst(ev.projectile, ev.location, ev.dimension));
+  world.afterEvents.projectileHitEntity.subscribe((ev) => flaskBurst(ev.projectile, ev.location, ev.dimension));
+} catch (e) {
+  console.warn("[Cold] projectile hits unavailable: " + e);
+}
 // Critters lay eggs in their chamber (called from smallStep)
 function layEgg(e, s) {
   try {

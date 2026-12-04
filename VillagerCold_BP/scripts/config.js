@@ -1015,6 +1015,27 @@ export const VAX_COLD_CHESTS = ["minecraft:chest", "minecraft:trapped_chest"];
 export const VAX_SCAN_SECS = 10; // how often vaccines in packs and opened chests are aged
 export const VAX_COLD_CAP_DAYS = 1; // a chest nobody looked at for longer than this counts for no more
 export const VAX_WEAK_BELOW = 0.5; // below this freshness the shot starts to weaken (down to 30% at the end)
+// distilling: a Live Culture (or a blood sample) + a bottle of water + string at a lab bench empties the syringe into the bottle.
+// The water's kind changes the potion: pot adds to the thrown potency. Drinking the bottle makes the player ill; brewing it with gunpowder at a brewing stand makes a throwable flask.
+export const DISTIL_BASES = {
+  water: { name: "Water", pot: 0 },
+  mundane: { name: "Mundane", pot: 0.1 },
+  thick: { name: "Thick", pot: 0.2 },
+};
+export const FLASK_BASE = 0.3; // thrown potency before heat and water kind
+export const FLASK_HEAT = 0.4; // + this x the syringe's temperature (0 = cold, 1 = fully overheated)
+export const FLASK_MAX = 0.95;
+export const FLASK_RADIUS = 4; // blocks; chance falls off toward the edge
+export const FLASK_BREW_SECS = 20; // time at a brewing stand
+export const DRINK_SICK_SECS = 90; // how long a drinker feels ill (longer when the bottle was hot)
+// symptoms by circle for a player who drank a culture (placeholder until the player circle exists): [effect, amplifier]
+export const DRINK_SICK = {
+  air: [["weakness", 0], ["slowness", 0]],
+  water: [["nausea", 0], ["hunger", 1]],
+  food: [["hunger", 1], ["nausea", 0]],
+  mobs: [["weakness", 1], ["nausea", 0]],
+  transformative: [["mining_fatigue", 0], ["slowness", 0]],
+};
 // each ore / crystal does a different thing. pot: + protection; dur: x lasts; broad: + protection from related strains; onset: kicks in after this many days;
 // gentle: no sore arm; trust: + goodwill from the villager; doses: + doses in the vial
 export const ADJUVANTS = [
