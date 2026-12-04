@@ -1,0 +1,37 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "vc:cave_critter",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/vc_cave_critter"
+      },
+      "geometry": {
+        "default": "geometry.vc_cave_critter"
+      },
+      "animations": {
+        "look": "animation.vc_cave_critter.look",
+        "walk": "animation.vc_cave_critter.walk",
+        "sleep": "animation.vc_cave_critter.sleep",
+        "hostile": "animation.vc_cave_critter.hostile",
+        "scream": "animation.vc_cave_critter.scream",
+        "pose": "controller.animation.vc_cave_critter.pose"
+      },
+      "scripts": {
+        "animate": [
+          "pose"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.vc_cave_critter"
+      ],
+      "spawn_egg": {
+        "base_color": "#c9c6bd",
+        "overlay_color": "#3b3f45"
+      }
+    }
+  }
+}

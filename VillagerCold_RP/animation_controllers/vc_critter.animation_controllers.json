@@ -1,0 +1,16 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.vc_critter.pose": {
+      "initial_state": "idle",
+      "states": {
+        "idle": {
+          "animations": [
+            "look",
+            "walk"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "vc:cold_remedy",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "vc:cold_remedy",
+      "minecraft:display_name": {
+        "value": "item.vc:cold_remedy.name"
+      },
+      "minecraft:max_stack_size": 1
+    }
+  }
+}

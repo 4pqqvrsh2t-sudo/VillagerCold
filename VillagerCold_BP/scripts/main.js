@@ -1,0 +1,12156 @@
+// Villager Cold v0.1 - realistic common cold for villagers (Bedrock Script API)
+// Stages: healthy -> incubating -> early -> peak -> recovery -> immune (short) -> healthy
+// Spread: sneezes/coughs only (surface/hand spread comes in a later version).
+
+import { world, system, ItemStack } from "@minecraft/server";
+import { DAY, TYPES, STAGE_DAYS, NEXT, CONTAG, RATES, SEVERITY, SNEEZE, COUGH, BABY_SUSCEPTIBILITY, SEEKER_SUSCEPTIBILITY, SEEKER_CHANCE, EXTREME_CHANCE, GERM_BOOST, FIT_CHANCE, PERCEIVE, LEVELS, MEMORY_DAYS, REP_DAYS, SIM_RADIUS, SCAN_TICKS, STRESS_RAIN, STRESS_COLD, STRESS_SLEEPLESS, STRESS_DECAY, STRESS_SLEEP_DECAY, STRESS_FED, ACQUIRED_DAYS, HARD_LIFE_DAYS, SOFT_LIFE_DAYS, TOUCH_CHANCE, FACE_TOUCH_SECS, HAND_INFECT, REST_BONUS, SICKDAY_CHANCE, WELL_QUALITY, CISTERN_MAX, CISTERN_LOW, POUR_UNITS, STATION_RANGE, STATION_MAX, BOTTLE_EVERY, BOTTLE_BATCH, BOTTLE_STOCK_MAX, RIVER_SEARCH, STALE_PER_DAY, FORGE, HUNGER_PER_DAY, HUNGRY_AT, SATED_AT, STRESS_HUNGRY, LARDER_RANGE, LARDER_MAX, CRAFT_MIN_WHEAT, KEEP_BREAD, TAKE_HOME_CHANCE, ERRAND_TICKS, FOOD_VALUE, DRINK_STRESS, IRRITATION, GI_BASE, STRAINS, STRAIN_ORDER, BREATH_BASE, TOUCH_BASE, sdef, normPath, NORO, RELATED, NORO_SEV_CONTAG, GI_SEVERITY_DAYS, VIRAL_WATER, SPLASH_RADIUS, SPLASH_BASE, PUDDLE_INFECT_DAYS, PUDDLE_TOUCH, AIR_SYDNEY, BURST_SYDNEY, FOOD_INFECT, STRESS_DEHYDRATION, RUNOFF_PER_PUDDLE, BIOME_RULES, PUDDLE_DAYS, CLEAN_GERM, CLEAN_CHANCE, VOMIT_PERCEIVE, FP_DAYS, QUARANTINE_DAYS, GOSSIP_DAYS, GOSSIP_RADIUS, GOSSIP_BONUS, LONELY_TICKS, WATER_SEARCH, NIGHT_COUGH, DISTURB_RADIUS, DISTURB_STRESS, REFUSE_TRADE, APPETITE_TARGET, APPETITE_SEV, HARD_BLOCKS, WELL_MAX, WELL_SEEP_PER_DAY, BREAK_CHANCE, STUMBLE_CHANCE, WAKE_CHANCE, DEADLY_WEAK_IMMUNE, WEAK_LIFE_MAX, ANIMALS, ANIMAL_INFECT_CHANCE, ANIMAL_SPILLOVER, TAINT_INFECT, FEAR_RADIUS, BLEED_EVERY, RAW_MEATS, BUDGET_MS, SURFACE_CAP, STALE_TICKS, VILLAGE_LINK, WORKERS_MIN, WORKERS_CRISIS, ONE_NEED_HARDSHIP, NEGLECT_RAMP, UNSUP_DECLINE, LEAVE_BASE, STAY_DEATH_AFTER, STAY_DEATH_CHANCE, TREK_MAX, TREK_SUCCESS, TRANSIT_TICKS_PER_BLOCK, ROAD_SPEED, ROAD_MIN, ROAD_MAX, ROAD_CHANCE, ROADS_MAX, ROAD_TILES_PER_SEC, CELL, CELL_MIN_TILES, AID_MAX, AID_KEEP_PER_VILLAGER, GHOST_RANGE, VILLAGES_MAX, TRANSIT_MAX, PATH_CONVERTIBLE, PATH_IDS, ROUTES, CATEGORIES, TAXONOMY, RETIRED, RAW_COOKED, TAPEWORM_MEATS, COOK_BLOCKS, COOK_RANGE, RAW_FOODPOISON, RAW_TAPEWORM, STAPH_CROSS, CUT_FORGE_CHANCE, CUT_DAYS, LEPTO_QUALITY, LEPTO_WADE, CAVE_CUT_HIT, CAVE_DIE, CAVE_TURN, CAVE_FOOD_INFECT, CAVE_HANDS_INFECT, CAVE_FARM_DAYS, CAVE_FARM_CELL, CAVE_SEARCH, CAVE_ATTACK, CAVE_SAFE_FOOD, ZOMBIE_TYPES, CROP_BLOCKS, WATER_GIARDIA, WATER_HEPA, ANIMAL_INFECT_MILD, ANIMAL_SEED_MILD, ANIMAL_SPILL_MILD, CAT_STRAINS, CAT_WILD_INFECT, CAT_VILLAGE_DIST, CAT_WILD_CAP, CAT_WILD_CHANCE, CAVE_NIGHT_FROM, CAVE_NIGHT_TO, CAVE_PATH_FACTOR, CAVE_CLUSTER_WEIGHT, CAVE_SITE_SCATTER, PROF_EVENTS, CAVE_SHADE_RANGE, AREA_CAP, AREA_CHUNKS, VISIT_RADIUS, AREA_VISITED_LOAD, AREA_VISITED_DROP, AREA_RING_MIN, AREA_RING_MAX, AREA_RING_DROP, AREA_EVERY, WATER_CHOLERA, WATER_CRYPTO, WATER_TYPHOID, WATER_FLUKE, CARRIER_HANDS, LISTERIA_DAYS, LISTERIA_OLD, BOTULISM_DAYS, BOTULISM_OLD, ERGOT_DAYS, ERGOT_OLD, RABIES_DIE, RABIES_BITE, RABIES_BITE_RATE, WASTING_TURN, FLUKE_RANGE, MOB_STRAINS, TRADER_GIFT, TRADER_RANGE, TRADER_GIVE_DIST, TRADER_POTION, IRON_DUST, POOP_ANIMALS, POOP_EVERY_DAYS, POOP_BLOCK_CHANCE, POOP_RADIUS, POOP_TAINT, POOP_TAINT_MAX, POOP_PUFF_DROP, DIP_DAYS, POOP_LIFE_DAYS, POOP_RAIN_SPEED, POOP_FARMER_CLEAR, POOP_MAX, POOP_RANGE, STAIN_BUTCHER, STAIN_FARMER, STAIN_OTHER, RINSE_CHANCE, STAIN_RED_Q, STAIN_BROWN_Q, STAIN_GREY_Q, STAIN_SHOW, STAIN_DECAY_FLOW, STAIN_DECAY_STILL, MIX_DIRTY_BIAS, LEAK_Q, TABLET_Q, DRINK_RINSE, LINGER, CLOUD_OUT_HALF, CLOUD_HALF_OPEN, CLOUD_BASE, CLOUD_RADIUS, CLOUD_MAX, CLOUD_MERGE, CONE, INDOOR_WALLS, WALL_REACH, POP_PLOT_FEEDS, POP_ITEMS_PER_HEAD, POP_WATER_PER_HEAD, POP_EXTRA_MID, POP_EXTRA_BIG, BED_SCAN_DAYS, BREED_UPKEEP_PER_DAY, BREED_URGENT_GAP, BREED_URGENT_SHARE, BREED_URGENT_PER_GAP, BREED_URGENT_MIN, BREED_URGENT_MAX, BREED_COOLDOWN_DAYS, BREED_COOLDOWN_URGENT, BREED_HUNGER_MIN, BREED_WEAK_MAX, BREED_STRESS_MAX, BREED_PAIR_RANGE, COURT_SECS, BIRTH_FOOD, BREED_DAY_SHARE, BABY_BASE_SPREAD, ROUGH_FROM, ROUGH_TO, ROUGH_RATE, ROUGH_CEIL, ROUGH_SLEEP, ROUGH_RANGE, RESETTLE_DAYS, RESETTLE_CHANCE, STUB_ADOPT_DAYS, STUB_STAY, ELDER_AGE_DAYS, ELDER_SPAWN, ELDER_MIN, ELDER_IMMUNE, TRUST_PERSONAL, TRUST_CHAT, TRUST_GIFT, TRUST_CAUGHT, TRUST_THREAT, TRUST_WITNESS, TRUST_HIT, TRUST_HELP, ROAD_WORD, GULLIBLE_TRUE, LIE_FIND_PER_DAY, BELIEF_SPREAD, PERSUADE_COOL_DAYS, THREAT_COMPLY_DAYS, NOTEBOOK_MAX, FOLK_MYTH_CHANCE, MISSING_MINUTES, MISSING_ASSUME_DAYS, DANGER_RADIUS, DANGER_SECS, GOSSIP_MIN_SECS, ZOMBIE_CONVERT_KEEP, EDU_TYPE, SCI_TYPE, EDU_VILLAGE_CHANCE, LAB_VILLAGE_CHANCE, SCI_BENCH_RANGE, SCI_BENCH_SECS, READ_WINDOWS, READ_CHANCE, READ_SECS, READ_STRESS, SCI_ASK_SECS, SCI_SAMPLE_BASE, SCI_REFUSE_COOL_DAYS, SCI_BENCH_WORK_SECS, SCI_TREAT_BASE, REMEDY_WAIT_DAYS, REMEDY_STAGE_CUT, REMEDY_HARM_STRESS, REMEDY_LOG_MAX, REMEDY_BASES, KIT_START, KIT_MAX, NEEDLE_RISK, NEEDLE_RISK_BY, RINSE_CLEAR, RINSE_CLEAR_BY, RINSE_LOAD, STERILE_FAIL_BY, SYRINGE_BREAK, KIT_LOSS_PER_DAY, KIT_ASK_DAYS, KIT_PAY, TEACH_STERILE_BASE, HECK_VILLAGE_CHANCE, HECK_TRUST, HECK_THREATS, HECK_LIES, HECK_FAILS, HECK_CRISIS, HECK_PERSUADE, HECK_EVERY_SECS, HECK_RANGE, HECK_MYTH, HECK_TRUST_HIT, HECK_STRESS, HECK_DRAG, SERUM_DAYS, PLAYER_BLOOD_BASE, CRITTER_TYPE, METEOR_CELL, METEOR_CELL_CHANCE, METEOR_DIST, METEOR_EDITS_PER_TICK, CRATER_R, CRATER_DEPTH, TUNNELS, TUNNEL_LEN, CHAMBERS, CHAMBER_R, CRITTERS_PER_CHAMBER, CRITTER_WAKE_R, CRITTER_CALM_SECS, CRITTER_ROAM_CHANCE, CRITTER_ROAM_R, CRITTER_SEE_LIGHT, CRITTER_LIGHT_SITE_R, LIGHT_BLOCKS, RAGE_WINDUP_SECS, RAGE_PUSH, RAGE_DAMAGE, RAGE_GIVE_UP, RAGE_HARD_SECS, RAGE_AGONY_SECS, RAGE_SPRINT_SECS, RAGE_STALK_HEALTH, RAGE_BREAK_NIGHT_SECS, RAGE_STUCK_SECS, RAGE_SWIPE_KNOCK, RAGE_STIR, GRAB_R, BREAK_HITS, SMALL_TYPE, CRITTERS_AT_SITE, CRITTER_CAP, CRITTER_SUN_SECS, CRITTER_SHADE_SECS, CRITTER_RETREAT_AT, CRITTER_PACK, CRITTER_BITE, CRITTER_ORE_EVERY_SECS, CRITTER_ORE_R, CRITTER_ORE_PER_HATCH, CRITTER_SPENT_COAL } from "./config.js";
+import { REGION_BY_MARK, REGIONS, PERSONALITIES, PERSONALITY_BITS, ELDER_BITS, BABBLE, SYMPTOMS, FOOD_WORDS, MYTHS, GOAL_MYTH, LIES, TRUST_WORDS, TALES, STORIES, CONF_TAILS, PERSON_DESC, REGION_TALK, PASTIMES } from "./talk_data.js";
+import { ActionFormData } from "@minecraft/server-ui";
+import { walk, setDrive, stopDrive, driveTick, WALK_SPEED, noDrive, holdStill, isOpen } from "./path.js";
+
+// ---------- Settings (saved in the world) ----------
+const CFG = { speed: 1, spread: 1, debug: true, fx: true, water: -1, sample: 0, animals: true }; // water: -1 = quality from biome, 0-1 = tester override
+
+function loadCfg() {
+  try {
+    const raw = world.getDynamicProperty("vc:cfg");
+    if (typeof raw === "string") Object.assign(CFG, JSON.parse(raw));
+  } catch (e) {}
+}
+function saveCfg() {
+  try {
+    world.setDynamicProperty("vc:cfg", JSON.stringify(CFG));
+  } catch (e) {}
+}
+
+// runtime-only state (not saved per villager)
+const surfaces = new Map(); // "dim:x,y,z:face" -> [level, tick, lifeDays, dimId, x, y, z, path, face]  (face 0 down, 1 up, 2 north, 3 south, 4 west, 5 east)
+const envCache = new Map(); // villager id -> { outdoors, raining }
+const scanAt = new Map(); // villager id -> tick of last environment scan
+const lastSaved = new Map(); // villager id -> last saved JSON (skip identical writes)
+const rest = new Map(); // villager id -> { day, on, bed, placed }
+const lamps = new Map(); // player id -> tick the UV lamp turns off
+const lastSeen = new Map(); // villager id -> tick last simulated
+let slow = 0; // how many recent ticks went over the time budget
+const walkers = new Map(); // villager id -> pathfinding state
+const breaks = new Map(); // villager id -> tick a sick villager's rest break ends
+const stations = []; // wells and cisterns
+const nextBottle = new Map();
+const forgeCache = new Map();
+let stationsDirty = false;
+const larders = []; // [{ dim, cx, cy, cz, tx, ty, tz }]  chest and crafting table
+const errands = new Map(); // villager id -> { kind, L, phase, until }
+const errandCool = new Map();
+const hungerAt = new Map(); // villager id -> tick they get round to eating
+const drinking = new Map(); // villager id -> { spot, until } walking to water to drink
+const drinkCooldown = new Map();
+const waterCache = new Map(); // area key -> { base, biome, t }
+const puddles = new Map(); // "dim:x,y,z" -> { dim, x, y, z, t, placed }  (vomit)
+const cleaning = new Map(); // villager id -> { key, until }
+const washing = new Map(); // villager id -> { x, z, until } heading to water
+const washCooldown = new Map();
+const lonely = new Map(); // villager id -> { n, t } how often others stepped away from them lately
+const heard = new Map(); // villager id -> Map(sick villager id -> tick last seen/heard)
+let messDirty = false;
+const caveFarms = new Map(); // "dim:cx,cz" -> tick it was tainted (a zombie with a cut walked on the crops)
+const caveSites = new Map(); // "dim:x,y,z" -> { x, y, z, dim, n } caves where sick villagers went: others are drawn to the smell
+const caveLarders = new Map(); // "dim:x,y,z" -> tick (tainted larder: raw food from it can start cave critter disease)
+let caveDirty = false;
+const profMap = new Map(); // villager skin id -> the "become" event that gives that profession (learned once, see learnProfessions)
+let profLearned = false;
+const caveWait = new Map(); // cave area name -> { x, z, dim, t } sick villagers waiting at a cave keep it loaded until their end
+const areas = new Map(); // ticking area name -> { x, z, dim, kind, id } areas this mod holds right now
+let areasCleaned = false;
+let playerPos = [];
+let surfDirty = false;
+// village state (see the Villages section below); declared here so the startup load can reach it
+let vil = { n: 1, v: [] }; // saved: villages { id, x, z, d (dimension), u (hardship), g (ghost), s (struggling flag), p (peak population), pop, m (missing needs) }
+let roads = []; // saved: { a, b, s (seed), i (tiles laid), done }
+let transit = []; // saved: villagers on the road { s (their saved state), nm, to, at, via }
+const roadCells = new Set(); // saved as vc:cells: grid cells that hold a road
+const cellTiles = new Map(); // runtime: cell -> Set of path tiles a player laid
+const homeBed = new Map(); // villager id -> { x, z, has }
+const rough = new Map(); // homeless villager id -> { day, spot, q, laid, walk, alarm } (tonight's sleeping spot)
+let shelterAt = 0;
+let shelterUsed = 0;
+let gone = []; // saved vc:gone: [n, name, village id, tick, kind d|l|c|m, [witness n], region]
+let rosters = {}; // saved vc:ro: village id -> { n: [name, minutes unseen, region] }
+const courts = []; // pairs walking up to each other: { a, b (entity ids), vid (village), start, until, n }
+const FARM_CROPS = new Set(["minecraft:wheat", "minecraft:carrots", "minecraft:potatoes", "minecraft:beetroot"]);
+let nextVillageCheck = 0;
+let villageGroups = [];
+let pathId = "minecraft:grass_path";
+let connCache = null;
+let cellsDirty = false;
+let roadsDirty = false;
+
+system.run(() => {
+  // wait until the world is ready
+  loadCfg();
+  loadSurfaces();
+  loadPuddles();
+  loadLarders();
+  loadStations();
+  loadPoops();
+  loadVillages();
+  loadGone();
+  loadCave();
+  loadProf();
+});
+
+// ---------- Helpers ----------
+const rnd = (a, b) => a + Math.random() * (b - a);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+
+function nowTicks() {
+  try {
+    return world.getAbsoluteTime();
+  } catch (e) {
+    return system.currentTick;
+  }
+}
+function dbg(msg) {
+  if (CFG.debug) world.sendMessage("\u00a77[Cold] " + msg);
+}
+function stageLen(stage, sid) {
+  const r = (STRAINS[sid || "rhino"] || STRAINS.rhino).days[stage];
+  return (rnd(r[0], r[1]) * DAY) / Math.max(0.01, CFG.speed);
+}
+function rollSeverity(n, sid, baby) {
+  const d = STRAINS[sid || "rhino"] || STRAINS.rhino;
+  // earlier related infections make it milder; strain and age shift it up or down
+  const r = Math.random() * (1 - 0.15 * Math.min(3, n || 0)) + d.sevUp + (baby ? d.babySevUp : 0);
+  if (r < 0.1) return "silent";
+  if (r < 0.45) return "mild";
+  if (r < 0.85) return "moderate";
+  return "rough";
+}
+function isBaby(e) {
+  try {
+    return e.getComponent("minecraft:is_baby") !== undefined;
+  } catch (err) {
+    return false;
+  }
+}
+function headPos(e, baby) {
+  const p = e.location;
+  return { x: p.x, y: p.y + (baby ? 0.8 : 1.5), z: p.z };
+}
+
+// ---------- Per-villager state ----------
+const cache = new Map(); // entity id -> state
+
+function nextNumber() {
+  let n = 0;
+  try {
+    n = Number(world.getDynamicProperty("vc:count")) || 0;
+  } catch (e) {}
+  n++;
+  try {
+    world.setDynamicProperty("vc:count", n);
+  } catch (e) {}
+  return n;
+}
+function saveState(e, st) {
+  try {
+    const j = JSON.stringify(st, (k, v) => (typeof v === "number" && !Number.isInteger(v) ? Math.round(v * 1000) / 1000 : v)); // 3 decimals keeps saves small
+    if (lastSaved.get(e.id) === j) return; // nothing changed, skip the write
+    e.setDynamicProperty("vc:data", j);
+    lastSaved.set(e.id, j);
+  } catch (err) {}
+}
+
+function rollTraits(st) {
+  st.seeker = Math.random() < SEEKER_CHANCE;
+  st.extreme = !st.seeker && Math.random() < EXTREME_CHANCE;
+  // normal avoidance spans 0 to 0.9; only extreme villagers are exactly 1.0; Seekers have none
+  st.avoid = st.seeker ? 0 : st.extreme ? 1 : Math.round(Math.random() * 90) / 100;
+  st.stub = Math.round(Math.random() * 100) / 100; // stubbornness: 0 open to new things, 1 conservative
+}
+function ensureTraits(st) {
+  let changed = false;
+  if (typeof st.avoid !== "number") {
+    rollTraits(st);
+    changed = true;
+  }
+  if (typeof st.stub !== "number") {
+    st.stub = Math.round(Math.random() * 100) / 100;
+    changed = true;
+  }
+  if (!st.sus) {
+    st.sus = {};
+    changed = true;
+  }
+  if (!Array.isArray(st.hist)) {
+    st.hist = [];
+    changed = true;
+  }
+  if (typeof st.base !== "number") {
+    st.base = Math.round(rnd(0.5, 0.9) * 100) / 100; // constitution
+    st.stress = 0;
+    st.slept = nowTicks();
+    changed = true;
+  }
+  if (!Array.isArray(st.hands)) {
+    st.hands = [0, 0];
+    changed = true;
+  }
+  if (typeof st.appetite !== "number") {
+    st.appetite = 1;
+    changed = true;
+  }
+  if (typeof st.thirst !== "number") {
+    st.thirst = Math.round(rnd(0, 0.6) * 100) / 100; // staggered so the whole village does not drink at once
+    st.gi = null;
+    st.gihist = [];
+    st.lastQ = -1;
+    changed = true;
+  }
+  if (!Array.isArray(st.pathHist)) {
+    st.pathHist = (st.gihist || []).map((t) => ["norwalk", t]); // older saves: the old "water bug" was Norwalk
+    changed = true;
+  }
+  if (st.gi && !st.gi.strain) {
+    st.gi.strain = "norwalk";
+    changed = true;
+  }
+  if (typeof st.hunger !== "number") {
+    st.hunger = Math.round(rnd(0.55, 1) * 100) / 100; // staggered
+    st.carry = 0;
+    changed = true;
+  }
+  if (typeof st.weak !== "number") {
+    st.weak = 0; // lasting weakness after a deadly illness (0 to 0.9)
+    changed = true;
+  }
+  if (!st.migHist) {
+    for (const t of st.hist || []) st.pathHist.push(["rhino", t]); // older saves: those infections were the common cold
+    st.migHist = true;
+    changed = true;
+  }
+  return changed;
+}
+function getState(e) {
+  let st = cache.get(e.id);
+  if (st) return st;
+  try {
+    const raw = e.getDynamicProperty("vc:data");
+    if (typeof raw === "string") st = JSON.parse(raw);
+  } catch (err) {}
+  if (!st || typeof st.germ !== "number") {
+    st = {
+      n: nextNumber(),
+      germ: Math.round(Math.random() * 100) / 100, // 0 = nasty, 1 = germaphobe
+      stage: "healthy",
+      sev: null,
+      stageEnd: 0,
+    };
+    saveState(e, st);
+  }
+  if (ensureTraits(st) | ensureSocial(e, st)) saveState(e, st);
+  cache.set(e.id, st);
+  return st;
+}
+
+// ---------- Infection & stages ----------
+// ---------- Strains: relatedness, one illness at a time ----------
+function relatedness(a, b) {
+  if (a === b) return 1;
+  return RELATED[a + "|" + b] ?? RELATED[b + "|" + a] ?? 0;
+}
+// a villager can only carry one infection at a time for now (the cold or one norovirus strain)
+function anyActive(st) {
+  return !!st.gi || st.stage === "incubating" || st.stage === "early" || st.stage === "peak" || st.stage === "recovery";
+}
+
+// ---------- Memory: who got whom sick ----------
+function suspicion(st, id, now) {
+  const t = st.sus && st.sus[id];
+  if (!t) return 0;
+  return t[0] * Math.max(0, 1 - (now - t[1]) / DAY / MEMORY_DAYS);
+}
+function addSuspect(st, id, now) {
+  st.sus[id] = [Math.min(3, suspicion(st, id, now) + 1), now];
+  const keys = Object.keys(st.sus);
+  if (keys.length > 5) {
+    keys.sort((x, y) => suspicion(st, x, now) - suspicion(st, y, now));
+    for (const k of keys.slice(0, keys.length - 5)) delete st.sus[k];
+  }
+}
+function reputation(st, now) {
+  return (st.hist || []).filter((t) => now - t <= REP_DAYS * DAY).length;
+}
+// extra avoidance toward one specific villager (one-way): they got me sick, or they are always sick
+function memoryBonus(listenerSt, source, now) {
+  return (
+    Math.min(0.25, 0.12 * suspicion(listenerSt, source.e.id, now)) +
+    Math.min(0.1, 0.04 * reputation(source.st, now))
+  );
+}
+function effAvoid(st) {
+  if (st.seeker) return 0;
+  const g = Math.max(0, (st.germ - 0.5) / 0.5);
+  return Math.min(st.extreme ? 1 : 0.99, st.avoid * (1 + GERM_BOOST * g) * (mythEffect(st, "avoid-") ? 0.75 : 1)); // "hold your breath" believers stand closer
+}
+function avoidanceToward(L, S, now) {
+  return Math.min(L.st.extreme ? 1 : 0.99, effAvoid(L.st) + memoryBonus(L.st, S, now) + gossipBonus(L, S, now));
+}
+const isSymptomatic = (st) => st.stage === "early" || st.stage === "peak" || st.stage === "recovery";
+
+function infect(e, st, now, src, via, strainId) {
+  if (st.gi) return; // already sick with a norovirus strain
+  if (RETIRED.has(strainId)) return; // shelved disease
+  const sid = STRAINS[strainId] ? strainId : "rhino";
+  const from = src && src.st ? src : null;
+  st.strain = sid;
+  st.stage = "incubating";
+  st.sev = rollSeverity(weightedRecent(st, now, sid, ACQUIRED_DAYS), sid, isBaby(e));
+  st.stageEnd = now + stageLen("incubating", sid);
+  st.hist.push(now);
+  if (st.hist.length > 6) st.hist.shift();
+  st.pathHist.push([sid, now]);
+  if (st.pathHist.length > 12) st.pathHist.shift();
+  logIll(e, st, sid, now, via);
+  if (from) {
+    addSuspect(st, from.e.id, now);
+    nudgeRel(st, from.st.n, -0.1); // they made me sick
+  }
+  if (sid === "cave") {
+    const r = Math.random();
+    st.caveFate = r < CAVE_DIE ? "die" : r < CAVE_DIE + CAVE_TURN ? "turn" : "immune"; // rolled once, at infection
+    st.caveGo = undefined;
+    st.caveHome = undefined;
+    st.caveAt = undefined;
+  }
+  const sp = STRAINS[sid].superspreader; // SARS: most carriers pass it on to few people, a handful pass it to many
+  st.sup = sp ? (Math.random() < sp.p ? sp.big : sp.small) : undefined;
+  if (sid === "rabies") st.caveFate = Math.random() < RABIES_DIE ? "die" : "immune"; // the few lucky ones clear it after the first stage
+  if (sid === "wasting") st.caveFate = Math.random() < WASTING_TURN ? "turn" : "die"; // nobody recovers
+  saveState(e, st);
+  dbg(
+    who(st) + " caught " + (sid === "rhino" ? "the cold" : STRAINS[sid].short) +
+      (from ? " from " + who(from.st) : "") +
+      (via ? " via " + via : "") +
+      " (" + st.sev + ", germaphobe " + st.germ.toFixed(2) + ", stubborn " + (st.stub || 0).toFixed(2) + ")"
+  );
+}
+function advance(e, st) {
+  const prevEnd = st.stageEnd;
+  let next = NEXT[st.stage];
+  if (st.strain === "cave") {
+    if (st.stage === "early" && st.caveFate === "immune") next = "immune"; // the lucky 10% recover after the first stage
+    else if (st.stage === "recovery" && st.caveFate !== "immune") {
+      caveEnd(e, st); // the end: death with a blood puddle, or the change into a zombie
+      return;
+    }
+  }
+  if (st.strain === "ironlung" && next === "peak") {
+    golemEnd(e, st);
+    return;
+  }
+  if (st.strain === "wanderfever" && next === "peak") {
+    wanderEnd(e, st);
+    return;
+  }
+  if (st.strain === "rabies" || st.strain === "wasting") {
+    if (st.stage === "early" && st.caveFate === "immune") next = "immune";
+    else if (st.stage === "recovery" && st.caveFate !== "immune") {
+      caveEnd(e, st, st.strain);
+      return;
+    }
+  }
+  const dn = STRAINS[st.strain];
+  if (next === "immune" && dn) {
+    if (dn.amnesia) {
+      st.pathHist = (st.pathHist || []).filter((h) => h[0] === st.strain); // measles: the body forgets its earlier infections
+      st.hist = [];
+      dbg(who(st) + " lost its immune memory (measles)");
+    }
+    if (dn.relapse && (st.relapses || 0) < dn.relapse && Math.random() < 0.5) {
+      st.relapses = (st.relapses || 0) + 1; // the fever comes back
+      next = "early";
+      dbg(who(st) + "'s " + dn.short + " fever returns");
+    }
+    if (dn.carrier && !st.carrier && Math.random() < dn.carrier) {
+      st.carrier = st.strain; // recovered, but still carries it (never announced)
+      dbg(who(st) + " is a silent carrier of " + dn.short);
+    }
+  }
+  st.stage = next;
+  if (st.stage === "healthy") {
+    st.relapses = 0;
+    st.stageEnd = 0;
+    st.sev = null;
+  } else {
+    st.stageEnd = prevEnd + stageLen(st.stage, st.strain);
+  }
+  saveState(e, st);
+  dbg(who(st) + " is now: " + st.stage);
+  if (sdef(st).deadly) {
+    if (st.stage === "peak") rollFate(e, st, nowTicks());
+    else if (st.stage === "immune") survive(st);
+  }
+}
+// a deadly strain: bad cases and weak hosts die; everyone else survives, but weakened for life
+function rollFate(e, st, now) {
+  const d = sdef(st);
+  const pc = d.lethal[st.sev] ?? 0;
+  const weakHost = immuneStrength(st) < DEADLY_WEAK_IMMUNE || st.hunger < 0.2 || (st.weak || 0) >= 0.4 || isBaby(e);
+  const p = 1 - (1 - pc) * (1 - (weakHost ? d.lethal.weakHost : 0));
+  const die = Math.random() < p;
+  st.fate = die ? { die: true, at: now + rnd(0.3, 0.9) * Math.max(0, st.stageEnd - now) } : { die: false };
+  dbg(who(st) + " (" + st.sev + (weakHost ? ", already weak" : "") + ") " + (die ? "will not survive " : "should survive ") + d.short);
+}
+function survive(st) {
+  const d = sdef(st);
+  if (st.fate && st.fate.die) {
+    st.fate.at = 0; // a doomed villager must not slip through a long skip of time (sleeping): the death comes now
+    return;
+  }
+  if (st.fate && !st.fate.die) {
+    const w = d.weakAfter[st.sev] ?? 0.3;
+    st.weak = Math.min(WEAK_LIFE_MAX, (st.weak || 0) + w);
+    world.sendMessage("\u00a7e[Cold] " + who(st) + " survived " + d.short + " but is weakened for life.");
+  }
+  st.fate = null;
+}
+
+// ---------- Symptoms ----------
+function watched(e, r) {
+  // is any player close enough to see or hear this villager?
+  try {
+    const p = e.location;
+    const dimId = e.dimension.id;
+    for (const q of playerPos) {
+      if (q.dim === dimId && Math.abs(q.y - p.y) <= r && Math.hypot(q.x - p.x, q.z - p.z) <= r) return true;
+    }
+  } catch (err) {}
+  return false;
+}
+function playSound(e, id, vol, pitch) {
+  if (!watched(e, 24)) return;
+  const p = e.location;
+  try {
+    if (typeof e.dimension.playSound === "function") {
+      e.dimension.playSound(id, p, { volume: vol, pitch: pitch });
+      return;
+    }
+  } catch (err) {}
+  try {
+    e.dimension.runCommand(
+      "playsound " + id + " @a " + p.x.toFixed(2) + " " + p.y.toFixed(2) + " " + p.z.toFixed(2) + " " + vol + " " + pitch
+    );
+  } catch (err) {}
+}
+function puff(e, baby, count) {
+  if (!watched(e, 32)) return;
+  const h = headPos(e, baby);
+  for (let i = 0; i < count; i++) {
+    try {
+      e.dimension.spawnParticle("minecraft:basic_smoke_particle", {
+        x: h.x + rnd(-0.2, 0.2),
+        y: h.y,
+        z: h.z + rnd(-0.2, 0.2),
+      });
+    } catch (err) {}
+  }
+}
+// Germaphobe value: chance they try to cover, then chance they do it properly
+function coverRoll(germ) {
+  if (Math.random() >= germ) return { mult: 1.0, how: "none" };
+  const correct = 0.3 + 0.7 * germ;
+  return Math.random() < correct ? { mult: 0.1, how: "good" } : { mult: 0.6, how: "bad" };
+}
+function doSymptom(v, kind, events, fit) {
+  const { e, st, baby } = v;
+  const pitchUp = baby ? 0.25 : 0;
+  if (kind === "sniffle") {
+    playSound(e, "mob.villager.idle", 0.35, 1.9 + pitchUp);
+    return;
+  }
+  let asleep = false;
+  try {
+    asleep = e.isSleeping === true;
+  } catch (err) {}
+  const cov = asleep ? { mult: 1.0, how: "none" } : coverRoll(st.germ); // sleepers cannot cover their mouth
+  const loud = (cov.how === "good" ? 0.35 : cov.how === "bad" ? 0.7 : 1.0) * (asleep ? 0.6 : 1);
+  if (kind === "sneeze") {
+    playSound(e, "mob.villager.no", loud, 1.8 + pitchUp);
+  } else {
+    playSound(e, "mob.villager.no", loud, (sdef(st).wheeze ? 1.3 : 0.7) + pitchUp); // RSV coughs are wheezy and high
+  }
+  if (cov.how !== "good") puff(e, baby, cov.how === "bad" ? 1 : 3);
+  shedSymptom(v, kind, cov);
+  events.push({ v, kind, cover: cov.mult, fit: !!fit, asleep });
+}
+
+// ---------- Status particles (differ by stage and severity) ----------
+// incubating = faint green sparkle, sick = yellow-green swirl, rough case = heavier swirl + angry red puffs
+const FX = {
+  incubating: [["minecraft:villager_happy", 0.25, 1]],
+  early: [["minecraft:totem_particle", 0.3, 1]],
+  peak: [["minecraft:totem_particle", 0.7, 2]],
+  recovery: [["minecraft:totem_particle", 0.15, 1]],
+};
+const FX_ROUGH = {
+  early: [["minecraft:totem_particle", 0.5, 2], ["minecraft:villager_angry", 0.15, 1]],
+  peak: [["minecraft:totem_particle", 1.0, 3], ["minecraft:villager_angry", 0.5, 1]],
+  recovery: [["minecraft:totem_particle", 0.3, 1], ["minecraft:villager_angry", 0.1, 1]],
+};
+function fxBurst(e, baby, id, count) {
+  if (!watched(e, 32)) return;
+  const h = headPos(e, baby);
+  for (let i = 0; i < count; i++) {
+    try {
+      e.dimension.spawnParticle(id, { x: h.x + rnd(-0.3, 0.3), y: h.y + rnd(-0.4, 0.2), z: h.z + rnd(-0.3, 0.3) });
+    } catch (err) {}
+  }
+}
+function stageFx(v) {
+  if (!CFG.fx) return;
+  const { e, st, baby } = v;
+  if (st.sev === "silent" && st.stage !== "incubating") return; // silent cases show nothing once symptoms would start
+  const sd = sdef(st);
+  let list = FX[st.stage];
+  if (st.sev === "rough" && FX_ROUGH[st.stage]) list = FX_ROUGH[st.stage];
+  if (sd.fx && sd.fx[st.stage]) list = sd.fx[st.stage]; // strain-specific look (red eyes, wheezy smoke)
+  if (!list) return;
+  const scale = st.stage === "incubating" ? 1 : st.sev === "mild" ? 0.6 : 1;
+  for (const [id, rate, count] of list) {
+    if (Math.random() < rate * scale) fxBurst(e, baby, id, count);
+  }
+}
+
+// ---------- Spread ----------
+function contagOf(st) {
+  const d = sdef(st);
+  const base = d.contagStage && d.contagStage[st.stage] !== undefined ? d.contagStage[st.stage] : CONTAG[st.stage];
+  return (base || 0) * d.contag * (st.sup ?? 1);
+}
+// the way a villager faces, flattened (null if unknown)
+function faceDir(e) {
+  try {
+    const v = e.getViewDirection();
+    const l = Math.hypot(v.x, v.z);
+    return l > 0.01 ? { x: v.x / l, z: v.z / l } : null;
+  } catch (err) {
+    return null;
+  }
+}
+// a sneeze goes forward: [chance multiplier, reach multiplier] for a target in front, to the side or behind
+function coneOf(fd, from, to) {
+  if (!fd) return [1, 1];
+  const dx = to.x - from.x;
+  const dz = to.z - from.z;
+  const l = Math.hypot(dx, dz);
+  if (l < 0.3) return [CONE.front, CONE.frontReach]; // right in the face
+  const cos = (dx * fd.x + dz * fd.z) / l;
+  if (cos >= 0.5) return [CONE.front, CONE.frontReach];
+  if (cos >= -0.3) return [CONE.side, 1];
+  return [CONE.back, CONE.backReach];
+}
+function spread(ev, all, now) {
+  const src = ev.v;
+  const def = sdef(src.st);
+  const cfg = ev.kind === "sneeze" ? SNEEZE : COUGH;
+  const sev = SEVERITY[src.st.sev] || SEVERITY.moderate;
+  const stageC = contagOf(src.st);
+  const air = airFactor(src, all, def);
+  const fd = faceDir(src.e);
+  seedCloud(src, def, cfg.base * def.route.air * ev.cover * stageC * sev.contag, fd, now);
+  for (const t of all) {
+    if (t.e.id === src.e.id || t.st.stage !== "healthy" || t.st.gi) continue;
+    try {
+      if (t.e.dimension.id !== src.e.dimension.id) continue;
+      const d = dist(src.e.location, t.e.location);
+      if (d > cfg.radius * CONE.frontReach) continue;
+      const [cm, reach] = coneOf(fd, src.e.location, t.e.location);
+      const R = cfg.radius * reach;
+      if (d > R) continue;
+      const near = Math.max(0.1, 1 - d / R);
+      const p =
+        cfg.base * def.route.air * near * cm * ev.cover * stageC * sev.contag * CFG.spread * susceptibility(t, now, def.id) * air;
+      if (Math.random() < p && sightClear(src.e, t.e)) infect(t.e, t.st, now, src, null, def.id); // a wall in between stops it
+    } catch (err) {}
+  }
+}
+
+// ---------- Lingering room air: a sneeze or cough leaves a fading cloud (v0.35) ----------
+const clouds = []; // { dim, x, y, z, sid, lvl, t (last update, ms-free tick), half (s), src (#n), srcId }
+function seedCloud(src, def, strength, fd, now) {
+  if (!(def.route.air > 0) || strength <= 0.001) return;
+  try {
+    const e = src.e;
+    const p = e.location;
+    const x = p.x + (fd ? fd.x : 0);
+    const y = p.y + (src.baby ? 0.8 : 1.5);
+    const z = p.z + (fd ? fd.z : 0);
+    const env = envCache.get(e.id);
+    const indoors = env ? env.outdoors === false : false;
+    const linger = LINGER[def.id] || 30;
+    const half = !indoors ? CLOUD_OUT_HALF : env.walls >= 4 ? linger : linger * CLOUD_HALF_OPEN;
+    const tick = system.currentTick;
+    for (const c of clouds) {
+      if (c.sid === def.id && c.dim === e.dimension.id && Math.hypot(c.x - x, c.y - y, c.z - z) <= CLOUD_MERGE) {
+        decayCloud(c, tick);
+        c.lvl = Math.min(1.5, c.lvl + strength);
+        c.half = Math.max(c.half, half);
+        c.src = src.st.n;
+        c.srcId = e.id;
+        return;
+      }
+    }
+    clouds.push({ dim: e.dimension.id, x, y, z, sid: def.id, lvl: Math.min(1.5, strength), t: tick, half, src: src.st.n, srcId: e.id });
+    if (clouds.length > CLOUD_MAX) {
+      let wi = 0;
+      for (let i = 1; i < clouds.length; i++) if (clouds[i].lvl < clouds[wi].lvl) wi = i;
+      clouds.splice(wi, 1);
+    }
+  } catch (err) {}
+}
+function decayCloud(c, tick) {
+  const dt = (tick - c.t) / 20;
+  if (dt > 0) {
+    c.lvl *= Math.pow(0.5, dt / Math.max(0.5, c.half));
+    c.t = tick;
+  }
+}
+// once a second: anyone breathing in a cloud may catch it; clouds fade (fast outdoors, slowly in a closed room)
+function cloudStep(all, now) {
+  if (!clouds.length) return;
+  const tick = system.currentTick;
+  for (let i = clouds.length - 1; i >= 0; i--) {
+    const c = clouds[i];
+    decayCloud(c, tick);
+    if (c.lvl < 0.01) {
+      clouds.splice(i, 1);
+      continue;
+    }
+    for (const T of all) {
+      if (T.e.id === c.srcId || anyActive(T.st) || T.st.gi) continue;
+      try {
+        if (T.e.dimension.id !== c.dim) continue;
+        const p = T.e.location;
+        const hy = p.y + (T.baby ? 0.8 : 1.5);
+        const d = Math.hypot(p.x - c.x, hy - c.y, p.z - c.z);
+        if (d > CLOUD_RADIUS) continue;
+        const pr = CLOUD_BASE * c.lvl * Math.max(0.2, 1 - d / CLOUD_RADIUS) * CFG.spread;
+        if (Math.random() >= pr * 3) continue; // cheap pre-roll before the wall check (exposeTo rolls again with susceptibility)
+        if (!rayClear(T.e.dimension, c.x, c.y, c.z, p.x, hy, p.z, tick)) continue;
+        exposeTo(T, now, c.sid, 1 / 3, "lingering air from #" + c.src, 0.3, null);
+      } catch (err) {}
+    }
+  }
+}
+
+// ---------- Immune strength, acquired immunity, air ----------
+function recentInfections(st, now) {
+  return (st.hist || []).filter((t) => now - t <= ACQUIRED_DAYS * DAY).length;
+}
+function immuneStrength(st) {
+  return clamp(st.base - st.stress - 0.3 * (st.weak || 0) - (st.old ? ELDER_IMMUNE : 0), 0.1, 1); // survivors of a deadly illness stay frail; elders are weaker too
+}
+// recent infections weighted by how related they are to the strain in question
+function weightedRecent(st, now, sid, days) {
+  let n = 0;
+  for (const [hs, t] of st.pathHist || []) if (now - t <= days * DAY) n += relatedness(hs, sid);
+  return n;
+}
+// multiplier on every infection roll: weaker immune strength = easier to catch, earlier (related) infections = harder
+function susceptibility(v, now, sid) {
+  const st = v.st;
+  const d = STRAINS[sid || "rhino"] || STRAINS.rhino;
+  const acquired = Math.min(0.45, 0.1 * weightedRecent(st, now, d.id, ACQUIRED_DAYS));
+  return (
+    (0.5 + 1.5 * (1 - immuneStrength(st))) *
+    (1 - acquired) *
+    (v.baby ? d.baby : 1) *
+    (st.seeker ? SEEKER_SUSCEPTIBILITY : 1)
+  );
+}
+// indoors the air is stale and crowded: shedding spreads more, a bit more again when it is raining (some strains love crowds and wet weather)
+function airFactor(src, all, def) {
+  if (src.outdoors !== false) return 1;
+  let crowd = 0;
+  for (const o of all) {
+    try {
+      if (o.e.id !== src.e.id && o.e.dimension.id === src.e.dimension.id && dist(o.e.location, src.e.location) <= 4 && sightClear(o.e, src.e)) crowd++; // only people in the same room
+    } catch (err) {}
+  }
+  const stale = (def && def.stale) || 1.3;
+  const cw = def && def.crowd ? 0.12 : 0.08;
+  const rain = src.raining ? (def && def.rainBoost) || 1.1 : 1;
+  return (stale + cw * Math.min(6, crowd)) * rain;
+}
+
+// ---------- Surfaces and hands ----------
+function touchKind(id) {
+  if (!id) return null;
+  if (id.endsWith("_door") || HARD_BLOCKS.has(id)) return "hard";
+  if (id === "minecraft:bed" || id.endsWith("_bed")) return "soft";
+  return null;
+}
+function isBed(id) {
+  return id === "minecraft:bed" || (typeof id === "string" && id.endsWith("_bed"));
+}
+function surfLevel(rec, now) {
+  return rec[0] * Math.max(0, 1 - (now - rec[1]) / DAY / rec[2]);
+}
+// path = which pathogen is on the surface: any strain id ("rhino" by default). The stronger one wins.
+function faceKey(dimId, x, y, z, f) {
+  return dimId + ":" + x + "," + y + "," + z + ":" + f;
+}
+function addSurface(dimId, x, y, z, kind, add, now, path, face) {
+  const f = face === undefined ? 1 : face;
+  const key = faceKey(dimId, x, y, z, f);
+  const cur = surfaces.get(key);
+  const base = cur ? surfLevel(cur, now) : 0;
+  const p = normPath(path);
+  const curPath = cur ? normPath(cur[7]) : p;
+  if (curPath !== p && base >= add) return;
+  const lvl = curPath === p ? Math.min(1, base + add) : Math.min(1, add);
+  surfaces.set(key, [lvl, now, kind === "soft" ? SOFT_LIFE_DAYS : HARD_LIFE_DAYS, dimId, x, y, z, p, f]);
+  surfDirty = true;
+}
+function loadSurfaces() {
+  try {
+    const raw = world.getDynamicProperty("vc:surf");
+    if (typeof raw === "string") for (const [k, rec] of JSON.parse(raw)) if (rec.length >= 9) surfaces.set(k, rec); // older whole-block records fade within a day anyway
+  } catch (err) {}
+}
+function saveSurfaces(now) {
+  for (const [k, rec] of surfaces) if (surfLevel(rec, now) < 0.02) surfaces.delete(k);
+  if (surfaces.size > SURFACE_CAP) {
+    const keep = [...surfaces].sort((a, b) => surfLevel(b[1], now) - surfLevel(a[1], now)).slice(0, SURFACE_CAP);
+    surfaces.clear();
+    for (const [k, rec] of keep) surfaces.set(k, rec);
+  }
+  if (!surfDirty) return;
+  surfDirty = false;
+  try {
+    world.setDynamicProperty("vc:surf", JSON.stringify([...surfaces], (k, v) => (typeof v === "number" && !Number.isInteger(v) ? Math.round(v * 1000) / 1000 : v)));
+  } catch (err) {}
+}
+// hands: cleaner (higher germaphobe) villagers wash more often, so their hands clear up faster (abstracted, no sinks needed)
+function handsLevel(st, now) {
+  const h = st.hands;
+  if (!h || !h[0]) return 0;
+  const life = Math.max(0.05, 1.5 - 1.42 * st.germ);
+  return h[0] * Math.max(0, 1 - (now - h[1]) / DAY / life);
+}
+function setHands(st, level, now, path) {
+  st.hands = [Math.min(1, level), now, normPath(path)];
+}
+// block kinds are remembered for 30 s: doors and beds rarely change, and this scan is the busiest world lookup in the mod
+const kindCache = new Map();
+const KIND_TTL = 1200;
+function kindAt(dim, x, y, z, tick) {
+  const key = dim.id + ":" + x + "," + y + "," + z;
+  const c = kindCache.get(key);
+  if (c && tick - c[0] < KIND_TTL) return c;
+  let rec;
+  try {
+    const b = dim.getBlock({ x, y, z });
+    rec = [tick, b ? touchKind(b.typeId) : null, b ? b.typeId : null];
+  } catch (err) {
+    rec = [tick, null, null];
+  }
+  if (kindCache.size > 20000) kindCache.clear();
+  kindCache.set(key, rec);
+  return rec;
+}
+// ---- walls and faces (v0.34): what blocks breath and sneezes, and which side of a block a villager is on
+const FACES = [[0, -1, 0], [0, 1, 0], [0, 0, -1], [0, 0, 1], [-1, 0, 0], [1, 0, 0]];
+const solidCache = new Map();
+// a solid block stops air; so does glass and a closed door, gate or trapdoor. An open door, a fence, bars or plants do not.
+function solidAt(dim, x, y, z, tick) {
+  const key = dim.id + ":" + x + "," + y + "," + z;
+  const c = solidCache.get(key);
+  if (c && tick - c[0] < (c[2] ? 40 : 1200)) return c[1];
+  let solid = false;
+  let door = false;
+  try {
+    const b = dim.getBlock({ x, y, z });
+    if (b) {
+      const id = b.typeId;
+      if (id === "minecraft:air" || b.isLiquid) solid = false;
+      else if (/_door$|trapdoor|fence_gate/.test(id)) {
+        door = true;
+        let open = false;
+        try {
+          open = !!b.permutation.getState("open_bit");
+        } catch (err) {}
+        solid = !open;
+      } else if (id.includes("glass")) solid = true;
+      else if (typeof b.isSolid === "boolean") solid = b.isSolid;
+      else solid = true;
+    }
+  } catch (err) {}
+  if (solidCache.size > 20000) solidCache.clear();
+  solidCache.set(key, [tick, solid, door]);
+  return solid;
+}
+// is the straight line between two points free of solid blocks (the cells at both ends are ignored)?
+function rayClear(dim, x0, y0, z0, x1, y1, z1, tick) {
+  const dx = x1 - x0;
+  const dy = y1 - y0;
+  const dz = z1 - z0;
+  const len = Math.hypot(dx, dy, dz);
+  if (len < 0.01) return true;
+  const steps = Math.ceil(len / 0.4);
+  const sx = Math.floor(x0);
+  const sy = Math.floor(y0);
+  const sz = Math.floor(z0);
+  const ex = Math.floor(x1);
+  const ey = Math.floor(y1);
+  const ez = Math.floor(z1);
+  for (let i = 1; i < steps; i++) {
+    const t = i / steps;
+    const x = Math.floor(x0 + dx * t);
+    const y = Math.floor(y0 + dy * t);
+    const z = Math.floor(z0 + dz * t);
+    if ((x === sx && y === sy && z === sz) || (x === ex && y === ey && z === ez)) continue;
+    if (solidAt(dim, x, y, z, tick)) return false;
+  }
+  return true;
+}
+// can breath, a cough or a touch pass between two villagers? two lines (knee and head height) so a low wall or a window does not seal a room
+function sightClear(a, b) {
+  try {
+    const dim = a.dimension;
+    const tick = system.currentTick;
+    const pa = a.location;
+    const pb = b.location;
+    return rayClear(dim, pa.x, pa.y + 0.5, pa.z, pb.x, pb.y + 0.5, pb.z, tick) || rayClear(dim, pa.x, pa.y + 1.5, pa.z, pb.x, pb.y + 1.5, pb.z, tick);
+  } catch (err) {
+    return true;
+  }
+}
+// which face of the block at (x, y, z) a person at loc is on: the one pointing most towards them that is open to the air
+function facing(dim, x, y, z, loc, tick) {
+  const d = [loc.x - (x + 0.5), loc.y + 0.9 - (y + 0.5), loc.z - (z + 0.5)];
+  const order = [0, 1, 2, 3, 4, 5].map((f) => ({ f, s: FACES[f][0] * d[0] + FACES[f][1] * d[1] + FACES[f][2] * d[2] })).sort((a, b) => b.s - a.s);
+  for (const o of order) {
+    const n = FACES[o.f];
+    if (!solidAt(dim, x + n[0], y + n[1], z + n[2], tick)) return o.f;
+  }
+  return order[0].f;
+}
+// the most contaminated face of a block (shared food in a chest does not care which side was touched)
+function surfBest(dimId, x, y, z, now) {
+  let best = null;
+  let bl = 0;
+  for (let f = 0; f < 6; f++) {
+    const rec = surfaces.get(faceKey(dimId, x, y, z, f));
+    if (!rec) continue;
+    const l = surfLevel(rec, now);
+    if (l > bl) {
+      bl = l;
+      best = rec;
+    }
+  }
+  return best;
+}
+// a sneeze, cough or retch sprays the faces of nearby touchpoints that face the sneezer and that it can actually reach (no walls in between)
+function sprayAround(e, amount, now, path, maxN) {
+  const tick = system.currentTick;
+  const dim = e.dimension;
+  const p = e.location;
+  let n = 0;
+  for (const t of nearbyTouchpoints(e, 3, -1, 1)) {
+    if (n >= maxN) break;
+    const f = facing(dim, t.x, t.y, t.z, p, tick);
+    const nm = FACES[f];
+    if (!rayClear(dim, p.x, p.y + 1.4, p.z, t.x + 0.5 + nm[0] * 0.6, t.y + 0.5 + nm[1] * 0.6, t.z + 0.5 + nm[2] * 0.6, tick)) continue;
+    addSurface(dim.id, t.x, t.y, t.z, t.kind, amount, now, path, f);
+    n++;
+  }
+}
+function nearbyTouchpoints(e, r, y0, y1) {
+  const out = [];
+  const p = e.location;
+  const bx = Math.floor(p.x);
+  const by = Math.floor(p.y);
+  const bz = Math.floor(p.z);
+  const dim = e.dimension;
+  const tick = system.currentTick;
+  for (let dx = -r; dx <= r; dx++) {
+    for (let dz = -r; dz <= r; dz++) {
+      for (let dy = y0; dy <= y1; dy++) {
+        const c = kindAt(dim, bx + dx, by + dy, bz + dz, tick);
+        if (c[1]) out.push({ x: bx + dx, y: by + dy, z: bz + dz, kind: c[1], id: c[2], d: dx * dx + dz * dz + dy * dy });
+      }
+    }
+  }
+  out.sort((a, b) => a.d - b.d);
+  return out;
+}
+// a sneeze or cough: covering with a hand puts virus on the hand, no cover sprays nearby surfaces
+function shedSymptom(v, kind, cov) {
+  const { e, st } = v;
+  const now = nowTicks();
+  const def = sdef(st);
+  const sev = SEVERITY[st.sev] || SEVERITY.moderate;
+  if (cov.how !== "none") setHands(st, Math.max(handsLevel(st, now), 0.5 * sev.contag), now, def.id);
+  const spray = cov.mult * sev.contag * (kind === "sneeze" ? 0.3 : 0.2) * def.route.surface;
+  if (spray < 0.02) return;
+  sprayAround(e, spray, now, def.id, 4);
+}
+
+// ---------- Environment (immune strength) and touching ----------
+function weatherOf(dim) {
+  try {
+    return String(dim.getWeather());
+  } catch (err) {
+    return "Clear";
+  }
+}
+// how many of the four sides have a solid wall within WALL_REACH blocks (head height); an open door counts as open
+function wallsAround(e) {
+  const dim = e.dimension;
+  const p = e.location;
+  const y = Math.floor(p.y + 1.2);
+  const tick = system.currentTick;
+  let n = 0;
+  for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    for (let k = 1; k <= WALL_REACH; k++) {
+      if (solidAt(dim, Math.floor(p.x) + dx * k, y, Math.floor(p.z) + dz * k, tick)) {
+        n++;
+        break;
+      }
+    }
+  }
+  return n;
+}
+// indoors = a roof overhead AND walls on most sides (a tree or an overhang is still outdoors)
+function roomOf(e) {
+  try {
+    const p = e.location;
+    const top = e.dimension.getTopmostBlock({ x: Math.floor(p.x), z: Math.floor(p.z) });
+    if (!top || p.y >= top.y) return { outdoors: true, walls: 0 };
+    const walls = wallsAround(e);
+    return { outdoors: walls < INDOOR_WALLS, walls };
+  } catch (err) {
+    return { outdoors: true, walls: 0 };
+  }
+}
+function isOutdoors(e) {
+  return roomOf(e).outdoors;
+}
+function onColdGround(e) {
+  try {
+    const p = e.location;
+    const b = e.dimension.getBlock({ x: Math.floor(p.x), y: Math.floor(p.y) - 1, z: Math.floor(p.z) });
+    const id = b ? b.typeId : "";
+    return id.includes("snow") || id.includes("ice");
+  } catch (err) {
+    return false;
+  }
+}
+function envStep(v, real, now) {
+  const { e, st } = v;
+  const last = scanAt.get(e.id) ?? real - SCAN_TICKS;
+  if (real - last < SCAN_TICKS) return;
+  scanAt.set(e.id, real);
+  const dt = Math.min(6, (real - last) / 20);
+  const dim = e.dimension;
+  const room = roomOf(e);
+  const outdoors = room.outdoors;
+  const raining = dim.id === "minecraft:overworld" && weatherOf(dim) !== "Clear";
+  envCache.set(e.id, { outdoors, raining, walls: room.walls });
+  v.outdoors = outdoors;
+  v.raining = raining;
+
+  // immune strength: stress builds from rain, cold and missed sleep, and eases with sleep and food
+  let d = -STRESS_DECAY;
+  if (isSymptomatic(st) && sdef(st).aches) d += sdef(st).aches; // flu body aches
+  const rg = st.hl ? rough.get(e.id) : null; // a homeless villager lying down for the night
+  const dryRough = !!(rg && rg.laid && rg.q !== "open");
+  if (outdoors && raining && !dryRough) d += STRESS_RAIN;
+  if (outdoors && onColdGround(e)) d += STRESS_COLD;
+  let sleeping = false;
+  try {
+    sleeping = e.isSleeping === true;
+  } catch (err) {}
+  if (sleeping) {
+    st.slept = now;
+    d -= STRESS_SLEEP_DECAY;
+  }
+  if (rg && rg.laid && !sleeping) {
+    // sleeping on the ground still counts as sleep, but it wears them down: the colder and damper the spot, the more
+    st.slept = now;
+    d -= STRESS_SLEEP_DECAY * ROUGH_SLEEP;
+    if (st.stress < (ROUGH_CEIL[rg.q] ?? ROUGH_CEIL.open)) d += ROUGH_RATE;
+  }
+  if (now - st.slept > 1.3 * DAY) d += STRESS_SLEEPLESS;
+  if (st.gi && st.gi.stage === "sick" && st.thirst >= 0.8) d += STRESS_DEHYDRATION; // vomiting dries you out
+  // hunger: the immune system does better fed than starved (a sick villager benefits less)
+  st.hunger = clamp(st.hunger - (dt * 20 * CFG.speed * HUNGER_PER_DAY * (1 + 0.5 * (st.weak || 0))) / DAY, 0, 1);
+  if (st.hunger >= 0.7) d -= STRESS_FED * Math.max(0.3, st.appetite);
+  else if (st.hunger < 0.2) d += STRESS_HUNGRY;
+  if (st.hunger < 0.1) {
+    try {
+      e.addEffect("slowness", 100, { amplifier: 0, showParticles: false }); // weak with hunger
+    } catch (err) {}
+  }
+  st.stress = clamp(st.stress + d * dt, 0, 0.6);
+
+  // appetite falls while sick (sore throat, stuffy nose) and recovers afterwards
+  const ad = isSymptomatic(st) && sdef(st).appetite ? sdef(st).appetite : APPETITE_TARGET;
+  const at = ad[st.stage];
+  const giSick = st.gi && st.gi.stage === "sick";
+  const giRec = st.gi && st.gi.stage === "recovering";
+  const tgt = st.fp || giSick ? 0.2 : giRec ? 0.6 : at === undefined ? 1 : clamp(1 - (1 - at) * (APPETITE_SEV[st.sev] ?? 1), 0.1, 1);
+  st.appetite += clamp(tgt - st.appetite, -0.01 * dt, 0.01 * dt);
+
+  // touching doors, chests, beds and workstations: pick virus up on the hands, leave virus behind
+  const sev = SEVERITY[st.sev] || SEVERITY.moderate;
+  let h = handsLevel(st, now);
+  let hp = normPath(st.hands && st.hands[2]);
+  if (isSymptomatic(st)) {
+    const cd = sdef(st);
+    const f = (cd.handFloor || 0.35) * contagOf(st) * sev.contag; // sick villagers keep wiping their nose (or rubbing their eyes)
+    if (f > h) {
+      h = f;
+      hp = cd.id;
+    }
+  } else if (st.gi && st.gi.stage === "sick" && st.gi.strain === "sydney") {
+    const f = 0.4 * (NORO_SEV_CONTAG[st.gi.sev] || 1); // retching into the hands and handling things
+    if (f > h) {
+      h = f;
+      hp = "sydney";
+    }
+  }
+  // nothing on the hands and nothing contaminated anywhere: there is nothing to pick up or leave, so skip the block scan
+  for (const t of h > 0.03 || surfaces.size ? nearbyTouchpoints(e, 1, 0, 1) : []) {
+    if (Math.random() > TOUCH_CHANCE) continue;
+    const tf = facing(dim, t.x, t.y, t.z, e.location, system.currentTick); // only the side they are on
+    const rec = surfaces.get(faceKey(dim.id, t.x, t.y, t.z, tf));
+    const L = rec ? surfLevel(rec, now) : 0;
+    if (h > 0.03) addSurface(dim.id, t.x, t.y, t.z, t.kind, 0.5 * h * (isSymptomatic(st) ? sdef(st).route.surface : 1), now, hp, tf);
+    if (L > 0.02 && L * 0.8 > h) {
+      h = L * 0.8;
+      hp = normPath(rec[7]);
+    }
+  }
+  if (h > handsLevel(st, now) + 0.001) setHands(st, h, now, hp);
+
+  // touching the face (or eating) with dirty hands can start an infection (whichever pathogen is on the hands)
+  if (!st.gi) {
+    const hh = handsLevel(st, now);
+    const hpath = normPath(st.hands && st.hands[2]);
+    if (hh > 0.02 && Math.random() < dt / FACE_TOUCH_SECS) {
+      exposeTo(v, now, hpath, HAND_INFECT * hh, hpath === "norwalk" ? "hands from infectious vomit" : "dirty hands", 0.45, null);
+    }
+  }
+
+  washStep(v, now, real);
+  puddleStep(v, real, now);
+  foodStep(v, now, real);
+  stationStep(v, now, real);
+  thirstStep(v, now, real, dt);
+}
+
+// ---------- Night coughing ----------
+function nightDisturb(ev, all) {
+  const S = ev.v;
+  S.st.stageEnd += 20 * REST_BONUS * 3; // the cough interrupts their own sleep (cancels a few seconds of rest bonus)
+  for (const o of all) {
+    if (o.e.id === S.e.id) continue;
+    try {
+      if (o.e.dimension.id !== S.e.dimension.id || o.e.isSleeping !== true) continue;
+      if (dist(o.e.location, S.e.location) > DISTURB_RADIUS) continue;
+      o.st.stress = clamp(o.st.stress + DISTURB_STRESS, 0, 0.6); // broken sleep wears the immune system down
+      if (Math.random() < WAKE_CHANCE) {
+        wakeUp(o.e);
+        dbg(who(o.st) + " is woken by " + who(S.st) + "'s coughing");
+      }
+    } catch (err) {}
+  }
+}
+
+// ---------- Too sick to trade ----------
+function refusesTrade(target) {
+  const st = cache.get(target.id);
+  if (!st || isBaby(target)) return false;
+  const def = sdef(st);
+  let base = 0;
+  if (st.stage === "peak") base = REFUSE_TRADE[st.sev] ?? 0;
+  else if (st.stage === "early" && def.refuseEarly) base = (REFUSE_TRADE[st.sev] ?? 0) * def.refuseEarly; // sore throat
+  else return false;
+  return Math.random() < Math.min(1, base * (def.refuse || 1));
+}
+function refuseTrade(player, target) {
+  const st = cache.get(target.id);
+  bar(player, who(st) + " coughs and shakes their head: too sick to trade");
+  playSound(target, "mob.villager.no", 0.9, 0.8);
+  fxBurst(target, false, "minecraft:basic_smoke_particle", 2);
+}
+
+// ---------- Sick days: staying in bed ----------
+function timeOfDay(now) {
+  try {
+    return world.getTimeOfDay();
+  } catch (err) {
+    return now % DAY;
+  }
+}
+// look for a bed once; if none was nearby, try again every 30 s (the villager may have wandered closer to home)
+function ensureBed(r, e) {
+  const t = system.currentTick;
+  if (r.bed === undefined || (r.bed === null && t - (r.t || 0) > 600)) {
+    r.bed = findBed(e);
+    r.t = t;
+  }
+}
+function findBed(e) {
+  const dim = e.dimension;
+  const p = e.location;
+  const bx = Math.floor(p.x);
+  const by = Math.floor(p.y);
+  const bz = Math.floor(p.z);
+  let best = null;
+  let bd = Infinity;
+  // widening rings: stop as soon as nothing farther out could beat the bed already found
+  for (let r = 0; r <= 10; r++) {
+    if (bd <= r * r) break;
+    for (let dx = -r; dx <= r; dx++) {
+      for (let dz = -r; dz <= r; dz++) {
+        if (Math.max(Math.abs(dx), Math.abs(dz)) !== r) continue;
+        for (let dy = -2; dy <= 2; dy++) {
+          try {
+            const b = dim.getBlock({ x: bx + dx, y: by + dy, z: bz + dz });
+            if (b && isBed(b.typeId)) {
+              const d = dx * dx + dz * dz + dy * dy;
+              if (d < bd) {
+                bd = d;
+                best = { x: bx + dx + 0.5, y: by + dy + 0.6, z: bz + dz + 0.5 };
+              }
+            }
+          } catch (err) {}
+        }
+      }
+    }
+  }
+  return best;
+}
+// returns how much "rest" the villager is getting: 1 = asleep or in bed, 0.4 = sitting it out where they stand, 0 = working
+function restStep(v, now) {
+  const { e, st } = v;
+  try {
+    if (e.isSleeping === true) return 1;
+  } catch (err) {}
+  const cdef = isSymptomatic(st) ? sdef(st) : null;
+  const told = st.br !== undefined && now < st.br; // talked into bed rest
+  let sevName = st.stage === "peak" || (cdef && cdef.blocksWork && st.stage === "early") ? st.sev : st.gi && st.gi.stage === "sick" ? st.gi.sev : null;
+  if (!sevName && told) sevName = st.sev || (st.gi && st.gi.sev) || "mild";
+  if (!sevName) {
+    rest.delete(e.id);
+    return 0;
+  }
+  const tod = timeOfDay(now);
+  if (tod < 1000 || tod >= 12000) return 0; // nights are for normal sleeping
+  const day = Math.floor(now / DAY);
+  let r = rest.get(e.id);
+  if (!r || r.day !== day) {
+    const myth = mythEffect(st, "rest+") ? 0.3 : mythEffect(st, "rest-") ? -0.35 : 0; // "bed rest draws it out" or "work it off"
+    r = { day, on: told || Math.random() < Math.min(1, (SICKDAY_CHANCE[sevName] ?? 0.5) + (cdef ? cdef.sickday || 0 : 0) + (cdef && cdef.blocksWork ? 0.5 : 0) + myth), bed: undefined, placed: false };
+    rest.set(e.id, r);
+    if (r.on) dbg(who(st) + " is taking a sick day");
+  }
+  if (!r.on) return 0;
+  ensureBed(r, e);
+  try {
+    e.addEffect("slowness", 60, { amplifier: 250, showParticles: false }); // too unwell to move around or work
+  } catch (err) {}
+  if (r.bed && !r.placed && !watched(e, 24)) {
+    try {
+      e.teleport(r.bed);
+      r.placed = true;
+      dbg(who(st) + " went to bed");
+    } catch (err) {}
+  }
+  return r.placed ? 1 : 0.4;
+}
+
+// ---------- Avoidance & Seeker behaviour ----------
+let lastAll = [];
+const fits = new Map(); // villager id -> { left } (sneezing/coughing fit in progress)
+const fleeing = new Map(); // listener id -> { from, lvl, until, x, z }
+
+function startFlee(L, S, lvl, A, vp) {
+  const tNow = system.currentTick;
+  const cur = fleeing.get(L.e.id);
+  const active = cur && tNow < cur.until;
+  if (active && LEVELS[cur.lvl].rank > LEVELS[lvl].rank) return;
+  const d0 = Math.hypot(L.e.location.x - S.e.location.x, L.e.location.z - S.e.location.z);
+  const goal = Math.max(LEVELS[lvl].dist, d0 + LEVELS[lvl].add);
+  fleeing.set(L.e.id, { from: S.e.id, lvl, goal, vp: !!vp, until: tNow + LEVELS[lvl].secs * 20, x: S.e.location.x, z: S.e.location.z });
+  if (!active) dbg(who(L.st) + " " + lvl + "s away from " + who(S.st) + " (avoidance " + A.toFixed(2) + ")");
+  // being avoided makes the avoided villager feel lonely
+  const prev = lonely.get(S.e.id);
+  lonely.set(S.e.id, { n: prev && tNow - prev.t < LONELY_TICKS ? prev.n + 1 : 1, t: tNow });
+}
+// avoid a spot on the ground (a puddle) rather than a villager
+function startAvoidPoint(L, x, z, lvl) {
+  const tNow = system.currentTick;
+  const cur = fleeing.get(L.e.id);
+  if (cur && tNow < cur.until) return;
+  const d0 = Math.hypot(L.e.location.x - x, L.e.location.z - z);
+  fleeing.set(L.e.id, { from: null, lvl, goal: d0 + LEVELS[lvl].add, vp: false, until: tNow + LEVELS[lvl].secs * 20, x, z });
+}
+function reactionFor(A, isFit, extreme) {
+  if (isFit) {
+    if (extreme) return "panic"; // a sneezing fit sends a true 1.0 into a panic run
+    if (A < 0.25) return "step";
+    if (A < 0.5) return "retreat";
+    return "flee";
+  }
+  if (extreme) return "flee"; // even one sneeze: back away a lot
+  if (A < 0.25) return null; // barely notices a single sneeze
+  if (A < 0.5) return Math.random() < 0.5 ? "step" : null;
+  if (A < 0.75) return Math.random() < 0.7 ? "retreat" : null;
+  return "retreat";
+}
+function reactToEvents(events, all, now) {
+  for (const ev of events) {
+    const S = ev.v;
+    const R = (PERCEIVE[ev.kind] || 6) * (ev.fit ? 1.3 : 1);
+    for (const L of all) {
+      if (L.e.id === S.e.id || L.st.seeker || L.st.quar || isSymptomatic(L.st)) continue; // sick villagers do not dodge
+      try {
+        if (L.e.dimension.id !== S.e.dimension.id || L.e.isSleeping === true) continue;
+        if (dist(L.e.location, S.e.location) > R) continue;
+        remember(L, S, now);
+        const A = avoidanceToward(L, S, now);
+        const lvl = reactionFor(A, ev.fit, L.st.extreme);
+        if (lvl) startFlee(L, S, lvl, A);
+      } catch (err) {}
+    }
+  }
+}
+// someone who got me sick (or is always sick) makes me keep my distance even without a sneeze
+function personalSpace(all, now) {
+  for (const L of all) {
+    if (L.st.seeker || L.st.quar || isSymptomatic(L.st)) continue;
+    for (const S of all) {
+      if (S.e.id === L.e.id) continue;
+      try {
+        if (S.e.dimension.id !== L.e.dimension.id) continue;
+        if (dist(L.e.location, S.e.location) > 2.5) continue;
+        if (memoryBonus(L.st, S, now) + gossipBonus(L, S, now) < 0.1) continue;
+        if (Math.random() < 0.5) startFlee(L, S, "step", avoidanceToward(L, S, now));
+      } catch (err) {}
+    }
+  }
+}
+function seekerFx(all) {
+  if (!CFG.fx) return;
+  for (const v of all) {
+    if (!v.st.seeker) continue;
+    try {
+      for (const o of all) {
+        if (o.e.id === v.e.id || !isSymptomatic(o.st)) continue;
+        if (dist(v.e.location, o.e.location) < 2.5 && Math.random() < 0.25) {
+          fxBurst(v.e, v.baby, "minecraft:heart_particle", 1);
+          playSound(v.e, "mob.villager.yes", 0.3, 1.2);
+          break;
+        }
+      }
+    } catch (err) {}
+  }
+}
+// runs every 5 ticks: push fleeing villagers away, pull Seekers toward the nearest sick villager
+function moveTick() {
+  const tNow = system.currentTick;
+  for (const [id, f] of fleeing) {
+    let L = null;
+    try {
+      L = world.getEntity(id);
+    } catch (err) {}
+    if (!L || L.isValid === false || tNow >= f.until) {
+      endFlee(id, f, L && L.isValid !== false);
+      continue;
+    }
+    let sx = f.x;
+    let sz = f.z;
+    try {
+      const S = world.getEntity(f.from);
+      if (S && S.isValid !== false) {
+        sx = S.location.x;
+        sz = S.location.z;
+      }
+    } catch (err) {}
+    const lv = LEVELS[f.lvl];
+    const dx = L.location.x - sx;
+    const dz = L.location.z - sz;
+    const d = Math.hypot(dx, dz);
+    if (d >= f.goal) {
+      endFlee(id, f, true);
+      continue;
+    }
+    const nx = d < 0.05 ? 1 : dx / d;
+    const nz = d < 0.05 ? 0 : dz / d;
+    setDrive(L, nx, nz, 0.08 + lv.push * 0.5, false); // they turn and walk (or run) away, facing where they go
+  }
+  moveWashCleanTick(tNow);
+  for (const v of lastAll) {
+    if (!v.st.seeker) continue;
+    try {
+      if (v.e.isValid === false || v.e.isSleeping === true) continue;
+      let best = null;
+      let bd = 12;
+      for (const o of lastAll) {
+        if (o.e.id === v.e.id || !isSymptomatic(o.st) || o.e.dimension.id !== v.e.dimension.id) continue;
+        const d = dist(v.e.location, o.e.location);
+        if (d < bd) {
+          bd = d;
+          best = o;
+        }
+      }
+      if (!best || bd < 1.3) continue;
+      const dx = best.e.location.x - v.e.location.x;
+      const dz = best.e.location.z - v.e.location.z;
+      const d = Math.hypot(dx, dz) || 1;
+      setDrive(v.e, dx, dz, WALK_SPEED * 0.8, false);
+    } catch (err) {}
+  }
+}
+// every tick: villagers walking somewhere keep a steady pace and face their way
+system.runInterval(() => {
+  try {
+    driveTick();
+  } catch (err) {}
+}, 1);
+system.runInterval(() => {
+  try {
+    moveTick();
+  } catch (err) {
+    console.warn("[Cold] move error: " + err);
+  }
+}, 5);
+
+// ---------- Gossip: villagers remember who they heard was sick ----------
+function trimHeard(m) {
+  while (m.size > 5) {
+    let oldest = null;
+    let ot = Infinity;
+    for (const [k, t] of m) {
+      if (t < ot) {
+        ot = t;
+        oldest = k;
+      }
+    }
+    m.delete(oldest);
+  }
+}
+function remember(L, S, now) {
+  if (L.st.seeker) return;
+  let m = heard.get(L.e.id);
+  if (!m) {
+    m = new Map();
+    heard.set(L.e.id, m);
+  }
+  m.set(S.e.id, now);
+  trimHeard(m);
+}
+function gossipBonus(L, S, now) {
+  const m = heard.get(L.e.id);
+  const t = m && m.get(S.e.id);
+  if (t === undefined) return 0;
+  const age = (now - t) / (GOSSIP_DAYS * DAY);
+  return age >= 1 ? 0 : GOSSIP_BONUS * (1 - age);
+}
+// villagers standing together pass on what they have heard (second-hand news is a bit older)
+function gossip(all, now) {
+  for (const A of all) {
+    const ma = heard.get(A.e.id);
+    if (!ma || !ma.size || A.st.seeker) continue;
+    for (const B of all) {
+      if (B.e.id === A.e.id || B.st.seeker) continue;
+      try {
+        if (B.e.dimension.id !== A.e.dimension.id || dist(A.e.location, B.e.location) > GOSSIP_RADIUS) continue;
+      } catch (err) {
+        continue;
+      }
+      for (const [sid, t] of ma) {
+        if (sid === B.e.id) continue;
+        let mb = heard.get(B.e.id);
+        if (!mb) {
+          mb = new Map();
+          heard.set(B.e.id, mb);
+        }
+        const passed = t - 0.15 * DAY;
+        const old = mb.get(sid);
+        if (old === undefined || old < passed) mb.set(sid, passed);
+        trimHeard(mb);
+      }
+    }
+  }
+}
+// a tear for villagers who keep getting avoided
+function lonelyFx(all) {
+  if (!CFG.fx) return;
+  const real = system.currentTick;
+  for (const v of all) {
+    const l = lonely.get(v.e.id);
+    if (!l) continue;
+    if (real - l.t > LONELY_TICKS) {
+      lonely.delete(v.e.id);
+      continue;
+    }
+    if (l.n >= 2 && Math.random() < 0.4) fxBurst(v.e, v.baby, "minecraft:water_splash_particle", 2);
+  }
+}
+
+// ---------- Vomit, puddles, cleanup ----------
+function loadPuddles() {
+  try {
+    const raw = world.getDynamicProperty("vc:mess");
+    if (typeof raw === "string") for (const [k, m] of JSON.parse(raw)) puddles.set(k, m);
+  } catch (err) {}
+}
+function savePuddles() {
+  if (!messDirty) return;
+  messDirty = false;
+  try {
+    world.setDynamicProperty("vc:mess", JSON.stringify([...puddles]));
+  } catch (err) {}
+}
+function removePuddle(key) {
+  const m = puddles.get(key);
+  if (!m) return;
+  puddles.delete(key);
+  messDirty = true;
+  if (!m.placed) return;
+  try {
+    const b = world.getDimension(m.dim).getBlock({ x: m.x, y: m.y, z: m.z });
+    if (b && b.typeId === (m.blk || "minecraft:moss_carpet")) b.setType("minecraft:air");
+  } catch (err) {}
+}
+function placePuddle(e, now, strain) {
+  const dim = e.dimension;
+  let vx = 0;
+  let vz = 0;
+  try {
+    const vd = e.getViewDirection();
+    vx = vd.x;
+    vz = vd.z;
+  } catch (err) {}
+  const l = e.location;
+  const x = Math.floor(l.x + vx * 0.8);
+  const z = Math.floor(l.z + vz * 0.8);
+  const y = Math.floor(l.y);
+  let placed = false;
+  const blk = strain === "hemfever" || strain === "cave" ? "minecraft:red_carpet" : "minecraft:moss_carpet"; // blood is red
+  try {
+    // a thin green patch on the floor (only ever on empty air above a solid block)
+    const b = dim.getBlock({ x, y, z });
+    const below = dim.getBlock({ x, y: y - 1, z });
+    if (b && below && b.typeId === "minecraft:air" && below.typeId !== "minecraft:air" && !below.isLiquid) {
+      b.setType(blk);
+      placed = true;
+    }
+  } catch (err) {}
+  puddles.set(dim.id + ":" + x + "," + y + "," + z, { dim: dim.id, x, y, z, t: now, placed, strain: strain || null, blk, keep: strain === "cave" && placed });
+  if (puddles.size > 40) removePuddle(puddles.keys().next().value);
+  messDirty = true;
+}
+function maintainPuddles(now) {
+  for (const [k, m] of [...puddles]) {
+    if (!m.keep && now - m.t > PUDDLE_DAYS * DAY) {
+      removePuddle(k); // (cave critter blood stays until someone cleans it up)
+      continue;
+    }
+    if (!m.placed) continue;
+    try {
+      const b = world.getDimension(m.dim).getBlock({ x: m.x, y: m.y, z: m.z });
+      if (b && b.typeId !== (m.blk || "minecraft:moss_carpet")) {
+        puddles.delete(k); // someone (a player) already cleaned it up
+        messDirty = true;
+      }
+    } catch (err) {}
+  }
+  savePuddles();
+}
+function vomit(v, now) {
+  const { e, st, baby } = v;
+  playSound(e, "mob.villager.no", 0.9, 0.55);
+  playSound(e, "mob.slime.small", 1.0, 0.7);
+  fxBurst(e, baby, "minecraft:villager_happy", 4);
+  const sid = st.gi && st.gi.stage === "sick" ? st.gi.strain || "norwalk" : null;
+  placePuddle(e, now, sid === "norwalk" ? "norwalk" : null); // only Norwalk vomit stays infectious
+  dbg(who(st) + " vomits");
+  reactToVomit(v, now);
+  if (sid === "norwalk") norwalkSplash(v, now);
+  else if (sid === "sydney") sydneyBurst(v, now);
+}
+// everyone nearby gets away from someone throwing up; a true 1.0 runs in a panic, then cleans up and quarantines
+function reactToVomit(S, now) {
+  for (const L of lastAll) {
+    if (L.e.id === S.e.id || L.st.seeker || L.st.quar) continue;
+    try {
+      if (L.e.dimension.id !== S.e.dimension.id || L.e.isSleeping === true) continue;
+      if (dist(L.e.location, S.e.location) > VOMIT_PERCEIVE) continue;
+      remember(L, S, now);
+      startFlee(L, S, L.st.extreme ? "panic" : "flee", avoidanceToward(L, S, now), L.st.extreme);
+    } catch (err) {}
+  }
+}
+function endFlee(id, f, entityOk) {
+  fleeing.delete(id);
+  if (!f.vp || !entityOk) return;
+  const st = cache.get(id);
+  if (!st) return;
+  st.hands = [0, 0]; // washed up
+  st.quar = nowTicks() + (rnd(QUARANTINE_DAYS[0], QUARANTINE_DAYS[1]) * DAY) / Math.max(0.01, CFG.speed);
+  dbg(who(st) + " cleaned up and is quarantining at home for a few days");
+}
+// quarantine reuses the sick-day behaviour: too wary to go out, stays at home during the day
+function quarStep(v, now) {
+  const { e, st } = v;
+  if (!st.quar) return false;
+  if (now >= st.quar) {
+    st.quar = 0;
+    rest.delete("q" + e.id);
+    dbg(who(st) + " ends quarantine");
+    return false;
+  }
+  const tod = timeOfDay(now);
+  if (tod < 1000 || tod >= 12000) return true; // nights are for normal sleeping
+  const day = Math.floor(now / DAY);
+  let r = rest.get("q" + e.id);
+  if (!r) {
+    r = { day, bed: undefined, placed: false };
+    rest.set("q" + e.id, r);
+  }
+  if (r.day !== day) {
+    r.day = day;
+    r.placed = false;
+    r.bed = undefined; // look again each day
+  }
+  ensureBed(r, e);
+  try {
+    e.addEffect("slowness", 60, { amplifier: 250, showParticles: false });
+  } catch (err) {}
+  if (r.bed && !r.placed && !watched(e, 24)) {
+    try {
+      e.teleport(r.bed);
+      r.placed = true;
+    } catch (err) {}
+  }
+  return true;
+}
+// food poisoning: not contagious, a few bouts of vomiting, then weakness
+function fpStep(v, now) {
+  const { e, st } = v;
+  const f = st.fp;
+  if (!f) return;
+  if (now >= f.end) {
+    st.fp = null;
+    dbg(who(st) + " recovers from food poisoning");
+    return;
+  }
+  try {
+    e.addEffect("slowness", 60, { amplifier: 0, showParticles: false });
+  } catch (err) {}
+  if (f.left > 0 && now >= f.next) {
+    vomit(v, now);
+    f.left--;
+    f.next = now + (rnd(0.01, 0.04) * DAY) / Math.max(0.01, CFG.speed);
+  }
+}
+// walk around a puddle, and (rarely, only true germaphobes) clean it up
+function puddleStep(v, real, now) {
+  if (!puddles.size) return;
+  const { e, st } = v;
+  if (isSymptomatic(st) || st.seeker || st.quar || st.fp) return;
+  const dimId = e.dimension.id;
+  const p = e.location;
+  let key = null;
+  let nd = Infinity;
+  for (const [k, m] of puddles) {
+    if (m.dim !== dimId) continue;
+    const d = Math.hypot(m.x + 0.5 - p.x, m.z + 0.5 - p.z);
+    if (d < nd) {
+      nd = d;
+      key = k;
+    }
+  }
+  if (!key) return;
+  const A = effAvoid(st);
+  const m = puddles.get(key);
+  if (m.strain && nd < 1.3 && !st.gi && Math.random() < PUDDLE_TOUCH) {
+    // stepping in infectious vomit puts it on the hands
+    const L = puddleLoad(m, now);
+    if (L > 0.05) setHands(st, Math.max(handsLevel(st, now), L * 0.8), now, m.strain);
+  }
+  if (nd < 1.3 && A >= 0.4 && Math.random() < A) startAvoidPoint(v, m.x + 0.5, m.z + 0.5, "step");
+  if (st.germ >= CLEAN_GERM && !v.baby && nd < 14 && !cleaning.has(e.id) && Math.random() < CLEAN_CHANCE) {
+    cleaning.set(e.id, { key, until: system.currentTick + 400 });
+  }
+}
+
+// ---------- Hand washing ----------
+function isWaterBlock(b) {
+  if (!b) return false;
+  const id = b.typeId;
+  if (id === "minecraft:water" || id === "minecraft:flowing_water" || id === "minecraft:water_cauldron") return true;
+  if (id === "minecraft:cauldron") {
+    try {
+      const fill = b.permutation.getState("fill_level");
+      const liquid = b.permutation.getState("cauldron_liquid");
+      return fill > 0 && (liquid === undefined || liquid === "water");
+    } catch (err) {}
+  }
+  return false;
+}
+function findWater(e, r) {
+  const p = e.location;
+  const bx = Math.floor(p.x);
+  const by = Math.floor(p.y);
+  const bz = Math.floor(p.z);
+  let best = null;
+  let bd = Infinity;
+  for (let q = 0; q <= r; q++) {
+    if (bd <= q * q) break; // widening rings: nothing farther out can be closer
+    for (let dx = -q; dx <= q; dx++) {
+      for (let dz = -q; dz <= q; dz++) {
+        if (Math.max(Math.abs(dx), Math.abs(dz)) !== q) continue;
+        for (let dy = -1; dy <= 1; dy++) {
+          try {
+            const b = e.dimension.getBlock({ x: bx + dx, y: by + dy, z: bz + dz });
+            if (isWaterBlock(b)) {
+              const d = dx * dx + dz * dz + dy * dy;
+              if (d < bd) {
+                bd = d;
+                best = { x: bx + dx + 0.5, y: by + dy, z: bz + dz + 0.5, id: b.typeId, d: Math.sqrt(d) };
+              }
+            }
+          } catch (err) {}
+        }
+      }
+    }
+  }
+  return best;
+}
+// the two-block "is there water right here" check, remembered for 10 s while the villager stays put
+const nearWaterCache = new Map();
+function waterNear(e) {
+  const tick = system.currentTick;
+  const p = e.location;
+  const c = nearWaterCache.get(e.id);
+  if (c && tick - c.t < 200 && Math.abs(c.x - p.x) < 1 && Math.abs(c.z - p.z) < 1) return c.v;
+  const v = findWater(e, 2);
+  if (nearWaterCache.size > 500) nearWaterCache.clear();
+  nearWaterCache.set(e.id, { t: tick, x: p.x, z: p.z, v });
+  return v;
+}
+function washFx(e, compulsive) {
+  playSound(e, "random.splash", 0.5, 1.2);
+  fxBurst(e, false, "minecraft:water_splash_particle", compulsive ? 8 : 3);
+  if (compulsive) {
+    // hook for a hand-scrubbing animation: the tag stays on for three seconds, so an animation controller can key off "vc_washing"
+    try {
+      e.addTag("vc_washing");
+      system.runTimeout(() => {
+        try {
+          e.removeTag("vc_washing");
+        } catch (err) {}
+      }, 60);
+      system.runTimeout(() => playSound(e, "random.splash", 0.4, 1.4), 12);
+      system.runTimeout(() => playSound(e, "random.splash", 0.4, 1.0), 28);
+    } catch (err) {}
+  }
+}
+// dirty hands near water get washed (cleaner villagers more often); true germaphobes go looking for water
+function washStep(v, now, real) {
+  const { e, st } = v;
+  if (v.baby) return; // little ones get washed, they don't go off to the river to do it
+  const h = handsLevel(st, now);
+  if (h < 0.1) {
+    // clean hands: still a quick rinse now and then, which murks the water a little
+    if (Math.random() < RINSE_CHANCE) {
+      const rw = waterNear(e);
+      if (rw) washTaint(v, real, now, rw, true);
+    }
+    return;
+  }
+  const w = waterNear(e);
+  const comp = !!st.carrier; // a silent carrier scrubs their hands again and again, with no reason anyone can see
+  if (w) {
+    if (Math.random() < (comp ? 0.9 : 0.15 + 0.7 * germNow(st))) {
+      st.hands = [0, 0];
+      washFx(e, comp);
+      washTaint(v, real, now, w, false);
+      dbg(who(st) + " washed their hands");
+    }
+    return;
+  }
+  if ((comp || (germNow(st) >= 0.6 && h > 0.3)) && !washing.has(e.id) && real - (washCooldown.get(e.id) ?? -1e9) > (comp ? 150 : 800)) {
+    washCooldown.set(e.id, real);
+    const spot = findWater(e, WATER_SEARCH);
+    if (spot) washing.set(e.id, { x: spot.x, y: spot.y, z: spot.z, until: real + 300 });
+  }
+}
+function moveWashCleanTick(tNow) {
+  if (tNow % 100 < 5) pruneWalkers();
+  moveDrinkTick(tNow);
+  moveLureTick(tNow);
+  moveErrandTick(tNow);
+  for (const [id, w] of washing) {
+    let e = null;
+    try {
+      e = world.getEntity(id);
+    } catch (err) {}
+    if (!e || e.isValid === false || tNow > w.until) {
+      washing.delete(id);
+      continue;
+    }
+    const dx = w.x - e.location.x;
+    const dz = w.z - e.location.z;
+    const d = Math.hypot(dx, dz) || 1;
+    if (d < 1.6) {
+      stopDrive(id);
+      const st = cache.get(id);
+      if (st) {
+        st.hands = [0, 0];
+        dbg(who(st) + " washed their hands");
+        washTaint({ e, st }, tNow, nowTicks(), { x: w.x, y: w.y, z: w.z, id: undefined }, false);
+      }
+      washFx(e, !!(st && st.carrier));
+      washing.delete(id);
+      continue;
+    }
+    stepToward(e, { x: w.x, y: w.y ?? e.location.y, z: w.z }, 0.12);
+  }
+  for (const [id, c] of cleaning) {
+    let e = null;
+    try {
+      e = world.getEntity(id);
+    } catch (err) {}
+    const m = puddles.get(c.key);
+    if (!e || e.isValid === false || !m || tNow > c.until) {
+      cleaning.delete(id);
+      continue;
+    }
+    const dx = m.x + 0.5 - e.location.x;
+    const dz = m.z + 0.5 - e.location.z;
+    const d = Math.hypot(dx, dz) || 1;
+    if (d < 1.2) {
+      removePuddle(c.key);
+      const st = cache.get(id);
+      if (st) {
+        st.hands = [0, 0];
+        dbg(who(st) + " cleaned up the vomit");
+      }
+      playSound(e, "random.pop", 0.6, 1.0);
+      cleaning.delete(id);
+      continue;
+    }
+    stepToward(e, { x: m.x + 0.5, y: m.y, z: m.z + 0.5 }, 0.12);
+  }
+}
+
+// ---------- Water quality ----------
+function biomeBase(id) {
+  if (!id) return null;
+  const b = String(id).replace("minecraft:", "");
+  for (const [re, q] of BIOME_RULES) if (re.test(b)) return q;
+  return 0.6;
+}
+// fallback if the biome lookup is unavailable: guess from the blocks around the water
+function terrainGuess(dim, spot) {
+  let q = 0.6;
+  try {
+    const bx = Math.floor(spot.x);
+    const by = Math.floor(spot.y);
+    const bz = Math.floor(spot.z);
+    for (let dx = -3; dx <= 3; dx++) {
+      for (let dz = -3; dz <= 3; dz++) {
+        for (let dy = 0; dy <= 1; dy++) {
+          const b = dim.getBlock({ x: bx + dx, y: by + dy, z: bz + dz });
+          const id = b ? b.typeId : "";
+          if (id.includes("mangrove") || id.includes("mud")) return 0.12;
+          if (id.includes("lily_pad")) q = Math.min(q, 0.2);
+          else if (id.includes("snow") || id.includes("ice")) q = Math.max(q, 0.88);
+          else if (id.includes("sand") && q === 0.6) q = 0.5;
+        }
+      }
+    }
+  } catch (err) {}
+  return q;
+}
+// returns { q, biome, base, flowing, rain, runoff }; q is 0 (terrible) to 1 (spotless)
+function waterQuality(dim, spot, now, real) {
+  if (CFG.water >= 0) return { q: CFG.water, qc: CFG.water, biome: "tester override", base: CFG.water, flowing: null, rain: 0, runoff: 0, taint: 0, dip: 0, stain: [0, 0, 0] };
+  if (spot.id === "minecraft:cauldron" || spot.id === "minecraft:water_cauldron") {
+    return { q: 0.85, qc: 0.85, biome: "cauldron (collected water)", base: 0.85, flowing: null, rain: 0, runoff: 0, taint: 0, dip: 0, stain: [0, 0, 0] };
+  }
+  const key = dim.id + ":" + Math.floor(spot.x / 8) + "," + Math.floor(spot.z / 8);
+  let c = waterCache.get(key);
+  if (!c || real - c.t > 1200) {
+    let biome = null;
+    try {
+      if (typeof dim.getBiome === "function") {
+        const b = dim.getBiome({ x: spot.x, y: spot.y, z: spot.z });
+        if (b && b.id) biome = b.id;
+      }
+    } catch (err) {}
+    let base = biomeBase(biome);
+    if (base === null) base = terrainGuess(dim, spot);
+    c = { base, biome: biome || "unknown (guessed from terrain)", t: real };
+    waterCache.set(key, c);
+  }
+  const flowing = spot.id === "minecraft:flowing_water";
+  const w = weatherOf(dim);
+  const rain = dim.id === "minecraft:overworld" && w !== "Clear" ? (w === "Thunder" ? 0.12 : 0.08) : 0; // runoff muddies it
+  let runoff = 0;
+  for (const m of puddles.values()) if (m.dim === dim.id && Math.hypot(m.x - spot.x, m.z - spot.z) < 6) runoff += RUNOFF_PER_PUDDLE; // vomit near the water
+  runoff = Math.min(0.4, runoff);
+  const taint = poopTaintAt(dim.id, spot.x, spot.z);
+  const dip = dipAt(dim.id, spot.x, spot.z, now);
+  const stain = stainAt(dim.id, spot.x, spot.z, now);
+  const qc = clamp(c.base + (flowing ? 0.1 : -0.05) - rain - runoff - taint - dip, 0, 1); // before the stain: this is what a bucket carries
+  const q = clamp(qc - stainDrop(stain), 0, 1);
+  return { q, qc, biome: c.biome, base: c.base, flowing, rain, runoff, taint, dip, stain };
+}
+function qualityWord(q) {
+  return q < 0.15 ? "terrible" : q < 0.35 ? "bad" : q < 0.55 ? "poor" : q < 0.75 ? "okay" : q < 0.9 ? "good" : "very clean";
+}
+
+// ---------- One door for every route: expose a villager to a strain (any family) ----------
+// chance is the route's own chance before susceptibility; returns true if they were infected
+function exposeTo(v, now, sid, chance, via, dose, src) {
+  const st = v.st;
+  if (anyActive(st) || chance <= 0 || RETIRED.has(sid)) return false;
+  if (st.carrier === sid) return false;
+  if (NORO[sid]) {
+    if (Math.random() < chance * noroSusceptibility(v, now, sid)) return startNoro(v, now, sid, dose === undefined ? 0.45 : dose, via);
+    return false;
+  }
+  if (!STRAINS[sid] || st.stage !== "healthy") return false;
+  if (Math.random() < chance * susceptibility(v, now, sid)) {
+    infect(v.e, st, now, src || null, via, sid);
+    return true;
+  }
+  return false;
+}
+// constant close-range shedding (breath) and direct contact (touch) for strains that have those routes
+function proximityStep(all, now) {
+  for (const S of all) {
+    const st = S.st;
+    const def = sdef(st);
+    // a few strains are already breathed out in the last part of incubation, before anyone can tell
+    const pre = !isSymptomatic(st) && st.stage === "incubating" && def.preSym && st.stageEnd - now <= (def.preSym.days * DAY) / Math.max(0.01, CFG.speed);
+    if (!isSymptomatic(st) && !pre) continue;
+    const r = def.route;
+    if (!(r.breath > 0 || r.touch > 0)) continue;
+    const stageMul = pre ? def.preSym.contag * ((def.contagStage && def.contagStage.early) ?? CONTAG.early) * def.contag * (st.sup ?? 1) : contagOf(st);
+    const sc = stageMul * (SEVERITY[st.sev] || SEVERITY.moderate).contag * CFG.spread;
+    if (sc <= 0) continue;
+    const air = airFactor(S, all, def);
+    const br = def.breathR || 3;
+    for (const T of all) {
+      if (T.e.id === S.e.id || anyActive(T.st)) continue;
+      try {
+        if (T.e.dimension.id !== S.e.dimension.id) continue;
+        const d = dist(S.e.location, T.e.location);
+        let p = 0;
+        if (r.breath > 0 && d <= br) p += BREATH_BASE * r.breath * Math.max(0.1, 1 - d / br) * air;
+        if (r.touch > 0 && d <= 1.5 && !pre) p += TOUCH_BASE * r.touch;
+        if (p > 0 && sightClear(S.e, T.e)) exposeTo(T, now, def.id, p * sc, (pre ? "breathed on (before symptoms) by #" : "close contact with #") + S.st.n, 0.4, S);
+      } catch (err) {}
+    }
+  }
+}
+
+// ---------- Norovirus engine: both strains share stages, vomiting and immunity; the routes differ ----------
+const giDur = (stage, sid) => {
+  const r = NORO[sid].days[stage];
+  return (rnd(r[0], r[1]) * DAY) / Math.max(0.01, CFG.speed);
+};
+// protection from earlier bouts: strongest right after recovery, fades over a few days; a related strain gives a share of it
+function noroProtection(st, now, sid) {
+  let best = 0;
+  for (const [hs, t] of st.pathHist || []) {
+    const def = NORO[hs];
+    if (!def) continue;
+    const age = (now - t) / DAY;
+    if (age >= def.immuneDays) continue;
+    const prot = def.protection * (1 - age / def.immuneDays) * relatedness(hs, sid);
+    if (prot > best) best = prot;
+  }
+  return best;
+}
+function noroSusceptibility(v, now, sid) {
+  const st = v.st;
+  return (0.5 + 1.5 * (1 - immuneStrength(st))) * (1 - noroProtection(st, now, sid)) * (v.baby ? BABY_SUSCEPTIBILITY : 1);
+}
+// worse dose means a rougher illness; recent related bouts make it milder; some people never show symptoms
+function startNoro(v, now, sid, dose, via) {
+  const { st } = v;
+  if (!NORO[sid] || RETIRED.has(sid) || anyActive(st)) return false;
+  const def = NORO[sid];
+  let n = 0;
+  for (const [hs, t] of st.pathHist || []) if (now - t <= GI_SEVERITY_DAYS * DAY) n += relatedness(hs, sid);
+  const sc = Math.random() + 0.15 * Math.min(3, n) - 0.2 * dose + def.mild;
+  const sev = sc < 0.15 ? "rough" : sc < 0.5 ? "moderate" : sc < 0.85 ? "mild" : "silent";
+  st.gi = { strain: sid, stage: "incubating", end: now + giDur("incubating", sid), next: 0, left: 0, vend: 0, warned: false, sev };
+  logIll(v.e, st, sid, now, via);
+  saveState(v.e, st);
+  dbg(who(st) + " caught " + def.short + " (" + sev + ")" + (via ? " via " + via : ""));
+  return true;
+}
+// ---- cuts and leptospirosis (v0.16.1)
+function cutOpen(st, now) {
+  return st.cut !== undefined && now - st.cut < CUT_DAYS * DAY;
+}
+function cutStep(v, now, real) {
+  const { e, st } = v;
+  if (!cutOpen(st, now)) {
+    if (st.stage === "healthy" && !st.gi && nearForge(e, real) && Math.random() < CUT_FORGE_CHANCE) {
+      st.cut = now;
+      dbg(who(st) + " cut their hand at the forge");
+    }
+    return;
+  }
+  // standing in dirty water with an open cut can start leptospirosis
+  if (st.stage !== "healthy" || anyActive(st)) return;
+  let inWater = false;
+  try {
+    const p = e.location;
+    const b = e.dimension.getBlock({ x: Math.floor(p.x), y: Math.floor(p.y), z: Math.floor(p.z) });
+    inWater = !!b && /water/.test(b.typeId);
+  } catch (err) {}
+  if (!inWater) return;
+  const w = waterQuality(e.dimension, { x: e.location.x, z: e.location.z }, now, real);
+  if (w.q >= LEPTO_QUALITY) return;
+  const bad = 1 - w.q;
+  exposeTo(v, now, "lepto", LEPTO_WADE * bad * bad, "wading in dirty water with a cut", 0.5, null);
+}
+function giStep(v, now) {
+  const { e, st } = v;
+  const g = st.gi;
+  if (!g) return;
+  const sid = g.strain || "norwalk";
+  const def = NORO[sid] || NORO.norwalk;
+  if (now >= g.end) {
+    if (g.stage === "incubating") {
+      g.stage = "sick";
+      g.end = now + giDur("sick", sid);
+      const r = def.vomits[g.sev] || def.vomits.mild;
+      g.left = r[0] + Math.floor(Math.random() * (r[1] - r[0] + 1));
+      g.vend = now + 0.6 * (g.end - now); // most of the vomiting happens early in the illness
+      g.next = now + 120;
+      saveState(e, st);
+      dbg(who(st) + " is sick with " + def.short + " (" + g.left + " bouts to come)");
+    } else if (g.stage === "sick") {
+      g.stage = "recovering";
+      g.end = now + giDur("recovering", sid);
+      g.left = 0;
+      saveState(e, st);
+    } else {
+      st.gi = null;
+      st.pathHist.push([sid, now]);
+      if (st.pathHist.length > 8) st.pathHist.shift();
+      saveState(e, st);
+      dbg(who(st) + " recovers from " + def.short);
+      return;
+    }
+  }
+  if (g.stage === "sick") {
+    if (g.sev !== "silent") {
+      try {
+        e.addEffect("slowness", 60, { amplifier: g.sev === "rough" ? 1 : 0, showParticles: false });
+      } catch (err) {}
+    }
+    if (g.left > 0) {
+      if (!g.warned && now >= g.next - 40) {
+        g.warned = true; // a moment of retching first
+        playSound(e, "mob.villager.no", 0.5, 0.5);
+      }
+      if (now >= g.next) {
+        vomit(v, now);
+        g.warned = false;
+        g.left--;
+        g.next = now + (rnd(0.5, 1.5) * (Math.max(0, g.vend - now) + 120)) / (g.left + 1);
+      }
+    }
+  }
+}
+
+// ---------- Norwalk (GI.1): infectious vomit ----------
+function puddleLoad(m, now) {
+  return m.keep ? 1 : m.strain ? Math.max(0, 1 - (now - m.t) / (PUDDLE_INFECT_DAYS * DAY)) : 0;
+}
+// how much infectious vomit is near a spot of water (0 to 1): it taints the water for drinkers
+function viralLoadNear(dimId, spot, now) {
+  let sum = 0;
+  for (const m of puddles.values()) {
+    if (m.strain === "norwalk" && m.dim === dimId && Math.hypot(m.x - spot.x, m.z - spot.z) < 6) sum += puddleLoad(m, now);
+  }
+  return Math.min(1, sum);
+}
+// the moment of vomiting splashes whoever is very close
+function norwalkSplash(S, now) {
+  for (const T of lastAll) {
+    if (T.e.id === S.e.id || anyActive(T.st)) continue;
+    try {
+      if (T.e.dimension.id !== S.e.dimension.id) continue;
+      const d = dist(S.e.location, T.e.location);
+      if (d > SPLASH_RADIUS) continue;
+      const p = SPLASH_BASE * Math.max(0.1, 1 - d / SPLASH_RADIUS) * CFG.spread * noroSusceptibility(T, now, "norwalk");
+      if (Math.random() < p) startNoro(T, now, "norwalk", 0.5, "vomit splash from " + who(S.st));
+    } catch (err) {}
+  }
+}
+
+// ---------- Sydney (GII.4): airborne, surfaces, food ----------
+// retching sprays an aerosol and the surfaces around
+function sydneyBurst(S, now) {
+  for (const T of lastAll) {
+    if (T.e.id === S.e.id || anyActive(T.st)) continue;
+    try {
+      if (T.e.dimension.id !== S.e.dimension.id) continue;
+      const d = dist(S.e.location, T.e.location);
+      if (d > 3) continue;
+      const p = BURST_SYDNEY * Math.max(0.1, 1 - d / 3) * CFG.spread * noroSusceptibility(T, now, "sydney");
+      if (Math.random() < p) startNoro(T, now, "sydney", 0.45, "airborne retching from " + who(S.st));
+    } catch (err) {}
+  }
+  sprayAround(S.e, 0.35, now, "sydney", 4);
+}
+// sick villagers keep shedding into the air around them (worse indoors and when crowded)
+function airborneStep(all, now) {
+  for (const S of all) {
+    const g = S.st.gi;
+    if (!g || g.stage !== "sick" || g.strain !== "sydney") continue;
+    const sc = NORO_SEV_CONTAG[g.sev] || 1;
+    const air = airFactor(S, all);
+    for (const T of all) {
+      if (T.e.id === S.e.id || anyActive(T.st)) continue;
+      try {
+        if (T.e.dimension.id !== S.e.dimension.id) continue;
+        const d = dist(S.e.location, T.e.location);
+        if (d > 3) continue;
+        const p = AIR_SYDNEY * Math.max(0.1, 1 - d / 3) * sc * air * CFG.spread * noroSusceptibility(T, now, "sydney");
+        if (Math.random() < p && sightClear(S.e, T.e)) startNoro(T, now, "sydney", 0.4, "airborne droplets from " + who(S.st));
+      } catch (err) {}
+    }
+  }
+}
+
+// ---------- Drinking ----------
+// ---------- Water pollution: animal dung, one-off dips, stains, mixing (v0.33) ----------
+const poops = []; // dung blocks: { dim, x, y, z, t (tick placed), life (days) }
+const dips = []; // one-time quality drops from a dung puff: { dim, x, z, a, t }
+const stains = new Map(); // stained river or pond water: "dim:cx,cz" -> { r, b, g, t, f (flowing), x, y, z, dim }
+const tradeCache = new Map(); // villager id -> { t, v } what work block is beside them: butcher / farmer / other
+const BOTTLE_IDS = ["vc:water_bottle", "vc:water_bottle_red", "vc:water_bottle_brown", "vc:water_bottle_murky"];
+function countBottles(c) {
+  let n = 0;
+  for (const id of BOTTLE_IDS) n += countItem(c, id);
+  return n;
+}
+function loadPoops() {
+  try {
+    const raw = world.getDynamicProperty("vc:poop");
+    if (typeof raw === "string") for (const p of JSON.parse(raw)) poops.push(p);
+  } catch (err) {}
+}
+function savePoops() {
+  try {
+    world.setDynamicProperty("vc:poop", JSON.stringify(poops));
+  } catch (err) {}
+}
+// water this close to dung is tainted for as long as the block is there
+function poopTaintAt(dimId, x, z) {
+  let t = 0;
+  for (const p of poops) if (p.dim === dimId && Math.hypot(p.x + 0.5 - x, p.z + 0.5 - z) <= POOP_RADIUS) t += POOP_TAINT;
+  return Math.min(POOP_TAINT_MAX, t);
+}
+// a puff only dips the water once; the dip fades as fresh water comes in
+function dipAt(dimId, x, z, now) {
+  let t = 0;
+  for (let i = dips.length - 1; i >= 0; i--) {
+    const d = dips[i];
+    const age = (now - d.t) / DAY;
+    if (age >= DIP_DAYS) {
+      dips.splice(i, 1);
+      continue;
+    }
+    if (d.dim === dimId && Math.hypot(d.x - x, d.z - z) <= POOP_RADIUS) t += d.a * (1 - age / DIP_DAYS);
+  }
+  return Math.min(0.4, t);
+}
+function stainKey(dimId, x, z) {
+  return dimId + ":" + Math.floor(x / 4) + "," + Math.floor(z / 4);
+}
+// red (butcher), brown (farmer, dirt), grey (everyone else) -> quality lost
+function stainDrop(s) {
+  if (!s) return 0;
+  return Math.min(0.7, s[0] * STAIN_RED_Q + s[1] * STAIN_BROWN_Q + s[2] * STAIN_GREY_Q);
+}
+function stainAt(dimId, x, z, now) {
+  const c = stains.get(stainKey(dimId, x, z));
+  if (!c) return [0, 0, 0];
+  const k = Math.max(0, 1 - ((now - c.t) / DAY) * (c.f ? STAIN_DECAY_FLOW : STAIN_DECAY_STILL));
+  return [c.r * k, c.b * k, c.g * k];
+}
+// which colour a stain reads as: "red", "brown", "murky" or null when it is too faint to see
+function stainKind(s, q) {
+  if (!s) return q !== undefined && q < 0.3 ? "murky" : null;
+  const big = Math.max(s[0], s[1], s[2]);
+  if (big >= STAIN_SHOW) return s[0] >= s[1] && s[0] >= s[2] ? "red" : s[1] >= s[2] ? "brown" : "murky";
+  return q !== undefined && q < 0.3 ? "murky" : null;
+}
+function stainNote(s, q) {
+  const k = stainKind(s, q);
+  if (!k) return "";
+  const lvl = Math.max(s[0], s[1], s[2]);
+  const how = lvl >= 0.7 ? "fully " : lvl >= 0.4 ? "heavily " : "";
+  return k === "red" ? ", " + how + "stained red (blood)" : k === "brown" ? ", " + how + "stained brown (dirt)" : ", murky";
+}
+function bottleId(s, q) {
+  const k = stainKind(s, q);
+  return k === "red" ? "vc:water_bottle_red" : k === "brown" ? "vc:water_bottle_brown" : k === "murky" ? "vc:water_bottle_murky" : "vc:water_bottle";
+}
+function nameBucket(it, q, s) {
+  const k = stainKind(s, q);
+  if (!k) return;
+  it.nameTag = k === "red" ? "\u00a74Bloody Water Bucket" : k === "brown" ? "\u00a76Muddy Water Bucket" : "\u00a77Murky Water Bucket";
+}
+// two bodies of water mixing: weighted by volume, dirty water counts extra (MIX_DIRTY_BIAS)
+function mixWater(a, b, bias) {
+  const dirt = (w) => clamp(1 - w.q + stainDrop(w.stain), 0, 1);
+  const wa = a.vol * (1 + bias * dirt(a));
+  const wb = b.vol * (1 + bias * dirt(b));
+  const tot = wa + wb || 1;
+  const vol = a.vol + b.vol;
+  const sa = a.stain || [0, 0, 0];
+  const sb = b.stain || [0, 0, 0];
+  return {
+    vol,
+    q: (wa * a.q + wb * b.q) / tot,
+    viral: vol > 0 ? ((a.viral || 0) * a.vol + (b.viral || 0) * b.vol) / vol : 0,
+    stain: [0, 1, 2].map((i) => Math.min(1, (wa * sa[i] + wb * sb[i]) / tot)),
+  };
+}
+function stationNear(dimId, x, z, range) {
+  let best = null;
+  let bd = range;
+  for (const S of stations) {
+    if (S.dim !== dimId) continue;
+    const d = Math.hypot(S.x + 0.5 - x, S.z + 0.5 - z);
+    if (d < bd) {
+      bd = d;
+      best = S;
+    }
+  }
+  return best;
+}
+// stain the water a villager is standing at: a station (well or cistern) if one is right there, otherwise the river or pond
+function addStain(dim, x, y, z, idx, amt, now, flowing) {
+  const S = stationNear(dim.id, x, z, 3.5);
+  if (S && S.level > 0) {
+    if (!S.stain) S.stain = [0, 0, 0];
+    S.stain[idx] = Math.min(1, S.stain[idx] + amt);
+    stationsDirty = true;
+    return;
+  }
+  const cur = stainAt(dim.id, x, z, now);
+  cur[idx] = Math.min(1, cur[idx] + amt);
+  stains.set(stainKey(dim.id, x, z), { r: cur[0], b: cur[1], g: cur[2], t: now, f: !!flowing, x, y, z, dim: dim.id });
+}
+// a villager's trade, judged by the work block beside them (smoker = butcher, composter = farmer); remembered for a minute
+function workTrade(e, real) {
+  const c = tradeCache.get(e.id);
+  if (c && real - c.t < 1200) return c.v;
+  let v = "other";
+  try {
+    const ids = new Set(nearbyTouchpoints(e, 5, -1, 2).map((t) => t.id));
+    if (ids.has("minecraft:smoker")) v = "butcher";
+    else if (ids.has("minecraft:composter")) v = "farmer";
+  } catch (err) {}
+  if (tradeCache.size > 400) tradeCache.clear();
+  tradeCache.set(e.id, { t: real, v });
+  return v;
+}
+// a villager washing at the water leaves the mark of their work in it; a rinse with clean hands only murks it a little
+function washTaint(v, real, now, spot, rinse) {
+  const { e, st } = v;
+  const loc = spot || e.location;
+  let trade = workTrade(e, real);
+  if (trade === "other" && (st.carry || 0) > 0) trade = "farmer";
+  let idx = 2;
+  let amt = STAIN_OTHER;
+  if (trade === "butcher") {
+    idx = 0;
+    amt = STAIN_BUTCHER * (rinse ? 0.5 : 1); // a quick dip leaves less than a proper wash, but the work still shows
+  } else if (trade === "farmer") {
+    idx = 1;
+    amt = STAIN_FARMER * (rinse ? 0.5 : 1);
+  }
+  try {
+    addStain(e.dimension, loc.x, loc.y ?? e.location.y, loc.z, idx, amt, now, spot && spot.id === "minecraft:flowing_water");
+  } catch (err) {}
+}
+// ---- animals drop dung: sometimes a block that keeps tainting water near it, mostly a puff that dips it once
+function poopStep(players, now, real) {
+  if (CFG.poop === false) return;
+  const pass = 10 / (POOP_EVERY_DAYS * 1200); // this runs every ten seconds
+  const seen = new Set();
+  for (const pl of players) {
+    for (const type of POOP_ANIMALS) {
+      let list = [];
+      try {
+        list = pl.dimension.getEntities({ type, location: pl.location, maxDistance: POOP_RANGE });
+      } catch (err) {}
+      for (const a of list) {
+        if (seen.has(a.id)) continue;
+        seen.add(a.id);
+        if (Math.random() < pass) dropDung(a, now);
+      }
+    }
+  }
+}
+function dropDung(a, now) {
+  try {
+    const dim = a.dimension;
+    const l = a.location;
+    const x = Math.floor(l.x);
+    const y = Math.floor(l.y);
+    const z = Math.floor(l.z);
+    if (CFG.fx) dim.spawnParticle("minecraft:basic_smoke_particle", { x: l.x, y: l.y + 0.3, z: l.z });
+    if (Math.random() < POOP_BLOCK_CHANCE) {
+      const here = dim.getBlock({ x, y, z });
+      const below = dim.getBlock({ x, y: y - 1, z });
+      if (here && here.typeId === "minecraft:air" && below && below.typeId !== "minecraft:air" && !below.isLiquid) {
+        here.setType("vc:dung");
+        poops.push({ dim: dim.id, x, y, z, t: now, life: rnd(POOP_LIFE_DAYS[0], POOP_LIFE_DAYS[1]) });
+        while (poops.length > POOP_MAX) removeDung(poops[0], true);
+        savePoops();
+        return;
+      }
+    }
+    // a puff: the water close by drops once (rivers recover as new water flows in; stations keep it until cleaned)
+    const spot = findWater(a, POOP_RADIUS);
+    if (!spot) return;
+    dips.push({ dim: dim.id, x: l.x, z: l.z, a: POOP_PUFF_DROP, t: now });
+    if (dips.length > 80) dips.shift();
+    for (const S of stations) {
+      if (S.dim === dim.id && S.level > 0 && Math.hypot(S.x + 0.5 - l.x, S.z + 0.5 - l.z) <= POOP_RADIUS) {
+        S.q = Math.max(0, (S.q ?? 0.6) - POOP_PUFF_DROP);
+        stationsDirty = true;
+      }
+    }
+  } catch (err) {}
+}
+function removeDung(p, clearBlock) {
+  const i = poops.indexOf(p);
+  if (i >= 0) poops.splice(i, 1);
+  if (!clearBlock) return;
+  try {
+    const b = world.getDimension(p.dim).getBlock({ x: p.x, y: p.y, z: p.z });
+    if (b && b.typeId === "vc:dung") b.setType("minecraft:air");
+  } catch (err) {}
+}
+// once a minute: dung that was broken, aged out, rained away or cleared by a farmer goes; faded stains are forgotten
+function maintainPoops(now, real) {
+  let changed = false;
+  const raining = (() => {
+    try {
+      return weatherOf(world.getDimension("overworld")) !== "Clear";
+    } catch (err) {
+      return false;
+    }
+  })();
+  for (const p of poops.slice()) {
+    let b = null;
+    try {
+      b = world.getDimension(p.dim).getBlock({ x: p.x, y: p.y, z: p.z });
+    } catch (err) {}
+    if (!b) continue; // not loaded right now
+    if (b.typeId !== "vc:dung") {
+      removeDung(p, false); // a player broke it
+      changed = true;
+      continue;
+    }
+    const age = (now - p.t) / DAY;
+    if (age * (raining ? POOP_RAIN_SPEED : 1) >= p.life) {
+      removeDung(p, true);
+      changed = true;
+      continue;
+    }
+    for (const v of lastAll || []) {
+      if (v.e.dimension.id !== p.dim || Math.hypot(v.e.location.x - p.x, v.e.location.z - p.z) > 6) continue;
+      if (workTrade(v.e, real) === "farmer" && Math.random() < POOP_FARMER_CLEAR) {
+        removeDung(p, true);
+        dbg(who(v.st) + " cleared a pile of dung");
+        changed = true;
+        break;
+      }
+    }
+  }
+  for (const [k, c] of stains) if ((now - c.t) / DAY * (c.f ? STAIN_DECAY_FLOW : STAIN_DECAY_STILL) >= 1) stains.delete(k);
+  if (changed) savePoops();
+}
+// every few seconds: a haze over stained water near a player (red, brown or murky grey)
+function hazeStep(players, now, real) {
+  if (!CFG.fx || Math.floor(real / 20) % 4 !== 0) return;
+  const id = (k) => (k === "red" ? "vc:haze_red" : k === "brown" ? "vc:haze_brown" : "vc:haze_grey");
+  for (const pl of players) {
+    const pd = pl.dimension.id;
+    const p = pl.location;
+    try {
+      for (const S of stations) {
+        if (S.dim !== pd || S.level <= 0 || Math.hypot(S.x - p.x, S.z - p.z) > 30) continue;
+        const k = stainKind(S.stain, undefined);
+        if (k) pl.dimension.spawnParticle(id(k), { x: S.x + 0.5, y: S.y + 1.05, z: S.z + 0.5 });
+      }
+      for (const c of stains.values()) {
+        if (c.dim !== pd || Math.hypot(c.x - p.x, c.z - p.z) > 30) continue;
+        const k = stainKind(stainAt(c.dim, c.x, c.z, now), undefined);
+        if (k) pl.dimension.spawnParticle(id(k), { x: c.x + rnd(-1.5, 1.5), y: c.y + 1.05, z: c.z + rnd(-1.5, 1.5) });
+      }
+    } catch (err) {}
+  }
+}
+// a well whose walls were broken has been released into the world: it is no longer clean
+function wallsIntact(S) {
+  for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    const nb = world.getDimension(S.dim).getBlock({ x: S.x + dx, y: S.y, z: S.z + dz });
+    if (!nb) return true; // not loaded: assume nothing changed
+    if (nb.typeId === "minecraft:air" || nb.typeId === "minecraft:water" || nb.typeId === "minecraft:flowing_water") return false;
+  }
+  return true;
+}
+function cleanStation(S, now) {
+  S.q = TABLET_Q;
+  S.stain = [0, 0, 0];
+  S.viral = 0;
+  S.tpour = now;
+  if (S.type === "well" && S.level < 1) S.level = 1;
+  S.leak = false;
+  stationsDirty = true;
+}
+function consumeHeld(player) {
+  try {
+    const inv = invOf(player);
+    const slot = player.selectedSlotIndex;
+    const it = inv.getItem(slot);
+    if (!it) return;
+    if (it.amount <= 1) inv.setItem(slot, undefined);
+    else {
+      it.amount -= 1;
+      inv.setItem(slot, it);
+    }
+  } catch (err) {}
+}
+// a bucket or bottle filled by a player keeps the quality of the water it was filled from (set a moment after the fill)
+function captureFill(player, itemId) {
+  const tNow = system.currentTick;
+  const key = player.id + "fill";
+  if (tNow - (lastUse.get(key) ?? -100) < 6) return;
+  lastUse.set(key, tNow);
+  let spot = null;
+  let S = null;
+  try {
+    const hb = player.getBlockFromViewDirection({ maxDistance: 6, includeLiquidBlocks: true });
+    if (hb && hb.block) {
+      S = stationAtBlock(hb.block);
+      if (isWaterBlock(hb.block)) spot = { x: hb.block.location.x + 0.5, y: hb.block.location.y, z: hb.block.location.z + 0.5, id: hb.block.typeId };
+    }
+  } catch (err) {}
+  if (!spot && !S) return;
+  const now = nowTicks();
+  let q = 0.5;
+  let viral = 0;
+  let stain = [0, 0, 0];
+  let origin = "water";
+  if (S) {
+    const w = stationWater(S, now);
+    if (!w) return;
+    q = w.qc;
+    viral = w.viral;
+    stain = w.stain;
+    origin = S.type === "well" ? "the well" : "the cistern";
+  } else {
+    const w = waterQuality(player.dimension, spot, now, tNow);
+    q = w.qc;
+    viral = viralLoadNear(player.dimension.id, spot, now);
+    stain = w.stain;
+    origin = "the river";
+  }
+  const slot = player.selectedSlotIndex;
+  system.runTimeout(() => {
+    try {
+      const inv = invOf(player);
+      const mark = (i, it) => {
+        it.setLore(loreFor(q, viral, origin, stain));
+        if (it.typeId === "minecraft:water_bucket") nameBucket(it, q, stain);
+        inv.setItem(i, it);
+      };
+      if (itemId === "minecraft:bucket") {
+        const it = inv.getItem(slot);
+        if (it && it.typeId === "minecraft:water_bucket") mark(slot, it);
+      } else {
+        for (let i = 0; i < inv.size; i++) {
+          const it = inv.getItem(i);
+          if (it && it.typeId === "minecraft:potion" && it.getLore().length === 0) {
+            mark(i, it);
+            break;
+          }
+        }
+      }
+    } catch (err) {}
+  }, 3);
+}
+// a player pours a carried bucket into a well or cistern: the waters mix, with the dirty water counting extra
+function pourFromPlayer(player, item, block) {
+  const S = stationAtBlock(block);
+  if (!S || !item || item.typeId !== "minecraft:water_bucket") return;
+  const tNow = system.currentTick;
+  const key = player.id + "pour";
+  if (tNow - (lastUse.get(key) ?? -100) < 6) return;
+  lastUse.set(key, tNow);
+  const load = readBottle(item);
+  pour(S, load, nowTicks());
+  if (S.type === "well") {
+    try {
+      const inv = invOf(player);
+      inv.setItem(player.selectedSlotIndex, new ItemStack("minecraft:bucket", 1)); // a well does not take the bucket itself
+    } catch (err) {}
+  }
+  bar(player, "Poured into the " + S.type + ": now " + describeStation(S, nowTicks()).replace(/^.*?water /, "water "));
+}
+
+// ---------- Water stations: wells, cisterns (carried river water), bottles from the blacksmith ----------
+function loadStations() {
+  try {
+    const raw = world.getDynamicProperty("vc:stations");
+    if (typeof raw === "string") for (const s of JSON.parse(raw)) stations.push(s);
+  } catch (err) {}
+}
+function saveStations() {
+  stationsDirty = false;
+  try {
+    world.setDynamicProperty("vc:stations", JSON.stringify(stations.map((s) => Object.assign({}, s, { carrier: null, riv: null }))));
+  } catch (err) {}
+}
+function stationBlock(S) {
+  try {
+    return world.getDimension(S.dim).getBlock({ x: S.x, y: S.y, z: S.z });
+  } catch (err) {
+    return null;
+  }
+}
+function stationAtBlock(block) {
+  const p = block.location;
+  const dimId = block.dimension.id;
+  return stations.find((s) => s.dim === dimId && s.x === p.x && s.y === p.y && s.z === p.z);
+}
+// stubborn villagers keep away from things the player built recently: a new well, cistern or larder is ignored until it has been
+// there a while (stub squared x STUB_ADOPT_DAYS: 0.5 takes 2 days, 1.0 takes 8). Open-minded villagers use it at once.
+function unfamiliar(e, born) {
+  if (born === undefined) return false;
+  const st = getState(e);
+  if (st.acc !== undefined && born <= st.acc) return false; // talked round: they use what was there when they agreed
+  if (st.cmp && st.cmp[0] === "new" && nowTicks() < st.cmp[1]) return false; // frightened into it, for now
+  if (mythEffect(st, "new+")) return false; // believes the new ones are blessed
+  const stub = st.stub || 0;
+  return stub > 0.05 && nowTicks() - born < stub * stub * STUB_ADOPT_DAYS * DAY * (st.edu ? 0.35 : 1); // the educated come round to new things sooner
+}
+function nearestStation(e, range, needWater) {
+  let best = null;
+  let bd = range;
+  const p = e.location;
+  for (const S of stations) {
+    if (S.dim !== e.dimension.id) continue;
+    const d = Math.hypot(S.x + 0.5 - p.x, S.z + 0.5 - p.z);
+    if (d >= bd) continue;
+    if (needWater && S.level <= 0) continue;
+    if (unfamiliar(e, S.born)) continue;
+    bd = d;
+    best = S;
+  }
+  return best;
+}
+function maintainStations() {
+  let changed = false;
+  for (let i = stations.length - 1; i >= 0; i--) {
+    const S = stations[i];
+    const b = stationBlock(S);
+    if (!b) continue; // not loaded right now
+    const ok = S.type === "well" ? b.typeId === "minecraft:water" || b.typeId === "minecraft:flowing_water" : b.typeId.includes("cauldron");
+    if (!ok) {
+      stations.splice(i, 1);
+      changed = true;
+    } else if (S.type === "well" && !S.leak) {
+      try {
+        if (!wallsIntact(S)) {
+          S.leak = true; // the water was released: it is no longer clean groundwater
+          S.q = Math.min(S.q ?? WELL_QUALITY, LEAK_Q);
+          S.tpour = nowTicks();
+          changed = true;
+          world.sendMessage("\u00a7e[Cold] A well at " + S.x + ", " + S.z + " was breached: its water is no longer clean.");
+        }
+      } catch (err) {}
+    }
+  }
+  if (changed || stationsDirty) saveStations();
+}
+function runoffAt(dimId, x, z) {
+  let r = 0;
+  for (const m of puddles.values()) if (m.dim === dimId && Math.hypot(m.x - x, m.z - z) < 6) r += RUNOFF_PER_PUDDLE;
+  return Math.min(0.4, r);
+}
+// what a villager gets from this station right now (null if a cistern is empty)
+// groundwater seeps into a well over time (clean, 0.8 quality) and mixes with what is already there
+function seep(S, now) {
+  if (S.type !== "well" || S.leak) return; // a breached well no longer fills with clean groundwater
+  const last = S.tseep ?? now;
+  S.tseep = now;
+  const days = (now - last) / DAY;
+  if (days <= 0 || S.level >= WELL_MAX) return;
+  const add = Math.min(WELL_MAX - S.level, WELL_SEEP_PER_DAY * days);
+  const tot = S.level + add;
+  S.q = ((S.q ?? WELL_QUALITY) * S.level + WELL_QUALITY * add) / tot;
+  S.viral = ((S.viral || 0) * S.level) / tot;
+  if (S.stain) S.stain = S.stain.map((x) => (x * S.level) / tot); // fresh groundwater dilutes a stain
+  S.level = tot;
+}
+function stationWater(S, now) {
+  seep(S, now);
+  if (S.level <= 0) return null;
+  const well = S.type === "well";
+  const ro = runoffAt(S.dim, S.x, S.z) * (well ? 0.5 : 1); // a well is better protected from runoff
+  const near = viralLoadNear(S.dim, { x: S.x, z: S.z }, now) * (well ? 0.5 : 1);
+  const age = Math.max(0, now - (S.tpour || now)) / DAY;
+  const stale = well && !S.leak ? 0 : STALE_PER_DAY * age; // stagnant cistern water slowly gets worse (so does a breached well)
+  const taint = poopTaintAt(S.dim, S.x + 0.5, S.z + 0.5);
+  const stain = S.stain || [0, 0, 0];
+  const carried = (S.viral || 0) * Math.max(0, 1 - age / PUDDLE_INFECT_DAYS); // whatever came in with the river water fades
+  const qc = clamp((S.q ?? 0.6) - stale - ro - taint, 0, 1);
+  let q = clamp(qc - stainDrop(stain), 0, 1);
+  if (S.leak) q = Math.min(q, LEAK_Q);
+  return { q, qc: S.leak ? Math.min(qc, LEAK_Q) : qc, stain, taint, leak: !!S.leak, viral: Math.min(1, carried + near), biome: well ? (S.leak ? "breached well" : "well") : "cistern (carried river water)" };
+}
+function describeStation(S, now) {
+  const w = stationWater(S, now);
+  const head = (S.type === "well" ? "Well" : "Cistern") + " (level " + S.level.toFixed(1) + "/" + (S.type === "well" ? WELL_MAX : CISTERN_MAX) + ")";
+  if (!w) return head + ": empty. Bottles in stock: " + S.bottles;
+  return head + ": water " + w.q.toFixed(2) + " (" + qualityWord(w.q) + ")" + stainNote(w.stain, w.q) + (w.taint > 0.01 ? ", dung nearby -" + w.taint.toFixed(2) : "") + (w.leak ? ", BREACHED (walls broken)" : "") + (w.viral > 0.02 ? ", INFECTIOUS vomit traced in (" + w.viral.toFixed(2) + ")" : "") + ". Bottles in stock: " + S.bottles;
+}
+function placeAt(player, dim, block, face, key) {
+  const tNow = system.currentTick;
+  if (tNow - (lastUse.get(key) ?? -100) < 8) return null;
+  lastUse.set(key, tNow);
+  const f = FACE_OFF[face] || FACE_OFF.Up;
+  const x = block.location.x + f[0];
+  const y = block.location.y + f[1];
+  const z = block.location.z + f[2];
+  const air = dim.getBlock({ x, y, z });
+  const below = dim.getBlock({ x, y: y - 1, z });
+  if (!air || air.typeId !== "minecraft:air" || !below || below.typeId === "minecraft:air" || below.isLiquid) {
+    bar(player, "Need open floor to place this");
+    return null;
+  }
+  return { x, y, z };
+}
+function placeWell(player, dim, block, face) {
+  if (stations.length >= STATION_MAX) return bar(player, "Too many water stations (max " + STATION_MAX + ")");
+  const p = placeAt(player, dim, block, face, player.id + "vc:well_kit");
+  if (!p) return;
+  for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    const nb = dim.getBlock({ x: p.x + dx, y: p.y, z: p.z + dz });
+    if (nb && nb.typeId === "minecraft:air") nb.setType("minecraft:cobblestone"); // the well wall keeps the water in
+  }
+  dim.getBlock(p).setType("minecraft:water");
+  stations.push({ type: "well", dim: dim.id, x: p.x, y: p.y, z: p.z, level: 6, q: WELL_QUALITY, viral: 0, bottles: 0, tpour: 0, tseep: nowTicks(), born: nowTicks() });
+  saveStations();
+  bar(player, "Well built (quality about " + WELL_QUALITY.toFixed(2) + ", groundwater)");
+}
+function placeCistern(player, dim, block, face) {
+  if (stations.length >= STATION_MAX) return bar(player, "Too many water stations (max " + STATION_MAX + ")");
+  const p = placeAt(player, dim, block, face, player.id + "vc:cistern_kit");
+  if (!p) return;
+  dim.getBlock(p).setType("minecraft:cauldron");
+  stations.push({ type: "cistern", dim: dim.id, x: p.x, y: p.y, z: p.z, level: 0, q: 0.6, viral: 0, bottles: 0, tpour: 0, born: nowTicks() });
+  saveStations();
+  bar(player, "Cistern placed: villagers will carry river water to it");
+}
+
+// ---- buckets: the carrier fills an empty bucket at the river and empties it at the station (quality rides along in the lore)
+function loreFor(q, viral, origin, stain) {
+  const s = stain || [0, 0, 0];
+  return ["\u00a77Water quality " + q.toFixed(2) + " (" + qualityWord(q) + ")" + stainNote(s, q), "\u00a78From " + origin, "\u00a78q:" + q.toFixed(3) + " v:" + (viral || 0).toFixed(3) + " s:" + s.map((x) => x.toFixed(2)).join(",")];
+}
+function waterBucketStack(q, viral, origin, stain) {
+  const it = new ItemStack("minecraft:water_bucket", 1);
+  try {
+    it.setLore(loreFor(q, viral, origin, stain));
+    nameBucket(it, q, stain);
+  } catch (err) {}
+  return it;
+}
+// a water bucket already in the pack (from an interrupted trip): its load, or null
+function peekWaterBucket(inv) {
+  try {
+    for (let i = 0; i < inv.size; i++) {
+      const it = inv.getItem(i);
+      if (it && it.typeId === "minecraft:water_bucket") return readBottle(it);
+    }
+  } catch (err) {}
+  return null;
+}
+function fillBucket(e, load) {
+  const inv = invOf(e);
+  if (!inv) return;
+  removeItems(inv, "minecraft:bucket", 1);
+  try {
+    inv.addItem(waterBucketStack(load.q, load.viral, "the river", load.stain));
+  } catch (err) {}
+}
+function emptyBucket(e) {
+  const inv = invOf(e);
+  if (!inv) return null;
+  try {
+    for (let i = 0; i < inv.size; i++) {
+      const it = inv.getItem(i);
+      if (it && it.typeId === "minecraft:water_bucket") {
+        const info = readBottle(it);
+        inv.setItem(i, new ItemStack("minecraft:bucket", 1));
+        return info;
+      }
+    }
+  } catch (err) {}
+  return null;
+}
+
+// ---- bottles (custom item carrying the water's quality in its lore)
+function bottleStack(n, q, viral, origin, stain) {
+  const it = new ItemStack(bottleId(stain, q), n);
+  try {
+    it.setLore(loreFor(q, viral, origin, stain));
+  } catch (err) {}
+  return it;
+}
+function readBottle(it) {
+  let q = 0.5;
+  let viral = 0;
+  let stain = [0, 0, 0];
+  let origin = "unknown";
+  try {
+    for (const line of it.getLore()) {
+      const plain = String(line).replace(/\u00a7./g, "");
+      const m = /q:([0-9.]+) v:([0-9.]+)(?: s:([0-9.]+),([0-9.]+),([0-9.]+))?/.exec(plain);
+      if (m) {
+        q = parseFloat(m[1]);
+        viral = parseFloat(m[2]);
+        if (m[3] !== undefined) stain = [parseFloat(m[3]), parseFloat(m[4]), parseFloat(m[5])];
+      }
+      const o = /^From (.+)$/.exec(plain);
+      if (o) origin = o[1];
+    }
+  } catch (err) {}
+  return { q, viral, origin, stain };
+}
+// returns { q, viral, origin } of one bottle taken from the container, or null
+function takeBottle(c) {
+  try {
+    for (let i = 0; i < c.size; i++) {
+      const it = c.getItem(i);
+      if (!it || !BOTTLE_IDS.includes(it.typeId)) continue;
+      const info = readBottle(it);
+      if (it.amount <= 1) c.setItem(i, undefined);
+      else {
+        it.amount -= 1;
+        c.setItem(i, it);
+      }
+      return info;
+    }
+  } catch (err) {}
+  return null;
+}
+function giveBottles(c, n, q, viral, origin, stain) {
+  try {
+    const rest = c.addItem(bottleStack(n, q, viral, origin, stain));
+    return n - (rest ? rest.amount : 0);
+  } catch (err) {
+    return 0;
+  }
+}
+
+// ---- drinking
+function drink(v, spot, now, real) {
+  const w = waterQuality(v.e.dimension, spot, now, real);
+  return applyDrink(v, w, viralLoadNear(v.e.dimension.id, spot, now), now);
+}
+// the effects of one drink, from any source (a river, a station, a bottle)
+function applyDrink(v, w, viral, now) {
+  const { e, st } = v;
+  if (st.germ >= 0.8 && w.q < 0.3 && !(isSymptomatic(st) && sdef(st).tasteLoss)) {
+    // strong germaphobes will not drink obviously bad water
+    st.thirst = Math.min(st.thirst, 0.5);
+    dbg(who(st) + " refuses the bad water (quality " + w.q.toFixed(2) + ")");
+    return false;
+  }
+  st.thirst = 0;
+  st.lastQ = w.q;
+  const bad = 1 - w.q;
+  playSound(e, "random.drink", 0.4, 1.0);
+  st.stress = clamp(st.stress + DRINK_STRESS * Math.pow(bad, 1.5), 0, 0.6); // bad water wears the immune system down
+  dbg(who(st) + " drank water: quality " + w.q.toFixed(2) + " (" + qualityWord(w.q) + ", " + String(w.biome).replace("minecraft:", "") + ")");
+  if (Math.random() < IRRITATION * bad * bad) {
+    dbg(who(st) + " gets an upset stomach from the water");
+    vomit(v, now);
+  }
+  if (!anyActive(st)) {
+    const susc = noroSusceptibility(v, now, "norwalk");
+    if (Math.random() < GI_BASE * bad * bad * susc) startNoro(v, now, "norwalk", bad, "drinking water");
+    else if (viral > 0 && Math.random() < VIRAL_WATER * viral * susc) startNoro(v, now, "norwalk", 0.6, "water tainted by infectious vomit");
+  }
+  // poor water can carry a gut parasite (giardia) or, more rarely, hepatitis A; clean water carries neither
+  if (bad > 0.05 && !anyActive(st) && st.stage === "healthy") {
+    if (!exposeTo(v, now, "giardia", WATER_GIARDIA * bad * bad, "drinking poor water", 0.5, null)) exposeTo(v, now, "hepa", WATER_HEPA * bad * bad, "drinking poor water", 0.5, null);
+  }
+  // v0.25: cholera and typhoid from bad water, cryptosporidium even from fairly clean water, and the dusk fluke from swampy water
+  if (!anyActive(st) && st.stage === "healthy") {
+    const a = exposeTo(v, now, "cholera", WATER_CHOLERA * bad * bad, "drinking poor water", 0.5, null) ||
+      exposeTo(v, now, "typhoid", WATER_TYPHOID * bad * bad, "drinking poor water", 0.5, null) ||
+      exposeTo(v, now, "crypto", WATER_CRYPTO * (0.4 + 0.6 * bad), "drinking water (cryptosporidium survives chlorine)", 0.5, null);
+    if (!a && w.q < 0.5) exposeTo(v, now, "duskfluke", WATER_FLUKE * bad * bad, "drinking swampy water", 0.5, null);
+  }
+  return true;
+}
+function drinkBottle(v, now) {
+  const inv = invOf(v.e);
+  if (!inv) return false;
+  const b = takeBottle(inv);
+  if (!b) return false;
+  return applyDrink(v, { q: clamp(b.q - stainDrop(b.stain), 0, 1), biome: "bottle from " + b.origin }, b.viral, now);
+}
+// drink at a well or cistern; some take bottles home
+function drinkAtStation(v, S, now) {
+  const w = stationWater(S, now);
+  if (!w) return false;
+  const ok = applyDrink(v, w, w.viral, now);
+  S.level = Math.max(0, S.level - 0.5);
+  stationsDirty = true;
+  if (ok && Math.random() < DRINK_RINSE) washTaint(v, system.currentTick, now, { x: S.x + 0.5, y: S.y, z: S.z + 0.5, id: "minecraft:water" }, true); // a splash of the hands while they are there (hands stay as they were)
+  const inv = invOf(v.e);
+  if (ok && inv && S.bottles > 0 && countBottles(inv) < 3 && Math.random() < TAKE_HOME_CHANCE) {
+    const n = Math.min(2, S.bottles, Math.floor(S.level));
+    if (n > 0) {
+      const got = giveBottles(inv, n, w.qc, w.viral, S.type === "well" ? "the well" : "the cistern", w.stain);
+      S.bottles -= got;
+      S.level = Math.max(0, S.level - got);
+      stationsDirty = true;
+      if (got > 0) dbg(who(v.st) + " filled " + got + " bottle(s) to take home (quality " + w.q.toFixed(2) + ")");
+    }
+  }
+  return ok;
+}
+function pour(S, load, now) {
+  const mixed = mixWater(
+    { vol: S.level, q: S.q ?? load.q, viral: S.viral || 0, stain: S.stain || [0, 0, 0] },
+    { vol: POUR_UNITS, q: load.q, viral: load.viral || 0, stain: load.stain || [0, 0, 0] },
+    MIX_DIRTY_BIAS
+  );
+  S.q = mixed.q;
+  S.viral = mixed.viral;
+  S.stain = mixed.stain;
+  S.level = Math.min(S.type === "well" ? WELL_MAX : CISTERN_MAX, mixed.vol);
+  S.tpour = now;
+  stationsDirty = true;
+}
+// thirst: bottles first, then a station, and only if no station is built, straight from nearby water
+// babies don't fetch water, wash at the river or walk to the larder: their family looks after them while the village has enough
+function babyCare(v) {
+  const st = v.st;
+  const g = groupOf(v.e);
+  const short = (g && g.entry.m) || [];
+  if (!short.includes("food")) st.hunger = Math.max(st.hunger, 0.6);
+  if (!short.includes("water")) st.thirst = Math.min(st.thirst, 0.45);
+}
+function thirstStep(v, now, real, dt) {
+  const { e, st } = v;
+  let thirstier = st.gi && st.gi.stage === "sick" ? 1.5 : 1; // fluid loss
+  const sdT = st.stage === "early" || st.stage === "peak" ? sdef(st) : null;
+  if (sdT && sdT.thirsty) thirstier = Math.max(thirstier, sdT.thirsty); // giardia: constant watery losses
+  st.thirst = Math.min(1.5, st.thirst + (dt * 20 * CFG.speed * thirstier) / (0.5 * DAY));
+  if (v.baby) return babyCare(v); // too young to fetch water: the family sees to it
+  if (st.thirst < 0.6 || st.quar || drinking.has(e.id) || errands.has(e.id)) return;
+  if (isSymptomatic(st) && sdef(st).rabid) return; // fear of water
+  const inv = invOf(e);
+  if (inv && countBottles(inv) > 0) {
+    if (Math.random() < 0.5) drinkBottle(v, now);
+    return;
+  }
+  const S = stations.length ? nearestStation(e, STATION_RANGE, true) : null;
+  if (S) {
+    if ((errandCool.get(e.id) ?? 0) <= real && Math.random() < 0.5) startErrand(v, "water", null, S);
+    return;
+  }
+  const near = waterNear(e);
+  if (near) {
+    if (Math.random() < 0.5) drink(v, near, now, real);
+    return;
+  }
+  if (st.thirst >= 0.75 && real - (drinkCooldown.get(e.id) ?? -1e9) > 800) {
+    drinkCooldown.set(e.id, real);
+    const spot = findWater(e, WATER_SEARCH);
+    if (spot) drinking.set(e.id, { spot, until: real + 300 });
+  }
+}
+
+// ---- blacksmith bottles and river carriers
+function nearForge(e, real) {
+  const c = forgeCache.get(e.id);
+  if (c && real - c.t < 1200) return c.v;
+  let found = false;
+  try {
+    found = nearbyTouchpoints(e, 5, -1, 2).some((t) => FORGE.has(t.id));
+  } catch (err) {}
+  forgeCache.set(e.id, { t: real, v: found });
+  return found;
+}
+// the closest open river or lake water to a cistern (not a well); cached for a few minutes
+function riverSpot(S, real) {
+  if (S.riv && real - S.riv.t < (S.riv.spot ? 3600 : 7200)) return S.riv.spot;
+  let best = null;
+  let bd = Infinity;
+  try {
+    const dim = world.getDimension(S.dim);
+    for (let r = 0; r <= RIVER_SEARCH; r++) {
+      if (bd <= r * r) break; // nothing farther out can be closer
+      for (let dx = -r; dx <= r; dx++) {
+        for (let dz = -r; dz <= r; dz++) {
+          if (Math.max(Math.abs(dx), Math.abs(dz)) !== r) continue;
+          for (let dy = -2; dy <= 2; dy++) {
+            const b = dim.getBlock({ x: S.x + dx, y: S.y + dy, z: S.z + dz });
+            if (!b || (b.typeId !== "minecraft:water" && b.typeId !== "minecraft:flowing_water")) continue;
+            const d = dx * dx + dz * dz;
+            if (d >= bd) continue;
+            if (stations.some((o) => o.type === "well" && o.dim === S.dim && Math.hypot(o.x - (S.x + dx), o.z - (S.z + dz)) < 3)) continue;
+            bd = d;
+            best = { x: S.x + dx + 0.5, y: S.y + dy, z: S.z + dz + 0.5, id: b.typeId };
+          }
+        }
+      }
+    }
+  } catch (err) {}
+  S.riv = { t: real, spot: best };
+  return best;
+}
+function stationStep(v, now, real) {
+  const { e, st } = v;
+  if (!stations.length || v.baby || st.old || st.quar || isSymptomatic(st) || st.gi || errands.has(e.id) || (errandCool.get(e.id) ?? 0) > real) return;
+  try {
+    if (e.isSleeping === true) return;
+  } catch (err) {}
+  const rs = rest.get(e.id);
+  if (rs && rs.on) return;
+  // a blacksmith at the forge makes water bottles and brings them to a water station
+  if (now >= (nextBottle.get(e.id) ?? 0) && nearForge(e, real)) {
+    const S = nearestStation(e, STATION_RANGE, false);
+    if (S && S.bottles < BOTTLE_STOCK_MAX - BOTTLE_BATCH) {
+      nextBottle.set(e.id, now + (BOTTLE_EVERY * DAY) / Math.max(0.01, CFG.speed));
+      playSound(e, "random.anvil_use", 0.3, 1.5);
+      startErrand(v, "bottle", null, S);
+      return;
+    }
+  }
+  // a villager nearby carries river water to a low cistern
+  for (const S of stations) {
+    if (S.carrier || S.dim !== e.dimension.id || S.level >= CISTERN_LOW) continue;
+    if (Math.hypot(S.x - e.location.x, S.z - e.location.z) > 40 || Math.random() > 0.25) continue;
+    const spot = riverSpot(S, real);
+    if (!spot) continue;
+    S.carrier = e.id;
+    startErrand(v, "fetch", null, S, spot);
+    return;
+  }
+}
+
+// the dusk fluke's pull: walk toward the target for a minute, every 5 ticks like the other walks
+const lures = new Map();
+function moveLureTick(tNow) {
+  for (const [id, w] of lures) {
+    let e = null;
+    try {
+      e = world.getEntity(id);
+    } catch (err) {}
+    if (!e || e.isValid === false || tNow > w.until || Math.hypot(w.x - e.location.x, w.z - e.location.z) < 2) {
+      lures.delete(id);
+      stopDrive(id);
+      continue;
+    }
+    stepToward(e, w, 0.12);
+  }
+}
+function moveDrinkTick(tNow) {
+  for (const [id, d] of drinking) {
+    let e = null;
+    try {
+      e = world.getEntity(id);
+    } catch (err) {}
+    const st = cache.get(id);
+    if (!e || e.isValid === false || !st || tNow > d.until) {
+      drinking.delete(id);
+      continue;
+    }
+    const dx = d.spot.x - e.location.x;
+    const dz = d.spot.z - e.location.z;
+    const dd = Math.hypot(dx, dz) || 1;
+    if (dd < 1.6) {
+      drinking.delete(id);
+      stopDrive(id);
+      drink({ e, st, baby: isBaby(e) }, d.spot, nowTicks(), tNow);
+      continue;
+    }
+    stepToward(e, d.spot, 0.12);
+  }
+}
+
+// ---------- Food: hunger, the village larder, farmers baking bread, eating ----------
+function invOf(e) {
+  try {
+    const c = e.getComponent("minecraft:inventory");
+    return c ? c.container : null;
+  } catch (err) {
+    return null;
+  }
+}
+function countItem(c, id) {
+  let n = 0;
+  try {
+    for (let i = 0; i < c.size; i++) {
+      const it = c.getItem(i);
+      if (it && it.typeId === id) n += it.amount;
+    }
+  } catch (err) {}
+  return n;
+}
+function removeItems(c, id, n) {
+  let left = n;
+  try {
+    for (let i = 0; i < c.size && left > 0; i++) {
+      const it = c.getItem(i);
+      if (!it || it.typeId !== id) continue;
+      if (it.amount <= left) {
+        left -= it.amount;
+        c.setItem(i, undefined);
+      } else {
+        it.amount -= left;
+        c.setItem(i, it);
+        left = 0;
+      }
+    }
+  } catch (err) {}
+  return n - left;
+}
+// returns how many were actually added
+function addItems(c, id, n) {
+  let added = 0;
+  try {
+    let left = n;
+    while (left > 0) {
+      const k = Math.min(64, left);
+      const rest = c.addItem(new ItemStack(id, k));
+      const back = rest ? rest.amount : 0;
+      added += k - back;
+      left -= k;
+      if (back > 0) break; // full
+    }
+  } catch (err) {}
+  return added;
+}
+// every edible item in a container, best first
+function foodIn(c) {
+  const tally = new Map();
+  try {
+    for (let i = 0; i < c.size; i++) {
+      const it = c.getItem(i);
+      if (it && FOOD_VALUE[it.typeId] !== undefined) tally.set(it.typeId, (tally.get(it.typeId) || 0) + it.amount);
+    }
+  } catch (err) {}
+  return [...tally].map(([id, n]) => ({ id, n, value: FOOD_VALUE[id] })).sort((a, b) => b.value - a.value);
+}
+function countFood(c) {
+  return foodIn(c).reduce((a, f) => a + f.n, 0);
+}
+
+// ---- larders
+function loadLarders() {
+  try {
+    const raw = world.getDynamicProperty("vc:larders");
+    if (typeof raw === "string") for (const l of JSON.parse(raw)) larders.push(l);
+  } catch (err) {}
+}
+function saveLarders() {
+  try {
+    world.setDynamicProperty("vc:larders", JSON.stringify(larders));
+  } catch (err) {}
+}
+function larderBlock(l, which) {
+  try {
+    const dim = world.getDimension(l.dim);
+    return which === "chest" ? dim.getBlock({ x: l.cx, y: l.cy, z: l.cz }) : dim.getBlock({ x: l.tx, y: l.ty, z: l.tz });
+  } catch (err) {
+    return null;
+  }
+}
+function larderContainer(l) {
+  try {
+    const b = larderBlock(l, "chest");
+    const c = b && b.getComponent("minecraft:inventory");
+    return c ? c.container : null;
+  } catch (err) {
+    return null;
+  }
+}
+function nearestLarder(e, range, needFood) {
+  let best = null;
+  let bd = range;
+  const p = e.location;
+  for (const l of larders) {
+    if (l.dim !== e.dimension.id) continue;
+    const d = Math.hypot(l.cx + 0.5 - p.x, l.cz + 0.5 - p.z);
+    if (d >= bd) continue;
+    if (unfamiliar(e, l.born)) continue;
+    if (needFood) {
+      const c = larderContainer(l);
+      if (!c || foodIn(c).length === 0) continue;
+    }
+    bd = d;
+    best = l;
+  }
+  return best;
+}
+// a larder disappears from the list if either block is broken
+function maintainLarders() {
+  let changed = false;
+  for (let i = larders.length - 1; i >= 0; i--) {
+    const l = larders[i];
+    const cb = larderBlock(l, "chest");
+    const tb = larderBlock(l, "table");
+    if (!cb || !tb) continue; // not loaded right now
+    if (cb.typeId !== "minecraft:chest" || tb.typeId !== "minecraft:crafting_table") {
+      larders.splice(i, 1);
+      changed = true;
+    }
+  }
+  if (changed) saveLarders();
+}
+const FACE_OFF = { Up: [0, 1, 0], Down: [0, -1, 0], North: [0, 0, -1], South: [0, 0, 1], East: [1, 0, 0], West: [-1, 0, 0] };
+function placeLarder(player, dim, block, face) {
+  const key = player.id + "vc:larder_kit";
+  const tNow = system.currentTick;
+  if (tNow - (lastUse.get(key) ?? -100) < 8) return;
+  lastUse.set(key, tNow);
+  if (larders.length >= LARDER_MAX) return bar(player, "Too many larders (max " + LARDER_MAX + ")");
+  const f = FACE_OFF[face] || FACE_OFF.Up;
+  const cx = block.location.x + f[0];
+  const cy = block.location.y + f[1];
+  const cz = block.location.z + f[2];
+  const isAir = (x, y, z) => {
+    const b = dim.getBlock({ x, y, z });
+    return b && b.typeId === "minecraft:air";
+  };
+  const solid = (x, y, z) => {
+    const b = dim.getBlock({ x, y: y - 1, z });
+    return b && b.typeId !== "minecraft:air" && !b.isLiquid;
+  };
+  if (!isAir(cx, cy, cz) || !solid(cx, cy, cz)) return bar(player, "Need open floor to place a larder");
+  let table = null;
+  for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    if (isAir(cx + dx, cy, cz + dz) && solid(cx + dx, cy, cz + dz)) {
+      table = { x: cx + dx, y: cy, z: cz + dz };
+      break;
+    }
+  }
+  if (!table) return bar(player, "Need room beside it for the crafting table");
+  dim.getBlock({ x: cx, y: cy, z: cz }).setType("minecraft:chest");
+  dim.getBlock(table).setType("minecraft:crafting_table");
+  larders.push({ dim: dim.id, cx, cy, cz, tx: table.x, ty: table.y, tz: table.z, born: nowTicks() });
+  saveLarders();
+  bar(player, "Village larder placed (" + larders.length + " in the world)");
+}
+// what is in the larder the player is looking at (Clipboard)
+function larderAt(block) {
+  const p = block.location;
+  const dimId = block.dimension.id;
+  return larders.find((l) => l.dim === dimId && ((l.cx === p.x && l.cy === p.y && l.cz === p.z) || (l.tx === p.x && l.ty === p.y && l.tz === p.z)));
+}
+
+// ---- eating
+function foodRouteWeight(sid) {
+  return NORO[sid] ? (sid === "sydney" ? 1 : 0) : STRAINS[sid] ? STRAINS[sid].route.food : 0;
+}
+// raw meat: a villager cooks it themselves when a furnace, smoker or campfire is close, otherwise eats it raw and risks food poisoning (and a tapeworm from pork, beef and mutton)
+const cookCache = new Map();
+function cookSpotNear(dim, x, y, z, now) {
+  const key = dim.id + ":" + Math.round(x / 4) + "," + Math.round(y / 4) + "," + Math.round(z / 4);
+  const c = cookCache.get(key);
+  if (c && now - c.t < 2400) return c.v;
+  let found = false;
+  try {
+    const bx = Math.floor(x);
+    const by = Math.floor(y);
+    const bz = Math.floor(z);
+    outer: for (let dx = -COOK_RANGE; dx <= COOK_RANGE; dx++) for (let dz = -COOK_RANGE; dz <= COOK_RANGE; dz++) for (let dy = -2; dy <= 2; dy++) {
+      const b = dim.getBlock({ x: bx + dx, y: by + dy, z: bz + dz });
+      if (b && COOK_BLOCKS.has(b.typeId)) {
+        found = true;
+        break outer;
+      }
+    }
+  } catch (err) {}
+  if (cookCache.size > 300) cookCache.clear();
+  cookCache.set(key, { t: now, v: found });
+  return found;
+}
+// decide how a meal is eaten: returns { id, value, raw }
+function prepareMeal(v, f, x, y, z, now) {
+  if (!RAW_MEATS.has(f.id)) return { id: f.id, value: f.value, raw: false };
+  const cooked = RAW_COOKED[f.id];
+  if (cooked && cookSpotNear(v.e.dimension, x, y, z, now)) {
+    dbg(who(v.st) + " cooked the " + f.id.replace("minecraft:", "") + " first");
+    return { id: cooked, value: FOOD_VALUE[cooked] !== undefined ? FOOD_VALUE[cooked] : 0.45, raw: false };
+  }
+  return { id: f.id, value: f.value, raw: true };
+}
+function rawRisk(v, id, now) {
+  dbg(who(v.st) + " ate raw " + id.replace("minecraft:", ""));
+  exposeTo(v, now, "foodpoison", RAW_FOODPOISON, "raw meat", 0.6, null);
+  if (TAPEWORM_MEATS.has(id)) exposeTo(v, now, "tapeworm", RAW_TAPEWORM, "raw meat", 0.6, null);
+}
+function eatItem(v, id, value, now) {
+  const { e, st, baby } = v;
+  st.hunger = Math.min(1, st.hunger + value * Math.max(0.3, st.appetite)); // a sick villager gets less out of a meal
+  noteMeal(st, id, now);
+  try {
+    e.addEffect("slowness", 40, { amplifier: 250, showParticles: false }); // stops what they are doing for a couple of seconds
+  } catch (err) {}
+  playSound(e, "random.eat", 0.7, 1.0);
+  system.runTimeout(() => playSound(e, "random.eat", 0.7, 0.9), 12);
+  fxBurst(e, baby, "minecraft:villager_happy", 2);
+  dbg(who(st) + " ate " + id.replace("minecraft:", "") + " (hunger " + st.hunger.toFixed(2) + ")");
+  const hl = handsLevel(st, now);
+  if (hl > 0.12 && normPath(st.hands && st.hands[2]) === "cave") exposeTo(v, now, "cave", CAVE_HANDS_INFECT * hl, "eating with unwashed hands (cave critter blood)", 0.6, null);
+}
+// food from home: eat the best thing they are carrying (food taken from a contaminated larder can carry the germ too)
+function eatFromInventory(v, now) {
+  const { e, st } = v;
+  const inv = invOf(e);
+  if (!inv) return false;
+  let ate = 0;
+  for (let k = 0; k < 2 && st.hunger < SATED_AT; k++) {
+    const f = foodIn(inv)[0];
+    if (!f) break;
+    const tm = f.id === "vc:tainted_meat" ? meatStrain(inv) : null;
+    const meal = prepareMeal(v, f, e.location.x, e.location.y, e.location.z, now);
+    removeItems(inv, f.id, 1);
+    eatItem(v, meal.id, meal.value, now);
+    if (meal.raw) rawRisk(v, f.id, now);
+    if (st.caveCarry && !CAVE_SAFE_FOOD.has(meal.id)) exposeTo(v, now, "cave", CAVE_FOOD_INFECT, "raw food from a tainted farm", 0.6, null);
+    if (tm) exposeTo(v, now, tm, TAINT_INFECT, "eating infected meat", 0.8, null);
+    if (st.homeAge) oldFoodRisk(v, meal.id, st.homeAge[0] + (now - st.homeAge[1]) / DAY, now);
+    ate++;
+    const t = st.foodTaint;
+    if (t) {
+      const L = t[0] * Math.max(0, 1 - (now - t[2]) / (0.3 * DAY));
+      const w = foodRouteWeight(t[1]);
+      if (L > 0.03 && w > 0) exposeTo(v, now, t[1], FOOD_INFECT * L * w, "contaminated food", 0.45, null);
+    }
+  }
+  return ate > 0;
+}
+// touching a surface (hands in, hands out), used by larder visits
+function touchSurface(v, dimId, x, y, z, kind, now) {
+  const st = v.st;
+  const tf = facing(v.e.dimension, x, y, z, v.e.location, system.currentTick);
+  const rec = surfaces.get(faceKey(dimId, x, y, z, tf));
+  const L = rec ? surfLevel(rec, now) : 0;
+  let h = handsLevel(st, now);
+  let hp = normPath(st.hands && st.hands[2]);
+  if (isSymptomatic(st)) {
+    const cd = sdef(st);
+    const f = (cd.handFloor || 0.35) * contagOf(st) * (SEVERITY[st.sev] || SEVERITY.moderate).contag;
+    if (f > h) {
+      h = f;
+      hp = cd.id;
+    }
+  } else if (st.gi && st.gi.stage === "sick" && st.gi.strain === "sydney") {
+    const f = 0.4 * (NORO_SEV_CONTAG[st.gi.sev] || 1);
+    if (f > h) {
+      h = f;
+      hp = "sydney";
+    }
+  }
+  if (h > 0.03) addSurface(dimId, x, y, z, kind, 0.5 * h * (isSymptomatic(st) ? sdef(st).route.surface : 1), now, hp, tf);
+  if (L > 0.02 && L * 0.8 > h) {
+    h = L * 0.8;
+    hp = normPath(rec[7]);
+  }
+  if (h > handsLevel(st, now) + 0.001) setHands(st, h, now, hp);
+}
+// eating at the larder: shared food can infect, sick villagers contaminate it, and some take food home
+// old stored food can carry listeria, botulism (not bread) or ergot (bread only)
+function oldFoodRisk(v, mealId, age, now) {
+  if (age >= LISTERIA_DAYS) exposeTo(v, now, "listeria", LISTERIA_OLD * Math.min(2, age / LISTERIA_DAYS), "old food", 0.5, null);
+  if (age >= BOTULISM_DAYS && mealId !== "minecraft:bread") exposeTo(v, now, "botulism", BOTULISM_OLD * Math.min(2, age / BOTULISM_DAYS), "badly kept stored food", 0.6, null);
+  if (age >= ERGOT_DAYS && mealId === "minecraft:bread") exposeTo(v, now, "ergotism", ERGOT_OLD * Math.min(2, age / ERGOT_DAYS), "mouldy bread", 0.5, null);
+}
+// how long food in a larder has sat without being restocked (not saved: after a reload the stock counts as fresh)
+const larderDep = new Map();
+function larderAge(L, now) {
+  const k = L.dim + ":" + L.cx + "," + L.cy + "," + L.cz;
+  if (!larderDep.has(k)) larderDep.set(k, now);
+  return (now - larderDep.get(k)) / DAY;
+}
+function eatAtLarder(v, L, now) {
+  const { e, st } = v;
+  const ch = larderContainer(L);
+  if (!ch) return false;
+  const rec = surfBest(L.dim, L.cx, L.cy, L.cz, now);
+  let taint = null;
+  if (rec) {
+    const lvl = surfLevel(rec, now);
+    const sid = normPath(rec[7]);
+    const w = foodRouteWeight(sid);
+    if (lvl > 0.03 && w > 0) {
+      exposeTo(v, now, sid, FOOD_INFECT * lvl * w, "contaminated food", 0.45, null);
+      taint = [lvl * 0.7, sid, now];
+    }
+  }
+  let ate = 0;
+  const rawHere = foodIn(ch).some((x) => RAW_MEATS.has(x.id));
+  for (let k = 0; k < 2 && st.hunger < SATED_AT; k++) {
+    const f = foodIn(ch)[0];
+    if (!f) break;
+    const tm = f.id === "vc:tainted_meat" ? meatStrain(ch) : null;
+    const meal = prepareMeal(v, f, L.cx, L.cy, L.cz, now);
+    removeItems(ch, f.id, 1);
+    eatItem(v, meal.id, meal.value, now);
+    if (meal.raw) rawRisk(v, f.id, now);
+    else if (rawHere && !RAW_MEATS.has(f.id)) exposeTo(v, now, "staph", STAPH_CROSS, "food kept next to raw meat", 0.6, null);
+    if (caveLarders.has(L.dim + ":" + L.cx + "," + L.cy + "," + L.cz) && !CAVE_SAFE_FOOD.has(meal.id)) exposeTo(v, now, "cave", CAVE_FOOD_INFECT, "food from a tainted larder", 0.6, null);
+    if (tm) exposeTo(v, now, tm, TAINT_INFECT, "eating infected meat", 0.8, null);
+    oldFoodRisk(v, meal.id, larderAge(L, now), now);
+    ate++;
+  }
+  const lf = facing(e.dimension, L.cx, L.cy, L.cz, e.location, system.currentTick);
+  if (st.carrier) addSurface(L.dim, L.cx, L.cy, L.cz, "hard", 0.3, now, st.carrier, lf); // a silent carrier dirties what everyone eats
+  // some take food home to eat later
+  const inv = invOf(e);
+  if (inv && Math.random() < TAKE_HOME_CHANCE && countFood(inv) < 4) {
+    const f = foodIn(ch)[0];
+    if (f && f.n >= 4) {
+      const took = Math.min(3, f.n - 2);
+      removeItems(ch, f.id, took);
+      const got = addItems(inv, f.id, took);
+      if (got < took) addItems(ch, f.id, took - got); // inventory full: put the rest back
+      if (got > 0) {
+        if (taint) st.foodTaint = taint;
+        st.homeAge = [larderAge(L, now), now]; // how old that food already was, and when it was taken
+        dbg(who(st) + " took " + got + " " + f.id.replace("minecraft:", "") + " home");
+      }
+    }
+  }
+  // sick villagers handle the shared food and leave it contaminated (shared cups, serving spoons)
+  const fr = isSymptomatic(st) ? sdef(st).route.food : st.gi && st.gi.stage === "sick" && st.gi.strain === "sydney" ? 1 : 0;
+  if (fr > 0) addSurface(L.dim, L.cx, L.cy, L.cz, "hard", 0.3 * fr, now, isSymptomatic(st) ? sdef(st).id : "sydney", lf);
+  touchSurface(v, L.dim, L.cx, L.cy, L.cz, "hard", now);
+  return ate > 0;
+}
+
+// ---- farmers: crops in the inventory go to the larder, bread gets baked there
+function doCraft(v, L, now) {
+  const { e, st } = v;
+  const inv = invOf(e);
+  if (!inv) return 0;
+  const wheat = countItem(inv, "minecraft:wheat");
+  const loaves = Math.floor(wheat / CRAFT_MIN_WHEAT);
+  if (loaves <= 0) return 0;
+  removeItems(inv, "minecraft:wheat", loaves * CRAFT_MIN_WHEAT);
+  const got = addItems(inv, "minecraft:bread", loaves);
+  playSound(e, "random.pop", 0.7, 1.3);
+  fxBurst(e, v.baby, "minecraft:villager_happy", 3);
+  dbg(who(st) + " baked " + got + " bread at the larder");
+  return got;
+}
+function doDeposit(v, L, now) {
+  const { e, st } = v;
+  const inv = invOf(e);
+  const ch = larderContainer(L);
+  if (!inv || !ch) return 0;
+  if (st.caveCarry && foodIn(inv).some((f) => !CAVE_SAFE_FOOD.has(f.id))) markLarderCave(L, now); // tainted produce goes into the shared larder
+  let total = 0;
+  const before = foodIn(ch).reduce((n, f) => n + f.n, 0);
+  for (const f of foodIn(inv)) {
+    const keep = f.id === "minecraft:bread" ? KEEP_BREAD : 0;
+    const give = f.n - keep;
+    if (give <= 0) continue;
+    removeItems(inv, f.id, give);
+    const put = addItems(ch, f.id, give);
+    if (put < give) addItems(inv, f.id, give - put); // chest full: keep the rest
+    total += put;
+  }
+  touchSurface(v, L.dim, L.cx, L.cy, L.cz, "hard", now);
+  if (total > 0) {
+    larderAge(L, now); // make sure the stock has a start time
+    const dk = L.dim + ":" + L.cx + "," + L.cy + "," + L.cz;
+    const od = larderDep.get(dk);
+    larderDep.set(dk, od + (now - od) * (total / (before + total))); // new food makes the average age younger, but old stock stays old
+    playSound(e, "random.pop", 0.6, 0.9);
+    dbg(who(st) + " stocked the larder with " + total + " food");
+  }
+  return total;
+}
+function startErrand(v, kind, L, S, spot) {
+  if (inDanger(v.e.id)) return;
+  let phase = kind === "craft" ? "table" : kind === "eat" ? "chest" : kind === "fetch" ? "river" : "station";
+  let load = null;
+  if (kind === "fetch") {
+    const inv = invOf(v.e);
+    if (inv) {
+      load = peekWaterBucket(inv); // already carrying a full bucket: go straight to the station
+      if (load) phase = "station";
+      else if (countItem(inv, "minecraft:bucket") === 0) addItems(inv, "minecraft:bucket", 1); // fetches a bucket for the trip
+    }
+  }
+  const goal = phase === "river" ? spot : phase === "table" ? { x: L.tx, z: L.tz } : phase === "chest" ? { x: L.cx, z: L.cz } : S;
+  let far = 0;
+  try {
+    far = goal ? Math.hypot(goal.x - v.e.location.x, goal.z - v.e.location.z) : 0;
+  } catch (err) {}
+  errands.set(v.e.id, { kind, L, S, spot, phase, load, until: system.currentTick + ERRAND_TICKS + Math.round((far * 1.6) / WALK_SPEED) }); // time to walk there, with room for detours
+  const msg = { craft: " takes the harvest to the larder", eat: " heads to the larder to eat", water: " goes to the " + (S && S.type) + " for a drink", bottle: " brings new bottles to the " + (S && S.type), fetch: " goes to the river to fetch water for the cistern" };
+  dbg(who(v.st) + msg[kind]);
+}
+// an errand ends: free up anything it was holding
+function dropErrand(id) {
+  const er = errands.get(id);
+  if (er && er.kind === "fetch" && er.S) er.S.carrier = null;
+  errands.delete(id);
+}
+// per-scan decisions: farming errands and hunger
+function foodStep(v, now, real) {
+  const { e, st } = v;
+  const inv = invOf(e);
+  if (!inv) return;
+  st.carry = countFood(inv);
+  st.carryW = countBottles(inv);
+  if (v.baby) return babyCare(v); // too young for errands: fed at home
+  if (st.quar || errands.has(e.id) || (errandCool.get(e.id) ?? 0) > real) return;
+  try {
+    if (e.isSleeping === true) return;
+  } catch (err) {}
+  const rs = rest.get(e.id);
+  if (rs && rs.on) return; // on a sick day
+
+  // a farmer with a harvest: bake bread and stock the larder
+  const wheat = countItem(inv, "minecraft:wheat");
+  const raw = countItem(inv, "minecraft:carrot") + countItem(inv, "minecraft:potato") + countItem(inv, "minecraft:beetroot");
+  if (wheat >= CRAFT_MIN_WHEAT || raw >= 3 || countItem(inv, "minecraft:bread") > KEEP_BREAD) {
+    const L = nearestLarder(e, LARDER_RANGE, false);
+    if (L) {
+      startErrand(v, "craft", L);
+      return;
+    }
+  }
+  // hungry: finish what they were doing, then eat
+  if (st.hunger > HUNGRY_AT) {
+    hungerAt.delete(e.id);
+    return;
+  }
+  const at = hungerAt.get(e.id);
+  if (at === undefined) {
+    hungerAt.set(e.id, real + Math.floor(rnd(100, 600))); // 5 to 30 s to wrap up
+    return;
+  }
+  if (real < at) return;
+  hungerAt.delete(e.id);
+  if (Math.random() > clamp(st.appetite + 0.2, 0, 1)) {
+    errandCool.set(e.id, real + 1200); // too unwell to feel like eating, try again later
+    return;
+  }
+  if (eatFromInventory(v, now)) return;
+  const L = nearestLarder(e, LARDER_RANGE, true);
+  if (L) startErrand(v, "eat", L);
+}
+// walk toward a target along a planned path (doors, steps), falling back to a straight line if no path is found
+function stepToward(e, target, push) {
+  let w = walkers.get(e.id);
+  if (!w) {
+    w = {};
+    walkers.set(e.id, w);
+  }
+  if (!w.seenAt || system.currentTick - w.seenAt > 40) {
+    w.seenAt = system.currentTick;
+    w.unseen = !watched(e, 24);
+  }
+  return walk(e, target, push, w);
+}
+function pruneWalkers() {
+  for (const id of walkers.keys()) if (!lures.has(id) && !errands.has(id) && !drinking.has(id) && !washing.has(id) && !cleaning.has(id)) walkers.delete(id);
+}
+// every 5 ticks: walk errands along (pathfinding), act on arrival, and move villagers nobody is watching if they get stuck
+function moveErrandTick(tNow) {
+  for (const [id, er] of errands) {
+    let e = null;
+    try {
+      e = world.getEntity(id);
+    } catch (err) {}
+    const st = cache.get(id);
+    if (!e || e.isValid === false || !st || st.quar) {
+      dropErrand(id);
+      continue;
+    }
+    if (fleeing.has(id)) continue; // running away comes first
+    let target;
+    if (er.phase === "table") target = { x: er.L.tx + 0.5, y: er.L.ty, z: er.L.tz + 0.5 };
+    else if (er.phase === "chest") target = { x: er.L.cx + 0.5, y: er.L.cy, z: er.L.cz + 0.5 };
+    else if (er.phase === "river") target = { x: er.spot.x, y: er.spot.y, z: er.spot.z };
+    else target = { x: er.S.x + 0.5, y: er.S.y, z: er.S.z + 0.5 };
+    const dx = target.x - e.location.x;
+    const dz = target.z - e.location.z;
+    const d = Math.hypot(dx, dz) || 1;
+    const dy = Math.abs(target.y - e.location.y);
+    const v = { e, st, baby: isBaby(e) };
+    const now = nowTicks();
+    let arrived = d < 2.2 && dy <= 2.5;
+    if (!arrived && tNow > er.until) {
+      if (!watched(e, 24)) {
+        try {
+          e.teleport({ x: target.x - (dx / d) * 1.2, y: target.y, z: target.z - (dz / d) * 1.2 });
+          arrived = true;
+        } catch (err) {}
+      } else {
+        dropErrand(id);
+        errandCool.set(id, tNow + 1200); // could not get there on foot
+        dbg(who(st) + " gave up reaching their destination");
+        continue;
+      }
+    }
+    if (!arrived) {
+      stepToward(e, target, 0.12);
+      continue;
+    }
+    stopDrive(id);
+    if (er.kind === "craft" && er.phase === "table") {
+      doCraft(v, er.L, now);
+      er.phase = "chest";
+      er.until = tNow + ERRAND_TICKS;
+    } else if (er.kind === "craft") {
+      doDeposit(v, er.L, now);
+      errands.delete(id);
+      errandCool.set(id, tNow + 600);
+    } else if (er.kind === "eat") {
+      eatAtLarder(v, er.L, now);
+      errands.delete(id);
+      errandCool.set(id, tNow + 600);
+    } else if (er.kind === "water") {
+      drinkAtStation(v, er.S, now);
+      errands.delete(id);
+      errandCool.set(id, tNow + 600);
+    } else if (er.kind === "bottle") {
+      er.S.bottles = Math.min(BOTTLE_STOCK_MAX, er.S.bottles + BOTTLE_BATCH);
+      stationsDirty = true;
+      playSound(e, "random.pop", 0.5, 1.2);
+      dbg(who(st) + " stocked " + BOTTLE_BATCH + " bottles at the " + er.S.type + " (" + er.S.bottles + " now)");
+      errands.delete(id);
+      errandCool.set(id, tNow + 600);
+    } else if (er.kind === "fetch" && er.phase === "river") {
+      const w = waterQuality(e.dimension, er.spot, now, tNow);
+      er.load = { q: w.qc, viral: viralLoadNear(e.dimension.id, er.spot, now), stain: w.stain };
+      fillBucket(e, er.load);
+      er.phase = "station";
+      er.until = tNow + ERRAND_TICKS;
+      playSound(e, "random.splash", 0.5, 1.0);
+      dbg(who(st) + " collected river water (quality " + w.q.toFixed(2) + (er.load.viral > 0.02 ? ", infectious vomit nearby" : "") + ")");
+    } else if (er.kind === "fetch") {
+      const carried = emptyBucket(e) || er.load;
+      if (carried) pour(er.S, carried, now);
+      er.S.carrier = null;
+      dbg(who(st) + " filled the cistern (now " + er.S.level.toFixed(1) + ", quality " + er.S.q.toFixed(2) + ")");
+      errands.delete(id);
+      errandCool.set(id, tNow + 600);
+    }
+  }
+}
+
+// ---------- Sick behaviour: not wanting to work, acting slow and strange, waking neighbours ----------
+function stumble(e) {
+  const a = Math.random() * Math.PI * 2;
+  try {
+    e.applyImpulse({ x: Math.cos(a) * 0.22, y: 0, z: Math.sin(a) * 0.22 });
+  } catch (err) {}
+  playSound(e, "mob.villager.idle", 0.4, 0.6);
+}
+// sick villagers stop what they are doing for stretches instead of working, and sometimes stumble
+function sickQuirks(v, now, real, restF) {
+  const { e, st } = v;
+  const gis = st.gi && st.gi.stage === "sick";
+  if (!isSymptomatic(st) && !gis) {
+    breaks.delete(e.id);
+    return;
+  }
+  if (restF > 0 || errands.has(e.id)) return; // already in bed or resting
+  const tod = timeOfDay(now);
+  if (tod < 1000 || tod >= 12000) return; // work hours only
+  const until = breaks.get(e.id);
+  if (until && real < until) {
+    try {
+      e.addEffect("slowness", 40, { amplifier: 250, showParticles: false }); // sitting this one out
+    } catch (err) {}
+    return;
+  }
+  const sev = gis ? st.gi.sev : st.sev;
+  const stageW = gis || st.stage === "peak" ? 1 : st.stage === "early" ? 0.4 : 0.3;
+  if (Math.random() < (BREAK_CHANCE[sev] ?? 0.01) * stageW) {
+    breaks.set(e.id, real + Math.floor(rnd(200, 600)));
+    dbg(who(st) + " is too unwell to work and takes a rest");
+    return;
+  }
+  if ((gis || st.stage === "peak") && Math.random() < (STUMBLE_CHANCE[sev] ?? 0.008) * (isSymptomatic(st) ? sdef(st).erratic || 1 : 1)) stumble(e);
+}
+// a night cough can really wake a sleeper (a nudge out of bed; the villager grumbles)
+function wakeUp(e) {
+  try {
+    e.teleport({ x: e.location.x, y: e.location.y + 0.1, z: e.location.z });
+  } catch (err) {}
+  try {
+    e.triggerEvent("minecraft:wake_up");
+  } catch (err) {}
+  playSound(e, "mob.villager.no", 0.4, 0.7);
+}
+
+// ---------- Deadly strains: death, fear, bleeding, infected animals and tainted meat ----------
+const bleedNext = new Map(); // villager id -> tick of the next bleeding event
+const animals = new Map(); // infected animal id -> { type, sid, x, y, z, dim, t }
+function dieOf(v, now) {
+  const { e, st } = v;
+  const d = sdef(st);
+  world.sendMessage("\u00a7c[Cold] " + who(st) + " died of " + d.short + ".");
+  witnessDeath(v, now);
+  if (d.bleeds) placePuddle(e, now, "hemfever"); // the body leaves infectious blood behind
+  try {
+    e.kill();
+  } catch (err) {}
+  st.fate = null;
+  errands.delete(e.id);
+}
+// everyone close by saw it: they flee, and they will remember who it was
+function witnessDeath(S, now) {
+  for (const L of lastAll) {
+    if (L.e.id === S.e.id || L.st.seeker) continue;
+    try {
+      if (L.e.dimension.id !== S.e.dimension.id || dist(L.e.location, S.e.location) > 12) continue;
+      remember(L, S, now);
+      startFlee(L, S, L.st.extreme ? "panic" : "flee", Math.max(0.6, effAvoid(L.st)), L.st.extreme);
+    } catch (err) {}
+  }
+}
+// everyone fears someone sick with a deadly strain: they keep their distance, and the very careful lock themselves away
+function fearStep(all, now) {
+  for (const S of all) {
+    const fd = sdef(S.st);
+    if (!((fd.deadly && !fd.noFear) || fd.fear) || !isSymptomatic(S.st)) continue;
+    for (const L of all) {
+      if (L.e.id === S.e.id || L.st.seeker || L.st.quar || isSymptomatic(L.st) || L.st.gi) continue;
+      try {
+        if (L.e.dimension.id !== S.e.dimension.id) continue;
+        const d = dist(L.e.location, S.e.location);
+        if (d > FEAR_RADIUS) continue;
+        remember(L, S, now);
+        startFlee(L, S, L.st.extreme ? "panic" : d < 3 ? "flee" : "retreat", Math.max(0.6, effAvoid(L.st)));
+        if ((L.st.extreme || L.st.germ >= 0.9) && Math.random() < 0.05) {
+          L.st.quar = now + (rnd(QUARANTINE_DAYS[0], QUARANTINE_DAYS[1]) * DAY) / Math.max(0.01, CFG.speed);
+          dbg(who(L.st) + " locks themselves away from the deadly illness");
+        }
+      } catch (err) {}
+    }
+  }
+}
+// hemorrhagic fever: bleeding at the peak leaves infectious red puddles
+function bleedStep(v, now, real) {
+  const { e, st, baby } = v;
+  if (real < (bleedNext.get(e.id) ?? 0)) return;
+  bleedNext.set(e.id, real + Math.floor(rnd(BLEED_EVERY[0], BLEED_EVERY[1]) * 20) / Math.max(1, CFG.speed));
+  placePuddle(e, now, "hemfever");
+  fxBurst(e, baby, "minecraft:villager_angry", 3);
+  dbg(who(st) + " is bleeding");
+}
+
+// ---- infected animals (a rare pig or horse carries a deadly strain; their meat is tainted)
+// which strain a sick animal of this type carries (cats carry either ringworm or cat scratch fever)
+function pickAnimalStrain(type) {
+  const list = MOB_STRAINS[type];
+  if (list) {
+    let r = Math.random();
+    for (const [sid, w] of list) {
+      if (r < w) return sid;
+      r -= w;
+    }
+    return list[0][0];
+  }
+  return ANIMALS[type];
+}
+// chance a newly spawned animal carries its strain
+function animalChance(sid, type) {
+  const d = STRAINS[sid];
+  if (type === "minecraft:cat") return -1; // decided by the caller (village or wild cat)
+  return d.animalP ?? (d.mild ? ANIMAL_INFECT_MILD : ANIMAL_INFECT_CHANCE);
+}
+// a cat counts as a village cat when a registered village or a villager is close
+function nearVillage(ent) {
+  try {
+    const l = ent.location;
+    const d = ent.dimension.id;
+    if (vil.v.some((c) => c.d === d && Math.hypot(c.x - l.x, c.z - l.z) <= CAT_VILLAGE_DIST)) return true;
+    return ent.dimension.getEntities({ type: "minecraft:villager_v2", location: l, maxDistance: CAT_VILLAGE_DIST }).length > 0;
+  } catch (err) {
+    return false;
+  }
+}
+// bees: pollinated = carrying nectar, shown by the pollen trail. If the game exposes it as a property we use that; otherwise a bee counts as pollinated for 90 s after it was last at a flower.
+const pollen = new Map();
+const FLOWER_RE = /flower|poppy|dandelion|tulip|orchid|allium|bluet|daisy|cornflower|lilac|peony|rose_bush|sunflower|lily_of_the_valley|torchflower|pitcher/;
+function beePollinated(a, real) {
+  try {
+    const p = a.getProperty ? a.getProperty("minecraft:has_nectar") : undefined;
+    if (typeof p === "boolean") return p;
+  } catch (err) {}
+  const until = pollen.get(a.id);
+  if (until && real < until) return true;
+  try {
+    const l = a.location;
+    const x = Math.floor(l.x);
+    const y = Math.floor(l.y);
+    const z = Math.floor(l.z);
+    for (const dy of [0, -1]) {
+      const b = a.dimension.getBlock({ x, y: y + dy, z });
+      if (b && FLOWER_RE.test(b.typeId)) {
+        if (pollen.size > 500) pollen.clear();
+        pollen.set(a.id, real + 1800);
+        return true;
+      }
+    }
+  } catch (err) {}
+  return false;
+}
+function infectAnimal(a, sid) {
+  if (RETIRED.has(sid)) return;
+  try {
+    a.addTag("vc_inf");
+    a.addTag("vc_s_" + sid);
+  } catch (err) {}
+}
+function animalStrain(a) {
+  try {
+    for (const t of a.getTags()) if (t.startsWith("vc_s_")) return t.slice(5);
+  } catch (err) {}
+  return null;
+}
+function animalInView(player) {
+  try {
+    for (const h of player.getEntitiesFromViewDirection({ maxDistance: 12 })) if (ANIMALS[h.entity.typeId]) return h.entity;
+  } catch (err) {}
+  return null;
+}
+function taintedStack(n, sid) {
+  const it = new ItemStack("vc:tainted_meat", n);
+  try {
+    it.setLore(["\u00a77Tainted meat", "\u00a78Cook it to make it safe", "\u00a78s:" + sid]);
+  } catch (err) {}
+  return it;
+}
+function meatStrain(c) {
+  try {
+    for (let i = 0; i < c.size; i++) {
+      const it = c.getItem(i);
+      if (!it || it.typeId !== "vc:tainted_meat") continue;
+      for (const line of it.getLore()) {
+        const mm = /s:(\w+)/.exec(String(line).replace(/\u00a7./g, ""));
+        if (mm) return mm[1];
+      }
+    }
+  } catch (err) {}
+  return "sars";
+}
+// when an infected animal dies, its raw meat drops are replaced with tainted meat (a horse leaves some too)
+function convertDrops(rec) {
+  if (STRAINS[rec.sid] && STRAINS[rec.sid].mild) return; // cattle pox and ringworm do not taint meat
+  let dim;
+  try {
+    dim = world.getDimension(rec.dim);
+  } catch (err) {
+    return;
+  }
+  let n = 0;
+  try {
+    for (const it of dim.getEntities({ type: "minecraft:item", location: { x: rec.x, y: rec.y, z: rec.z }, maxDistance: 4 })) {
+      const c = it.getComponent("minecraft:item");
+      const stack = c && c.itemStack;
+      if (stack && RAW_MEATS.has(stack.typeId)) {
+        n += stack.amount;
+        it.remove();
+      }
+    }
+  } catch (err) {}
+  if (rec.type === "minecraft:horse") n = 1 + Math.floor(Math.random() * 3);
+  if (n > 0) {
+    try {
+      dim.spawnItem(taintedStack(n, rec.sid), { x: rec.x, y: rec.y + 0.3, z: rec.z });
+      world.sendMessage("\u00a7e[Cold] The meat from the infected " + rec.type.replace("minecraft:", "") + " is tainted. Cook it, or keep it away from villagers.");
+    } catch (err) {}
+  }
+}
+function onAnimalDeath(id) {
+  const rec = animals.get(id);
+  if (!rec) return;
+  animals.delete(id);
+  system.runTimeout(() => convertDrops(rec), 6);
+}
+try {
+  world.afterEvents.entitySpawn.subscribe((ev) => {
+    try {
+      const a = ev.entity;
+      if (CFG.animals !== false && ANIMALS[a.typeId]) {
+        const sid = pickAnimalStrain(a.typeId);
+        let p = animalChance(sid, a.typeId);
+        if (p < 0) p = nearVillage(a) ? ANIMAL_INFECT_MILD : CAT_WILD_INFECT; // wild cats are sick more often than village cats
+        if (Math.random() < p) infectAnimal(a, sid);
+      }
+    } catch (err) {}
+  });
+} catch (e) {
+  console.warn("[Cold] entitySpawn unavailable: " + e);
+}
+try {
+  world.afterEvents.entityDie.subscribe((ev) => {
+    try {
+      onAnimalDeath(ev.deadEntity.id);
+    } catch (err) {}
+    try {
+      const d = ev.deadEntity;
+      if (d && isVillagerType(d.typeId)) {
+        const st = cache.get(d.id);
+        if (st) goneNow(d, st, "d");
+      }
+    } catch (err) {}
+  });
+} catch (e) {
+  console.warn("[Cold] entityDie unavailable: " + e);
+}
+// once a second: track infected animals near players, let them spill over to close villagers, notice ones that vanished
+// wild cats: while few cats are around, one now and then appears near the player, away from the village, like any wandering mob
+function wildCatStep(players, real) {
+  if (real % 600 >= 20) return;
+  for (const pl of players) {
+    try {
+      const dim = pl.dimension;
+      if (dim.id !== "minecraft:overworld") continue;
+      if (dim.getEntities({ type: "minecraft:cat", location: pl.location, maxDistance: SIM_RADIUS }).length >= CAT_WILD_CAP || Math.random() >= CAT_WILD_CHANCE) continue;
+      const a = Math.random() * Math.PI * 2;
+      const r = 24 + Math.random() * 20;
+      const x = Math.floor(pl.location.x + Math.cos(a) * r);
+      const z = Math.floor(pl.location.z + Math.sin(a) * r);
+      const top = dim.getTopmostBlock({ x, z });
+      if (!top || top.isLiquid || top.isAir) continue;
+      const cat = dim.spawnEntity("minecraft:cat", { x: x + 0.5, y: top.y + 1, z: z + 0.5 });
+      if (cat) cat.addTag("vc_wildcat");
+    } catch (err) {}
+  }
+}
+function animalStep(players, all, now, real) {
+  const seen = new Set();
+  wildCatStep(players, real);
+  if (CFG.animals !== false && real % 200 < 20) {
+    // a healthy cow or cat near a player may fall sick
+    for (const pl of players) {
+      for (const type of Object.keys(MOB_STRAINS)) {
+        try {
+          for (const a of pl.dimension.getEntities({ type, location: pl.location, maxDistance: SIM_RADIUS })) {
+            if (a.hasTag("vc_inf")) continue;
+            const sid = pickAnimalStrain(type);
+            if (Math.random() < (STRAINS[sid].mild ? ANIMAL_SEED_MILD : ANIMAL_SEED_MILD * 0.1)) infectAnimal(a, sid); // the deadly ones are seeded ten times less often
+          }
+        } catch (err) {}
+      }
+    }
+  }
+  for (const pl of players) {
+    let list = [];
+    try {
+      list = pl.dimension.getEntities({ tags: ["vc_inf"], location: pl.location, maxDistance: SIM_RADIUS });
+    } catch (err) {}
+    for (const a of list) {
+      try {
+        if (seen.has(a.id)) continue;
+        seen.add(a.id);
+        const sid = animalStrain(a);
+        if (!sid) continue;
+        const l = a.location;
+        animals.set(a.id, { type: a.typeId, sid, x: l.x, y: l.y, z: l.z, dim: a.dimension.id, t: real });
+        if (CFG.fx && Math.random() < 0.25) a.dimension.spawnParticle("minecraft:villager_angry", { x: l.x, y: l.y + 1, z: l.z });
+        const sd = STRAINS[sid];
+        for (const v of all) {
+          if (v.e.dimension.id !== a.dimension.id) continue;
+          if (dist(v.e.location, l) > 2.5) continue;
+          exposeTo(v, now, sid, (sd && sd.pollen && beePollinated(a, real) ? sd.pollen : 1) * (STRAINS[sid] && STRAINS[sid].spill !== undefined ? STRAINS[sid].spill : STRAINS[sid] && STRAINS[sid].mild ? ANIMAL_SPILL_MILD : ANIMAL_SPILLOVER) * CFG.spread, "contact with an infected animal", 0.5, null);
+        }
+      } catch (err) {}
+    }
+  }
+  for (const [id, rec] of animals) {
+    if (seen.has(id)) continue;
+    let alive = null;
+    try {
+      alive = world.getEntity(id);
+    } catch (err) {}
+    if (alive && alive.isValid !== false) {
+      if (real - rec.t > 1200) animals.delete(id); // wandered far away
+    } else if (real - rec.t > 100) {
+      animals.delete(id); // unloaded or gone without a death event
+    }
+  }
+}
+
+// wandering traders: now and then one walks up to a villager and hands over a strange potion (wander fever)
+const gifts = new Map();
+function traderStep(all, players, now, real) {
+  for (const pl of players) {
+    let list = [];
+    try {
+      list = pl.dimension.getEntities({ type: "minecraft:wandering_trader", location: pl.location, maxDistance: SIM_RADIUS });
+    } catch (err) {}
+    for (const t of list) {
+      try {
+        if (!t.hasTag("vc_seen")) {
+          t.addTag("vc_seen"); // each trader is decided once: some carry the potion, most do not
+          if (Math.random() < TRADER_POTION) t.addTag("vc_potion");
+        }
+        if (!t.hasTag("vc_potion") || t.hasTag("vc_gave")) continue;
+        let g = gifts.get(t.id);
+        if (!g) {
+          if (Math.random() > TRADER_GIFT * CFG.spread) continue;
+          const c = all
+            .filter((v) => v.e.dimension.id === t.dimension.id && v.st.stage === "healthy" && !v.st.slumber && dist(v.e.location, t.location) < TRADER_RANGE)
+            .sort((a, b) => dist(a.e.location, t.location) - dist(b.e.location, t.location));
+          if (!c.length) continue;
+          g = { vid: c[Math.floor(Math.random() * Math.min(3, c.length))].e.id, until: real + 1200 };
+          gifts.set(t.id, g);
+        }
+        const v = all.find((x) => x.e.id === g.vid);
+        if (!v || real > g.until || v.st.stage !== "healthy") {
+          gifts.delete(t.id);
+          continue;
+        }
+        if (dist(t.location, v.e.location) < TRADER_GIVE_DIST) {
+          playSound(t, "random.drink", 0.8, 1);
+          fxBurst(v.e, false, "minecraft:villager_happy", 6);
+          exposeTo(v, now, "wanderfever", 1, "a potion from a wandering trader", 1, null);
+          world.sendMessage("\u00a79[Cold] A wandering trader hands " + who(v.st) + " a strange potion.");
+          gifts.delete(t.id);
+          t.addTag("vc_gave"); // one potion per trader, ever
+        } else lures.set(t.id, { x: v.e.location.x, y: v.e.location.y, z: v.e.location.z, until: real + 60 });
+      } catch (err) {}
+    }
+  }
+}
+
+// ---------- Main loop (once per second) ----------
+function collectVillagers(players) {
+  const all = [];
+  const seen = new Set();
+  for (const pl of players) {
+    for (const type of TYPES) {
+      let list = [];
+      try {
+        list = pl.dimension.getEntities({ type, location: pl.location, maxDistance: SIM_RADIUS });
+      } catch (err) {}
+      for (const e of list) {
+        try {
+          if (e.isValid === false || seen.has(e.id)) continue;
+          seen.add(e.id);
+          lastSeen.set(e.id, system.currentTick);
+          const env = envCache.get(e.id);
+          all.push({ e, st: getState(e), baby: isBaby(e), outdoors: env ? env.outdoors : true, raining: !!(env && env.raining) });
+        } catch (err) {}
+      }
+    }
+  }
+  // villagers inside a ticking area this mod holds are simulated too, even with no player near
+  for (const a of areas.values()) {
+    for (const type of TYPES) {
+      let list = [];
+      try {
+        list = world.getDimension(a.dim).getEntities({ type, location: { x: a.x, y: 64, z: a.z }, maxDistance: AREA_CHUNKS * 16 + 24 });
+      } catch (err) {}
+      for (const e of list) {
+        try {
+          if (e.isValid === false || seen.has(e.id)) continue;
+          seen.add(e.id);
+          lastSeen.set(e.id, system.currentTick);
+          const env = envCache.get(e.id);
+          all.push({ e, st: getState(e), baby: isBaby(e), outdoors: env ? env.outdoors : true, raining: !!(env && env.raining) });
+        } catch (err) {}
+      }
+    }
+  }
+  return all;
+}
+
+// forget everything about villagers that have not been seen for ten minutes (unloaded, dead, or far away); it is rebuilt if they return
+function pruneCaches(real) {
+  const gone = [];
+  for (const [id, t] of lastSeen) if (real - t > STALE_TICKS) gone.push(id);
+  for (const id of gone) {
+    lastSeen.delete(id);
+    dropErrand(id);
+    for (const mp of [cache, scanAt, envCache, lastSaved, hungerAt, errandCool, forgeCache, nextBottle, heard, lonely, breaks, bleedNext, walkers, fits, fleeing, rest, drinkCooldown, washCooldown, drinking, washing, cleaning, homeBed, rough]) mp.delete(id);
+    rest.delete("q" + id);
+  }
+}
+function tick() {
+  const t0 = typeof Date !== "undefined" ? Date.now() : 0;
+  const now = nowTicks(); // world time: skips ahead when players sleep
+  const real = system.currentTick; // always advances one per tick
+  const players = world.getPlayers();
+  playerPos = players.map((p) => ({ x: p.location.x, y: p.location.y, z: p.location.z, dim: p.dimension.id }));
+  if (!players.length) return; // nobody around: nothing to simulate
+  if (!profLearned && real > 400) learnProfessions(players[0]);
+  areaStep(players, real);
+  const all = collectVillagers(players);
+  lastAll = all;
+  zombieStep(players, now, real);
+  dangerStep(players, all, real);
+  traderStep(all, players, now, real);
+  const lean = slow >= 3 && Math.floor(real / 20) % 2 === 1; // overloaded: heavy steps only every other second
+  const events = [];
+
+  for (const v of all) {
+    const { e, st } = v;
+    try {
+      cutStep(v, now, real);
+      caveStep(v, now, real);
+      behaviourStep(v, now, real);
+      if (st.slumber) continue; // asleep for good: nothing else happens to them
+      if (st.hl) roughStep(v, now, real); // homeless: find a dry spot and sleep on the ground
+      fpStep(v, now);
+      giStep(v, now);
+      quarStep(v, now);
+      // resting in bed (or asleep) speeds recovery
+      let restF = 0;
+      if (isSymptomatic(st) || (st.gi && st.gi.stage === "sick")) restF = restStep(v, now);
+      if (restF > 0) {
+        st.stageEnd -= 20 * REST_BONUS * restF;
+        if (st.gi) st.gi.end -= 20 * REST_BONUS * restF;
+      }
+      sickQuirks(v, now, real, restF);
+
+      let guard = 0;
+      while (st.stage !== "healthy" && now >= st.stageEnd && guard++ < 6) advance(e, st);
+
+      if (!lean) envStep(v, real, now);
+      if ((st.weak || 0) >= 0.4) {
+        try {
+          e.addEffect("slowness", 60, { amplifier: 0, showParticles: false }); // frail for life
+        } catch (err) {}
+      }
+      if (st.fate && st.fate.die && now >= st.fate.at) {
+        dieOf(v, now);
+        continue;
+      }
+      if (sdef(st).bleeds && st.stage === "peak") bleedStep(v, now, real);
+      if (st.stage === "healthy") continue;
+      stageFx(v);
+
+      const sev = SEVERITY[st.sev] || SEVERITY.moderate;
+      const sd = sdef(st);
+      const slowAmp = sev.slow >= 0 ? sev.slow + (sd.fever ? 1 : 0) : sd.fever ? 0 : -1; // fever slows even mild cases
+      const slowNow =
+        (st.stage === "peak" && slowAmp >= 0) ||
+        (sd.fever && st.stage === "early") ||
+        (sd.tail && st.stage === "recovery" && sev.slow >= 0); // the long tired tail of a winter coronavirus
+      if (restF === 0 && slowNow) {
+        try {
+          e.addEffect("slowness", 60, { amplifier: st.stage === "peak" ? slowAmp : 0, showParticles: false });
+        } catch (err) {}
+      }
+      const fit = fits.get(e.id);
+      if (fit) {
+        // sneezing / coughing fit: one sneeze or cough per second
+        fit.left--;
+        doSymptom(v, Math.random() * (sdef(st).sym.sneeze + sdef(st).sym.cough) < sdef(st).sym.sneeze ? "sneeze" : "cough", events, true);
+        if (fit.left <= 0) fits.delete(e.id);
+        continue;
+      }
+      const r = RATES[st.stage];
+      if (!r) continue;
+      let asleep = false;
+      try {
+        asleep = e.isSleeping === true;
+      } catch (err) {}
+      if (sd.queasy && !asleep && (st.stage === "early" || st.stage === "peak") && Math.random() < sd.queasy * sev.sym) {
+        vomit(v, now); // food poisoning: a few queasy moments
+        continue;
+      }
+      for (const kind of ["sneeze", "cough", "sniffle"]) {
+        // lying down makes a cold cough worse: more coughs at night, fewer sneezes
+        const night = asleep ? (kind === "cough" ? NIGHT_COUGH * (sd.night || 1) : kind === "sneeze" ? 0.4 : 0.5) : 1;
+        if (Math.random() < r[kind] * sev.sym * sd.sym[kind] * night) {
+          doSymptom(v, kind, events, false);
+          if (!asleep && kind !== "sniffle" && st.stage === "peak" && Math.random() < FIT_CHANCE * sev.sym) {
+            fits.set(e.id, { left: 3 + Math.floor(Math.random() * 3) });
+          }
+          break; // at most one symptom per villager per second
+        }
+      }
+    } catch (err) {}
+  }
+
+  for (const ev of events) spread(ev, all, now);
+  for (const ev of events) if (ev.asleep && ev.kind === "cough") nightDisturb(ev, all);
+  reactToEvents(events, all, now);
+  if (!lean) {
+    personalSpace(all, now);
+    seekerFx(all);
+    airborneStep(all, now);
+    proximityStep(all, now);
+    cloudStep(all, now);
+    fearStep(all, now);
+    animalStep(players, all, now, real);
+    if (Math.floor(real / 20) % 10 === 0) poopStep(players, now, real);
+    hazeStep(players, now, real);
+    gossip(all, now);
+    lonelyFx(all);
+  }
+
+  try {
+    scholarStep(all, now, real);
+  } catch (err) {
+    console.warn("[Cold] scholar error: " + err);
+  }
+  try {
+    kidStep(now, real);
+    meetStep(now, real, real % 100 < 20);
+  } catch (err) {
+    console.warn("[Cold] social error: " + err);
+  }
+  if (real % 200 < 20) {
+    try {
+      beliefStep(all, now);
+      goneGossip(all, now);
+    } catch (err) {
+      console.warn("[Cold] belief error: " + err);
+    }
+  }
+  try {
+    breedStep(now, real);
+  } catch (err) {
+    console.warn("[Cold] breeding error: " + err);
+  }
+  try {
+    roadStep(real);
+    transitStep(now, real);
+  } catch (err) {
+    console.warn("[Cold] road error: " + err);
+  }
+  if (real % 6000 < 20) pruneCaches(real);
+  if (real % 1200 < 20) {
+    try {
+      villageStep(all, now, real);
+      scholarVillageStep(now);
+    } catch (err) {
+      console.warn("[Cold] village error: " + err);
+    }
+    for (const v of all) saveState(v.e, v.st);
+    saveSurfaces(now);
+    maintainPuddles(now);
+    maintainLarders();
+    maintainStations();
+    maintainPoops(now, real);
+  }
+  if (t0) {
+    const cost = Date.now() - t0; // if this mod is hogging the tick (heavy worlds, other add-ons), ease off
+    slow = cost > BUDGET_MS ? Math.min(6, slow + 1) : Math.max(0, slow - 0.25);
+  }
+}
+
+system.runInterval(() => {
+  try {
+    tick();
+  } catch (err) {
+    console.warn("[Cold] tick error: " + err);
+  }
+}, 20);
+
+// ---------- Test commands: /scriptevent vc:<command> ----------
+function nearestVillager(player) {
+  let best = null;
+  let bd = Infinity;
+  for (const type of TYPES) {
+    try {
+      const list = player.dimension.getEntities({ type, location: player.location, maxDistance: 32 });
+      for (const e of list) {
+        const d = dist(e.location, player.location);
+        if (d < bd) {
+          bd = d;
+          best = e;
+        }
+      }
+    } catch (err) {}
+  }
+  return best;
+}
+function findByNumber(n) {
+  for (const [id, st] of cache) {
+    if (st.n === n) {
+      try {
+        const e = world.getEntity(id);
+        if (e && e.isValid !== false) return e;
+      } catch (err) {}
+    }
+  }
+  return null;
+}
+function describe(st, baby) {
+  const now = nowTicks();
+  let s = who(st) + " #" + st.n + (baby ? " (baby)" : st.old ? " (elder)" : "") + (st.seeker ? " [SEEKER]" : st.extreme ? " [EXTREME 1.0]" : "") + ": " + st.stage + (st.stage !== "healthy" ? " (" + sdef(st).short + ")" : "");
+  if (st.slumber) s += " [SLEEPING WILLOW: will not wake]";
+  if (st.hl) s += " [HOMELESS: no bed]";
+  if (st.sci) s += " [SCIENTIST: " + Object.values(st.sci.k || {}).reduce((a, k) => a + Object.keys(k).length, 0) + " remedies tested, " + (st.sci.na || 0) + " blood requests, " + (st.sci.ny || 0) + " agreed; kit " + kitLine(st.sci) + (st.sci.ster ? ", sterilizes" : ", rinses only") + (st.sci.ni ? ", needle infections " + st.sci.ni : "") + "]";
+  else if (st.edu) s += " [EDUCATED]";
+  if (st.hk) s += " [HECKLER" + (st.srm > now ? ": calmed by serum" : "") + "]";
+  if (st.stage !== "healthy") {
+    s += " [" + st.sev + "], " + Math.max(0, (st.stageEnd - now) / DAY).toFixed(1) + " days left in stage";
+  }
+  const sus = Object.keys(st.sus || {}).length;
+  const hands = handsLevel(st, now);
+  const colds = recentInfections(st, now);
+  return (
+    s + ", germaphobe " + st.germ.toFixed(2) + ", avoidance " + (st.seeker ? "n/a" : st.avoid.toFixed(2)) +
+    ", immune strength " + immuneStrength(st).toFixed(2) +
+    (hands > 0.03 ? ", hands " + hands.toFixed(2) + (st.hands[2] && normPath(st.hands[2]) !== "rhino" ? " (" + normPath(st.hands[2]) + ")" : "") : "") +
+    (st.appetite < 0.95 ? ", appetite " + st.appetite.toFixed(2) : "") +
+    ", hunger " + st.hunger.toFixed(2) + (st.carry ? " (carrying " + st.carry + " food)" : "") +
+    ", thirst " + st.thirst.toFixed(2) + (st.carryW ? " (" + st.carryW + " water bottle(s))" : "") +
+    (st.weak > 0.05 ? ", WEAKENED FOR LIFE (" + st.weak.toFixed(2) + ")" : "") +
+    (st.fate && st.fate.die ? ", will not survive" : "") +
+    (st.fp ? ", FOOD POISONING (" + st.fp.left + " vomits left)" : "") +
+    (st.gi ? ", " + (NORO[st.gi.strain || "norwalk"] || NORO.norwalk).short + " (" + st.gi.stage + (st.gi.stage === "sick" ? ", " + st.gi.left + " vomits left, " + st.gi.sev : "") + ")" : "") +
+    (st.lastQ >= 0 ? ", last water " + st.lastQ.toFixed(2) : "") +
+    (st.quar ? ", quarantined (" + Math.max(0, (st.quar - now) / DAY).toFixed(1) + " days left)" : "") +
+    (colds ? ", " + colds + " recent infection(s)" : "") +
+    (sus ? ", remembers " + sus + " suspect(s)" : "") +
+    ", " + (REGIONS[st.rg] || REGIONS.plains).label.replace(/^the /, "") + ", " + ((PERSONALITIES[st.ps] || {}).label || "?") + ", gullible " + (st.gul || 0).toFixed(2) + ", stubborn " + (st.stub || 0).toFixed(2) +
+    ((st.bel || []).length ? ", believes: " + st.bel.map((b) => beliefText(b[0])).join("; ") : "")
+  );
+}
+
+const HELP = [
+  "\u00a7e/scriptevent vc:infect [#]\u00a7r - infect nearest villager (or villager #)",
+  "\u00a7e/scriptevent vc:stage <incubating|early|peak|recovery|immune|healthy> [#]",
+  "\u00a7e/scriptevent vc:germ <0-1> [#]\u00a7r - set germaphobe value",
+  "\u00a7e/scriptevent vc:inspect [#]\u00a7r - details of a villager",
+  "\u00a7e/scriptevent vc:status\u00a7r - list all loaded villagers",
+  "\u00a7e/scriptevent vc:speed <n>\u00a7r - stage speed (1 = realistic, 20 = fast test)",
+  "\u00a7e/scriptevent vc:spread <n>\u00a7r - contagion multiplier (1 = normal)",
+  "\u00a7e/scriptevent vc:debug <on|off|all>\u00a7r - chat log of infections/stages (all adds ticking areas)",
+  "\u00a7e/scriptevent vc:reset\u00a7r - make all villagers healthy",
+  "\u00a7e/scriptevent vc:kit\u00a7r - give yourself the test items again",
+  "\u00a7e/scriptevent vc:fx <on|off>\u00a7r - status particles",
+  "\u00a7e/scriptevent vc:animals <on|off>\u00a7r - rare natural infections in new pigs and horses",
+  "\u00a7e/scriptevent vc:breed <on|off>\u00a7r - villagers start families to fill their village (default on)",
+  "\u00a7e/scriptevent vc:kids <on|off>\u00a7r - children come up to you wanting to talk (default on)",
+  "\u00a7e/scriptevent vc:meet <on|off>\u00a7r - villagers seek each other out to chat and gossip (default on)",
+  "\u00a7e/scriptevent vc:poop <on|off|clear>\u00a7r - animals drop dung that taints nearby water; clear removes every dung block",
+  "\u00a7e/scriptevent vc:diseases\u00a7r - show the disease map: category, spread circles, variants",
+  "\u00a7e/scriptevent vc:villages [clear]\u00a7r - list known villages, roads and their needs",
+  "\u00a7e/scriptevent vc:road <a> <b>\u00a7r - lay a road between two known villages",
+  "\u00a7e/scriptevent vc:profession\u00a7r - show the skin id and known professions of the nearest villager",
+  "\u00a7e/scriptevent vc:wake [n]\u00a7r - wake a villager from a Sleeping Willow slumber (testing)",
+  "\u00a7e/scriptevent vc:areas\u00a7r - which villages and caves are kept alive far from you",
+  "\u00a7e/scriptevent vc:vday\u00a7r - run the daily village check at the next minute mark",
+];
+
+system.afterEvents.scriptEventReceive.subscribe((ev) => {
+  if (!ev.id || !ev.id.startsWith("vc:")) return;
+  const cmd = ev.id.slice(3);
+  const args = (ev.message || "").trim().split(/\s+/).filter((x) => x.length);
+  const src = ev.sourceEntity;
+  const player = src && src.typeId === "minecraft:player" ? src : null;
+  const say = (t) => (player ? player.sendMessage(t) : world.sendMessage(t));
+
+  // optional villager number is the last argument for these commands
+  const pickTarget = (numArg) => {
+    const n = Number(numArg);
+    if (numArg !== undefined && Number.isFinite(n)) return findByNumber(n);
+    return player ? nearestVillager(player) : null;
+  };
+
+  try {
+    if (cmd === "help") {
+      HELP.forEach(say);
+    } else if (cmd === "status") {
+      let count = 0;
+      for (const [id, st] of cache) {
+        let e = null;
+        try {
+          e = world.getEntity(id);
+        } catch (err) {}
+        if (!e || e.isValid === false) continue;
+        say("\u00a77" + describe(st, isBaby(e)));
+        count++;
+      }
+      if (!count) say("No loaded villagers tracked yet (wait a second near them).");
+    } else if (cmd === "animals") {
+      CFG.animals = args[0] !== "off";
+      saveCfg();
+      say("Natural infections in new pigs and horses " + (CFG.animals ? "on" : "off") + ".");
+    } else if (cmd === "kids" || cmd === "meet") {
+      CFG[cmd] = args[0] !== "off";
+      saveCfg();
+      say((cmd === "kids" ? "Children coming up to talk: " : "Villagers meeting up to chat: ") + (CFG[cmd] ? "on" : "off") + ".");
+    } else if (cmd === "breed") {
+      CFG.breed = args[0] !== "off";
+      saveCfg();
+      say("Villagers starting families: " + (CFG.breed ? "on" : "off") + ".");
+    } else if (cmd === "poop") {
+      CFG.poop = args[0] !== "off";
+      saveCfg();
+      say("Animal dung " + (CFG.poop ? "on" : "off") + (args[0] === "clear" ? "" : "."));
+      if (args[0] === "clear") {
+        for (const p of poops.slice()) removeDung(p, true);
+        savePoops();
+        say("All dung blocks cleared.");
+      }
+    } else if (cmd === "fx") {
+      CFG.fx = args[0] !== "off";
+      saveCfg();
+      say("Status particles " + (CFG.fx ? "on" : "off") + ".");
+    } else if (cmd === "kit") {
+      if (player) giveKit(player);
+    } else if (cmd === "speed") {
+      const n = Number(args[0]);
+      if (!Number.isFinite(n) || n <= 0) return say("Usage: vc:speed <number > 0>");
+      CFG.speed = n;
+      saveCfg();
+      say("Stage speed set to " + n + "x (applies to stages that start from now on).");
+    } else if (cmd === "spread") {
+      const n = Number(args[0]);
+      if (!Number.isFinite(n) || n < 0) return say("Usage: vc:spread <number >= 0>");
+      CFG.spread = n;
+      saveCfg();
+      say("Contagion multiplier set to " + n + "x.");
+    } else if (cmd === "debug") {
+      CFG.debug = args[0] === "all" ? "all" : args[0] !== "off";
+      saveCfg();
+      say("Debug messages " + (CFG.debug === "all" ? "on (including ticking areas)" : CFG.debug ? "on" : "off") + ".");
+    } else if (cmd === "reset") {
+      for (const [id, st] of cache) {
+        st.stage = "healthy";
+        st.sev = null;
+        st.stageEnd = 0;
+        try {
+          const e = world.getEntity(id);
+          if (e) saveState(e, st);
+        } catch (err) {}
+      }
+      say("All tracked villagers reset to healthy.");
+    } else if (cmd === "infect" || cmd === "inspect" || cmd === "germ" || cmd === "stage") {
+      const numArg = cmd === "germ" || cmd === "stage" ? args[1] : args[0];
+      const e = pickTarget(numArg);
+      if (!e) return say("No villager found (stand within 32 blocks, or give a villager #).");
+      const st = getState(e);
+      const now = nowTicks();
+      if (cmd === "infect") {
+        if (st.gi) return say(who(st) + " is already sick with " + (NORO[st.gi.strain || "norwalk"] || NORO.norwalk).short + ".");
+        if (st.stage !== "healthy") return say(who(st) + " is already " + st.stage + ".");
+        infect(e, st, now, 0);
+      } else if (cmd === "inspect") {
+        say("\u00a7b" + describe(st, isBaby(e)));
+      } else if (cmd === "germ") {
+        const g = Number(args[0]);
+        if (!Number.isFinite(g)) return say("Usage: vc:germ <0-1> [#]");
+        st.germ = clamp(g, 0, 1);
+        saveState(e, st);
+        say(who(st) + " germaphobe value set to " + st.germ.toFixed(2));
+      } else {
+        const s = args[0];
+        if (s !== "healthy" && !STAGE_DAYS[s]) return say("Stage must be incubating, early, peak, recovery, immune or healthy.");
+        st.stage = s;
+        if (s === "healthy") {
+          st.sev = null;
+          st.stageEnd = 0;
+        } else {
+          st.sev = st.sev || "moderate";
+          st.stageEnd = now + stageLen(s, st.strain);
+          if (s === "peak" && sdef(st).deadly) rollFate(e, st, now);
+        }
+        saveState(e, st);
+        say(who(st) + " set to " + s + ".");
+      }
+    } else if (cmd === "villages") {
+      if (args[0] === "clear") {
+        vil = { n: 1, v: [] };
+        roads = [];
+        transit = [];
+        roadCells.clear();
+        connCache = null;
+        cellsDirty = true;
+        saveVillages();
+        say("Villages, roads and travellers cleared.");
+      } else villageReport(say);
+    } else if (cmd === "diseases") {
+      for (const [cid, cat] of Object.entries(CATEGORIES)) {
+        say("\u00a7b" + cat.name + " \u00a77- " + cat.note);
+        for (const [rid, r] of Object.entries(ROUTES)) {
+          const here = Object.entries(TAXONOMY).filter(([id, t]) => t.cat === cid && t.routes.includes(rid) && !RETIRED.has(id));
+          say("\u00a7e  " + r.name + (r.built ? "" : " (not built yet)") + "\u00a7r: " + (here.length ? here.map(([id, t]) => STRAINS[id].short.toLowerCase() + (t.deadly ? "*" : "") + (t.routes.length > 1 ? "+" : "")).join(", ") : "none yet"));
+        }
+      }
+      say("\u00a77* deadly   + also spreads another way");
+      say("\u00a77Shelved for now: " + [...RETIRED].map((id) => (STRAINS[id] || NORO[id]).short.toLowerCase()).join(", "));
+    } else if (cmd === "profession") {
+      if (!player) return say("Run this as a player.");
+      const near = lastAll.slice().sort((a, b) => dist(a.e.location, player.location) - dist(b.e.location, player.location))[0];
+      if (!near) return say("No villager near you.");
+      const look = captureLook(near.e);
+      say("\u00a77" + who(near.st) + ": skin id " + (look ? look.k : "unknown") + ", known professions " + profMap.size + (look && profMap.get(look.k) ? " (" + profMap.get(look.k).replace("minecraft:become_", "") + ")" : ""));
+    } else if (cmd === "areas") {
+      say("\u00a77" + areas.size + " of " + AREA_CAP + " ticking areas in use, " + vil.v.filter((c) => c.vis).length + " of " + vil.v.length + " villages visited");
+      for (const [n, a] of areas) say("\u00a77  " + n + " (" + a.kind + ") at " + Math.round(a.x) + ", " + Math.round(a.z));
+    } else if (cmd === "wake") {
+      const t = pickTarget(args[0]);
+      if (!t) return say("No villager found.");
+      const st2 = getState(t);
+      if (!st2.slumber) return say(who(st2) + " is not in a Sleeping Willow slumber.");
+      wakeVillager(t, st2, nowTicks());
+      say("\u00a7a" + who(st2) + " wakes up.");
+    } else if (cmd === "vday") {
+      nextVillageCheck = 1;
+      say("The village check runs at the next minute mark.");
+    } else if (cmd === "road") {
+      const a = Number(args[0]);
+      const b2 = Number(args[1]);
+      if (!vil.v.find((c) => c.id === a) || !vil.v.find((c) => c.id === b2) || a === b2) return say("Usage: vc:road <village #> <village #> (see vc:villages)");
+      roads.push({ a, b: b2, s: Math.round(Math.random() * 600) / 100, i: 0, done: 0 });
+      saveVillages();
+      say("A road will be laid between villages #" + a + " and #" + b2 + " while you are near it.");
+    } else {
+      say("Unknown command. Try /scriptevent vc:help");
+    }
+  } catch (err) {
+    say("\u00a7c[Cold] command error: " + err);
+  }
+});
+
+// ---------- Test items (use instead of commands) ----------
+// Used Tissue     : infect the villager you aim at (sneak on a sick villager = push to next stage)
+// Chicken Soup    : cure the villager you aim at
+// Clipboard       : inspect the villager you aim at (aim at nobody = list all villagers)
+// Soap Bar        : cycle the villager's germaphobe value 0 -> 0.25 -> 0.5 -> 0.75 -> 1
+// Soap Bar sneak  : cycle avoidance (0 / .25 / .5 / .75 / .9); also turns Seekers/extremes normal
+// Seeker / Extreme Villager Eggs: use on a block to spawn those villagers
+// Strain Samples : start the selected strain (any of the 9) on the villager you aim at; sneak at nobody = next strain; sneak on a villager = skip to sick
+// Larder / Well / Cistern Kits: use on a block to build a village larder (chest + crafting table), a well, or a cistern
+// Farmer's Basket: wheat and carrots into a villager's pack (sneak = make them hungry)
+// Water Tester    : aim at water to see its quality; sneak = cycle a quality override; tap a villager = make them thirsty
+// Spoiled Food    : food poisoning for the villager you aim at (sneak = vomit now)
+// UV Lamp         : show contaminated spots nearby (sneak = disinfect everything)
+// Mild/Rough Syringe: send the villager you aim at straight to peak with that severity
+// Speed Dial      : cycle stage speed 1x -> 5x -> 20x -> 60x
+// Contagion Dial  : cycle contagion 1x -> 3x -> 10x (sneak = toggle status particles)
+const SPEEDS = [1, 5, 20, 60];
+const SPREADS = [1, 3, 10];
+const GERMS = [0, 0.25, 0.5, 0.75, 1];
+const NEW_IN_V3 = ["vc:syringe_mild", "vc:syringe_rough"];
+const NEW_IN_V4 = ["vc:egg_seeker", "vc:egg_extreme"];
+const NEW_IN_V5 = ["vc:uv_lamp"];
+const NEW_IN_V6 = ["vc:spoiled_food"];
+const NEW_IN_V7 = ["vc:water_tester"];
+const NEW_IN_V25 = ["vc:carrier_test"];
+const NEW_IN_V33 = ["vc:purify_tablet"];
+const NEW_IN_V8 = ["vc:strain_samples", "vc:larder_kit", "vc:harvest_basket", "vc:well_kit", "vc:cistern_kit"];
+const NEW_IN_V38 = ["vc:notebook"];
+const KIT_IDS = new Set(["vc:larder_kit", "vc:well_kit", "vc:cistern_kit"]); // placed with a block, not aimed at villagers
+const WATERS = [-1, 0, 0.25, 0.5, 0.75, 1]; // -1 = automatic (from the biome)
+const AVOIDS = [0, 0.25, 0.5, 0.75, 0.9];
+const KIT = ["vc:used_tissue", "vc:cold_remedy", "vc:clipboard", "vc:soap", "vc:speed_dial", "vc:contagion_dial", ...NEW_IN_V3, ...NEW_IN_V4, ...NEW_IN_V5, ...NEW_IN_V6, ...NEW_IN_V7, ...NEW_IN_V8, ...NEW_IN_V25, ...NEW_IN_V33, ...NEW_IN_V38];
+const TOOL_IDS = new Set(KIT.filter((id) => !NEW_IN_V4.includes(id) && !KIT_IDS.has(id) && !NEW_IN_V38.includes(id)));
+TOOL_IDS.add("vc:remedy"); // not in the starter kit: made at a lab bench
+TOOL_IDS.add("vc:syringe");
+TOOL_IDS.add("vc:serum_syringe");
+const lastUse = new Map();
+
+function bar(player, text) {
+  try {
+    player.onScreenDisplay.setActionBar(text);
+  } catch (e) {}
+}
+function tell(player, text) {
+  try {
+    player.sendMessage(text);
+  } catch (e) {}
+}
+function cycle(list, cur) {
+  const i = list.findIndex((v) => Math.abs(v - cur) < 1e-9);
+  return list[(i + 1) % list.length]; // not found (-1) -> first entry
+}
+function villagerInView(player) {
+  try {
+    const hits = player.getEntitiesFromViewDirection({ maxDistance: 12 });
+    for (const h of hits) if (TYPES.includes(h.entity.typeId)) return h.entity;
+  } catch (e) {}
+  return null;
+}
+function giveKit(player, ids) {
+  try {
+    const inv = player.getComponent("minecraft:inventory").container;
+    for (const id of ids || KIT) {
+      try {
+        inv.addItem(new ItemStack(id, 1));
+      } catch (e) {}
+    }
+  } catch (e) {}
+}
+
+function useItem(player, typeId, target) {
+  const tNow = system.currentTick;
+  const key = player.id + typeId;
+  if (tNow - (lastUse.get(key) ?? -100) < 8) return; // ignore double-fires
+  lastUse.set(key, tNow);
+  if (typeId === "vc:remedy") return target ? giveRemedy(player, target) : bar(player, "\u00a77Aim at someone who is ill and use it to offer them the remedy.");
+  if (typeId === "vc:syringe" || typeId === "vc:serum_syringe") return target ? playerSyringe(player, target, typeId) : bar(player, typeId === "vc:syringe" ? "\u00a77Aim at someone who is ill to ask for a blood sample." : "\u00a77Aim at a heckler to calm them.");
+  const now = nowTicks();
+  const sneaking = player.isSneaking === true;
+
+  if (typeId === "vc:purify_tablet") {
+    let S = null;
+    try {
+      const hb = player.getBlockFromViewDirection({ maxDistance: 8, includeLiquidBlocks: true });
+      S = hb && hb.block ? stationAtBlock(hb.block) : null;
+    } catch (err) {}
+    if (!S) return bar(player, "Aim the tablet at a well or a cistern");
+    if (S.type === "well" && !wallsIntact(S)) return bar(player, "Repair the well walls first: the water would just flow out again");
+    cleanStation(S, now);
+    consumeHeld(player);
+    const taint = poopTaintAt(S.dim, S.x + 0.5, S.z + 0.5);
+    return bar(player, "The " + S.type + " water is now clean (" + TABLET_Q.toFixed(2) + ")" + (taint > 0.01 ? ", but dung nearby still taints it" : ""));
+  }
+  if (typeId === "vc:speed_dial") {
+    CFG.speed = cycle(SPEEDS, CFG.speed);
+    saveCfg();
+    return bar(player, "Stage speed: " + CFG.speed + "x");
+  }
+  if (typeId === "vc:strain_samples") {
+    // use on a villager: start the selected strain; sneak + use on a villager: skip to its sick stage; sneak + use at nobody: next strain
+    const sid = STRAIN_ORDER[CFG.sample % STRAIN_ORDER.length];
+    const sd = STRAINS[sid] || NORO[sid];
+    if (!target) {
+      const an = animalInView(player);
+      if (an) {
+        const asid = pickAnimalStrain(an.typeId);
+        infectAnimal(an, asid);
+        return bar(player, "This " + an.typeId.replace("minecraft:", "") + " is now infected with " + STRAINS[asid].short + " (green-angry sparks)");
+      }
+      if (sneaking) {
+        CFG.sample = (CFG.sample + 1) % STRAIN_ORDER.length;
+        saveCfg();
+        const nd = STRAINS[STRAIN_ORDER[CFG.sample]] || NORO[STRAIN_ORDER[CFG.sample]];
+        return bar(player, "Strain: " + nd.label);
+      }
+      return bar(player, "Strain: " + sd.label + " (sneak to change)");
+    }
+    const st2 = getState(target);
+    if (anyActive(st2)) return bar(player, who(st2) + " is already sick");
+    if (NORO[sid]) {
+      startNoro({ e: target, st: st2, baby: isBaby(target) }, now, sid, 0.5, "a lab sample");
+      if (sneaking && st2.gi) st2.gi.end = now;
+    } else {
+      infect(target, st2, now, 0, "a lab sample", sid);
+      if (sneaking) {
+        st2.stage = "peak";
+        st2.stageEnd = now + stageLen("peak", sid);
+        if (sdef(st2).deadly) rollFate(target, st2, now); // skipping to peak must still decide who dies
+        saveState(target, st2);
+      }
+    }
+    return bar(player, who(st2) + " infected with " + sd.short);
+  }
+  if (typeId === "vc:carrier_test") {
+    // take a sample from a villager: finds silent carriers (typhoid) and says what a sick villager has
+    if (!target) return bar(player, "Use the test kit on a villager to take a sample");
+    const st2 = getState(target);
+    const ill = st2.strain && st2.stage !== "healthy" && st2.stage !== "immune" ? " (ill with " + STRAINS[st2.strain].short + " right now)" : "";
+    if (st2.carrier) return bar(player, who(st2) + ": POSITIVE - silent carrier of " + STRAINS[st2.carrier].short + ill);
+    return bar(player, who(st2) + ": no carrier infection found" + ill);
+  }
+  if (typeId === "vc:water_tester") {
+    // aim at water: measure it. sneak: cycle a quality override for testing. tap a villager: make them thirsty now.
+    if (target) {
+      const st2 = getState(target);
+      st2.thirst = 1.5;
+      return bar(player, who(st2) + " is very thirsty" + (st2.lastQ >= 0 ? " (last water " + st2.lastQ.toFixed(2) + ")" : ""));
+    }
+    if (sneaking) {
+      CFG.water = cycle(WATERS, CFG.water);
+      saveCfg();
+      return bar(player, CFG.water < 0 ? "Water quality: automatic (from the biome)" : "Water quality override: " + CFG.water.toFixed(2) + " (" + qualityWord(CFG.water) + ")");
+    }
+    try {
+      const hb = player.getBlockFromViewDirection({ maxDistance: 10, includeLiquidBlocks: true });
+      const S = hb && hb.block ? stationAtBlock(hb.block) : null;
+      if (S) {
+        tell(player, "\u00a7b" + describeStation(S, now));
+        const sw = stationWater(S, now);
+        return bar(player, sw ? "Station water " + sw.q.toFixed(2) + " (" + qualityWord(sw.q) + ")" : "Station is empty");
+      }
+    } catch (err) {}
+    let spot = null;
+    try {
+      const hit = player.getBlockFromViewDirection({ maxDistance: 10, includeLiquidBlocks: true });
+      if (hit && hit.block && isWaterBlock(hit.block)) {
+        const b = hit.block;
+        spot = { x: b.location.x + 0.5, y: b.location.y, z: b.location.z + 0.5, id: b.typeId };
+      }
+    } catch (err) {}
+    if (!spot) spot = findWater(player, 6);
+    if (!spot) return bar(player, "No water in reach: aim at water");
+    const w = waterQuality(player.dimension, spot, now, tNow);
+    const parts = ["base " + w.base.toFixed(2)];
+    if (w.flowing === true) parts.push("flowing +0.10");
+    else if (w.flowing === false) parts.push("still -0.05");
+    if (w.rain) parts.push("rain -" + w.rain.toFixed(2));
+    if (w.runoff) parts.push("vomit nearby -" + w.runoff.toFixed(2));
+    if (w.taint) parts.push("dung nearby -" + w.taint.toFixed(2));
+    if (w.dip) parts.push("fresh dropping -" + w.dip.toFixed(2));
+    if (w.stain && stainDrop(w.stain) > 0.005) parts.push("stain red " + w.stain[0].toFixed(2) + " / brown " + w.stain[1].toFixed(2) + " / grey " + w.stain[2].toFixed(2) + " -" + stainDrop(w.stain).toFixed(2));
+    const viral = viralLoadNear(player.dimension.id, spot, now);
+    if (viral > 0) parts.push("INFECTIOUS vomit nearby (" + viral.toFixed(2) + ")");
+    tell(player, "\u00a7bWater " + w.q.toFixed(2) + " (" + qualityWord(w.q) + ") in " + String(w.biome).replace("minecraft:", "") + " | " + parts.join(", "));
+    return bar(player, "Water quality " + w.q.toFixed(2) + " (" + qualityWord(w.q) + ")");
+  }
+  if (typeId === "vc:uv_lamp") {
+    if (sneaking) {
+      // sneak = disinfect everything (surfaces and hands)
+      surfaces.clear();
+      surfDirty = true;
+      for (const v of lastAll) v.st.hands = [0, 0];
+      return bar(player, "UV lamp: all surfaces and hands disinfected");
+    }
+    lamps.set(player.id, tNow + 160);
+    let n = 0;
+    for (const rec of surfaces.values()) {
+      if (rec[3] === player.dimension.id && surfLevel(rec, now) > 0.03 && Math.hypot(rec[4] - player.location.x, rec[6] - player.location.z) <= 16) n++;
+    }
+    return bar(player, "UV lamp on: " + n + " contaminated spot(s) within 16 blocks");
+  }
+  if (typeId === "vc:contagion_dial") {
+    if (sneaking) {
+      CFG.fx = !CFG.fx;
+      saveCfg();
+      return bar(player, "Status particles: " + (CFG.fx ? "on" : "off"));
+    }
+    CFG.spread = cycle(SPREADS, CFG.spread);
+    saveCfg();
+    return bar(player, "Contagion: " + CFG.spread + "x");
+  }
+  if (typeId === "vc:clipboard" && !target) {
+    const an = animalInView(player);
+    if (an) {
+      const asid = animalStrain(an);
+      return bar(player, "This " + an.typeId.replace("minecraft:", "") + (asid ? " is infected with " + STRAINS[asid].short : " looks healthy"));
+    }
+    try {
+      const hb = player.getBlockFromViewDirection({ maxDistance: 8 });
+      if (hb && hb.block) {
+        const l = larderAt(hb.block);
+        if (l) {
+          const c = larderContainer(l);
+          const list = c ? foodIn(c) : [];
+          tell(player, "\u00a7bLarder: " + (list.length ? list.map((f) => f.n + " " + f.id.replace("minecraft:", "")).join(", ") : "empty"));
+          return bar(player, "Larder stock: " + (c ? countFood(c) : 0) + " food");
+        }
+        const S = stationAtBlock(hb.block);
+        if (S) {
+          tell(player, "\u00a7b" + describeStation(S, now));
+          return bar(player, S.type === "well" ? "Well" : "Cistern: level " + S.level.toFixed(1));
+        }
+        if (isBed(hb.block.typeId) || sneaking) {
+          const l = hb.block.location;
+          const vc = nearestVillage(player.dimension.id, l.x, l.z, 70);
+          if (vc) {
+            tell(player, "\u00a7bVillage #" + vc.id + ": " + popLine(vc));
+            return bar(player, "Village #" + vc.id + ": " + vc.pop + " of " + (vc.tg ?? "?") + ", max " + (vc.mx ?? "?") + (vc.hl ? ", " + vc.hl + " homeless" : ""));
+          }
+        }
+      }
+    } catch (err) {}
+    if (sneaking) {
+      const pl = player.location;
+      const vc = nearestVillage(player.dimension.id, pl.x, pl.z, 70);
+      if (vc) {
+        tell(player, "\u00a7bVillage #" + vc.id + ": " + popLine(vc));
+        return bar(player, "Village #" + vc.id + ": " + vc.pop + " of " + (vc.tg ?? "?") + ", max " + (vc.mx ?? "?") + (vc.hl ? ", " + vc.hl + " homeless" : ""));
+      }
+    }
+    let count = 0;
+    for (const [id, st] of cache) {
+      let e = null;
+      try {
+        e = world.getEntity(id);
+      } catch (err) {}
+      if (!e || e.isValid === false) continue;
+      tell(player, "\u00a77" + describe(st, isBaby(e)));
+      count++;
+    }
+    return bar(player, count ? count + " villagers listed in chat" : "No villagers tracked yet");
+  }
+  if (!target) return bar(player, "Aim at a villager (within 12 blocks)");
+
+  const st = getState(target);
+  if (typeId === "vc:clipboard") {
+    const text = describe(st, isBaby(target));
+    tell(player, "\u00a7b" + text);
+    return bar(player, text);
+  }
+  if (typeId === "vc:used_tissue") {
+    if (st.gi) return bar(player, who(st) + " is already sick with " + (NORO[st.gi.strain || "norwalk"] || NORO.norwalk).short);
+    if (st.stage === "healthy") {
+      infect(target, st, now, 0);
+      return bar(player, who(st) + " infected");
+    }
+    if (sneaking) {
+      st.stageEnd = now; // so the next stage's length starts from now
+      advance(target, st);
+      return bar(player, who(st) + " -> " + st.stage);
+    }
+    return bar(player, who(st) + " is already " + st.stage + " (sneak to advance)");
+  }
+  if (typeId === "vc:syringe_mild" || typeId === "vc:syringe_rough") {
+    const sevName = typeId === "vc:syringe_rough" ? "rough" : "mild";
+    if (st.gi) return bar(player, who(st) + " is already sick with " + (NORO[st.gi.strain || "norwalk"] || NORO.norwalk).short);
+    st.strain = "rhino";
+    st.stage = "peak";
+    st.sev = sevName;
+    st.stageEnd = now + stageLen("peak");
+    saveState(target, st);
+    if (sevName === "rough") fits.set(target.id, { left: 4 }); // rough syringe also starts a fit right away
+    dbg(who(st) + " given a " + sevName + " syringe: straight to peak");
+    return bar(player, who(st) + ": peak (" + sevName + ")");
+  }
+  if (typeId === "vc:harvest_basket") {
+    // use on a villager: a basket of wheat and carrots in their pack (farmers take it to the larder); sneak: make them hungry
+    if (sneaking) {
+      st.hunger = 0.3;
+      return bar(player, who(st) + " is very hungry");
+    }
+    const inv = invOf(target);
+    if (!inv) return bar(player, "This villager has no pack");
+    addItems(inv, "minecraft:wheat", 9);
+    addItems(inv, "minecraft:carrot", 3);
+    return bar(player, "Gave " + who(st) + " 9 wheat and 3 carrots");
+  }
+  if (typeId === "vc:spoiled_food") {
+    // use = food poisoning (a few bouts of vomiting); sneak + use = vomit right now
+    if (sneaking) {
+      vomit({ e: target, st, baby: isBaby(target) }, now);
+      return bar(player, who(st) + " vomits");
+    }
+    if (st.fp) return bar(player, who(st) + " already has food poisoning");
+    st.fp = { end: now + (FP_DAYS * DAY) / Math.max(0.01, CFG.speed), next: now + 60, left: 3 + Math.floor(Math.random() * 4) };
+    dbg(who(st) + " ate something bad (food poisoning)");
+    return bar(player, who(st) + " ate something bad");
+  }
+  if (typeId === "vc:cold_remedy") {
+    st.fp = null;
+    st.gi = null;
+    st.quar = 0;
+    st.stage = "healthy";
+    st.sev = null;
+    st.stageEnd = 0;
+    saveState(target, st);
+    return bar(player, who(st) + " cured");
+  }
+  if (typeId === "vc:soap") {
+    if (sneaking) {
+      // sneak = cycle avoidance 0 -> 0.25 -> 0.5 -> 0.75 -> 0.9 (also turns Seekers / extremes into normal villagers)
+      const wasSeeker = st.seeker;
+      st.seeker = false;
+      st.extreme = false;
+      st.avoid = wasSeeker ? 0 : cycle(AVOIDS, st.avoid >= 1 ? -1 : st.avoid);
+      saveState(target, st);
+      return bar(player, who(st) + " avoidance: " + st.avoid.toFixed(2));
+    }
+    st.germ = cycle(GERMS, st.germ);
+    saveState(target, st);
+    return bar(player, who(st) + " germaphobe: " + st.germ.toFixed(2));
+  }
+}
+
+// Using an item in the air / at range: the target is the villager you are looking at
+try {
+  world.afterEvents.itemUse.subscribe((ev) => {
+    const id = ev.itemStack && ev.itemStack.typeId;
+    if (id && KIT_PLACERS[id]) {
+      try {
+        const hit = ev.source.getBlockFromViewDirection({ maxDistance: 8 });
+        if (hit && hit.block) placeKit(ev.source, id, hit.block.dimension, hit.block, hit.face);
+      } catch (err) {}
+      return;
+    }
+    if (id && NEW_IN_V4.includes(id)) {
+      // fallback if the block-use event does not fire: place on the block you are aiming at
+      try {
+        const hit = ev.source.getBlockFromViewDirection({ maxDistance: 8 });
+        if (hit && hit.block) spawnEgg(ev.source, id, hit.block.dimension, hit.block, hit.face);
+      } catch (err) {}
+      return;
+    }
+    if (id === "minecraft:bucket" || id === "minecraft:glass_bottle") {
+      captureFill(ev.source, id);
+      return;
+    }
+    if (id === "vc:notebook") {
+      if (!villagerInView(ev.source)) openNotebook(ev.source);
+      return;
+    }
+    if (!id || !TOOL_IDS.has(id)) return;
+    useItem(ev.source, id, villagerInView(ev.source));
+  });
+} catch (e) {
+  console.warn("[Cold] itemUse unavailable: " + e);
+}
+
+// Tapping a villager directly: stop the trade screen from opening while holding a test item
+try {
+  const be = world.beforeEvents && world.beforeEvents.playerInteractWithEntity;
+  if (be) {
+    be.subscribe((ev) => {
+      if (!TYPES.includes(ev.target.typeId)) return;
+      const id = ev.itemStack && ev.itemStack.typeId;
+      const p = ev.player;
+      const target = ev.target;
+      const vanilla = id && (id === "minecraft:name_tag" || id === "minecraft:lead" || id.endsWith("_spawn_egg"));
+      if (!vanilla && (id === "vc:notebook" || (p.isSneaking === true && !(id && TOOL_IDS.has(id))))) {
+        ev.cancel = true; // sneak + tap (or tap with the notebook): talk instead of trading
+        talkTap(p, target);
+        return;
+      }
+      if (id && TOOL_IDS.has(id)) {
+        ev.cancel = true;
+        system.run(() => useItem(p, id, target));
+        return;
+      }
+      // a villager at the peak of a cold may refuse to open the trade screen
+      const keepsTrade = id && (id === "minecraft:name_tag" || id === "minecraft:lead" || id.endsWith("_spawn_egg")); // other add-ons and vanilla uses stay untouched
+      if (!keepsTrade && refusesTrade(target)) {
+        ev.cancel = true;
+        system.run(() => refuseTrade(p, target));
+      }
+    });
+  }
+} catch (e) {
+  console.warn("[Cold] playerInteractWithEntity unavailable: " + e);
+}
+
+// UV lamp: shows contaminated spots as green sparkles for a few seconds
+system.runInterval(() => {
+  try {
+    if (!lamps.size) return;
+    const real = system.currentTick;
+    const nowT = nowTicks();
+    const players = world.getPlayers();
+    for (const [pid, until] of lamps) {
+      const pl = players.find((q) => q.id === pid);
+      if (!pl || real > until) {
+        lamps.delete(pid);
+        continue;
+      }
+      for (const rec of surfaces.values()) {
+        if (rec[3] !== pl.dimension.id) continue;
+        const L = surfLevel(rec, nowT);
+        if (L < 0.03 || Math.hypot(rec[4] - pl.location.x, rec[6] - pl.location.z) > 16) continue;
+        const n = 1 + Math.floor(L * 3);
+        for (let i = 0; i < n; i++) {
+          try {
+            const fn = FACES[rec[8] === undefined ? 1 : rec[8]];
+            pl.dimension.spawnParticle("minecraft:villager_happy", {
+              x: rec[4] + 0.5 + (fn[0] ? fn[0] * 0.55 : rnd(-0.4, 0.4)),
+              y: rec[5] + 0.5 + (fn[1] ? fn[1] * 0.55 : rnd(-0.4, 0.4)),
+              z: rec[6] + 0.5 + (fn[2] ? fn[2] * 0.55 : rnd(-0.4, 0.4)),
+            });
+          } catch (err) {}
+        }
+      }
+    }
+  } catch (err) {
+    console.warn("[Cold] lamp error: " + err);
+  }
+}, 10);
+
+const KIT_PLACERS = { "vc:larder_kit": placeLarder, "vc:well_kit": placeWell, "vc:cistern_kit": placeCistern };
+// building a well, cistern or larder for a village earns a little trust there
+function placeKit(player, id, dim, block, face) {
+  const before = stations.length + larders.length;
+  KIT_PLACERS[id](player, dim, block, face);
+  if (stations.length + larders.length > before) helpNear(player, block.location.x, block.location.z);
+}
+try {
+  world.afterEvents.itemUseOn.subscribe((ev) => {
+    const id = ev.itemStack && ev.itemStack.typeId;
+    try {
+      if (id === "minecraft:bucket" || id === "minecraft:glass_bottle") captureFill(ev.source, id);
+      else if (id === "minecraft:water_bucket") pourFromPlayer(ev.source, ev.itemStack, ev.block);
+    } catch (err) {}
+  });
+} catch (e) {}
+try {
+  world.afterEvents.itemUseOn.subscribe((ev) => {
+    const fn = ev.itemStack && KIT_PLACERS[ev.itemStack.typeId];
+    if (!fn) return;
+    try {
+      placeKit(ev.source, ev.itemStack.typeId, ev.block.dimension, ev.block, ev.blockFace);
+    } catch (err) {
+      console.warn("[Cold] placement error: " + err);
+    }
+  });
+} catch (e) {
+  console.warn("[Cold] itemUseOn unavailable: " + e);
+}
+
+// Villager eggs: place a Seeker or an Extreme (avoidance 1.0) villager
+const FACE = { Up: [0, 1, 0], Down: [0, -1, 0], North: [0, 0, -1], South: [0, 0, 1], East: [1, 0, 0], West: [-1, 0, 0] };
+function spawnEgg(player, id, dim, block, face) {
+  const key = player.id + id;
+  const tNow = system.currentTick;
+  if (tNow - (lastUse.get(key) ?? -100) < 8) return; // both egg events may fire for one tap
+  lastUse.set(key, tNow);
+  const f = FACE[face] || FACE.Up;
+  const loc = { x: block.location.x + 0.5 + f[0], y: block.location.y + f[1], z: block.location.z + 0.5 + f[2] };
+  const e = dim.spawnEntity("minecraft:villager_v2", loc);
+  const st = getState(e);
+  if (id === "vc:egg_seeker") {
+    st.seeker = true;
+    st.extreme = false;
+    st.avoid = 0;
+  } else {
+    st.seeker = false;
+    st.extreme = true;
+    st.avoid = 1;
+  }
+  saveState(e, st);
+  bar(player, "Spawned " + describe(st, false));
+}
+try {
+  world.afterEvents.itemUseOn.subscribe((ev) => {
+    if (!ev.block || ev.block.typeId !== "vc:lab_bench") return;
+    const key = ev.source.id + "bench";
+    if (system.currentTick - (lastUse.get(key) ?? -100) < 8) return;
+    lastUse.set(key, system.currentTick);
+    addBench(ev.block.dimension.id, ev.block.location.x, ev.block.location.y, ev.block.location.z); // benches placed before this version, or by other means
+    benchUse(ev.source, ev.block, ev.itemStack);
+  });
+} catch (e) {
+  console.warn("[Cold] itemUseOn unavailable: " + e);
+}
+try {
+  world.afterEvents.itemUseOn.subscribe((ev) => {
+    const id = ev.itemStack && ev.itemStack.typeId;
+    if (!NEW_IN_V4.includes(id)) return;
+    try {
+      spawnEgg(ev.source, id, ev.block.dimension, ev.block, ev.blockFace);
+    } catch (err) {
+      console.warn("[Cold] egg error: " + err);
+    }
+  });
+} catch (e) {
+  console.warn("[Cold] itemUseOn unavailable: " + e);
+}
+
+// Give the kit once, the first time each player joins with the pack active
+try {
+  world.afterEvents.playerSpawn.subscribe((ev) => {
+    if (!ev.initialSpawn) return;
+    const p = ev.player;
+    system.runTimeout(() => {
+      try {
+        if (!p.getDynamicProperty("vc:nbk")) {
+          giveKit(p, NEW_IN_V38); // everyone gets a notebook once
+          p.setDynamicProperty("vc:nbk", true);
+        }
+        const have = p.getDynamicProperty("vc:kit");
+        const hv = typeof have === "number" ? have : have === true ? 2 : 0;
+        if (hv >= 8) return;
+        // older kit owners only get what is new for them
+        const added = [[3, NEW_IN_V3], [4, NEW_IN_V4], [5, NEW_IN_V5], [6, NEW_IN_V6], [7, NEW_IN_V7], [8, NEW_IN_V8]];
+        giveKit(p, hv === 0 ? null : added.filter(([ver]) => ver > hv).flatMap(([, ids]) => ids));
+        p.setDynamicProperty("vc:kit", 8);
+        tell(p, "\u00a7a[Cold] Test kit updated. Aim at a villager and use an item.");
+      } catch (e) {}
+    }, 40);
+  });
+} catch (e) {
+  console.warn("[Cold] playerSpawn unavailable: " + e);
+}
+
+
+// ---------- Villages that live on far from the player (v0.23) ----------
+// Three tiers. A village a player has visited keeps a ticking area while the player is within a wide range, so it keeps living.
+// An unvisited village just past the normal range gets one too (the first few, nearest first), so it is already alive when the player finds it.
+// Every other village is saved data and catches up when a player comes near. A cave that sick villagers are walking to gets one as well.
+// A road that links two villages makes both count as visited as soon as one is.
+function caveAreaName(c) {
+  return "vc_c" + Math.round(c.x / 16) + "_" + Math.round(c.z / 16);
+}
+function areaCovers(dimId, x, z) {
+  for (const a of areas.values()) if (a.dim === dimId && Math.hypot(a.x - x, a.z - z) <= AREA_CHUNKS * 16 + 8) return true;
+  return false;
+}
+function markVisited(en, why) {
+  if (en.vis) return;
+  en.vis = 1;
+  roadsDirty = true;
+  dbg(why + " " + vname(en) + " counts as visited");
+  for (const o of vil.v) {
+    if (o.id !== en.id && !o.vis && o.d === en.d && connected(en.id, o.id)) markVisited(o, "A road links it to " + vname(en) + ":");
+  }
+}
+function areaRun(dimId, cmd) {
+  try {
+    world.getDimension(dimId).runCommand(cmd);
+    return true;
+  } catch (err) {
+    return false;
+  }
+}
+function saveAreas() {
+  try {
+    world.setDynamicProperty("vc:areas", JSON.stringify([...areas.entries()].map(([k, a]) => [k, a.dim])));
+  } catch (err) {}
+}
+// areas saved with the world outlast a restart: drop the ones left over from last time, the logic below makes the ones that are wanted
+function cleanOldAreas() {
+  areasCleaned = true;
+  try {
+    const raw = world.getDynamicProperty("vc:areas");
+    if (typeof raw === "string") for (const [name, dim] of JSON.parse(raw)) areaRun(dim, "tickingarea remove " + name);
+    world.setDynamicProperty("vc:areas", "[]");
+  } catch (err) {}
+}
+// villages whose villagers are loaded but too far to simulate (past 64 blocks) are noted, so they can be kept alive: the game loads chunks farther out than it ticks them
+function discoverFar(players) {
+  for (const pl of players) {
+    const dim = pl.dimension.id;
+    for (const type of TYPES) {
+      let list = [];
+      try {
+        list = pl.dimension.getEntities({ type, location: pl.location, maxDistance: AREA_RING_MAX });
+      } catch (err) {}
+      for (const e of list) {
+        try {
+          if (e.isValid === false || Math.hypot(e.location.x - pl.location.x, e.location.z - pl.location.z) <= SIM_RADIUS) continue;
+          if (vil.v.some((c) => c.d === dim && Math.hypot(c.x - e.location.x, c.z - e.location.z) < FAR_SAME)) continue; // an outlying house belongs to the village
+          if (vil.v.length >= VILLAGES_MAX) return;
+          const en = { id: vil.n++, x: Math.round(e.location.x), z: Math.round(e.location.z), d: dim, u: 0, g: 0, s: 0, p: 0, pop: 1, m: [] };
+          vil.v.push(en);
+          roadsDirty = true;
+          dbg("Noticed " + vname(en) + " far away");
+        } catch (err) {}
+      }
+    }
+  }
+}
+function areaStep(players, real) {
+  if (real % AREA_EVERY >= 20) return;
+  if (!areasCleaned) cleanOldAreas();
+  discoverFar(players);
+  const want = [];
+  // villages
+  for (const en of vil.v) {
+    if (en.g) continue;
+    let d = Infinity;
+    for (const p of players) if (p.dimension.id === en.d) d = Math.min(d, Math.hypot(p.location.x - en.x, p.location.z - en.z));
+    if (d === Infinity) continue;
+    if (d <= VISIT_RADIUS) markVisited(en, "A player came to");
+    const name = "vc_v" + en.id;
+    const has = areas.has(name);
+    if (en.vis) {
+      if (has ? d <= AREA_VISITED_DROP : d <= AREA_VISITED_LOAD) want.push({ name, x: en.x, z: en.z, dim: en.d, kind: "visited", id: en.id, rank: 1, d });
+    } else if (has ? d <= AREA_RING_DROP : d >= AREA_RING_MIN && d <= AREA_RING_MAX) want.push({ name, x: en.x, z: en.z, dim: en.d, kind: "ring", id: en.id, rank: 2, d });
+  }
+  // caves that sick villagers are on their way to, or are waiting at, come first
+  for (const t of transit) {
+    if (!t.cave) continue;
+    const name = caveAreaName(t.cave);
+    if (!want.some((w) => w.name === name)) want.push({ name, x: t.cave.x, z: t.cave.z, dim: t.cave.dim, kind: "cave", rank: 0, d: 0 });
+  }
+  for (const [name, w] of [...caveWait]) {
+    if (real - w.t > 600) caveWait.delete(name); // nobody has waited there for 30 seconds: the end has come
+    else if (!want.some((x) => x.name === name)) want.push({ name, x: w.x, z: w.z, dim: w.dim, kind: "cave", rank: 0, d: 0 });
+  }
+  // areas already held win ties by a wide margin, so walking around never swaps them back and forth
+  const score = (w) => w.d - (areas.has(w.name) ? 120 : 0);
+  want.sort((a, b) => a.rank - b.rank || score(a) - score(b));
+  const keep = new Set(want.slice(0, AREA_CAP).map((w) => w.name));
+  for (const [name, a] of [...areas]) {
+    if (keep.has(name)) continue;
+    areaRun(a.dim, "tickingarea remove " + name);
+    areas.delete(name);
+    if (CFG.debug === "all") dbg("Ticking area " + name + " released");
+  }
+  for (const w of want.slice(0, AREA_CAP)) {
+    if (areas.has(w.name)) {
+      areas.get(w.name).kind = w.kind;
+      continue;
+    }
+    const cx = Math.floor(w.x);
+    const cz = Math.floor(w.z);
+    if (areaRun(w.dim, "tickingarea add circle " + cx + " 64 " + cz + " " + AREA_CHUNKS + " " + w.name)) {
+      areas.set(w.name, { x: w.x, z: w.z, dim: w.dim, kind: w.kind, id: w.id });
+      if (CFG.debug === "all") dbg("Ticking area " + w.name + " (" + w.kind + ") added");
+    }
+  }
+  saveAreas();
+}
+
+// ---------- Villages, hardship and roads (v0.13) ----------
+// A village is a group of villagers whose beds are close together. Once a day each loaded village is checked for four needs:
+// food, water, healthy workers and shelter. A village that keeps falling short declines: the healthy leave to look for help
+// (along a road if one links to a supported village), the sick and frail stay and may die, and an emptied village becomes a ghost town.
+// Roads are dirt paths. Now and then two known villages get a road; players can link villages by laying paths with a shovel.
+function loadVillages() {
+  try {
+    const raw = world.getDynamicProperty("vc:vil");
+    if (typeof raw === "string") vil = JSON.parse(raw);
+    const rr = world.getDynamicProperty("vc:roads");
+    if (typeof rr === "string") roads = JSON.parse(rr);
+    const tr = world.getDynamicProperty("vc:transit");
+    if (typeof tr === "string") transit = JSON.parse(tr);
+    const cc = world.getDynamicProperty("vc:cells");
+    if (typeof cc === "string" && cc.length) for (const k of cc.split(";")) roadCells.add(k);
+  } catch (err) {}
+  if (!vil || !Array.isArray(vil.v)) vil = { n: 1, v: [] };
+}
+function saveVillages() {
+  try {
+    world.setDynamicProperty("vc:vil", JSON.stringify(vil, (k, v) => (typeof v === "number" && !Number.isInteger(v) ? Math.round(v * 10) / 10 : v)));
+    world.setDynamicProperty("vc:roads", JSON.stringify(roads));
+    world.setDynamicProperty("vc:transit", JSON.stringify(transit));
+    if (cellsDirty) {
+      world.setDynamicProperty("vc:cells", [...roadCells].slice(0, 3000).join(";"));
+      cellsDirty = false;
+    }
+    roadsDirty = false;
+  } catch (err) {}
+}
+const FAR_SAME = 72; // villagers this close to a known village centre are part of it, not a new village
+const cellOf = (x, z) => Math.floor(x / CELL) + "," + Math.floor(z / CELL);
+function markCell(k) {
+  if (roadCells.has(k)) return;
+  roadCells.add(k);
+  cellsDirty = true;
+  connCache = null;
+}
+const ill = (st) => isSymptomatic(st) || !!st.gi || !!st.fp;
+const mean = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0);
+const vname = (en) => "the village near " + Math.round(en.x) + ", " + Math.round(en.z);
+
+// ---- grouping
+function villageStep(all, now, real) {
+  // each villager's home position: the nearest bed (looked up a few at a time, because a bed scan is not free)
+  let looked = 0;
+  const members = [];
+  for (const v of all) {
+    try {
+      if (v.st && v.st.strain === "cave" && v.st.caveAt) continue; // drawn to a cave: no longer part of any village
+      let h = homeBed.get(v.e.id);
+      if (!h && looked < 6) {
+        looked++;
+        const b = findBed(v.e);
+        const l = v.e.location;
+        h = { x: b ? b.x : l.x, z: b ? b.z : l.z, has: !!b };
+        homeBed.set(v.e.id, h);
+      }
+      const l = v.e.location;
+      members.push({ v, e: v.e, st: v.st, baby: v.baby, dim: v.e.dimension.id, x: h ? h.x : l.x, z: h ? h.z : l.z, y: l.y, known: !!h, has: h ? h.has : true });
+    } catch (err) {}
+  }
+  // union by distance
+  const parent = members.map((_, i) => i);
+  const find = (i) => (parent[i] === i ? i : (parent[i] = find(parent[i])));
+  for (let i = 0; i < members.length; i++) {
+    for (let j = i + 1; j < members.length; j++) {
+      if (members[i].dim === members[j].dim && Math.hypot(members[i].x - members[j].x, members[i].z - members[j].z) <= VILLAGE_LINK) parent[find(i)] = find(j);
+    }
+  }
+  const byRoot = new Map();
+  members.forEach((m, i) => {
+    const r = find(i);
+    if (!byRoot.has(r)) byRoot.set(r, []);
+    byRoot.get(r).push(m);
+  });
+  villageGroups = [];
+  const matched = new Set();
+  for (const list of byRoot.values()) {
+    const cx = mean(list.map((m) => m.x));
+    const cz = mean(list.map((m) => m.z));
+    const dim = list[0].dim;
+    let en = null;
+    let bd = FAR_SAME;
+    for (const c of vil.v) {
+      if (c.d !== dim || matched.has(c.id)) continue;
+      const d = Math.hypot(c.x - cx, c.z - cz);
+      if (d < bd) {
+        bd = d;
+        en = c;
+      }
+    }
+    if (!en) {
+      if (vil.v.length >= VILLAGES_MAX) continue;
+      en = { id: vil.n++, x: cx, z: cz, d: dim, u: 0, g: 0, s: 0, p: 0, pop: 0, m: [], sc: now };
+      vil.v.push(en);
+      startBedCount(en.id, cx, cz, Math.floor(mean(list.map((m) => m.y))));
+      world.sendMessage("\u00a77[Cold] Found " + vname(en) + " (" + list.length + " villager(s)).");
+    }
+    matched.add(en.id);
+    // only part of a big village may be in range: move its centre gently, so it never jumps and splits off a "new" village
+    const fresh = !en.pop && !en.p;
+    en.x = fresh || list.length >= (en.p || 0) * 0.8 ? cx : en.x + (cx - en.x) * 0.15;
+    en.z = fresh || list.length >= (en.p || 0) * 0.8 ? cz : en.z + (cz - en.z) * 0.15;
+    en.pop = list.length;
+    en.p = Math.max(en.p || 0, list.length);
+    if (en.g) {
+      en.g = 0;
+      en.u = 0;
+      en.s = 0;
+      world.sendMessage("\u00a7a[Cold] Villagers have come back to " + vname(en) + ".");
+    }
+    const grp = { entry: en, members: list, x: cx, z: cz, y: Math.floor(mean(list.map((m) => m.y))), dim, born: 0 };
+    villageGroups.push(grp);
+    if (!en.sc || now < en.sc || now - en.sc > dayLen() * BED_SCAN_DAYS) {
+      en.sc = now;
+      startBedCount(en.id, grp.x, grp.z, grp.y); // beds and crops, a few times a day
+    }
+    popStep(grp, now);
+    elderStep(grp, now);
+    rosterStep(grp, now, all);
+  }
+  // a struggling village with nobody left (and a player close enough that villagers would be loaded) is a ghost town
+  const pls = playerPos;
+  for (const en of vil.v) {
+    if (matched.has(en.id) || en.g) continue;
+    en.pop = 0;
+    if (en.u < UNSUP_DECLINE) continue;
+    if (pls.some((p) => p.dim === en.d && Math.hypot(p.x - en.x, p.z - en.z) <= GHOST_RANGE)) {
+      en.g = 1;
+      world.sendMessage("\u00a7c[Cold] " + vname(en).replace(/^./, (c) => c.toUpperCase()) + " is now a ghost town.");
+    }
+  }
+  trustStep(now);
+  if (!nextVillageCheck) nextVillageCheck = now + dayLen();
+  if (now >= nextVillageCheck) {
+    const days = Math.max(1, Math.min(3, Math.floor((now - nextVillageCheck) / dayLen()) + 1));
+    nextVillageCheck = now + dayLen();
+    dailyVillages(now, days);
+  }
+  saveVillages();
+}
+const dayLen = () => Math.max(600, DAY / Math.max(0.01, CFG.speed));
+
+const bedJobs = new Set();
+function startBedCount(id, cx, cz, cy) {
+  if (bedJobs.has(id)) return;
+  bedJobs.add(id);
+  try {
+    system.runJob(bedCountJob(id, cx, cz, cy));
+  } catch (err) {
+    bedJobs.delete(id);
+  }
+}
+function* bedCountJob(id, cx, cz, cy) {
+  const en0 = vil.v.find((c) => c.id === id);
+  if (!en0) {
+    bedJobs.delete(id);
+    return;
+  }
+  let n = 0; // beds
+  let f = 0; // growing crop plots (farmland with a crop on it)
+  let k = 0;
+  const R = VILLAGE_LINK + 4;
+  try {
+    const dim = world.getDimension(en0.d);
+    for (let x = Math.floor(cx) - R; x <= Math.floor(cx) + R; x++) {
+      for (let z = Math.floor(cz) - R; z <= Math.floor(cz) + R; z++) {
+        const bedCol = !((x + z) & 1); // a bed is two neighbouring blocks, so exactly one of them lies on an even square
+        for (let y = cy - 2; y <= cy + 3; y++) {
+          const farmY = y >= cy - 1 && y <= cy + 1;
+          if (!bedCol && !farmY) continue;
+          try {
+            const b = dim.getBlock({ x, y, z });
+            if (b) {
+              if (bedCol && isBed(b.typeId)) n++;
+              else if (farmY && b.typeId === "minecraft:farmland") {
+                const a = dim.getBlock({ x, y: y + 1, z });
+                if (a && FARM_CROPS.has(a.typeId)) f++;
+              }
+            }
+          } catch (err) {}
+          if (++k % 1500 === 0) yield;
+        }
+      }
+    }
+    const en = vil.v.find((c) => c.id === id);
+    if (en) {
+      en.b = n;
+      en.f = f;
+    }
+  } catch (err) {}
+  bedJobs.delete(id);
+}
+
+// ---------- Population, breeding and homeless villagers (v0.36) ----------
+// How many villagers a village can hold: beds first, then what its food and water can carry. The "comfortable max" leaves a few
+// spare beds, and a few extra villagers (2 or 3 in a big village) live in those beds on the same stores: that is the stress.
+// A village under its target slowly makes up the difference; after a big loss (a plague) it actively rebuilds. Adults beyond the
+// number of beds are homeless: they sleep rough at night, which wears down their immune strength.
+function extrasFor(beds) {
+  return beds >= POP_EXTRA_BIG ? 3 : beds >= POP_EXTRA_MID ? 2 : 1;
+}
+function popCapacity(g, now) {
+  const en = g.entry;
+  if (typeof en.b !== "number") return null; // not scanned yet
+  const beds = en.b;
+  const ex = extrasFor(beds);
+  const sup = villageSupply(g, now);
+  // a village nobody has equipped (a generated one) feeds and waters itself: only beds limit it
+  const foodCap = sup.equipped ? Math.floor((en.f || 0) * POP_PLOT_FEEDS + sup.items / POP_ITEMS_PER_HEAD) : Infinity;
+  const waterCap = sup.equipped ? Math.floor(sup.supply / POP_WATER_PER_HEAD) : Infinity;
+  const max = Math.max(0, Math.min(beds - ex, foodCap, waterCap));
+  return { beds, ex, foodCap, waterCap, max, target: max > 0 ? max + ex : 0 };
+}
+function popStep(g, now) {
+  const en = g.entry;
+  const cap = popCapacity(g, now);
+  if (!cap) return;
+  en.mx = cap.max;
+  en.ex = cap.ex;
+  en.tg = cap.target;
+  en.cf = Number.isFinite(cap.foodCap) ? cap.foodCap : -1;
+  en.cw = Number.isFinite(cap.waterCap) ? cap.waterCap : -1;
+  const pop = g.members.length;
+  const gap = cap.target - pop;
+  const urgent = gap >= Math.max(BREED_URGENT_GAP, Math.ceil(cap.target * BREED_URGENT_SHARE));
+  const blocked = !!en.g || en.u >= UNSUP_DECLINE; // a village in decline or a ghost town does not rebuild
+  const dr = blocked || gap <= 0 || cap.max <= 0 ? 0 : urgent ? 2 : 1;
+  if (dr === 2 && en.dr !== 2) world.sendMessage("\u00a7e[Cold] " + vname(en).replace(/^./, (c) => c.toUpperCase()) + " has lost a lot of villagers and is trying to rebuild (" + pop + " of " + cap.target + ").");
+  else if (en.dr === 2 && dr !== 2) world.sendMessage("\u00a7a[Cold] " + vname(en).replace(/^./, (c) => c.toUpperCase()) + " is getting back to size (" + pop + " of " + cap.target + ").");
+  en.dr = dr;
+  // beds go to the longest-standing adults; the newest are homeless. Children bunk with their family.
+  const adults = g.members.filter((m) => !m.baby).sort((a, b) => a.st.n - b.st.n);
+  let homeless = 0;
+  adults.forEach((m, i) => {
+    const h = i >= cap.beds;
+    if (h) homeless++;
+    setHomeless(m.e, m.st, h);
+  });
+  for (const m of g.members) if (m.baby) setHomeless(m.e, m.st, false);
+  if (homeless && !en.hl) world.sendMessage("\u00a77[Cold] " + homeless + " villager(s) near " + Math.round(en.x) + ", " + Math.round(en.z) + " have no bed.");
+  en.hl = homeless;
+  g.cap = cap;
+  resettleStep(g, now);
+}
+// a villager who has been without a bed for a while may move to a village with a spare bed, if a road links the two
+function resettleStep(g, now) {
+  if (CFG.resettle === false || transit.length >= TRANSIT_MAX) return;
+  const tod = timeOfDay(now);
+  if (tod < 1000 || tod > 11000) return; // they set out by day
+  const cand = g.members.filter((m) => m.st.hl && m.st.hs !== undefined && now - m.st.hs > RESETTLE_DAYS * DAY && Math.random() >= (m.st.stub || 0) && !ill(m.st) && !m.st.quar && !m.st.cave && !m.baby);
+  if (!cand.length || Math.random() >= RESETTLE_CHANCE) return;
+  let best = null;
+  let bd = Infinity;
+  for (const c of vil.v) {
+    if (c.id === g.entry.id || c.g || c.u >= UNSUP_DECLINE || c.d !== g.dim || c.pop <= 0 || typeof c.b !== "number") continue;
+    if (c.b <= c.pop + transit.filter((t) => t.to === c.id).length) continue; // no spare bed there
+    if (!connected(g.entry.id, c.id)) continue;
+    const d = Math.hypot(c.x - g.x, c.z - g.z);
+    if (d < bd) {
+      bd = d;
+      best = c;
+    }
+  }
+  if (!best) return;
+  const m = cand[Math.floor(Math.random() * cand.length)];
+  moveTo(m, g, best, now, "bed");
+}
+function setHomeless(e, st, h) {
+  if (!!st.hl === h) return;
+  if (h) {
+    st.hl = 1;
+    st.hs = nowTicks(); // homeless since
+  } else {
+    delete st.hl;
+    delete st.hs;
+  }
+  try {
+    if (h) e.addTag("vc_homeless");
+    else {
+      e.removeTag("vc_homeless");
+      e.removeTag("vc_sleeping_rough");
+    }
+  } catch (err) {}
+  if (h) dbg(who(st) + " has no bed and is now homeless");
+  else {
+    rough.delete(e.id);
+    dbg(who(st) + " has a bed again");
+  }
+}
+function popLine(c) {
+  if (typeof c.b !== "number") return "beds and crops not counted yet";
+  const lim = (n) => (n === undefined || n < 0 ? "plenty" : String(n));
+  return (
+    "beds " + c.b + ", crops " + (c.f || 0) + ", food for " + lim(c.cf) + ", water for " + lim(c.cw) + " -> comfortable max " + (c.mx ?? "?") + " (+" + (c.ex ?? 0) + " extra, target " + (c.tg ?? "?") + "), now " + c.pop +
+    (c.hl ? ", " + c.hl + " homeless" : "") + (c.dr === 2 ? ", REBUILDING" : c.dr === 1 ? ", growing slowly" : c.g ? "" : ", at size")
+  );
+}
+function nearestVillage(dimId, x, z, range) {
+  let best = null;
+  let bd = range;
+  for (const c of vil.v) {
+    if (c.d !== dimId) continue;
+    const d = Math.hypot(c.x - x, c.z - z);
+    if (d < bd) {
+      bd = d;
+      best = c;
+    }
+  }
+  return best;
+}
+
+// ---- breeding: two healthy, fed adults walk up to each other, and a baby is born (it costs the village a little food)
+function eligibleParent(m, now, cool) {
+  const { e, st } = m;
+  if (m.baby || st.old || st.hl || st.slumber || st.quar || st.cave || ill(st)) return false; // elders don't start families
+  if ((st.weak || 0) >= BREED_WEAK_MAX || st.hunger < BREED_HUNGER_MIN || (st.stress || 0) >= BREED_STRESS_MAX) return false;
+  if (st.bred !== undefined && now - st.bred < cool * DAY) return false;
+  if (st.fate && st.fate.die) return false;
+  try {
+    if (e.isSleeping === true || e.isValid === false) return false;
+  } catch (err) {}
+  return !courts.some((c) => c.a === e.id || c.b === e.id);
+}
+// the food a birth takes: from the larders near the village first, then from the parents' packs (a generated village pays nothing)
+function payBirth(g, a, b, dry) {
+  const en = g.entry;
+  const srcs = [];
+  for (const l of larders) {
+    if (l.dim !== g.dim || Math.hypot(l.cx - g.x, l.cz - g.z) > VILLAGE_LINK + 8) continue;
+    const c = larderContainer(l);
+    if (c) srcs.push(c);
+  }
+  for (const m of [a, b]) {
+    const c = invOf(m.e || m);
+    if (c) srcs.push(c);
+  }
+  const usable = (c) => foodIn(c).filter((f) => f.id !== "vc:tainted_meat"); // tainted meat is kept for study
+  if (!popEquipped(g)) return true;
+  let need = BIRTH_FOOD;
+  let have = 0;
+  for (const c of srcs) have += usable(c).reduce((x, f) => x + f.n, 0);
+  if (have < need) return false;
+  if (dry) return true;
+  for (const c of srcs) {
+    for (const f of usable(c).reverse()) {
+      if (need <= 0) break;
+      need -= removeItems(c, f.id, Math.min(f.n, need));
+    }
+    if (need <= 0) break;
+  }
+  return true;
+}
+function popEquipped(g) {
+  return villageSupply(g, nowTicks()).equipped;
+}
+function startCourtship(g, now, real, urgent) {
+  const cool = urgent ? BREED_COOLDOWN_URGENT : BREED_COOLDOWN_DAYS;
+  const tod = timeOfDay(now);
+  if (tod >= ROUGH_FROM - 600 || tod < 600) return false; // families are started by day
+  const el = g.members.filter((m) => eligibleParent(m, now, cool));
+  if (el.length < 2) return false;
+  const a = el[Math.floor(Math.random() * el.length)];
+  let b = null;
+  let bd = BREED_PAIR_RANGE;
+  for (const o of el) {
+    if (o === a || o.e.dimension.id !== a.e.dimension.id) continue;
+    const d = dist(a.e.location, o.e.location);
+    if (d < bd) {
+      bd = d;
+      b = o;
+    }
+  }
+  if (!b || !payBirth(g, a, b, true)) return false;
+  courts.push({ a: a.e.id, b: b.e.id, vid: g.entry.id, start: real, until: real + COURT_SECS * 20, n: 0, urgent });
+  dbg(who(a.st) + " and " + who(b.st) + " are starting a family");
+  return true;
+}
+function entOf(id) {
+  try {
+    const e = world.getEntity(id);
+    return e && e.isValid !== false ? e : null;
+  } catch (err) {
+    return null;
+  }
+}
+function courtStep(real, now) {
+  for (let i = courts.length - 1; i >= 0; i--) {
+    const c = courts[i];
+    const A = entOf(c.a);
+    const B = entOf(c.b);
+    const g = villageGroups.find((x) => x.entry.id === c.vid);
+    const over = !A || !B || !g || real > c.until || A.dimension.id !== B.dimension.id;
+    const stop = () => {
+      lures.delete(c.a);
+      lures.delete(c.b);
+      courts.splice(i, 1);
+    };
+    if (over) {
+      stop();
+      continue;
+    }
+    const pa = A.location;
+    const pb = B.location;
+    const d = Math.hypot(pa.x - pb.x, pa.z - pb.z);
+    if (d <= 2.6) {
+      stop();
+      birth(g, A, B, now, c.urgent);
+      continue;
+    }
+    if (!watched(A, 24) && real - c.start > 200) {
+      try {
+        B.teleport({ x: pa.x + 1, y: pa.y, z: pa.z }); // nobody is looking and they are stuck: they find each other
+      } catch (err) {}
+      continue;
+    }
+    lures.set(c.a, { x: pb.x, y: pb.y, z: pb.z, until: real + 60 });
+    lures.set(c.b, { x: pa.x, y: pa.y, z: pa.z, until: real + 60 });
+    if (c.n++ % 4 === 0) fxBurst(A, false, "minecraft:villager_happy", 2);
+  }
+}
+function birth(g, A, B, now, urgent) {
+  const ma = { e: A, st: getState(A) };
+  const mb = { e: B, st: getState(B) };
+  const p = A.location;
+  const loc = { x: (p.x + B.location.x) / 2, y: p.y, z: (p.z + B.location.z) / 2 };
+  let child = null;
+  try {
+    child = A.dimension.spawnEntity("minecraft:villager_v2<minecraft:entity_born>", loc);
+  } catch (err) {}
+  if (!child) {
+    try {
+      child = A.dimension.spawnEntity("minecraft:villager_v2", loc);
+      child.triggerEvent("minecraft:entity_born");
+    } catch (err) {}
+  }
+  if (!child) return false;
+  if (!isBaby(child)) {
+    try {
+      child.triggerEvent("minecraft:entity_born");
+    } catch (err) {}
+    if (!isBaby(child)) {
+      try {
+        child.remove(); // never leave a grown villager out of thin air
+      } catch (err) {}
+      console.warn("[Cold] could not spawn a baby villager");
+      return false;
+    }
+  }
+  payBirth(g, ma, mb, false);
+  ma.st.bred = now;
+  mb.st.bred = now;
+  saveState(A, ma.st);
+  saveState(B, mb.st);
+  const cs = getState(child);
+  cs.born = now;
+  addFam(cs, ma.st.n);
+  addFam(cs, mb.st.n);
+  addFam(ma.st, cs.n);
+  addFam(mb.st, cs.n);
+  addFam(ma.st, mb.st.n);
+  addFam(mb.st, ma.st.n);
+  cs.base = clamp((ma.st.base + mb.st.base) / 2 + rnd(-BABY_BASE_SPREAD, BABY_BASE_SPREAD), 0.4, 0.95);
+  cs.stress = 0;
+  cs.slept = now;
+  saveState(child, cs);
+  g.born = (g.born || 0) + 1;
+  fxBurst(A, false, "minecraft:villager_happy", 6);
+  playSound(A, "mob.villager.yes", 1, 1.2);
+  dbg(who(ma.st) + " and " + who(mb.st) + " have a baby (" + who(cs) + ")");
+  return true;
+}
+// once a second: courtships in progress, and each village that is under its target may start a new one
+function breedStep(now, real) {
+  courtStep(real, now);
+  if (CFG.breed === false) return;
+  for (const g of villageGroups) {
+    const en = g.entry;
+    if (!en.dr) continue;
+    const pending = courts.filter((c) => c.vid === en.id).length;
+    const pop = g.members.length + (g.born || 0) + pending;
+    if (pop >= en.tg) continue;
+    const lam = en.dr === 2 ? clamp((en.tg - pop) * BREED_URGENT_PER_GAP, BREED_URGENT_MIN, BREED_URGENT_MAX) : BREED_UPKEEP_PER_DAY; // courtships per game day
+    if (Math.random() >= (lam * 20) / (dayLen() * BREED_DAY_SHARE)) continue; // families are started by day, so the rate is spread over the daylight hours
+    if (pending >= Math.max(1, Math.ceil(g.members.length / 6))) continue;
+    startCourtship(g, now, real, en.dr === 2);
+  }
+}
+
+// ---- homeless: at night they settle somewhere dry (a roof beats open sky) and sleep on the ground
+function spotInfo(dim, x, y, z, tick) {
+  let roof = false;
+  let leaves = false;
+  try {
+    const top = dim.getTopmostBlock({ x, z });
+    if (top && top.y >= y + 2) {
+      roof = true;
+      leaves = top.typeId.includes("leaves");
+    }
+  } catch (err) {}
+  let walls = 0;
+  if (roof) {
+    for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      for (let k = 1; k <= WALL_REACH; k++) {
+        if (solidAt(dim, x + dx * k, y + 1, z + dz * k, tick)) {
+          walls++;
+          break;
+        }
+      }
+    }
+  }
+  return { roof, leaves, walls, q: roof ? (walls >= INDOOR_WALLS ? "room" : "roof") : "open" };
+}
+function findShelter(e) {
+  const dim = e.dimension;
+  const p = e.location;
+  const tick = system.currentTick;
+  const fy = Math.floor(p.y);
+  const raining = dim.id === "minecraft:overworld" && weatherOf(dim) !== "Clear";
+  let best = null;
+  const consider = (x0, z0, d) => {
+    let y = null;
+    let x = x0;
+    let z = z0;
+    for (const [ox, oz] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      // somewhere to lie down: solid below, two blocks of air above (a post or a trunk in the way: try the next block along)
+      for (const dy of [0, 1, -1]) {
+        const yy = fy + dy;
+        if (solidAt(dim, x0 + ox, yy - 1, z0 + oz, tick) && !solidAt(dim, x0 + ox, yy, z0 + oz, tick) && !solidAt(dim, x0 + ox, yy + 1, z0 + oz, tick)) {
+          y = yy;
+          x = x0 + ox;
+          z = z0 + oz;
+          break;
+        }
+      }
+      if (y !== null) break;
+    }
+    if (y === null) return;
+    const info = spotInfo(dim, x, y, z, tick);
+    const score = (info.q === "room" ? 5 : info.roof ? (info.leaves ? 3.2 : 3) : raining ? -1 : 0) - d / ROUGH_RANGE;
+    if (!best || score > best.score) best = { score, q: info.q, p: { x: x + 0.5, y, z: z + 0.5 } };
+  };
+  consider(Math.floor(p.x), Math.floor(p.z), 0); // where they stand is the fallback
+  // a grid with a spacing of 2 lands inside any roof 3 blocks wide even with a post in the way; only covered columns get a closer look
+  for (let dx = -ROUGH_RANGE; dx <= ROUGH_RANGE; dx += 2) {
+    for (let dz = -ROUGH_RANGE; dz <= ROUGH_RANGE; dz += 2) {
+      const d = Math.hypot(dx, dz);
+      if (d > ROUGH_RANGE || d < 1) continue;
+      const x = Math.floor(p.x + dx);
+      const z = Math.floor(p.z + dz);
+      try {
+        const top = dim.getTopmostBlock({ x, z });
+        if (!top || top.y < fy + 2) continue; // open sky
+      } catch (err) {
+        continue;
+      }
+      consider(x, z, d);
+    }
+  }
+  return best;
+}
+function roughStep(v, now, real) {
+  const { e, st } = v;
+  let r = rough.get(e.id);
+  const tod = timeOfDay(now);
+  if (tod < ROUGH_FROM || tod >= ROUGH_TO) {
+    if (r) {
+      rough.delete(e.id);
+      try {
+        e.removeTag("vc_sleeping_rough");
+      } catch (err) {}
+    }
+    return;
+  }
+  try {
+    if (e.isSleeping === true) {
+      rough.delete(e.id); // found a real bed after all
+      return;
+    }
+  } catch (err) {}
+  const day = Math.floor(now / DAY);
+  if (!r || r.day !== day) {
+    r = { day, spot: null, q: "open", laid: false, walk: 0, alarm: 0 };
+    rough.set(e.id, r);
+  }
+  if (!r.spot) {
+    if (shelterAt !== real) {
+      shelterAt = real;
+      shelterUsed = 0;
+    }
+    if (shelterUsed >= 2) return; // a couple of shelter searches a second: the rest wait their turn
+    shelterUsed++;
+    const s = findShelter(e);
+    const l = e.location;
+    r.spot = s ? s.p : { x: l.x, y: l.y, z: l.z };
+    r.q = s ? s.q : "open";
+  }
+  if (real % 100 < 20 && r.alarm < real) {
+    try {
+      if (e.dimension.getEntities({ location: e.location, maxDistance: 12, families: ["monster"] }).length) r.alarm = real + 400; // danger: up and about
+    } catch (err) {}
+  }
+  const p = e.location;
+  const d = Math.hypot(r.spot.x - p.x, r.spot.z - p.z);
+  if (d > 1.8) {
+    r.laid = false;
+    r.walk++;
+    if (r.walk > 60) {
+      // cannot get there: lie down where they are (or, with nobody watching, get put there)
+      if (!watched(e, 24)) {
+        try {
+          e.teleport(r.spot);
+        } catch (err) {}
+      } else {
+        r.spot = { x: p.x, y: p.y, z: p.z };
+        r.q = spotInfo(e.dimension, Math.floor(p.x), Math.floor(p.y), Math.floor(p.z), system.currentTick).q;
+      }
+      r.walk = 0;
+      return;
+    }
+    lures.set(e.id, { x: r.spot.x, y: r.spot.y, z: r.spot.z, until: real + 80 });
+    return;
+  }
+  if (r.alarm > real) {
+    r.laid = false;
+    return;
+  }
+  r.laid = true;
+  st.slept = now;
+  try {
+    if (!e.hasTag("vc_sleeping_rough")) e.addTag("vc_sleeping_rough"); // hook for a lying-down animation
+    e.addEffect("slowness", 40, { amplifier: 250, showParticles: false });
+  } catch (err) {}
+}
+
+// ---- v0.25 behaviours: the typhoid carrier, the rabid villager's bite, the dusk fluke's pull
+function behaviourStep(v, now, real) {
+  const { e, st } = v;
+  if (st.slumber) return slumberHold(v);
+  if (!st.strain && st.stage === "healthy" && Math.random() < IRON_DUST && nearForge(e, real)) exposeTo(v, now, "ironlung", 1, "iron dust from the forge", 1, null);
+  if (st.strain && sdef(st).slumber && (st.stage === "early" || st.stage === "peak")) drowsyStep(v, now);
+  if (st.carrier && Math.random() < 0.05 && handsLevel(st, now) < CARRIER_HANDS * 0.8) setHands(st, CARRIER_HANDS, now, st.carrier);
+  if (!st.strain || !isSymptomatic(st)) return;
+  const d = sdef(st);
+  if (d.rabid && (st.stage === "peak" || st.stage === "recovery") && Math.random() < RABIES_BITE_RATE) {
+    for (const o of lastAll || []) {
+      try {
+        if (o.e.id === e.id || o.e.dimension.id !== e.dimension.id || dist(o.e.location, e.location) > 2.5) continue;
+        o.e.applyDamage(1);
+        exposeTo(o, now, "rabies", RABIES_BITE, "a bite from a rabid villager", 0.8, null);
+        dbg(who(st) + " bites " + who(o.st));
+        break;
+      } catch (err) {}
+    }
+  }
+  if (d.wander && st.stage === "early") {
+    // restless: set off for a spot about 25 blocks from where it started, then stand there
+    if (!st.wo) {
+      const ang = Math.random() * Math.PI * 2;
+      st.wo = { x: e.location.x + Math.cos(ang) * 25, z: e.location.z + Math.sin(ang) * 25 };
+    }
+    if (Math.hypot(st.wo.x - e.location.x, st.wo.z - e.location.z) > 3) lures.set(e.id, { x: st.wo.x, y: e.location.y, z: st.wo.z, until: system.currentTick + 120 });
+  }
+  if (d.fluke && (st.stage === "peak" || st.stage === "recovery")) flukePull(v, now);
+}
+// SLEEPING WILLOW: drowsy by day (yawns, but they hold out), and the first time they fall asleep they stay asleep
+function drowsyStep(v, now) {
+  const { e, st } = v;
+  if (Math.random() < 0.06) fxBurst(e, false, "minecraft:basic_smoke_particle", 2); // a yawn
+  if (e.isSleeping === true) {
+    const l = e.location;
+    st.slumber = { x: l.x, y: l.y, z: l.z };
+    st.stage = "peak";
+    st.stageEnd = 1e15; // never advances
+    try {
+      e.addTag("vc_slumber"); // hook for a sleeping animation
+    } catch (err) {}
+    saveState(e, st);
+    world.sendMessage("\u00a79[Cold] " + who(st) + " has fallen into a Sleeping Willow slumber and will not wake.");
+  }
+}
+function slumberHold(v) {
+  const { e, st } = v;
+  const s = st.slumber;
+  try {
+    const l = e.location;
+    if (Math.hypot(l.x - s.x, l.z - s.z) > 0.5 || Math.abs(l.y - s.y) > 0.8) e.teleport({ x: s.x, y: s.y, z: s.z });
+    e.addEffect("slowness", 100, { amplifier: 250, showParticles: false });
+    if (!e.hasTag("vc_slumber")) e.addTag("vc_slumber");
+  } catch (err) {}
+}
+function wakeVillager(e, st, now) {
+  st.slumber = undefined;
+  st.stage = "recovery";
+  st.stageEnd = now + stageLen("recovery", "sleepwillow");
+  try {
+    e.removeTag("vc_slumber");
+    e.removeEffect("slowness");
+  } catch (err) {}
+  saveState(e, st);
+}
+// at night the parasite drags the villager toward the nearest hostile mob, or out into the dark
+function flukePull(v, now) {
+  const { e, st } = v;
+  const tod = timeOfDay(now);
+  if (tod < CAVE_NIGHT_FROM || tod > CAVE_NIGHT_TO) return;
+  let target = null;
+  try {
+    let bd = Infinity;
+    for (const z of e.dimension.getEntities({ location: e.location, maxDistance: FLUKE_RANGE, families: ["monster"] })) {
+      const d = dist(z.location, e.location);
+      if (d < bd) {
+        bd = d;
+        target = z.location;
+      }
+    }
+  } catch (err) {}
+  if (!target) {
+    if (st.flukeDir === undefined) st.flukeDir = Math.random() * Math.PI * 2;
+    target = { x: e.location.x + Math.cos(st.flukeDir) * 12, y: e.location.y, z: e.location.z + Math.sin(st.flukeDir) * 12 };
+  }
+  lures.set(e.id, { x: target.x, y: target.y, z: target.z, until: system.currentTick + 120 });
+}
+
+// ---- what a village has in store: food items (larders and packs), water supply, and whether anyone has equipped it
+function villageSupply(g, now) {
+  const mem = g.members;
+  let items = 0;
+  let unknown = false;
+  for (const l of larders) {
+    if (l.dim !== g.dim || Math.hypot(l.cx - g.x, l.cz - g.z) > VILLAGE_LINK + 8) continue;
+    const c = larderContainer(l);
+    if (c) items += countFood(c);
+    else unknown = true;
+  }
+  for (const m of mem) items += m.st.carry || 0;
+  // a village nobody has equipped has its own farms and well: generated villages sustain themselves
+  const equipped = unknown || larders.some((l) => l.dim === g.dim && Math.hypot(l.cx - g.x, l.cz - g.z) <= VILLAGE_LINK + 8) || stations.some((S) => S.dim === g.dim && Math.hypot(S.x - g.x, S.z - g.z) <= VILLAGE_LINK + 8);
+  // water: wells and cisterns that can keep up with everyone (a well gives a few units a day, a drink is half a unit)
+  let supply = 0;
+  for (const S of stations) {
+    if (S.dim !== g.dim || Math.hypot(S.x - g.x, S.z - g.z) > VILLAGE_LINK + 8) continue;
+    const w = S.level > 0 ? stationWater(S, now) : null;
+    if (S.level > 0 && (!w || w.q < 0.25)) continue;
+    supply += Math.min(S.level, 3) + (S.type === "well" ? WELL_SEEP_PER_DAY : S.riv && S.riv.spot ? POUR_UNITS : 0);
+  }
+  return { items, unknown, equipped, supply };
+}
+
+// ---- the four needs
+function checkNeeds(g, now) {
+  const mem = g.members;
+  const pop = mem.length;
+  const miss = [];
+  const { items, unknown, equipped, supply } = villageSupply(g, now);
+  // food: a stocked larder (or crops in packs) for everyone, or villagers who are well fed anyway
+  if (!(!equipped || unknown || items >= pop || mean(mem.map((m) => m.st.hunger)) >= 0.6)) miss.push("food");
+  // water: or villagers who are not thirsty anyway
+  if (!(!equipped || supply >= pop * 1.7 || mean(mem.map((m) => m.st.thirst || 0)) < 0.6)) miss.push("water");
+  // workers: enough adults well enough to farm, carry water and bake
+  const adults = mem.filter((m) => !m.baby);
+  const able = adults.filter((m) => (!ill(m.st) || (!m.st.gi && (sdef(m.st).mild || (TAXONOMY[m.st.strain] && TAXONOMY[m.st.strain].cat === "common")))) && (m.st.weak || 0) < 0.4); // common diseases are worked through // the mild food diseases never stop a village working // hunger and thirst are their own needs: they must not count twice
+  if (!adults.length || able.length / adults.length < WORKERS_MIN) {
+    miss.push("workers");
+    if (adults.length && able.length / adults.length < WORKERS_CRISIS) miss.push("outbreak"); // a plague has taken most of the grown-ups: the village is in real trouble
+  }
+  // shelter: about one bed for everyone (counted by scanning the village once a day, a bit at a time)
+  if (typeof g.entry.b === "number" && g.entry.b < Math.ceil(pop * 0.9)) miss.push("shelter");
+  return miss;
+}
+
+function dailyVillages(now, days) {
+  for (const g of villageGroups) {
+    const en = g.entry;
+    const was = en.u >= UNSUP_DECLINE;
+    const miss = checkNeeds(g, now);
+    en.m = miss;
+    if (!miss.length) en.u = Math.max(0, en.u - days);
+    else {
+      // one missing need is a slow slide (stores and neighbours cover it); two or more, or a plague, ramp up
+      en.k = (en.k || 0) + days;
+      const rate = miss.length >= 3 ? 2 : miss.length === 2 ? 1 : ONE_NEED_HARDSHIP;
+      en.u = Math.min(12, en.u + rate * (1 + Math.min(en.k, 10) * NEGLECT_RAMP) * days);
+      if (miss.every((x) => x === "workers" || x === "outbreak")) en.u = Math.min(en.u, UNSUP_DECLINE - 0.5); // an illness alone never empties a village: only real shortages do
+    }
+    if (!miss.length) en.k = 0;
+    const declining = en.u >= UNSUP_DECLINE;
+    if (declining && !was) {
+      en.s = 1;
+      world.sendMessage("\u00a7e[Cold] " + vname(en).replace(/^./, (c) => c.toUpperCase()) + " is struggling (short of " + miss.join(", ") + ").");
+    } else if (!declining && was) {
+      en.s = 0;
+      world.sendMessage("\u00a7a[Cold] " + vname(en).replace(/^./, (c) => c.toUpperCase()) + " is back on its feet.");
+    }
+    if (declining) decline(g, now);
+    else if (miss.length) for (const m of g.members) m.st.stress = clamp((m.st.stress || 0) + 0.02, 0, 0.6);
+    aidFor(g, now);
+  }
+  roadChances();
+}
+
+// ---- decline: some leave, some stay and suffer
+function decline(g, now) {
+  const en = g.entry;
+  for (const m of g.members.slice()) {
+    const { e, st } = m;
+    try {
+      st.stress = clamp((st.stress || 0) + 0.05, 0, 0.6);
+      const unwell = ill(st) || (st.weak || 0) >= 0.4 || st.hunger < 0.1 || (st.thirst || 0) > 1.3;
+      const canGo = !m.baby && !ill(st) && (st.weak || 0) < 0.4 && !st.quar && (st.stub || 0) < STUB_STAY; // the most stubborn never go // hunger and thirst do not stop anyone from leaving: they are why they go
+      if (canGo && Math.random() < Math.min(0.8, LEAVE_BASE * (0.5 + (st.base || 0.6)) * (1 + (en.u - UNSUP_DECLINE) * 0.15) * (1 - (st.stub || 0)) * (mythEffect(st, "leave+") ? 1.6 : 1))) { // "this village is cursed"
+        leaveVillage(m, g, now);
+        continue;
+      }
+      const supplyShort = (en.m || []).some((x) => x === "food" || x === "water" || x === "shelter"); // a plague alone does not starve a village: its own death rolls cover that
+      if (supplyShort && en.u >= STAY_DEATH_AFTER && (unwell || m.baby) && Math.random() < STAY_DEATH_CHANCE) {
+        world.sendMessage("\u00a7c[Cold] " + who(st) + " did not survive the hardship in " + vname(en) + ".");
+        witnessDeath(m.v, now);
+        errands.delete(e.id);
+        e.kill();
+      }
+    } catch (err) {}
+  }
+}
+function connected(aId, bId) {
+  if (!connCache) connCache = new Map();
+  const key = aId < bId ? aId + "|" + bId : bId + "|" + aId;
+  if (connCache.has(key)) return connCache.get(key);
+  const A = vil.v.find((c) => c.id === aId);
+  const B = vil.v.find((c) => c.id === bId);
+  let ok = false;
+  if (A && B) {
+    const anchor = (en) => {
+      const set = new Set();
+      const R0 = Math.round(VILLAGE_LINK * 0.6); // the village core (houses and streets)
+      const r = Math.ceil(R0 / CELL);
+      const cx = Math.floor(en.x / CELL);
+      const cz = Math.floor(en.z / CELL);
+      for (let dx = -r; dx <= r; dx++) for (let dz = -r; dz <= r; dz++) if (Math.hypot(dx * CELL, dz * CELL) <= R0) set.add(cx + dx + "," + (cz + dz));
+      return set;
+    };
+    const SA = anchor(A);
+    const SB = anchor(B);
+    const seen = new Set(SA);
+    const queue = [...SA];
+    outer: for (let qi = 0; qi < queue.length && queue.length < 8000; qi++) {
+      const [x, z] = queue[qi].split(",").map(Number);
+      for (let dx = -1; dx <= 1; dx++) {
+        for (let dz = -1; dz <= 1; dz++) {
+          const k = x + dx + "," + (z + dz);
+          if (seen.has(k)) continue;
+          if (SB.has(k)) {
+            ok = true;
+            break outer;
+          }
+          if (roadCells.has(k)) {
+            seen.add(k);
+            queue.push(k);
+          }
+        }
+      }
+    }
+  }
+  connCache.set(key, ok);
+  return ok;
+}
+function nearestSupported(g) {
+  let best = null;
+  let bd = Infinity;
+  for (const c of vil.v) {
+    if (c.id === g.entry.id || c.g || c.u >= UNSUP_DECLINE || c.d !== g.dim || c.pop <= 0) continue;
+    if (typeof c.b === "number" && c.b <= c.pop + transit.filter((t) => t.to === c.id).length) continue; // no spare bed there
+    const d = Math.hypot(c.x - g.x, c.z - g.z);
+    if (d < bd) {
+      bd = d;
+      best = c;
+    }
+  }
+  return best ? { en: best, d: bd } : null;
+}
+function leaveVillage(m, g, now) {
+  const { e, st } = m;
+  const tgt = nearestSupported(g);
+  saveState(e, st);
+  const saved = e.getDynamicProperty("vc:data");
+  let how = null;
+  if (tgt) how = connected(g.entry.id, tgt.en.id) ? "road" : tgt.d <= TREK_MAX ? "trek" : null;
+  errands.delete(e.id);
+  dropErrand(e.id);
+  goneNow(e, st, "l");
+  if (how === "road" && transit.length < TRANSIT_MAX) {
+    transit.push({ s: saved, nm: (e.nameTag || "").startsWith("\u00a7") ? who(getState(e)) : e.nameTag || "", lk: captureLook(e), to: tgt.en.id, at: now + (tgt.d * TRANSIT_TICKS_PER_BLOCK) / ROAD_SPEED / Math.max(0.01, CFG.speed), via: "road", tries: 0 });
+    world.sendMessage("\u00a7e[Cold] " + who(st) + " leaves " + vname(g.entry) + " along the road toward " + vname(tgt.en) + ".");
+  } else if (how === "trek" && transit.length < TRANSIT_MAX && Math.random() < TREK_SUCCESS) {
+    transit.push({ s: saved, nm: (e.nameTag || "").startsWith("\u00a7") ? who(getState(e)) : e.nameTag || "", lk: captureLook(e), to: tgt.en.id, at: now + (tgt.d * TRANSIT_TICKS_PER_BLOCK * 1.5) / Math.max(0.01, CFG.speed), via: "trek", tries: 0 });
+    world.sendMessage("\u00a7e[Cold] " + who(st) + " sets out across open country toward " + vname(tgt.en) + ".");
+  } else {
+    world.sendMessage("\u00a7e[Cold] " + who(st) + " leaves " + vname(g.entry) + " to look for help elsewhere and is not seen again.");
+  }
+  try {
+    e.remove();
+  } catch (err) {
+    try {
+      e.kill();
+    } catch (err2) {}
+  }
+  roadsDirty = true;
+}
+// people on the road arrive when the destination is loaded (a player is near it)
+function transitStep(now, real) {
+  if (!transit.length || real % 100 >= 20) return;
+  for (let i = transit.length - 1; i >= 0; i--) {
+    const t = transit[i];
+    if (now < t.at) continue;
+    if (t.cave) {
+      // a villager drawn to a cave arrives when someone is near it
+      if (!playerPos.some((p) => p.dim === t.cave.dim && Math.hypot(p.x - t.cave.x, p.z - t.cave.z) <= 60) && !areaCovers(t.cave.dim, t.cave.x, t.cave.z)) continue;
+      try {
+        const ne = world.getDimension(t.cave.dim).spawnEntity((t.lk && t.lk.ty) || "minecraft:villager_v2", caveArrival(t.cave));
+        if (typeof t.s === "string") ne.setDynamicProperty("vc:data", t.s);
+        if (t.nm) ne.nameTag = t.nm;
+        applyLook(ne, t.lk);
+        transit.splice(i, 1);
+      } catch (err) {
+        if (++t.tries > 5) transit.splice(i, 1);
+      }
+      continue;
+    }
+    const en = vil.v.find((c) => c.id === t.to);
+    if (!en) {
+      transit.splice(i, 1);
+      continue;
+    }
+    if (!playerPos.some((p) => p.dim === en.d && Math.hypot(p.x - en.x, p.z - en.z) <= 60) && !areaCovers(en.d, en.x, en.z)) continue;
+    try {
+      const dim = world.getDimension(en.d);
+      const x = Math.floor(en.x + rnd(-3, 3));
+      const z = Math.floor(en.z + rnd(-3, 3));
+      const top = dim.getTopmostBlock({ x, z });
+      const ne = dim.spawnEntity((t.lk && t.lk.ty) || "minecraft:villager_v2", { x: x + 0.5, y: (top ? top.y : 64) + 1, z: z + 0.5 });
+      if (typeof t.s === "string") ne.setDynamicProperty("vc:data", t.s);
+      if (t.nm) ne.nameTag = t.nm;
+      applyLook(ne, t.lk);
+      let n = "A villager";
+      try {
+        n = who(JSON.parse(t.s));
+      } catch (err) {}
+      world.sendMessage("\u00a7a[Cold] " + n + " arrives in " + vname(en) + (t.via === "road" ? " by road" : " after a long trek") + ".");
+      transit.splice(i, 1);
+    } catch (err) {
+      if (++t.tries > 5) transit.splice(i, 1);
+    }
+  }
+  roadsDirty = true;
+}
+
+// ---- aid: a supported village on the same road network sends food
+function aidFor(g, now) {
+  const en = g.entry;
+  if (!en.m.includes("food")) return;
+  const dst = larders.find((l) => l.dim === g.dim && Math.hypot(l.cx - g.x, l.cz - g.z) <= VILLAGE_LINK + 8);
+  const dc = dst ? larderContainer(dst) : null;
+  if (!dc) return;
+  for (const S of villageGroups) {
+    if (S === g || S.entry.u >= UNSUP_DECLINE || S.dim !== g.dim || !connected(en.id, S.entry.id)) continue;
+    const sl = larders.find((l) => l.dim === S.dim && Math.hypot(l.cx - S.x, l.cz - S.z) <= VILLAGE_LINK + 8);
+    const sc = sl ? larderContainer(sl) : null;
+    if (!sc) continue;
+    let spare = countFood(sc) - S.members.length * AID_KEEP_PER_VILLAGER;
+    let sent = 0;
+    for (let i = 0; i < sc.size && spare > 0 && sent < AID_MAX; i++) {
+      const it = sc.getItem(i);
+      if (!it || FOOD_VALUE[it.typeId] === undefined) continue;
+      const take = Math.min(it.amount, spare, AID_MAX - sent);
+      try {
+        dc.addItem(new ItemStack(it.typeId, take));
+      } catch (err) {
+        break;
+      }
+      if (take >= it.amount) sc.setItem(i, undefined);
+      else {
+        it.amount -= take;
+        sc.setItem(i, it);
+      }
+      spare -= take;
+      sent += take;
+    }
+    if (sent > 0) {
+      world.sendMessage("\u00a7a[Cold] " + sent + " food arrives in " + vname(en) + " from " + vname(S.entry) + " along the road.");
+      return;
+    }
+  }
+}
+
+// ---- roads
+function roadPts(R) {
+  const A = vil.v.find((c) => c.id === R.a);
+  const B = vil.v.find((c) => c.id === R.b);
+  if (!A || !B) return [];
+  const dx = B.x - A.x;
+  const dz = B.z - A.z;
+  const L = Math.max(1, Math.hypot(dx, dz));
+  const amp = Math.min(8, L / 8);
+  const pts = [];
+  let last = "";
+  for (let i = 6; i <= L - 6; i++) {
+    const t = i / L;
+    const off = Math.sin(t * Math.PI * 3 + R.s) * amp * Math.sin(t * Math.PI);
+    const x = Math.round(A.x + dx * t + (-dz / L) * off);
+    const z = Math.round(A.z + dz * t + (dx / L) * off);
+    const k = x + "," + z;
+    if (k !== last) pts.push([x, z]);
+    last = k;
+  }
+  return pts;
+}
+// now and then two known villages that are not linked get a road (more likely the more you explore)
+function roadChances() {
+  if (CFG.wildRoads === false) return; // tests: no roads appearing on their own
+  if (roads.length >= ROADS_MAX) return;
+  for (let i = 0; i < vil.v.length; i++) {
+    for (let j = i + 1; j < vil.v.length; j++) {
+      const A = vil.v[i];
+      const B = vil.v[j];
+      if (A.d !== B.d || A.g || B.g) continue;
+      const d = Math.hypot(A.x - B.x, A.z - B.z);
+      if (d < ROAD_MIN || d > ROAD_MAX) continue;
+      if (roads.some((r) => (r.a === A.id && r.b === B.id) || (r.a === B.id && r.b === A.id)) || connected(A.id, B.id)) continue;
+      if (Math.random() < ROAD_CHANCE && roads.length < ROADS_MAX) {
+        roads.push({ a: A.id, b: B.id, s: Math.round(Math.random() * 600) / 100, i: 0, done: 0 });
+        roadsDirty = true;
+        dbg("A road is being laid between " + vname(A) + " and " + vname(B));
+      }
+    }
+  }
+}
+// water under a road tile: returns the topmost water block of that column, or null if it is dry
+const WET_IDS = new Set(["minecraft:water", "minecraft:flowing_water", "minecraft:ice", "minecraft:frosted_ice"]);
+const DOCK_LEN = 3; // planks of dock at each shore
+function waterSurface(top) {
+  try {
+    let b = top;
+    if (!WET_IDS.has(b.typeId)) {
+      const a = b.above();
+      if (!a || !WET_IDS.has(a.typeId)) return null;
+      b = a;
+    }
+    for (let k = 0; k < 8; k++) {
+      const a = b.above();
+      if (a && WET_IDS.has(a.typeId)) b = a;
+      else break;
+    }
+    return b;
+  } catch (err) {
+    return null;
+  }
+}
+function dockPlank(b) {
+  try {
+    b.setType("minecraft:oak_planks");
+  } catch (err) {}
+}
+let roadSaveCtr = 0;
+function roadStep(real) {
+  let any = false;
+  for (const R of roads) {
+    if (R.done) continue;
+    const pts = roadPts(R);
+    if (!pts.length) {
+      R.done = 1;
+      continue;
+    }
+    let placed = 0;
+    while (R.i < pts.length && placed < ROAD_TILES_PER_SEC) {
+      const [x, z] = pts[R.i];
+      if (!playerPos.some((p) => Math.hypot(p.x - x, p.z - z) <= 80)) break;
+      let top = null;
+      try {
+        top = world.getDimension("minecraft:overworld").getTopmostBlock({ x, z });
+      } catch (err) {
+        break; // not loaded yet: continue when a player is closer
+      }
+      // water ahead: no dirt over the water. The road stops at the shore with a short dock (and one at the far shore), and carries on from dry land
+      const surf = top ? waterSurface(top) : null;
+      if (surf) {
+        R.w = (R.w || 0) + 1;
+        if (R.w <= DOCK_LEN) dockPlank(surf);
+        markCell(cellOf(x, z));
+        R.i++;
+        placed++;
+        any = true;
+        continue;
+      }
+      if (R.w) {
+        // back on land: a short landing dock on the last wet tiles before the shore
+        for (let k = 1; k <= Math.min(R.w, DOCK_LEN); k++) {
+          const q = pts[R.i - k];
+          if (!q) break;
+          try {
+            const tb = world.getDimension("minecraft:overworld").getTopmostBlock({ x: q[0], z: q[1] });
+            const sf = tb ? waterSurface(tb) : null;
+            if (sf) dockPlank(sf);
+          } catch (err) {}
+        }
+        R.w = 0;
+      }
+      if (top && PATH_CONVERTIBLE.has(top.typeId)) {
+        try {
+          top.setType(pathId);
+        } catch (err) {
+          pathId = pathId === "minecraft:grass_path" ? "minecraft:dirt_path" : "minecraft:grass_path";
+          try {
+            top.setType(pathId);
+          } catch (err2) {}
+        }
+      }
+      markCell(cellOf(x, z));
+      R.i++;
+      placed++;
+      any = true;
+    }
+    if (R.i >= pts.length) {
+      R.done = 1;
+      const A = vil.v.find((c) => c.id === R.a);
+      const B = vil.v.find((c) => c.id === R.b);
+      if (A && B) world.sendMessage("\u00a7a[Cold] A dirt road now links " + vname(A) + " and " + vname(B) + ".");
+    }
+  }
+  if (any) roadsDirty = true;
+  if ((roadsDirty || cellsDirty) && ++roadSaveCtr >= 10) {
+    roadSaveCtr = 0;
+    saveVillages();
+  }
+}
+// players link villages by laying paths with a shovel
+try {
+  world.afterEvents.itemUseOn.subscribe((ev) => {
+    const id = ev.itemStack && ev.itemStack.typeId;
+    if (!id || !id.endsWith("_shovel")) return;
+    try {
+      const b = ev.block;
+      if (!PATH_CONVERTIBLE.has(b.typeId) && !PATH_IDS.has(b.typeId)) return;
+      const x = Math.floor(b.location.x);
+      const z = Math.floor(b.location.z);
+      const k = cellOf(x, z);
+      if (roadCells.has(k)) return;
+      let set = cellTiles.get(k);
+      if (!set) {
+        set = new Set();
+        cellTiles.set(k, set);
+        if (cellTiles.size > 400) cellTiles.delete(cellTiles.keys().next().value);
+      }
+      set.add(x + "," + z);
+      if (set.size >= CELL_MIN_TILES) {
+        markCell(k);
+        cellTiles.delete(k);
+      }
+    } catch (err) {}
+  });
+} catch (e) {
+  console.warn("[Cold] shovel paths unavailable: " + e);
+}
+function villageReport(say) {
+  if (!vil.v.length) return say("No villages known yet. Walk near some villagers.");
+  for (const c of vil.v) {
+    say("\u00a7b#" + c.id + " at " + Math.round(c.x) + ", " + Math.round(c.z) + ": " + (c.g ? "GHOST TOWN" : c.pop + " villager(s)") + ", hardship " + (Math.round(c.u * 10) / 10) + (c.m && c.m.length ? ", short of " + c.m.join(", ") : ", all needs met") + ", peak " + c.p);
+    if (!c.g) say("\u00a77   " + popLine(c));
+  }
+  for (const r of roads) say("\u00a77Road #" + r.a + " to #" + r.b + ": " + (r.done ? "built" : "being laid"));
+  for (let i = 0; i < vil.v.length; i++) for (let j = i + 1; j < vil.v.length; j++) if (vil.v[i].d === vil.v[j].d && connected(vil.v[i].id, vil.v[j].id)) say("\u00a7a#" + vil.v[i].id + " and #" + vil.v[j].id + " are linked by road");
+  say("\u00a77" + roadCells.size + " road cell(s), " + transit.length + " on the road");
+}
+
+
+// ---------- Cave critter disease (v0.17) ----------
+// A zombie with an open cut taints crops and larders it walks over. Raw food from them starts the disease. Stage 1: bloody cough, light sensitivity, bed rest by day.
+// Stage 2: out only at night, called to a cave. Late: waits at the cave (or boarded up at home) until the end: death and a blood puddle (45%) or a zombie (45%). 10% recover.
+function farmKey(dimId, x, z) {
+  return dimId + ":" + Math.floor(x / CAVE_FARM_CELL) + "," + Math.floor(z / CAVE_FARM_CELL);
+}
+function loadCave() {
+  try {
+    const raw = world.getDynamicProperty("vc:cave");
+    if (typeof raw !== "string") return;
+    const o = JSON.parse(raw);
+    for (const [k, t] of o.f || []) caveFarms.set(k, t);
+    for (const [k, t] of o.l || []) caveLarders.set(k, t);
+    for (const [k, t] of o.s || []) caveSites.set(k, t);
+  } catch (err) {}
+}
+function saveCave() {
+  if (!caveDirty) return;
+  caveDirty = false;
+  try {
+    world.setDynamicProperty("vc:cave", JSON.stringify({ f: [...caveFarms], l: [...caveLarders], s: [...caveSites] }));
+  } catch (err) {}
+}
+function markLarderCave(L, now) {
+  const k = L.dim + ":" + L.cx + "," + L.cy + "," + L.cz;
+  if (!caveLarders.has(k)) {
+    caveLarders.set(k, now);
+    caveDirty = true;
+    dbg("The larder at " + L.cx + ", " + L.cz + " is tainted with cave critter disease");
+  }
+}
+function markFarmCave(dimId, x, z, now) {
+  const k = farmKey(dimId, x, z);
+  if (!caveFarms.has(k) || now - caveFarms.get(k) > DAY) {
+    caveFarms.set(k, now);
+    caveDirty = true;
+    dbg("A farm patch near " + Math.floor(x) + ", " + Math.floor(z) + " is tainted with cave critter disease");
+  }
+}
+function cutOnEntity(e, now) {
+  try {
+    const t = e.getDynamicProperty("vc:cut");
+    return typeof t === "number" && now - t < CUT_DAYS * DAY;
+  } catch (err) {
+    return false;
+  }
+}
+function isVillagerType(id) {
+  return id === "minecraft:villager_v2" || id === "minecraft:villager" || id === EDU_TYPE || id === SCI_TYPE;
+}
+// a hit has a small chance to leave a cut (villagers, players and zombies alike)
+try {
+  if (world.afterEvents.entityHurt)
+    world.afterEvents.entityHurt.subscribe((ev) => {
+    try {
+      const victim = ev.hurtEntity;
+      const att = ev.damageSource && ev.damageSource.damagingEntity;
+      if (!victim || !att || !(ev.damage > 0) || Math.random() >= CAVE_CUT_HIT) return;
+      const now = nowTicks();
+      if (isVillagerType(victim.typeId)) {
+        const st = getState(victim);
+        if (st) {
+          st.cut = now;
+          saveState(victim, st);
+          dbg(who(st) + " got a cut");
+        }
+      } else if (victim.typeId === "minecraft:player" || ZOMBIE_TYPES.has(victim.typeId)) {
+        victim.setDynamicProperty("vc:cut", now);
+      }
+    } catch (err) {}
+  });
+} catch (e) {
+  console.warn("[Cold] entityHurt unavailable: " + e);
+}
+// zombies with a cut taint crops they stand on and larders they walk past
+function zombieStep(players, now, real) {
+  if (real % 20 >= 20) return;
+  const seen = new Set();
+  for (const p of players) {
+    let zs = [];
+    try {
+      zs = p.dimension.getEntities({ families: ["zombie"], location: p.location, maxDistance: SIM_RADIUS });
+    } catch (err) {}
+    for (const z of zs) {
+      if (seen.has(z.id)) continue;
+      seen.add(z.id);
+      if (!cutOnEntity(z, now)) continue;
+      try {
+        const l = z.location;
+        const dim = z.dimension;
+        const bx = Math.floor(l.x);
+        const by = Math.floor(l.y);
+        const bz = Math.floor(l.z);
+        for (let dy = -1; dy <= 0; dy++) {
+          const b = dim.getBlock({ x: bx, y: by + dy, z: bz });
+          if (b && CROP_BLOCKS.has(b.typeId)) {
+            markFarmCave(dim.id, l.x, l.z, now);
+            break;
+          }
+        }
+        for (const L of larders) if (L.dim === dim.id && Math.abs(L.cy - l.y) < 4 && Math.hypot(L.cx - l.x, L.cz - l.z) <= 3.5) markLarderCave(L, now);
+      } catch (err) {}
+    }
+  }
+  caveMaintain(now, real);
+}
+function caveMaintain(now, real) {
+  if (real % 200 < 20) {
+    for (const [k, t] of [...caveFarms]) {
+      if (now - t > CAVE_FARM_DAYS * DAY) {
+        caveFarms.delete(k);
+        caveDirty = true;
+      }
+    }
+    for (const [k] of [...caveLarders]) {
+      const L = larders.find((l) => l.dim + ":" + l.cx + "," + l.cy + "," + l.cz === k);
+      const ch = L ? larderContainer(L) : null;
+      if (!L || (ch && foodIn(ch).length === 0)) {
+        caveLarders.delete(k); // thrown away or all eaten
+        caveDirty = true;
+      }
+    }
+    // blood from a cave critter victim taints crops and larders within a couple of blocks, until someone cleans it up
+    for (const m of puddles.values()) {
+      if (!m.keep) continue;
+      try {
+        const dim = world.getDimension(m.dim);
+        let crops = false;
+        for (let dx = -2; dx <= 2 && !crops; dx++) for (let dz = -2; dz <= 2 && !crops; dz++) for (let dy = -1; dy <= 1; dy++) {
+          const b = dim.getBlock({ x: m.x + dx, y: m.y + dy, z: m.z + dz });
+          if (b && CROP_BLOCKS.has(b.typeId)) {
+            crops = true;
+            break;
+          }
+        }
+        if (crops) markFarmCave(m.dim, m.x, m.z, now);
+        for (const L of larders) if (L.dim === m.dim && Math.hypot(L.cx - m.x, L.cz - m.z) <= 2.5) markLarderCave(L, now);
+      } catch (err) {}
+    }
+    saveCave();
+  }
+}
+function hasRawProduce(inv) {
+  return foodIn(inv).some((f) => !CAVE_SAFE_FOOD.has(f.id));
+}
+function caveStep(v, now, real) {
+  const { e, st } = v;
+  // picking raw produce from a tainted farm patch taints what the villager is carrying
+  if (caveFarms.size && !st.caveCarry) {
+    const t = caveFarms.get(farmKey(e.dimension.id, e.location.x, e.location.z));
+    if (t !== undefined && now - t < CAVE_FARM_DAYS * DAY) {
+      const inv = invOf(e);
+      if (inv && hasRawProduce(inv)) st.caveCarry = now;
+    }
+  } else if (st.caveCarry && real % 100 < 20) {
+    const inv = invOf(e);
+    if (!inv || !hasRawProduce(inv)) st.caveCarry = undefined; // eaten, stored or thrown away
+  }
+  if (st.strain !== "cave" || !isSymptomatic(st)) return;
+  if (!st.caveGo && (st.stage === "peak" || st.stage === "recovery")) {
+    const tod = timeOfDay(now);
+    if (tod < CAVE_NIGHT_FROM || tod > CAVE_NIGHT_TO) {
+      shadeStep(v, real); // the light hurts: they only set out at night, and wait in the shade until then
+      return;
+    }
+    st.caveGo = 1;
+    startCaveSearch(v, now);
+    return;
+  }
+  if (st.caveAt) caveWait.set(caveAreaName(st.caveAt), { x: st.caveAt.x, z: st.caveAt.z, dim: e.dimension.id, t: real });
+  if (st.stage !== "recovery") return;
+  if (st.caveHome || st.caveAt) {
+    try {
+      e.addEffect("slowness", 40, { amplifier: 250, showParticles: false }); // waits where it is, in the dark
+    } catch (err) {}
+    if (st.caveHome && !st.caveBoarded) {
+      st.caveBoarded = true;
+      dbg(who(st) + " boards up the windows and doors");
+    }
+  }
+  // the nearly turned are no longer treated as a villager by the mobs: now and then a zombie goes for them
+  if (Math.random() < CAVE_ATTACK) {
+    try {
+      const zs = e.dimension.getEntities({ families: ["zombie"], location: e.location, maxDistance: 8 });
+      if (zs.length) e.applyDamage(4, { cause: "entityAttack" });
+    } catch (err) {}
+  }
+}
+// ---- waiting for dark: in daylight the sick look for shade nearby and stay there until nightfall
+const shade = new Map(); // villager id -> { spot, day, busy } where it is going
+function shadeNow(e) {
+  try {
+    const top = e.dimension.getTopmostBlock({ x: Math.floor(e.location.x), z: Math.floor(e.location.z) });
+    return !!top && top.y >= Math.floor(e.location.y) + 2; // a roof, a tree or an overhang
+  } catch (err) {
+    return true;
+  }
+}
+function* shadeScan(dimId, x0, y0, z0, done) {
+  let best = null;
+  try {
+    const dim = world.getDimension(dimId);
+    const fy = Math.floor(y0);
+    for (let r = 2; r <= CAVE_SHADE_RANGE && !best; r += 2) {
+      const steps = Math.max(8, Math.floor((2 * Math.PI * r) / 2));
+      for (let k = 0; k < steps && !best; k++) {
+        const a = (k / steps) * Math.PI * 2;
+        const x = Math.floor(x0 + Math.cos(a) * r);
+        const z = Math.floor(z0 + Math.sin(a) * r);
+        try {
+          const top = dim.getTopmostBlock({ x, z });
+          if (!top || top.y < fy + 2) continue;
+          const b = dim.getBlock({ x, y: fy, z });
+          const b2 = dim.getBlock({ x, y: fy + 1, z });
+          const bl = dim.getBlock({ x, y: fy - 1, z });
+          if (b && b2 && bl && b.isAir && b2.isAir && !bl.isAir && !bl.isLiquid) best = { x: x + 0.5, y: fy, z: z + 0.5 };
+        } catch (err) {}
+      }
+      yield;
+    }
+  } catch (err) {}
+  done(best);
+}
+function shadeStep(v, real) {
+  const { e, st } = v;
+  if (st.caveHome || st.caveAt) return;
+  try {
+    if (e.isSleeping === true) return;
+  } catch (err) {}
+  let sh = shade.get(e.id);
+  const day = Math.floor(nowTicks() / DAY);
+  if (shadeNow(e)) {
+    e.addEffect("slowness", 40, { amplifier: 250, showParticles: false }); // waits where it is in the shade
+    if (sh) sh.spot = null;
+    return;
+  }
+  if (!sh || sh.day !== day) {
+    sh = { spot: null, day, busy: false, tries: 0 };
+    shade.set(e.id, sh);
+  }
+  if (!sh.spot && !sh.busy && sh.tries < 3) {
+    sh.busy = true;
+    sh.tries++;
+    const id = e.id;
+    system.runJob(
+      shadeScan(e.dimension.id, e.location.x, e.location.y, e.location.z, (spot) => {
+        const s2 = shade.get(id);
+        if (s2) {
+          s2.busy = false;
+          s2.spot = spot;
+        }
+        if (spot) dbg(who(st) + " looks for shade");
+      })
+    );
+    return;
+  }
+  if (!sh.spot) return; // no shade within reach: stays in the open
+  const dx = sh.spot.x - e.location.x;
+  const dz = sh.spot.z - e.location.z;
+  const d = Math.hypot(dx, dz) || 1;
+  if (watched(e, 24)) setDrive(e, dx, dz, WALK_SPEED * 0.9, false);
+  else e.teleport(sh.spot);
+}
+// look for a cave (an air pocket well under the surface) in the loaded ground within CAVE_SEARCH blocks, nearest first
+function* caveScan(dimId, cx, cz, done) {
+  let best = null;
+  let n = 0;
+  try {
+    const dim = world.getDimension(dimId);
+    for (let r = 4; r <= CAVE_SEARCH && !best; r += 3) {
+      const steps = Math.max(8, Math.floor((2 * Math.PI * r) / 3));
+      for (let k = 0; k < steps && !best; k++) {
+        const a = (k / steps) * Math.PI * 2;
+        const x = Math.floor(cx + Math.cos(a) * r);
+        const z = Math.floor(cz + Math.sin(a) * r);
+        try {
+          const top = dim.getTopmostBlock({ x, z });
+          if (!top) continue;
+          for (let y = top.y - 6; y > Math.max(top.y - 50, -60); y--) {
+            const b = dim.getBlock({ x, y, z });
+            if (!b || !b.isAir) continue;
+            const b2 = dim.getBlock({ x, y: y + 1, z });
+            const bl = dim.getBlock({ x, y: y - 1, z });
+            if (b2 && bl && b2.isAir && !bl.isAir && !bl.isLiquid) {
+              best = { x, y, z, dim: dimId };
+              break;
+            }
+          }
+        } catch (err) {}
+        if (++n % 25 === 0) yield;
+      }
+    }
+  } catch (err) {}
+  done(best);
+}
+function startCaveSearch(v, now) {
+  const { e } = v;
+  const id = e.id;
+  const dimId = e.dimension.id;
+  const x = e.location.x;
+  const z = e.location.z;
+  dbg(who(v.st) + " feels drawn to a cave");
+  // cave critters are drawn to each other's smell: a cave where others went wins over a nearer empty one
+  let site = null;
+  let bestScore = Infinity;
+  for (const s of caveSites.values()) {
+    if (s.dim !== dimId) continue;
+    const d = Math.hypot(s.x - x, s.z - z);
+    if (d > CAVE_SEARCH) continue;
+    const score = d - s.n * CAVE_CLUSTER_WEIGHT;
+    if (score < bestScore) {
+      bestScore = score;
+      site = s;
+    }
+  }
+  const go = (spot) => {
+    try {
+      const ent = world.getEntity(id);
+      if (!ent) return;
+      const st = getState(ent);
+      if (!st || st.strain !== "cave") return;
+      if (!spot) {
+        st.caveHome = true; // no cave in reach: the house becomes the cave
+        saveState(ent, st);
+        return;
+      }
+      const d = Math.hypot(spot.x - ent.location.x, spot.z - ent.location.z);
+      const share = roadShare(ent.location.x, ent.location.z, spot.x, spot.z);
+      st.caveAt = { x: spot.x, y: spot.y, z: spot.z };
+      saveState(ent, st);
+      if (transit.length >= TRANSIT_MAX) return;
+      const sk = spot.dim + ":" + spot.x + "," + spot.y + "," + spot.z;
+      const rec = caveSites.get(sk) || { x: spot.x, y: spot.y, z: spot.z, dim: spot.dim, n: 0 };
+      rec.n++;
+      caveSites.set(sk, rec);
+      caveDirty = true;
+      transit.push({ s: ent.getDynamicProperty("vc:data"), nm: (ent.nameTag || "").startsWith("\u00a7") ? who(getState(ent)) : ent.nameTag || "", lk: captureLook(ent), cave: spot, at: nowTicks() + (d * TRANSIT_TICKS_PER_BLOCK * (1 - share * (1 - CAVE_PATH_FACTOR))) / Math.max(0.01, CFG.speed), via: "cave", tries: 0 });
+      world.sendMessage("\u00a7e[Cold] " + who(st) + " sets out for a cave " + Math.round(d) + " blocks away" + (share > 0.3 ? ", following the road" : "") + (rec.n > 1 ? ". Others went there before." : "."));
+      try {
+        ent.remove();
+      } catch (err) {
+        ent.kill();
+      }
+      roadsDirty = true;
+    } catch (err) {}
+  };
+  if (site) {
+    go({ x: site.x, y: site.y, z: site.z, dim: site.dim });
+    return;
+  }
+  system.runJob(caveScan(dimId, x, z, go));
+}
+// where a traveller appears at the cave: spread out a little around the spot, on open floor
+function caveArrival(c) {
+  const dim = world.getDimension(c.dim);
+  for (let i = 0; i < 6; i++) {
+    const x = c.x + Math.round(rnd(-CAVE_SITE_SCATTER, CAVE_SITE_SCATTER));
+    const z = c.z + Math.round(rnd(-CAVE_SITE_SCATTER, CAVE_SITE_SCATTER));
+    try {
+      const b = dim.getBlock({ x, y: c.y, z });
+      const b2 = dim.getBlock({ x, y: c.y + 1, z });
+      const bl = dim.getBlock({ x, y: c.y - 1, z });
+      if (b && b2 && bl && b.isAir && b2.isAir && !bl.isAir) return { x: x + 0.5, y: c.y, z: z + 0.5 };
+    } catch (err) {}
+  }
+  return { x: c.x + 0.5, y: c.y, z: c.z + 0.5 };
+}
+// how much of a straight walk is on a road (sampled every 8 blocks), 0 to 1
+function roadShare(x1, z1, x2, z2) {
+  if (!roadCells.size) return 0;
+  const d = Math.hypot(x2 - x1, z2 - z1);
+  const n = Math.max(1, Math.floor(d / 8));
+  let on = 0;
+  for (let i = 0; i < n; i++) if (roadCells.has(cellOf(x1 + ((x2 - x1) * (i + 0.5)) / n, z1 + ((z2 - z1) * (i + 0.5)) / n))) on++;
+  return on / n;
+}
+
+// ---- professions: a villager that leaves and comes back keeps its job
+// the game does not tell us which skin number is which profession, so the mod learns it once by trying each "become" event on a throwaway villager
+function loadProf() {
+  try {
+    const raw = world.getDynamicProperty("vc:prof");
+    if (typeof raw === "string") for (const [k, ev] of JSON.parse(raw)) profMap.set(k, ev);
+  } catch (err) {}
+  profLearned = profMap.size > 0;
+}
+function captureLook(e) {
+  try {
+    const c = e.getComponent("minecraft:skin_id");
+    if (e.typeId === EDU_TYPE || e.typeId === SCI_TYPE) return { ty: e.typeId };
+    return c && typeof c.value === "number" ? { k: c.value } : undefined;
+  } catch (err) {
+    return undefined;
+  }
+}
+function applyLook(ne, lk) {
+  try {
+    const ev = lk && profMap.get(lk.k);
+    if (ev) ne.triggerEvent(ev);
+  } catch (err) {}
+}
+function learnProfessions(pl) {
+  if (profLearned) return;
+  profLearned = true;
+  try {
+    const ent = pl.dimension.spawnEntity("minecraft:villager_v2", { x: pl.location.x + 4, y: Math.min(pl.location.y + 120, 300), z: pl.location.z });
+    try {
+      ent.addEffect("slow_falling", 1200, { amplifier: 0, showParticles: false });
+      ent.addEffect("resistance", 1200, { amplifier: 4, showParticles: false });
+    } catch (err) {}
+    PROF_EVENTS.forEach((ev, i) => {
+      system.runTimeout(() => {
+        try {
+          ent.triggerEvent(ev);
+        } catch (err) {}
+      }, 10 + i * 8);
+      system.runTimeout(() => {
+        try {
+          const c = ent.getComponent("minecraft:skin_id");
+          if (c && !profMap.has(c.value)) profMap.set(c.value, ev);
+        } catch (err) {}
+      }, 14 + i * 8);
+    });
+    system.runTimeout(() => {
+      try {
+        ent.remove();
+      } catch (err) {}
+      try {
+        world.setDynamicProperty("vc:prof", JSON.stringify([...profMap]));
+      } catch (err) {}
+      dbg("Learned " + profMap.size + " villager professions");
+    }, 20 + PROF_EVENTS.length * 8);
+  } catch (err) {}
+}
+// the end of the disease: a villager dies and leaves infectious blood, or turns into a zombie
+function wanderEnd(e, st) {
+  goneNow(e, st, "c");
+  try {
+    const loc = e.location;
+    const tr = e.dimension.spawnEntity("minecraft:wandering_trader", loc);
+    try {
+      tr.addTag("vc_seen"); // a trader who used to be a villager does not carry the potion on
+    } catch (err) {}
+    world.sendMessage("\u00a79[Cold] " + who(st) + " has become a wandering trader.");
+    try {
+      e.remove();
+    } catch (err) {
+      e.kill();
+    }
+  } catch (err) {}
+}
+function golemEnd(e, st) {
+  goneNow(e, st, "c");
+  try {
+    e.dimension.spawnEntity("minecraft:iron_golem", e.location);
+    world.sendMessage("\u00a79[Cold] " + who(st) + " has become an iron golem.");
+    try {
+      e.remove();
+    } catch (err) {
+      e.kill();
+    }
+  } catch (err) {}
+}
+function caveEnd(e, st, sid) {
+  const now = nowTicks();
+  const fate = st.caveFate;
+  const kind = sid || "cave";
+  st.stage = "healthy";
+  st.stageEnd = 0;
+  st.sev = null;
+  st.caveGo = undefined;
+  try {
+    if (fate === "die") {
+      if (kind === "cave") {
+        placePuddle(e, now, "cave");
+        world.sendMessage("\u00a7c[Cold] " + who(st) + " dies of cave critter disease and leaves a pool of infected blood.");
+      } else world.sendMessage("\u00a7c[Cold] " + who(st) + " dies of " + STRAINS[kind].short.toLowerCase() + ".");
+      st.caveFate = undefined;
+      e.kill();
+    } else {
+      goneNow(e, st, "c");
+      const loc = e.location;
+      try {
+        e.dimension.spawnEntity("minecraft:zombie_villager_v2", loc);
+      } catch (err) {
+        e.dimension.spawnEntity("minecraft:zombie", loc);
+      }
+      world.sendMessage("\u00a7c[Cold] " + who(st) + " has turned into a zombie" + (kind === "cave" ? "." : " (" + STRAINS[kind].short.toLowerCase() + ")."));
+      st.caveFate = undefined;
+      try {
+        e.remove();
+      } catch (err) {
+        e.kill();
+      }
+    }
+  } catch (err) {}
+}
+
+// ---------- Conversations (v0.38): names, regions, personalities, elders, health log, trust, beliefs, talking, persuasion, notebook ----------
+// Sneak + tap a villager to talk. Menus are pre-written but branch on what the villager actually knows (their real illness log,
+// meals, water, who sneezed on them) filtered through who they are: region (speech habits), personality (how much they say and
+// how honestly), age (babies babble, elders are slow and misremember). Persuasion: safety, favour, evidence, myth, lie, threat.
+// Trust is person to person; a village's trust is the average of its people; word travels down roads.
+
+// ---- identity
+function who(st) {
+  return st && st.nm ? st.nm : "Villager #" + (st ? st.n : "?");
+}
+const pick = (a) => a[Math.floor(Math.random() * a.length)];
+function pickWeighted(obj) {
+  let tot = 0;
+  for (const k in obj) tot += obj[k].w;
+  let r = Math.random() * tot;
+  for (const k in obj) {
+    r -= obj[k].w;
+    if (r <= 0) return k;
+  }
+  return Object.keys(obj)[0];
+}
+function regionOf(e) {
+  try {
+    const c = e.getComponent("minecraft:mark_variant");
+    if (c && typeof c.value === "number") return REGION_BY_MARK[c.value] || "plains";
+  } catch (err) {}
+  try {
+    const dim = e.dimension;
+    if (typeof dim.getBiome === "function") {
+      const b = dim.getBiome(e.location);
+      const id = String((b && (b.id || b.typeId)) || "");
+      if (/desert|badlands|mesa/.test(id)) return "desert";
+      if (/jungle|bamboo/.test(id)) return "jungle";
+      if (/savanna/.test(id)) return "savanna";
+      if (/snow|frozen|ice|grove|peaks/.test(id)) return "snow";
+      if (/swamp|mangrove/.test(id)) return "swamp";
+      if (/taiga|spruce/.test(id)) return "taiga";
+    }
+  } catch (err) {}
+  return "plains";
+}
+const usedNames = new Set(); // names in use (so two neighbours rarely share one)
+function pickName(rg) {
+  const list = (REGIONS[rg] || REGIONS.plains).names;
+  const free = list.filter((n) => !usedNames.has(n));
+  let nm = pick(free.length ? free : list);
+  if (!free.length) nm += " " + pick("ABCDEFGHJKLMNOPRSTW".split("")) + "."; // every name taken: a second initial
+  usedNames.add(nm);
+  return nm;
+}
+// region, personality, gullibility, age and a name (shown as a name tag); a player's own name tag wins
+function ensureSocial(e, st) {
+  let changed = false;
+  if (!st.rg) {
+    st.rg = regionOf(e);
+    changed = true;
+  }
+  if (!st.ps) {
+    st.ps = pickWeighted(PERSONALITIES);
+    changed = true;
+  }
+  if (typeof st.gul !== "number") {
+    st.gul = Math.round(Math.pow(Math.random(), 1.4) * 100) / 100; // most people are only a little gullible
+    changed = true;
+  }
+  if (st.born === undefined) {
+    const now = nowTicks();
+    const baby = isBaby(e);
+    if (!baby && Math.random() < ELDER_SPAWN) {
+      st.old = 1;
+      st.born = Math.round(now - (ELDER_AGE_DAYS + rnd(0, 25)) * DAY);
+    } else st.born = baby ? now : Math.round(now - rnd(0, ELDER_AGE_DAYS * 0.85) * DAY);
+    changed = true;
+  }
+  if (!Array.isArray(st.bel)) {
+    st.bel = [];
+    if (Math.random() < FOLK_MYTH_CHANCE) {
+      const folk = Object.keys(MYTHS).filter((k) => MYTHS[k].folk);
+      st.bel.push(["m:" + pick(folk), 0, nowTicks()]);
+    }
+    changed = true;
+  }
+  if (!st.nm) {
+    let tag = "";
+    try {
+      tag = e.nameTag || "";
+    } catch (err) {}
+    st.nm = tag && !tag.startsWith("\u00a7") ? tag : pickName(st.rg);
+    changed = true;
+  }
+  usedNames.add(st.nm);
+  if (syncName(e, st)) changed = true;
+  if (st.old) {
+    try {
+      e.addTag("vc_elder");
+    } catch (err) {}
+  }
+  return changed;
+}
+function syncName(e, st) {
+  try {
+    const tag = e.nameTag || "";
+    if (!tag) e.nameTag = st.nm;
+    else if (tag !== st.nm && !tag.startsWith("\u00a7")) {
+      st.nm = tag; // the player renamed them with a name tag: that is their name now
+      return true;
+    }
+  } catch (err) {}
+  return false;
+}
+// an adult grows old after a while; every village keeps a few elders (the oldest adults)
+function elderStep(g, now) {
+  const adults = g.members.filter((m) => !m.baby);
+  for (const m of adults) {
+    if (!m.st.old && m.st.born !== undefined && now - m.st.born > ELDER_AGE_DAYS * DAY) makeElder(m);
+  }
+  const need = Math.min(ELDER_MIN, Math.floor(adults.length / 4));
+  let have = adults.filter((m) => m.st.old).length;
+  const young = adults.filter((m) => !m.st.old).sort((a, b) => (a.st.born ?? 0) - (b.st.born ?? 0));
+  while (have < need && young.length) {
+    const m = young.shift();
+    m.st.born = Math.min(m.st.born ?? now, Math.round(now - ELDER_AGE_DAYS * DAY));
+    makeElder(m);
+    have++;
+  }
+  for (const m of g.members) syncName(m.e, m.st);
+}
+function makeElder(m) {
+  m.st.old = 1;
+  try {
+    m.e.addTag("vc_elder");
+  } catch (err) {}
+  saveState(m.e, m.st);
+  dbg(who(m.st) + " is now one of the village elders");
+}
+
+// ---- what they ate and when they fell ill (what their stories are made of)
+function foodWord(id) {
+  return FOOD_WORDS[id] || String(id).replace(/^\w+:/, "").replace(/_/g, " ");
+}
+function noteMeal(st, id, now) {
+  if (!Array.isArray(st.ate)) st.ate = [];
+  st.ate.push([foodWord(id), now]);
+  while (st.ate.length > 5) st.ate.shift();
+}
+function viaKind(via) {
+  const s = String(via || "").toLowerCase();
+  if (/sneez|cough|breath|air|cloud|close contact|spore/.test(s)) return "air";
+  if (/water|drink|well|bottle|river|wad|swim|puddle|splash/.test(s)) return "water";
+  if (/eat|meat|food|meal|bread|raw|larder|ergot|rye/.test(s)) return "food";
+  if (/touch|hand|surface|door|tool/.test(s)) return "touch";
+  if (/bite|scratch|cow|cat|pig|horse|bee|sting|bird|parrot|animal|sheep|goat|milk|chicken|rabbit/.test(s)) return "animal";
+  if (/forge|iron|dust|smith|anvil/.test(s)) return "work";
+  if (/trader|potion/.test(s)) return "trader";
+  return "?";
+}
+// [strain, tick, how it really came, the last thing they ate in the 3 days before, flags: 1 rain, 2 slept rough, 4 hungry]
+function logIll(e, st, sid, now, via) {
+  if (!Array.isArray(st.ill)) st.ill = [];
+  let meal = "";
+  for (const a of st.ate || []) if (now - a[1] <= 3 * DAY) meal = a[0];
+  let fl = 0;
+  const env = e ? envCache.get(e.id) : null;
+  if (env && env.raining && env.outdoors) fl |= 1;
+  if (st.hl) fl |= 2;
+  if ((st.hunger ?? 1) < HUNGRY_AT) fl |= 4;
+  st.ill.push([sid, now, viaKind(via), meal, fl]);
+  while (st.ill.length > 10) st.ill.shift();
+  // a lie about something "curing sickness" falls apart when they fall ill anyway
+  const bels = (st.bel || []).slice();
+  for (const b of bels) {
+    const L = b[0].startsWith("l:") ? LIES[b[0].slice(2)] : null;
+    if (L && L.check === "sick" && (st.gul || 0) < GULLIBLE_TRUE && Math.random() < 0.8) discoverLie(e, st, b);
+  }
+}
+const SELF_PATTERN_ORDER = ["food", "water", "rain", "rough", "hungry", "again", "often"];
+// what a villager has noticed about their own illnesses (real records, but blaming the last meal is a guess and can be a coincidence)
+function selfPatterns(st, now) {
+  const L = st.ill || [];
+  const out = [];
+  if (L.length < 2) return out;
+  const foods = {};
+  let rain = 0;
+  let roughN = 0;
+  let hungry = 0;
+  let water = 0;
+  const same = {};
+  for (const x of L) {
+    if (x[3]) foods[x[3]] = (foods[x[3]] || 0) + 1;
+    if (x[4] & 1) rain++;
+    if (x[4] & 2) roughN++;
+    if (x[4] & 4) hungry++;
+    if (x[2] === "water") water++;
+    same[x[0]] = (same[x[0]] || 0) + 1;
+  }
+  for (const f in foods) if (foods[f] >= 2 && foods[f] / L.length >= 0.5) out.push({ k: "food", w: f, n: foods[f], truth: L.some((x) => x[3] === f && x[2] === "food") });
+  if (water >= 2) out.push({ k: "water", n: water, truth: true });
+  if (rain >= 2) out.push({ k: "rain", n: rain, truth: rain / L.length >= 0.5 });
+  if (roughN >= 2) out.push({ k: "rough", n: roughN, truth: true });
+  if (hungry >= 2) out.push({ k: "hungry", n: hungry, truth: true });
+  for (const s in same) if (same[s] >= 2) out.push({ k: "again", w: s, n: same[s], truth: true });
+  if (L.filter((x) => now - x[1] <= 10 * DAY).length >= 3) out.push({ k: "often", n: L.length, truth: true });
+  out.sort((a, b) => SELF_PATTERN_ORDER.indexOf(a.k) - SELF_PATTERN_ORDER.indexOf(b.k));
+  return out;
+}
+function patternLine(p, first) {
+  const I = first ? "I" : "they";
+  switch (p.k) {
+    case "food": return first ? "Whenever I eat " + p.w + ", I feel terrible a few days after." : "gets sick after eating " + p.w;
+    case "water": return first ? "Every time, it starts after I drink. Something in the water, maybe." : "gets sick from the water";
+    case "rain": return first ? "I always get sick after a run of rain." : "always gets sick when it rains";
+    case "rough": return first ? "It's always after a night sleeping outside." : "gets sick after sleeping outside";
+    case "hungry": return first ? "It always gets me when I'm going hungry." : "gets sick when going hungry";
+    case "again": return first ? "It's the same thing every time. " + cap(symptomsOf(p.w)) + ", again and again." : "keeps catching the same thing";
+    case "often": return first ? "I'm sick more often than not, lately." : "is sick all the time";
+  }
+  return I;
+}
+const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
+function symptomsOf(sid) {
+  return SYMPTOMS[sid] || "a fever";
+}
+function curSid(st) {
+  return st.gi ? st.gi.strain || "norwalk" : st.fp && !isSymptomatic(st) ? "_fp" : st.strain || "rhino";
+}
+function feelsSick(st) {
+  return isSymptomatic(st) || (!!st.gi && st.gi.stage === "sick") || !!st.fp;
+}
+function illSince(st, now) {
+  const L = st.ill || [];
+  const sid = curSid(st);
+  for (let i = L.length - 1; i >= 0; i--) if (L[i][0] === sid) return L[i][1];
+  return now - DAY;
+}
+
+// ---- trust: person to person; the village's trust is everyone's average; word travels along roads
+function pkey(player) {
+  let h = 0;
+  const s = String(player.id);
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+  return (h >>> 0).toString(36);
+}
+function trustOf(st, pk) {
+  return (st.tr && st.tr[pk]) || 0;
+}
+function addTrust(st, pk, d) {
+  if (!st.tr) st.tr = {};
+  const before = trustOf(st, pk);
+  st.tr[pk] = Math.round(clamp(before + d, -1, 1) * 100) / 100;
+  if (d > 0) trustUp(st, pk, before);
+}
+function groupOf(e) {
+  for (const g of villageGroups) if (g.members.some((m) => m.e.id === e.id)) return g;
+  return null;
+}
+function villageTrust(g, pk) {
+  const m = g ? g.members.filter((x) => !x.baby) : [];
+  return m.length ? mean(m.map((x) => trustOf(x.st, pk))) : 0;
+}
+function openness(st, g, pk) {
+  return TRUST_PERSONAL * trustOf(st, pk) + (1 - TRUST_PERSONAL) * (g ? villageTrust(g, pk) : trustOf(st, pk));
+}
+function trustWord(t, third) {
+  for (const row of TRUST_WORDS) if (t < row[0]) return row[third ? 2 : 1];
+  return TRUST_WORDS[TRUST_WORDS.length - 1][third ? 2 : 1];
+}
+function playerByKey(pk) {
+  for (const p of world.getPlayers()) if (pkey(p) === pk) return p;
+  return null;
+}
+// once a minute: remember each village's trust per player, and carry word down the road to the village a player is visiting
+function trustStep(now) {
+  const day = Math.floor(now / DAY);
+  for (const g of villageGroups) {
+    const en = g.entry;
+    const keys = new Set();
+    for (const m of g.members) for (const k in m.st.tr || {}) keys.add(k);
+    if (keys.size) {
+      en.tr = {};
+      for (const k of keys) en.tr[k] = Math.round(villageTrust(g, k) * 100) / 100;
+    }
+  }
+  for (const p of world.getPlayers()) {
+    const pk = pkey(p);
+    let g = null;
+    try {
+      for (const x of villageGroups) if (x.dim === p.dimension.id && Math.hypot(x.x - p.location.x, x.z - p.location.z) <= VILLAGE_LINK) g = x;
+    } catch (err) {}
+    if (!g) continue;
+    const en = g.entry;
+    if (!en.rw) en.rw = {};
+    if (en.rw[pk] === day) continue; // once a day
+    let best = 0;
+    let from = null;
+    for (const c of vil.v) {
+      if (c.id === en.id || c.d !== en.d || c.g || !c.tr || !(c.tr[pk] > 0.2)) continue;
+      if (c.tr[pk] > best && connected(en.id, c.id)) {
+        best = c.tr[pk];
+        from = c;
+      }
+    }
+    if (!from) continue;
+    en.rw[pk] = day;
+    let n = 0;
+    for (const m of g.members) {
+      const cur = trustOf(m.st, pk);
+      const cap0 = best * 0.5;
+      if (cur < cap0) {
+        addTrust(m.st, pk, Math.min(ROAD_WORD * best, cap0 - cur));
+        n++;
+      }
+    }
+    if (n) tell(p, "\u00a77[Cold] Word of you has come down the road from " + vname(from) + ": people here trust you a little more.");
+  }
+}
+// what you do to one villager, others nearby see
+function witnesses(e, pk, d, range) {
+  for (const v of lastAll) {
+    if (v.e.id === e.id || v.baby) continue;
+    try {
+      if (v.e.dimension.id === e.dimension.id && dist(v.e.location, e.location) <= range) addTrust(v.st, pk, d);
+    } catch (err) {}
+  }
+}
+function helpNear(player, x, z) {
+  const pk = pkey(player);
+  for (const g of villageGroups) {
+    if (g.dim !== player.dimension.id || Math.hypot(g.x - x, g.z - z) > VILLAGE_LINK + 8) continue;
+    for (const m of g.members) if (!m.baby) addTrust(m.st, pk, TRUST_HELP);
+  }
+}
+
+// ---- beliefs: folk myths, and myths or lies a player planted; they spread to the gullible
+function hasBelief(st, code) {
+  return (st.bel || []).some((b) => b[0] === code);
+}
+function mythEffect(st, eff) {
+  for (const b of st.bel || []) {
+    const m = b[0].startsWith("m:") ? MYTHS[b[0].slice(2)] : null;
+    if (m && m.effect === eff) return true;
+  }
+  return false;
+}
+function addBelief(st, code, pk, now) {
+  if (!Array.isArray(st.bel)) st.bel = [];
+  if (hasBelief(st, code)) return false;
+  st.bel.push([code, pk || 0, now]);
+  while (st.bel.length > 5) st.bel.shift();
+  return true;
+}
+function dropBelief(st, code) {
+  st.bel = (st.bel || []).filter((b) => b[0] !== code);
+}
+function beliefText(code) {
+  if (code.startsWith("m:")) return (MYTHS[code.slice(2)] || {}).say || "something odd";
+  if (code.startsWith("l:")) return (LIES[code.slice(2)] || {}).say || "something you said";
+  return "something odd";
+}
+// a non-gullible villager works out a lie: the effect is undone, and they think less of whoever told it
+function discoverLie(e, st, b) {
+  const L = LIES[b[0].slice(2)];
+  dropBelief(st, b[0]);
+  if (!L) return;
+  if (b[1]) {
+    addTrust(st, b[1], -TRUST_CAUGHT);
+    bump(st, "lc", b[1]);
+  }
+  if (L.goal === "new") delete st.acc;
+  if (L.goal === "rest") delete st.br;
+  if (L.goal === "wash") st.germ = Math.max(0, st.germ - 0.1);
+  if (e) {
+    saveState(e, st);
+    if (b[1]) witnesses(e, b[1], -0.05, 6);
+  }
+  const p = b[1] ? playerByKey(b[1]) : null;
+  if (p) tell(p, "\u00a7c[Cold] " + who(st) + " worked out that what they heard (" + L.say + ") wasn't true.");
+  dbg(who(st) + " no longer believes " + L.say);
+}
+// every 10 seconds: villagers standing together pass beliefs on; lies can come apart
+function beliefStep(all, now) {
+  for (const A of all) {
+    const st = A.st;
+    if (A.baby || !st.bel || !st.bel.length) continue;
+    // lies: the less gullible may see through them in time
+    for (const b of st.bel.slice()) {
+      const L = b[0].startsWith("l:") ? LIES[b[0].slice(2)] : null;
+      if (!L || (st.gul || 0) >= GULLIBLE_TRUE) continue;
+      let p = 0;
+      if (L.check === "time") p = (LIE_FIND_PER_DAY * (1 - (st.gul || 0)) * 200) / DAY;
+      else if (L.check === "arrive" && (st.hl || (groupOf(A.e) || { entry: {} }).entry.m?.some((x) => x === "food" || x === "shelter"))) p = 0.05 * (1 - (st.gul || 0));
+      if (p > 0 && Math.random() < p) discoverLie(A.e, st, b);
+    }
+    if (!st.bel.length) continue;
+    const P = PERSONALITIES[st.ps] || PERSONALITIES.blunt;
+    if (Math.random() >= BELIEF_SPREAD * P.talk) continue;
+    let B = null;
+    for (const o of all) {
+      if (o === A || o.baby) continue;
+      try {
+        if (o.e.dimension.id === A.e.dimension.id && dist(o.e.location, A.e.location) <= GOSSIP_RADIUS) {
+          B = o;
+          break;
+        }
+      } catch (err) {}
+    }
+    if (!B) continue;
+    const b = pick(st.bel);
+    if (hasBelief(B.st, b[0])) continue;
+    if (Math.random() < (B.st.gul || 0) * (b[0].startsWith("l:") ? 1 : 0.7)) {
+      addBelief(B.st, b[0], b[1], now);
+      dbg(who(B.st) + " now believes " + beliefText(b[0]) + " (heard it from " + who(st) + ")");
+    }
+  }
+}
+function germNow(st) {
+  return clamp(st.germ + (mythEffect(st, "wash+") ? 0.2 : 0) - (mythEffect(st, "wash-") ? 0.25 : 0), 0, 1);
+}
+
+// ---- how they say it: region habits, personality, age
+function swapWords(t, swaps) {
+  for (const [a, b] of swaps) {
+    t = t.replace(new RegExp("\\b" + a + "\\b", "gi"), (m) => (m[0] !== m[0].toLowerCase() ? b[0].toUpperCase() + b.slice(1) : b));
+  }
+  return t;
+}
+function addTail(t, tail) {
+  if (!tail) return t;
+  if (/^[,!]/.test(tail) && /[.!?]$/.test(t)) return t.slice(0, -1) + tail;
+  return t + tail;
+}
+// pick a flourish they haven't used yet this conversation ("" when they've used them all)
+function pickNew(s, arr) {
+  const left = (arr || []).filter((x) => x && !s.used.has(x));
+  if (!left.length) return "";
+  const x = pick(left);
+  s.used.add(x);
+  return x;
+}
+function voice(s, text, greet, conf) {
+  const st = s.st;
+  const R = REGIONS[st.rg] || REGIONS.plains;
+  const PB = PERSONALITY_BITS[st.ps] || PERSONALITY_BITS.blunt;
+  let t = String(text);
+  if (st.ps === "guarded" && Math.random() < 0.5) {
+    const first = t.replace(/^(.*?[.!?])\s.*$/, "$1"); // keeps it short, but not cryptic
+    if (first.split(" ").length >= 4) t = first;
+  }
+  if (st.ps === "cheerful" && Math.random() < 0.5) t = t.replace(/\.$/, "!");
+  t = swapWords(t, R.swaps || []);
+  if (R.dropG) t = t.replace(/\b(\w{3,})ing\b/g, "$1in'");
+  const short = greet || t.split(" ").length < 6;
+  if (!short && Math.random() < 0.25) t = joinPre(pickNew(s, PB.pre), t);
+  else if (!greet && Math.random() < 0.2) t = joinPre(pick(R.pre), t);
+  // something they'd rather not have said out loud: some people ask you to keep it quiet (never twice in a row, never the same words twice)
+  const shy = { secretive: 0.85, anxious: 0.5, talkative: 0.35, guarded: 0.3 }[st.ps] ?? 0.12;
+  if (conf && s.n - s.confAt >= 3 && Math.random() < shy) {
+    const c = pickNew(s, CONF_TAILS[st.ps] || CONF_TAILS.blunt);
+    if (c) {
+      s.confAt = s.n;
+      return addTail(t, c);
+    }
+  }
+  if (st.old) {
+    if (Math.random() < 0.3) t = t.replace(/, /, "... ");
+    if (Math.random() < 0.25) t = joinPre(pickNew(s, ELDER_BITS.pre), t);
+    if (Math.random() < 0.25) t = addTail(t, pickNew(s, ELDER_BITS.tail));
+  } else if (!short && Math.random() < 0.2) t = addTail(t, pickNew(s, PB.tail));
+  else if (!greet && Math.random() < 0.15) t = addTail(t, pickNew(s, R.tail || []));
+  return t;
+}
+function joinPre(pre, t) {
+  if (!pre || /^(Oh|Ah|Hm|Well|Ha|Hmph|Eh)\b/.test(t)) return t; // already starts with a little word of its own
+  return /[.!?]\s*$/.test(pre) ? pre + t : pre + lowerFirst(t);
+}
+function lowerFirst(t) {
+  return /^(I\b|I'|[A-Z][a-z]+[A-Z]|[A-Z]{2})/.test(t) || isName(t) ? t : t[0].toLowerCase() + t.slice(1);
+}
+function isName(t) {
+  const w = t.split(/[\s,.!?']/)[0];
+  return usedNames.has(w);
+}
+
+// ---- conversation sessions (one per player)
+const talks = new Map(); // player id -> session
+function hold(e) {
+  try {
+    e.addEffect("slowness", 200, { amplifier: 250, showParticles: false }); // stands still to listen
+  } catch (err) {}
+}
+function endTalk(s) {
+  talks.delete(s.p.id);
+  try {
+    if (!feelsSick(s.st)) s.e.removeEffect("slowness");
+  } catch (err) {}
+  saveState(s.e, s.st);
+}
+function titleOf(s) {
+  const st = s.st;
+  return who(st) + (s.baby ? " (baby)" : st.old ? " (elder)" : "");
+}
+function trustLine(s) {
+  if (s.baby) return "";
+  return "\n\n\u00a77" + who(s.st) + " " + trustWord(trustOf(s.st, s.pk), true) + ".";
+}
+// one screen: what they said, and what you can say next
+function showMenu(s, text, opts) {
+  const { p, e } = s;
+  try {
+    if (!e || e.isValid === false) return endTalk(s);
+    if (dist(p.location, e.location) > 10) {
+      tell(p, "\u00a77" + who(s.st) + " wandered off.");
+      return endTalk(s);
+    }
+  } catch (err) {
+    return endTalk(s);
+  }
+  hold(e);
+  s.last = text;
+  s.t = system.currentTick;
+  const f = new ActionFormData().title(titleOf(s)).body(text + trustLine(s));
+  for (const o of opts) f.button(o[0]);
+  const go = (tries) => {
+    try {
+      f.show(p).then(
+        (r) => {
+          if (!r || r.canceled) {
+            if (r && r.cancelationReason === "UserBusy" && tries < 4) system.runTimeout(() => go(tries + 1), 10);
+            else endTalk(s);
+            return;
+          }
+          const o = opts[r.selection];
+          if (!o) return endTalk(s);
+          try {
+            o[1](s);
+          } catch (err) {
+            console.warn("[Cold] talk error: " + err);
+            endTalk(s);
+          }
+        },
+        () => endTalk(s)
+      );
+    } catch (err) {
+      endTalk(s);
+    }
+  };
+  // elders take their time to answer
+  if (s.st.old && !s.baby && s.n > 0) {
+    bar(p, "\u00a77" + who(s.st) + " is thinking...");
+    system.runTimeout(() => go(0), 20 + Math.floor(Math.random() * 30));
+  } else go(0);
+}
+// one reply: what they said, then what you can say next. Questions about whatever they just mentioned come first (a
+// conversation can wander anywhere from there), then the topic's own questions, then Back and "something else".
+function say(s, text, opts) {
+  s.n++;
+  const conf = !!s.conf;
+  s.conf = false;
+  const t = voice(s, text, false, conf);
+  let base = (opts || moreOpts(s)).filter((o) => !(o[2] && s.said.has(o[2])));
+  const thread = s.extra.splice(0).concat(threadOpts(s));
+  if (thread.length < 3 && !s.baby) for (const o of openers(s)) if (thread.length < 4 && !thread.some((x) => x[2] === o[2])) thread.push(o);
+  if (thread.length) {
+    const nav = base.filter((o) => NAV.test(o[0]));
+    const topic = base.filter((o) => !NAV.test(o[0]) && !thread.some((x) => x[0] === o[0]));
+    base = topic.slice(0, 3).concat(nav);
+  }
+  const list = thread.slice(0, 6).concat(base);
+  const P = PERSONALITIES[s.st.ps] || PERSONALITIES.blunt;
+  if (CFG.talkRefuse !== false && !s.baby && s.n > 18 + 20 * P.talk && Math.random() < 0.08) {
+    showMenu(s, t + "\n\n" + voice(s, pick(["Sorry, I really must get going.", "Is that the time? I have work to do.", "That's enough talking for one day."])), [["Of course. Goodbye.", endTalk]]);
+    return;
+  }
+  if (s.cur) s.hist.push(s.cur);
+  while (s.hist.length > 12) s.hist.shift();
+  s.cur = { text: t, opts: list };
+  showMenu(s, t, withBack(s, list));
+}
+const NAV = /something else|^Goodbye|^Other questions|^Never mind|^Ask something else/;
+function withBack(s, list) {
+  return s.hist.length ? list.concat([["Back", goBack]]) : list;
+}
+// Back: the screen before, minus whatever has been asked since
+function goBack(s) {
+  const prev = s.hist.pop();
+  if (!prev) return back(s);
+  prev.opts = prev.opts.filter((o) => !(o[2] && s.said.has(o[2])));
+  s.cur = prev;
+  showMenu(s, prev.text, withBack(s, prev.opts));
+}
+function about(s, subj) {
+  if (subj) s.subj.push(subj);
+}
+function moreOpts(s) {
+  return [["Let's talk about something else.", back], ["Goodbye.", bye]];
+}
+function back(s) {
+  say(s, pick(["Anything else?", "What else?", "Hm? Was there something else?", "Go on."]), rootOpts(s));
+}
+function bye(s) {
+  const R = REGIONS[s.st.rg] || REGIONS.plains;
+  tell(s.p, "\u00a77" + who(s.st) + ": " + voice(s, pick(R.bye)));
+  endTalk(s);
+}
+// unreliable memories (elders), worriers and cheerful types bend numbers
+function fuzzNum(s, n) {
+  if (s.st.old && Math.random() < 0.35) return Math.max(1, n + (Math.random() < 0.5 ? -1 : 1) * (1 + Math.floor(Math.random() * 2)));
+  if (s.st.ps === "anxious" && Math.random() < 0.3) return n + 1;
+  return n;
+}
+function fuzzName(s, name) {
+  if (s.st.old && Math.random() < 0.25 && s.g) {
+    const others = liveMembers(s).filter((m) => m.st.nm && m.st.nm !== name && m.e.id !== s.e.id);
+    if (others.length) return pick(others).st.nm;
+  }
+  return name;
+}
+function fuzzFood(s, f) {
+  if (s.st.old && Math.random() < 0.25) return pick(["bread", "fish", "beef", "potatoes", "carrots", "apples", "pork"]);
+  return f;
+}
+function daysWord(d) {
+  d = Math.max(0, Math.round(d));
+  return d <= 0 ? "today" : d === 1 ? "yesterday" : d + " days ago";
+}
+function sinceWord(d) {
+  d = Math.max(0, Math.round(d));
+  return d <= 0 ? "since this morning" : d === 1 ? "since yesterday" : "for about " + d + " days";
+}
+
+// ---- the notebook: what villagers told you, kept on the player
+function loadNotes(p) {
+  try {
+    const raw = p.getDynamicProperty("vc:nb");
+    const a = typeof raw === "string" ? JSON.parse(raw) : [];
+    return Array.isArray(a) ? a : [];
+  } catch (err) {
+    return [];
+  }
+}
+function saveNotes(p, nb) {
+  try {
+    p.setDynamicProperty("vc:nb", JSON.stringify(nb));
+  } catch (err) {}
+}
+// topic: s sickness, f food, w water, n needs, v village news, b beliefs, p persuasion, a about them
+function note(s, topic, text) {
+  const nm = who(s.st);
+  let nb = loadNotes(s.p).filter((x) => !(x[1] === nm && x[2] === text));
+  const unsure = s.st.old || (PERSONALITIES[s.st.ps] || PERSONALITIES.blunt).clear < 0.6 || !!s.hide;
+  nb.push([Math.floor(nowTicks() / DAY), nm, text, unsure ? 1 : 0, topic]);
+  while (nb.length > NOTEBOOK_MAX) nb.shift();
+  saveNotes(s.p, nb);
+}
+const TOPICS = { s: "Sickness", f: "Food", w: "Water", n: "Needs", v: "Village news", b: "Rumours and beliefs", p: "Requests", a: "About them", x: "Remedies" };
+function noteLine(x) {
+  return "\u00a77Day " + x[0] + "\u00a7r " + x[1] + ": " + x[2] + (x[3] ? " \u00a78(unsure)" : "");
+}
+function openNotebook(p) {
+  const nb = loadNotes(p);
+  const f = new ActionFormData().title("Notebook").body(nb.length ? nb.length + " note(s). Villagers can be wrong, forgetful or lying: compare what several of them say." : "No notes yet. Sneak and tap a villager to talk to them.");
+  const opts = [];
+  if (nb.length) {
+    opts.push(["By villager", () => nbByVillager(p, nb)]);
+    opts.push(["By topic", () => nbByTopic(p, nb)]);
+  }
+  opts.push(["How villages see you", () => nbTrust(p)]);
+  if (nb.length) opts.push(["Erase all notes", () => nbErase(p)]);
+  for (const o of opts) f.button(o[0]);
+  showSimple(p, f, opts);
+}
+function showSimple(p, f, opts) {
+  try {
+    f.show(p).then(
+      (r) => {
+        if (!r || r.canceled || !opts[r.selection]) return;
+        opts[r.selection][1]();
+      },
+      () => {}
+    );
+  } catch (err) {}
+}
+function nbPage(p, title, lines) {
+  const f = new ActionFormData().title(title).body(lines.length ? lines.join("\n") : "Nothing here yet.");
+  const opts = [["Back", () => openNotebook(p)], ["Close", () => {}]];
+  for (const o of opts) f.button(o[0]);
+  showSimple(p, f, opts);
+}
+function nbByVillager(p, nb) {
+  const names = [];
+  for (let i = nb.length - 1; i >= 0; i--) if (!names.includes(nb[i][1])) names.push(nb[i][1]);
+  const f = new ActionFormData().title("Notebook: villagers").body("Who do you want to read about?");
+  const opts = names.slice(0, 30).map((n) => [n + " (" + nb.filter((x) => x[1] === n).length + ")", () => nbPage(p, n, nb.filter((x) => x[1] === n).map(noteLine))]);
+  opts.push(["Back", () => openNotebook(p)]);
+  for (const o of opts) f.button(o[0]);
+  showSimple(p, f, opts);
+}
+function nbByTopic(p, nb) {
+  const f = new ActionFormData().title("Notebook: topics").body("Which topic?");
+  const opts = Object.keys(TOPICS)
+    .filter((k) => nb.some((x) => x[4] === k))
+    .map((k) => [TOPICS[k] + " (" + nb.filter((x) => x[4] === k).length + ")", () => nbPage(p, TOPICS[k], nb.filter((x) => x[4] === k).map(noteLine))]);
+  opts.push(["Back", () => openNotebook(p)]);
+  for (const o of opts) f.button(o[0]);
+  showSimple(p, f, opts);
+}
+function nbTrust(p) {
+  const pk = pkey(p);
+  const lines = vil.v.filter((c) => c.tr && typeof c.tr[pk] === "number").map((c) => cap(vname(c)) + ": people there " + trustWord(c.tr[pk]) + " (" + c.tr[pk].toFixed(2) + ")");
+  nbPage(p, "How villages see you", lines);
+}
+function nbErase(p) {
+  const f = new ActionFormData().title("Erase notes?").body("This erases every note in your notebook.");
+  const opts = [["Yes, erase them", () => saveNotes(p, [])], ["No, keep them", () => openNotebook(p)]];
+  for (const o of opts) f.button(o[0]);
+  showSimple(p, f, opts);
+}
+
+// ---- starting a conversation
+function openTalk(p, e) {
+  if (talks.has(p.id)) return;
+  const st = getState(e);
+  let asleep = false;
+  try {
+    asleep = e.isSleeping === true;
+  } catch (err) {}
+  if (asleep || st.slumber) return bar(p, "\u00a77" + who(st) + (st.slumber ? " is in a deep sleep and won't wake." : " is asleep. Zzz..."));
+  const now = nowTicks();
+  const s = { p, e, st, baby: isBaby(e), pk: pkey(p), g: groupOf(e), now, n: 0, said: new Set(), gift: 0, extra: [], subj: [], hist: [], cur: null, used: new Set(), confAt: -9 };
+  talks.set(p.id, s);
+  if (s.baby) return babyTalk(s);
+  const day = Math.floor(now / DAY);
+  if (!Array.isArray(st.cd) || st.cd[0] !== s.pk || st.cd[1] !== day) {
+    st.cd = [s.pk, day];
+    if (trustOf(st, s.pk) < 0.3) addTrust(st, s.pk, TRUST_CHAT); // a friendly word now and then builds trust
+  }
+  if (refusal(s)) return;
+  const R = REGIONS[st.rg] || REGIONS.plains;
+  const t = trustOf(st, s.pk);
+  const tier = tierOf(t);
+  let pname = "friend";
+  try {
+    pname = p.name || "friend";
+  } catch (err) {}
+  let hi = tier === 0 ? pick(["What do you want?", "Oh. It's you.", "Make it quick."]) : tier >= 4 ? pick([pname + "! There you are!", "Ah, " + pname + ". I was hoping you'd come by.", pname + "! Come, sit with me."]) : tier === 3 ? pick(["Ah, it's you! Good to see you.", "Hello again, " + pname + ".", "There's a friendly face."]) : pick(R.open);
+  if (Array.isArray(st.thx) && st.thx[0] === s.pk) {
+    hi += st.thx[1] === "food" ? " Thank you again for the food. It meant a lot." : " Thank you for checking on " + st.thx[2] + ". Really.";
+    delete st.thx;
+  }
+  if (st.old && Math.random() < 0.4) hi = "Eh? Who's that? Ah... " + hi;
+  const md = moodNow(st, now);
+  if (md && md.sad && (PERSONALITIES[st.ps] || {}).open >= 0.6) hi += " Sorry, I'm not myself. " + goneLine(st, md.n, md.kind, true);
+  if (feelsSick(st) && (PERSONALITIES[st.ps] || {}).open > 0.5 && st.ps !== "cheerful") hi += " Forgive me, I'm not well.";
+  else if (feelsSick(st) && st.ps === "cheerful") hi += " Don't mind the sniffles!";
+  const hiV = voice(s, hi, true);
+  s.cur = { text: hiV, opts: rootOpts(s) };
+  showMenu(s, hiV, s.cur.opts);
+}
+function rootOpts(s) {
+  const tier = tierOf(trustOf(s.st, s.pk));
+  const P = PERSONALITIES[s.st.ps] || PERSONALITIES.blunt;
+  const o = [["Let's just chat.", chatOpen], ["Can I ask you some questions?", questionsOpen]];
+  if (tier >= 2 || P.talk >= 0.8) o.push(["Know anything I should know?", knowOpen]); // gossip is for people they know
+  o.push(["How's your health?", healthOpen]);
+  if (tier >= 3) {
+    o.push(["How are you, really?", trueFeel]);
+    o.push(["Can I ask you something personal?", personalOpen]);
+  }
+  if (tier >= 4) {
+    o.push(["Tell me a secret.", secretTell]);
+    o.push(["Is there anything I can do for you?", favourAsk]);
+  }
+  if (s.st.edu || scholarly(s.e)) o.push([isSci(s.e) ? "How is your research going?" : "What do you know about treating illness?", scholarOpen]);
+  if (goalsFor(s).length) o.push(["There's something I'd like you to do...", persuadeOpen]);
+  const gi = giftInHand(s.p);
+  if (gi) o.push(["Here, I brought you something. (" + gi.word + ")", giveGift]);
+  o.push(["Goodbye.", bye]);
+  return o;
+}
+function babyTalk(s) {
+  const st = s.st;
+  const k = kids.get(s.e.id);
+  if (k && k.pid === s.p.id) return kidTalk(s);
+  let t;
+  if (Math.random() < 0.45) t = pick(BABBLE) + " " + pick(BABBLE);
+  else if (feelsSick(st)) t = st.gi || st.fp || sdef(st).queasy ? pick(["Tummy hurt.", "Feel yucky.", "Tummy owie."]) : pick(["Me sick. *sniff*", "Achoo! Achoo!", "Cough cough. Owie."]);
+  else if (st.hunger < 0.4) t = "Hungy! Hungy!";
+  else if (s.g && s.g.members.some((m) => !m.baby && feelsSick(m.st)) && Math.random() < 0.5) t = pick(["Big people sick.", "Everybody cough."]);
+  else t = pick(["Hi! Hi!", "You funny.", "Play?", "Big person!", "Wanna see bug?"]);
+  showMenu(s, t, [["*wave*", endTalk], ["Bye bye, little one.", endTalk]]);
+}
+function giftInHand(p) {
+  try {
+    const it = invOf(p).getItem(p.selectedSlotIndex);
+    if (!it) return null;
+    if (it.typeId === "minecraft:emerald") return { id: it.typeId, word: "an emerald", food: false };
+    if (FOOD_VALUE[it.typeId] && it.typeId !== "vc:tainted_meat") return { id: it.typeId, word: foodWord(it.typeId), food: true };
+  } catch (err) {}
+  return null;
+}
+function giveGift(s) {
+  const gi = giftInHand(s.p);
+  if (!gi) return back(s);
+  consumeHeld(s.p);
+  if (gi.food) {
+    const inv = invOf(s.e);
+    if (inv) addItems(inv, gi.id, 1);
+  }
+  const day = Math.floor(nowTicks() / DAY);
+  const again = s.st.gd === day;
+  s.st.gd = day;
+  addTrust(s.st, s.pk, again ? TRUST_GIFT / 3 : TRUST_GIFT);
+  if (gi.food && favourDone(s.st, s.pk, "food")) s.st.thx = [s.pk, "food"];
+  s.gift = 1;
+  const P = s.st.ps;
+  const t = P === "grumpy" ? "Hmph. Well. Thank you, I suppose." : P === "cheerful" ? "For me? Oh, you shouldn't have!" : P === "secretive" ? "...Why are you being nice to me?" : P === "anxious" ? "Oh! Thank you. Is it... is it safe to eat?" : "Thank you. That's kind.";
+  say(s, t, rootOpts(s));
+}
+
+// ---- "How are you feeling?": the doctor's visit
+function healthOpen(s) {
+  const st = s.st;
+  for (const m of liveMembers(s)) if (m.e.id !== s.e.id && favourDone(m.st, s.pk, "check", who(st))) m.st.thx = [s.pk, "check", who(st)]; // someone asked you to check on them
+  const P = PERSONALITIES[st.ps] || PERSONALITIES.blunt;
+  s.sick = feelsSick(st);
+  // secretive people, and people who don't trust you, may hide it
+  s.hide = s.sick && Math.random() > P.open + 0.4 * trustOf(st, s.pk);
+  let t;
+  if (s.hide) {
+    t = pick(["I'm fine. Why?", "Nothing wrong with me.", "Fine. Perfectly fine."]);
+    note(s, "s", "says they're fine" + (Math.random() < P.clear ? " (seemed to be hiding something)" : ""));
+  } else if (s.sick) {
+    const sid = curSid(st);
+    const sev = st.gi ? st.gi.sev : st.sev;
+    const stage = st.gi ? "sick" : st.stage;
+    if (st.ps === "cheerful" && sev !== "rough") t = "Oh, just a little bug. " + cap(symptomsOf(sid)) + ", nothing to worry about!";
+    else if (st.ps === "anxious") t = "Terrible. I have " + symptomsOf(sid) + ". I think it might be serious!";
+    else if (stage === "early") t = "It's just starting. I have " + symptomsOf(sid) + ".";
+    else if (stage === "recovery") t = "Getting better, slowly. I still have " + symptomsOf(sid) + ", but less than before.";
+    else t = "Not good. I have " + symptomsOf(sid) + ".";
+    about(s, { k: "i", sid, n: st.n });
+    if (st.ps === "secretive" || st.ps === "anxious") s.conf = true;
+    note(s, "s", "is ill: " + symptomsOf(sid));
+  } else if (st.stage === "incubating" && Math.random() < 0.3) {
+    t = "A little off today. Probably nothing.";
+    note(s, "s", "feels a little off");
+  } else if ((st.weak || 0) >= 0.3) {
+    t = "I've never been the same since that bad fever. Weak as a kitten.";
+    note(s, "s", "has been weak since a bad illness");
+  } else if ((st.stress || 0) > 0.3) {
+    t = pick(["Tired, honestly. Run down.", "Worn out. Not sick, just worn out."]);
+    note(s, "s", "feels run down");
+  } else t = pick(["I feel fine, thank you.", "Healthy as a horse.", "Can't complain."]);
+  say(s, t + tangent(s, "health"), healthOpts(s));
+}
+function healthOpts(s) {
+  const o = s.extra.splice(0);
+  const add = (key, label, fn) => {
+    if (!s.said.has(key)) o.push([label, (s2) => { s2.said.add(key); fn(s2); }, key]);
+  };
+  if (s.sick && !s.hide) {
+    add("start", "When did it start?", hStart);
+    add("bad", "How bad is it?", hBad);
+  }
+  add("before", "Have you been sick before?", hBefore);
+  add("pattern", "Does it happen at certain times?", hPattern);
+  add("ate", "What have you eaten lately?", hAte);
+  add("water", "Where does your water come from?", hWater);
+  add("near", "Have you been around anyone sick?", hNear);
+  add("wash", "Do you wash your hands much?", hWash);
+  add("sleep", "How are you sleeping?", hSleep);
+  o.push(["Let's talk about something else.", back]);
+  return o.slice(0, 10);
+}
+function hStart(s) {
+  const d = fuzzNum(s, Math.max(0, Math.floor((s.now - illSince(s.st, s.now)) / DAY)));
+  const t = "It started " + daysWord(d) + ". I've felt like this " + sinceWord(d) + ".";
+  note(s, "s", "ill " + sinceWord(d));
+  say(s, t, healthOpts(s));
+}
+function hBad(s) {
+  const st = s.st;
+  const order = ["silent", "mild", "moderate", "rough"];
+  let i = order.indexOf(st.gi ? st.gi.sev : st.sev);
+  if (i < 0) i = 1;
+  if (st.ps === "cheerful") i = Math.max(0, i - 1);
+  if (st.ps === "anxious") i = Math.min(3, i + 1);
+  const t = ["Barely notice it.", "Not too bad. I can still work.", "Bad. I can hardly get through the day.", "Awful. I can barely stand."][i];
+  note(s, "s", ["barely notices it", "mildly ill", "quite ill", "very ill"][i]);
+  if (sdef(st).deadly || (st.fate && st.fate.die)) s.extra.push(["Do you think you'll be alright?", (s2) => say(s2, st.ps === "blunt" ? "No. I don't think I will." : "I... I don't know. I've never felt like this.", healthOpts(s2))]);
+  say(s, t, healthOpts(s));
+}
+function hBefore(s) {
+  const st = s.st;
+  const L = (st.ill || []).filter((x) => !s.sick || x !== st.ill[st.ill.length - 1]);
+  let t;
+  if (!L.length) t = st.old ? "Not that I can remember. But I can't remember much." : "Hardly ever. I'm a sturdy sort.";
+  else {
+    const last = L[L.length - 1];
+    const n = fuzzNum(s, L.length);
+    const d = fuzzNum(s, Math.floor((s.now - last[1]) / DAY));
+    t = (n >= 3 ? "Oh, plenty of times. " + n + " that I remember. " : n === 2 ? "A couple of times. " : "Once. ") + "Last time was " + daysWord(d) + ": " + symptomsOf(last[0]) + ".";
+    about(s, { k: "i", sid: last[0], n: st.n });
+    note(s, "s", "has been ill " + n + " time(s) before; last " + daysWord(d) + " (" + symptomsOf(last[0]) + ")");
+  }
+  if ((st.weak || 0) >= 0.3) t += " That one nearly finished me.";
+  say(s, t, healthOpts(s));
+}
+function hPattern(s) {
+  const st = s.st;
+  const ps = selfPatterns(st, s.now);
+  const myth = (st.bel || []).find((b) => b[0].startsWith("m:") && (MYTHS[b[0].slice(2)] || {}).cause);
+  let t;
+  if (ps.length && !(myth && Math.random() < 0.3)) {
+    const top = ps[0];
+    if (top.k === "food") top.w = fuzzFood(s, top.w);
+    about(s, top.k === "food" ? { k: "f", w: top.w } : top.k === "water" ? { k: "w" } : top.k === "rain" ? { k: "rain" } : top.k === "rough" ? { k: "me" } : null);
+    t = patternLine(top, true);
+    note(s, top.k === "food" ? "f" : top.k === "water" ? "w" : "s", patternLine(top, false));
+    if (top.k === "food") s.extra.push(["Does anyone else get sick from " + top.w + "?", (s2) => hFoodOthers(s2, top.w)]);
+    if (ps[1] && (PERSONALITIES[st.ps] || {}).talk > 0.6) {
+      t += " And " + lowerFirst(patternLine(ps[1], true));
+      note(s, "s", patternLine(ps[1], false));
+    }
+  } else if (myth) {
+    t = "It's because " + beliefText(myth[0]) + ". Everyone knows that.";
+    about(s, { k: "b", code: myth[0] });
+    note(s, "b", "blames their illness on a belief: " + beliefText(myth[0]));
+  } else t = (st.ill || []).length < 2 ? "I don't get sick enough to notice." : "Not that I've noticed. It just comes and goes.";
+  say(s, t, healthOpts(s));
+}
+function hFoodOthers(s, food) {
+  const names = [];
+  const mem = liveMembers(s);
+  for (const m of mem) {
+    if (m.e.id === s.e.id || m.baby) continue;
+    if (selfPatterns(m.st, s.now).some((p) => p.k === "food" && p.w === food)) names.push(fuzzName(s, who(m.st)));
+  }
+  let t;
+  if (names.length) {
+    t = names.slice(0, 2).join(" and ") + (names.length > 1 ? " too. They both say so." : " does too. We talked about it.");
+    note(s, "f", "says " + names.slice(0, 2).join(" and ") + " also get(s) sick after " + food);
+  } else t = "Not that anyone's told me. Maybe it's just me.";
+  for (const n of names.slice(0, 2)) about(s, { k: "p", nm: n });
+  if (names.length) s.conf = true;
+  say(s, t, healthOpts(s));
+}
+function hAte(s) {
+  const st = s.st;
+  const meals = (st.ate || []).filter((a) => s.now - a[1] <= 3 * DAY).slice(-3).reverse();
+  let t;
+  if (!meals.length) t = st.hunger < 0.4 ? "Nothing much. There isn't much to go round." : "The usual. Nothing special.";
+  else {
+    t = meals.map((a, i) => (i === 0 ? cap(fuzzFood(s, a[0])) : fuzzFood(s, a[0])) + " " + daysWord(Math.floor((s.now - a[1]) / DAY))).join(", ") + ".";
+    for (const a of meals.slice(0, 2)) about(s, { k: "f", w: a[0] });
+    note(s, "f", "ate " + meals.map((a) => a[0] + " " + daysWord(Math.floor((s.now - a[1]) / DAY))).join(", "));
+  }
+  say(s, t, healthOpts(s));
+}
+function hWater(s) {
+  const st = s.st;
+  let src = "the river";
+  try {
+    const S = nearestStation(s.e, STATION_RANGE, false);
+    if (S) src = "the " + S.type;
+  } catch (err) {}
+  const q = st.lastQ;
+  let t = "From " + src + ".";
+  if (q >= 0) t += q < 0.35 ? " It tastes off lately, to be honest." : q < 0.6 ? " It's alright. A bit cloudy sometimes." : " It tastes clean.";
+  if (st.carryW) t += " I keep a bottle on me too.";
+  about(s, { k: "w", src });
+  note(s, "w", "drinks from " + src + (q >= 0 ? " (says the water is " + qualityWord(q) + ")" : ""));
+  say(s, t, healthOpts(s));
+}
+function nameOfId(id) {
+  const st = cache.get(id);
+  if (!st) return null;
+  try {
+    const e = world.getEntity(id);
+    if (!e || e.isValid === false) return null; // gone: not someone to point at any more
+  } catch (err) {
+    return null;
+  }
+  return who(st);
+}
+function hNear(s) {
+  const st = s.st;
+  const ids = Object.keys(st.sus || {}).sort((a, b) => suspicion(st, b, s.now) - suspicion(st, a, s.now));
+  const heardIds = [...(heard.get(s.e.id) || new Map()).keys()];
+  const sus = ids.map(nameOfId).filter(Boolean);
+  const hear = heardIds.map(nameOfId).filter((n) => n && !sus.includes(n));
+  let t;
+  if (sus.length) {
+    const n = fuzzName(s, sus[0]);
+    t = n + " was coughing and sneezing all over me. I'm sure that's where I got it.";
+    about(s, { k: "p", nm: n });
+    note(s, "s", "thinks they caught something from " + n);
+    s.extra.push(["How is " + n + " doing?", (s2) => hOther(s2, n)]);
+  } else if (hear.length) {
+    const n = fuzzName(s, hear[0]);
+    t = "I heard " + n + " was poorly. I've kept my distance.";
+    about(s, { k: "p", nm: n });
+    note(s, "v", "heard " + n + " was ill");
+    s.extra.push(["How is " + n + " doing?", (s2) => hOther(s2, n)]);
+  } else t = "No one I can think of.";
+  say(s, t, healthOpts(s));
+}
+function hWash(s) {
+  const st = s.st;
+  const g = germNow(st);
+  let t;
+  if (st.carrier) t = "I... can't stop. My hands never feel clean. I don't know why.";
+  else if (mythEffect(st, "wash-")) t = "Not too often. Washing lets the sickness in through the skin, you know.";
+  else if (g >= 0.75) t = "Every time I touch anything. You can't be too careful.";
+  else if (g >= 0.4) t = "Before I eat, mostly. When I remember.";
+  else t = "Wash? What for? A bit of dirt never hurt anyone.";
+  if (handsLevel(st, s.now) > 0.15 && (PERSONALITIES[st.ps] || {}).clear >= 0.8) t += " ...They could use a wash right now, I suppose.";
+  note(s, "s", st.carrier ? "washes their hands constantly, can't say why" : g >= 0.75 ? "washes their hands often" : g >= 0.4 ? "washes their hands sometimes" : "rarely washes their hands");
+  say(s, t, healthOpts(s));
+}
+function hSleep(s) {
+  const st = s.st;
+  let t;
+  if (st.hl) {
+    const r = rough.get(s.e.id);
+    t = "I don't have a bed. I sleep " + (r && r.q === "room" ? "in a corner indoors" : r && r.q === "roof" ? "under a roof, on the ground" : r && r.q === "leaves" ? "under a tree" : "out in the open") + ". It's cold, and I wake up stiff.";
+    about(s, { k: "me" });
+    note(s, "n", "has no bed and sleeps rough");
+  } else if (feelsSick(st) && sdef(st).sym && sdef(st).sym.cough >= 1) {
+    t = "Badly. I cough half the night.";
+    note(s, "s", "coughs at night");
+  } else if ((st.stress || 0) > 0.3) t = "Not well. Too much on my mind.";
+  else t = "Like a log.";
+  say(s, t, healthOpts(s));
+}
+// what they know about someone else in the village
+function hOther(s, name, next) {
+  next = next || healthOpts;
+  const m = liveMembers(s).find((x) => who(x.st) === name);
+  const P = PERSONALITIES[s.st.ps] || PERSONALITIES.blunt;
+  let t;
+  if (!m) t = "I haven't seen " + name + " in a while.";
+  else if (P.talk < 0.4 && Math.random() < 0.5) t = "I keep to myself. Ask " + name + ".";
+  else if (feelsSick(m.st)) {
+    const d = fuzzNum(s, Math.max(0, Math.floor((s.now - illSince(m.st, s.now)) / DAY)));
+    t = name + " has had " + symptomsOf(curSid(m.st)) + " " + sinceWord(d) + ".";
+    const ps = selfPatterns(m.st, s.now);
+    if (ps.length && P.talk >= 0.5) t += " And " + name + " " + patternLine(ps[0], false) + ", if you ask me.";
+    note(s, "v", "says " + name + " has had " + symptomsOf(curSid(m.st)) + " " + sinceWord(d) + (ps.length && P.talk >= 0.5 ? "; " + patternLine(ps[0], false) : ""));
+  } else {
+    const ps = selfPatterns(m.st, s.now);
+    t = name + " is fine now, as far as I know." + (ps.length && P.talk >= 0.5 ? " Though " + name + " " + patternLine(ps[0], false) + "." : "");
+    if (ps.length && P.talk >= 0.5) note(s, "v", "says " + name + " " + patternLine(ps[0], false));
+  }
+  if (m) {
+    about(s, { k: "p", nm: name });
+    if (feelsSick(m.st)) about(s, { k: "i", sid: curSid(m.st), n: m.st.n });
+    if (!/^I keep to myself/.test(t)) s.conf = true; // only gossip needs hushing
+  }
+  say(s, t, next(s));
+}
+
+// ---- "Do you have everything you need?"
+function questionsOpen(s) {
+  const P = PERSONALITIES[s.st.ps] || PERSONALITIES.blunt;
+  const t = P.talk < 0.4 ? pick(["Depends on the questions.", "Make it quick."]) : pick(["Ask away.", "Of course. What do you want to know?", "Questions? About what?"]);
+  say(s, t, questionsOpts(s));
+}
+function questionsOpts(s) {
+  const o = [];
+  const add = (key, label, fn) => {
+    if (!s.said.has(key)) o.push([label, (s2) => { s2.said.add(key); fn(s2); }, key]);
+  };
+  add("food", "Are you getting enough to eat?", nFood);
+  add("drink", "Is there enough water?", nWater);
+  add("bed", "Do you have a bed?", nBed);
+  add("work", "How's work?", nWork);
+  add("most", "What does the village need most?", nMost);
+  add("sick", "Who's been sick lately?", wSick);
+  add("me", "What do people here think of me?", wMe);
+  add("friends", "Who do you get on with here?", qFriends);
+  add("about", "Tell me about yourself.", aboutOpen);
+  o.push(["Let's talk about something else.", back]);
+  return o;
+}
+function supplyOf(s) {
+  try {
+    return s.g ? villageSupply(s.g, s.now) : null;
+  } catch (err) {
+    return null;
+  }
+}
+function nFood(s) {
+  const st = s.st;
+  const en = s.g ? s.g.entry : null;
+  const sup = supplyOf(s);
+  let t = st.hunger < 0.3 ? "No. I'm starving." : st.hunger < 0.6 ? "I could eat." : "I'm well fed, thank you.";
+  if (en && (en.m || []).includes("food")) t += " The larder's nearly bare, and the fields can't keep up.";
+  else if (sup && sup.equipped && sup.items > s.g.members.length * 2) t += " We've plenty stored.";
+  about(s, { k: "l" });
+  note(s, "f", (st.hunger < 0.3 ? "is starving" : st.hunger < 0.6 ? "is a bit hungry" : "is well fed") + (en && (en.m || []).includes("food") ? "; says the village is short of food" : ""));
+  say(s, t + tangent(s, "q"), questionsOpts(s));
+}
+function nWater(s) {
+  const st = s.st;
+  const en = s.g ? s.g.entry : null;
+  let t = (st.thirst || 0) > 1 ? "I'm parched." : "I have enough to drink.";
+  if (en && (en.m || []).includes("water")) t += " But the well can't keep up with all of us.";
+  if (st.lastQ >= 0 && st.lastQ < 0.4) t += " And the water's tasted bad lately.";
+  about(s, { k: "w" });
+  note(s, "w", ((st.thirst || 0) > 1 ? "is thirsty" : "has enough water") + (en && (en.m || []).includes("water") ? "; says there isn't enough water" : "") + (st.lastQ >= 0 && st.lastQ < 0.4 ? "; says the water tastes bad" : ""));
+  say(s, t + tangent(s, "q"), questionsOpts(s));
+}
+function nBed(s) {
+  const st = s.st;
+  const en = s.g ? s.g.entry : null;
+  let t = st.hl ? "No. There aren't enough to go round, and I'm one of the newest here." : "I do.";
+  if (!st.hl && en && en.hl) t += " Not everyone does, though. " + en.hl + " of us sleep outside.";
+  about(s, { k: "me" });
+  note(s, "n", st.hl ? "has no bed" : "has a bed" + (en && en.hl ? "; says " + en.hl + " villager(s) have none" : ""));
+  say(s, t + tangent(s, "q"), questionsOpts(s));
+}
+function nWork(s) {
+  const st = s.st;
+  const en = s.g ? s.g.entry : null;
+  let t = feelsSick(st) ? "I can't work like this." : "Work's fine.";
+  if (en && (en.m || []).includes("outbreak")) t += " Most of us are too sick to work. Nothing's getting done.";
+  else if (en && (en.m || []).includes("workers")) t += " There are too few of us well enough to work.";
+  about(s, { k: "work" });
+  note(s, "n", (feelsSick(st) ? "too ill to work" : "working") + (en && ((en.m || []).includes("workers") || (en.m || []).includes("outbreak")) ? "; says too many are sick to work" : ""));
+  say(s, t + tangent(s, "q"), questionsOpts(s));
+}
+function nMost(s) {
+  const en = s.g ? s.g.entry : null;
+  let t;
+  if (!en) t = "I couldn't say.";
+  else if (en.u >= UNSUP_DECLINE) t = "Honestly? Hope. People are leaving. " + ((en.m || []).length ? "We're short of " + en.m.join(", ") + "." : "");
+  else if ((en.m || []).length) t = "We're short of " + en.m.map((x) => (x === "shelter" ? "beds" : x === "outbreak" ? "healthy people" : x)).join(" and ") + ".";
+  else if (en.dr === 2) t = "People. We lost so many. We're trying to grow again.";
+  else if (en.hl) t = "More beds. Some of us sleep on the ground.";
+  else t = "We're doing alright, thank you for asking.";
+  note(s, "n", "says the village needs: " + t.replace(/^.*?(short of |Hope.)/, "$1").slice(0, 60));
+  say(s, t + tangent(s, "q"), questionsOpts(s));
+}
+
+// ---- "Know anything I should know?": what they tell you, right or wrong
+function knowOpen(s) {
+  const P = PERSONALITIES[s.st.ps] || PERSONALITIES.blunt;
+  const t = P.talk >= 0.8 ? "Oh, where do I begin!" : P.talk < 0.4 ? "I don't really keep up with gossip." : "Maybe. What about?";
+  say(s, t + tangent(s, "know"), knowOpts(s));
+}
+function knowOpts(s) {
+  const o = [];
+  const add = (key, label, fn) => {
+    if (!s.said.has(key)) o.push([label, (s2) => { s2.said.add(key); fn(s2); }, key]);
+  };
+  add("pattern", "Has anyone noticed a pattern in who gets sick?", wPattern);
+  add("rumour", "Any rumours going around?", wRumour);
+  add("tips", "Any advice for staying healthy?", kTips);
+  add("people", "Anything odd about anyone here?", kPeople);
+  add("others", "Heard anything from other villages?", kOthers);
+  add("gone", "Has anyone gone missing?", kGoneAll);
+  o.push(["Let's talk about something else.", back]);
+  return o;
+}
+function wSick(s) {
+  const P = PERSONALITIES[s.st.ps] || PERSONALITIES.blunt;
+  const others = liveMembers(s).filter((m) => m.e.id !== s.e.id && (feelsSick(m.st) || (m.st.ill || []).some((x) => s.now - x[1] <= 5 * DAY)));
+  let t;
+  if (!others.length) t = "No one, thank goodness.";
+  else {
+    const n = P.talk >= 0.8 ? 3 : P.talk >= 0.5 ? 2 : 1;
+    const parts = [];
+    for (const m of others.slice(0, n)) {
+      const nm = fuzzName(s, who(m.st));
+      if (feelsSick(m.st)) {
+        const d = fuzzNum(s, Math.max(0, Math.floor((s.now - illSince(m.st, s.now)) / DAY)));
+        parts.push(nm + " has had " + symptomsOf(curSid(m.st)) + " " + sinceWord(d));
+        note(s, "v", "says " + nm + " has had " + symptomsOf(curSid(m.st)) + " " + sinceWord(d));
+      } else {
+        parts.push(nm + " was ill a few days back");
+        note(s, "v", "says " + nm + " was ill a few days back");
+      }
+      about(s, { k: "p", nm });
+      s.conf = true;
+      if (!s.said.has("o:" + nm)) {
+        s.said.add("o:" + nm);
+        s.extra.push(["How is " + nm + " doing?", (s2) => hOther(s2, nm, questionsOpts)]);
+      }
+    }
+    t = parts.join(". ") + ".";
+    if (others.length > n) t += P.talk < 0.5 ? " Others too." : " And " + (others.length - n) + " more, at least.";
+  }
+  say(s, t + tangent(s, "q"), questionsOpts(s));
+}
+// what the village as a whole has noticed (real records, unless a belief gets in the way)
+function wPattern(s) {
+  const st = s.st;
+  const mem = liveMembers(s).filter((m) => !m.baby);
+  const recent = [];
+  for (const m of mem) for (const x of m.st.ill || []) if (s.now - x[1] <= 10 * DAY) recent.push({ m, x });
+  const foods = {};
+  let water = 0;
+  let air = 0;
+  let roughN = 0;
+  for (const r of recent) {
+    if (r.x[3]) foods[r.x[3]] = (foods[r.x[3]] || 0) + 1;
+    if (r.x[2] === "water") water++;
+    if (r.x[2] === "air") air++;
+    if (r.x[4] & 2) roughN++;
+  }
+  const topFood = Object.keys(foods).sort((a, b) => foods[b] - foods[a])[0];
+  const myth = (st.bel || []).find((b) => b[0].startsWith("m:") && (MYTHS[b[0].slice(2)] || {}).cause);
+  let t;
+  if (recent.length && myth && Math.random() < 0.25 + 0.4 * (st.gul || 0)) {
+    about(s, { k: "b", code: myth[0] });
+    t = "It's obvious. " + cap(beliefText(myth[0])) + ".";
+    note(s, "b", "blames the village's illness on a belief: " + beliefText(myth[0]));
+  } else if (water >= 2 && water >= (foods[topFood] || 0)) {
+    about(s, { k: "w" });
+    t = "A lot of people got sick after drinking the water. " + water + " of us, that I know of.";
+    note(s, "w", "says " + water + " people got sick after drinking the water");
+  } else if (topFood && foods[topFood] >= 2) {
+    const f = fuzzFood(s, topFood);
+    about(s, { k: "f", w: f });
+    t = "Everyone who's been sick lately had " + f + " a day or two before. Strange, isn't it?";
+    note(s, "f", "says the sick all ate " + f + " shortly before");
+  } else if (roughN >= 2) {
+    t = "The ones sleeping outside keep getting sick.";
+    note(s, "n", "says people sleeping outside keep getting sick");
+  } else if (air >= 3) {
+    t = "Everyone's coughing on everyone. It goes round and round.";
+    note(s, "s", "says illness is passing person to person");
+  } else t = recent.length ? "Nothing I can put my finger on." : "Nothing strange lately.";
+  say(s, t, knowOpts(s));
+}
+function wRumour(s) {
+  const st = s.st;
+  const bel = (st.bel || []).slice(-2);
+  let t;
+  if (!bel.length) t = st.ps === "blunt" ? "I don't listen to rumours." : "Nothing worth repeating.";
+  else {
+    t = bel.map((b, i) => (i === 0 ? "People say " : "And ") + beliefText(b[0]) + ".").join(" ");
+    for (const b of bel) about(s, { k: "b", code: b[0] });
+    s.conf = true;
+    for (const b of bel) note(s, "b", "believes " + beliefText(b[0]));
+  }
+  say(s, t, knowOpts(s));
+}
+function wMe(s) {
+  const mine = trustOf(s.st, s.pk);
+  const vt = s.g ? villageTrust(s.g, s.pk) : mine;
+  const t = "Me? I " + trustWord(mine) + ". Most folk here " + trustWord(vt) + ".";
+  note(s, "v", "personally " + trustWord(mine) + "; says the village " + trustWord(vt));
+  say(s, t, questionsOpts(s));
+}
+
+// ---- "Tell me about yourself."
+function aboutOpen(s) {
+  const st = s.st;
+  const R = REGIONS[st.rg] || REGIONS.plains;
+  const ageDays = Math.max(0, Math.floor((s.now - (st.born ?? s.now)) / DAY));
+  const age = st.old ? "I've seen more winters than I can count." : ageDays < 10 ? "I'm young yet." : "I've lived here a good while.";
+  const P = st.ps;
+  const self = P === "talkative" ? "I love a good chat, as you can tell." : P === "secretive" ? "There's not much to tell." : P === "guarded" ? "..." : P === "anxious" ? "I worry. About everything, really." : P === "cheerful" ? "I try to look on the bright side!" : P === "grumpy" ? "I don't like fuss." : "I say what I think.";
+  const t = "I'm " + who(st) + ". " + R.home + ". " + age + " " + self;
+  note(s, "a", "from " + R.label + (st.old ? ", an elder" : "") + ", " + (PERSONALITIES[P] || {}).label);
+  about(s, { k: "r", rg: st.rg });
+  about(s, { k: "me" });
+  say(s, t, aboutOpts(s));
+}
+function aboutOpts(s) {
+  const o = [];
+  const add = (key, label, fn) => {
+    if (!s.said.has(key)) o.push([label, (s2) => { s2.said.add(key); fn(s2); }, key]);
+  };
+  add("new", "What do you think of new things?", aNew);
+  add("believe", "Do you believe what people tell you?", aBelieve);
+  add("sickfolk", "How do you feel about sick people?", aSickFolk);
+  o.push(["Other questions...", (s2) => say(s2, pick(["Go on.", "What else?"]), questionsOpts(s2))]);
+  o.push(["Let's talk about something else.", back]);
+  return o;
+}
+function aNew(s) {
+  const b = s.st.stub || 0;
+  const t = b < 0.25 ? "I love trying new things!" : b < 0.6 ? "New things are fine, once I've seen them work." : b < 0.85 ? "If it was good enough for my grandmother, it's good enough for me." : "I'll live and die the way my mother did, in this village, same as always.";
+  note(s, "a", b < 0.25 ? "open to new things" : b < 0.6 ? "cautious about new things" : b < 0.85 ? "stubborn about new things" : "very stubborn; won't leave");
+  say(s, t, aboutOpts(s));
+}
+function aBelieve(s) {
+  const g = s.st.gul || 0;
+  const t = g >= GULLIBLE_TRUE ? "Why would anyone lie?" : g >= 0.3 ? "Most of it, I suppose." : "I check things for myself.";
+  note(s, "a", g >= GULLIBLE_TRUE ? "believes anything" : g >= 0.3 ? "fairly trusting" : "sceptical");
+  say(s, t, aboutOpts(s));
+}
+function aSickFolk(s) {
+  const st = s.st;
+  const t = st.seeker ? "Honestly? I like being near them. I don't know why." : st.extreme ? "I keep well away. Far away." : effAvoid(st) >= 0.5 ? "I give them plenty of room." : "A sniffle never hurt anyone.";
+  note(s, "a", st.seeker ? "likes being near the sick (!)" : effAvoid(st) >= 0.5 ? "avoids sick people" : "doesn't mind sick people");
+  say(s, t, aboutOpts(s));
+}
+
+// ---- persuasion: pick what you want, pick how to argue it, pick the exact words
+// goals: new (use a new well/cistern/larder), move (to a road-linked village with a spare bed), rest (stay in bed while ill),
+// wash (wash hands more), drop (stop believing something)
+function moveTargets(g) {
+  const out = [];
+  for (const c of vil.v) {
+    if (c.id === g.entry.id || c.g || c.u >= UNSUP_DECLINE || c.d !== g.dim || c.pop <= 0 || typeof c.b !== "number") continue;
+    if (c.b <= c.pop + transit.filter((t) => t.to === c.id).length) continue;
+    if (!connected(g.entry.id, c.id)) continue;
+    out.push(c);
+  }
+  return out.sort((a, b) => Math.hypot(a.x - g.x, a.z - g.z) - Math.hypot(b.x - g.x, b.z - g.z));
+}
+function newThingNear(e) {
+  const p = e.location;
+  for (const S of stations) if (S.dim === e.dimension.id && S.born !== undefined && Math.hypot(S.x - p.x, S.z - p.z) < 48 && unfamiliar(e, S.born)) return { kind: S.type, S };
+  for (const l of larders) if (l.dim === e.dimension.id && l.born !== undefined && Math.hypot(l.cx - p.x, l.cz - p.z) < 48 && unfamiliar(e, l.born)) return { kind: "larder", l };
+  return null;
+}
+function goalsFor(s) {
+  const { e, st } = s;
+  const out = [];
+  if (s.baby) return out;
+  const nt = newThingNear(e);
+  if (nt) out.push({ id: "new", label: "Please use the new " + nt.kind + ".", thing: nt });
+  if (s.g && !st.quar) for (const c of moveTargets(s.g).slice(0, 2)) out.push({ id: "move", label: "Move to " + vname(c) + ". They have a spare bed.", dest: c });
+  if (feelsSick(st) && !(st.br && s.now < st.br)) out.push({ id: "rest", label: "Stay in bed until you're better." });
+  if (st.germ < 0.85) out.push({ id: "wash", label: "Wash your hands more often." });
+  const last2 = (st.bel || []).slice(-2);
+  for (const b of last2) out.push({ id: "drop", label: "Don't believe that " + beliefText(b[0]) + ".", code: b[0] });
+  return out;
+}
+function persuadeOpen(s) {
+  const goals = goalsFor(s);
+  const opts = goals.map((G) => [G.label, (s2) => chooseApproach(s2, G)]);
+  opts.push(["Never mind.", back]);
+  say(s, pick(["What is it?", "Go on, then.", "Yes?"]), opts);
+}
+const APPROACHES = [
+  ["safety", "Appeal to their safety"],
+  ["favour", "Ask it as a favour"],
+  ["evidence", "Show them evidence"],
+  ["myth", "Use an old belief"],
+  ["lie", "Tell them something untrue"],
+  ["threat", "Threaten them"],
+];
+function chooseApproach(s, G) {
+  const st = s.st;
+  const cool = st.pf && st.pf[G.id];
+  if (cool && s.now - cool < PERSUADE_COOL_DAYS * DAY) return say(s, pick(["I already told you no.", "We've been over this.", "Not this again."]), rootOpts(s));
+  const opts = [];
+  for (const [cat, label] of APPROACHES) {
+    const args = argsFor(s, G, cat);
+    if (args.length) opts.push([label, (s2) => chooseLine(s2, G, cat, args)]);
+  }
+  opts.push(["Never mind.", back]);
+  showMenu(s, "\u00a77How do you put it to " + who(st) + "?", opts);
+}
+function chooseLine(s, G, cat, args) {
+  const opts = args.map((a) => [a.label, (s2) => attempt(s2, G, a)]);
+  opts.push(["Back", (s2) => chooseApproach(s2, G)]);
+  showMenu(s, "\u00a77What do you say?", opts);
+}
+function stationQ(S, now) {
+  try {
+    const w = S && S.level > 0 ? stationWater(S, now) : null;
+    return w ? w.q : -1;
+  } catch (err) {
+    return -1;
+  }
+}
+// the arguments on offer; evidence carries whether it is actually true (a false fact is a lie)
+function argsFor(s, G, cat) {
+  const { st, now } = s;
+  const mem = liveMembers(s).filter((m) => m.e.id !== s.e.id);
+  const pop = mem.length + 1;
+  const recent = (k) => mem.filter((m) => (m.st.ill || []).some((x) => now - x[1] <= 7 * DAY && x[2] === k)).length;
+  const sickNow = mem.filter((m) => feelsSick(m.st));
+  const A = [];
+  const what = G.id === "new" ? G.thing.kind : "";
+  if (cat === "safety") {
+    if (G.id === "new") {
+      A.push({ label: "\"Clean " + (what === "larder" ? "food" : "water") + " keeps you from getting sick.\"", cat });
+      if (sickNow.length) A.push({ label: "\"Do you want to end up like " + who(sickNow[0].st) + "?\"", cat });
+    } else if (G.id === "move") A.push({ label: "\"It isn't safe here any more. You'll be safer there.\"", cat });
+    else if (G.id === "rest") A.push({ label: "\"Rest, or you'll only get worse and pass it on.\"", cat });
+    else if (G.id === "wash") A.push({ label: "\"Dirty hands spread sickness. Keep your family safe.\"", cat });
+    else A.push({ label: "\"Believing that could get you hurt.\"", cat });
+  } else if (cat === "favour") {
+    A.push({ label: "\"Please. Do it for me.\"", cat });
+    if (giftInHand(s.p)) A.push({ label: "\"Do it, and this is yours.\" (" + giftInHand(s.p).word + ")", cat, gift: true });
+  } else if (cat === "evidence") {
+    if (G.id === "new") {
+      const n = recent("water") + (what === "larder" ? recent("food") : 0);
+      if (n > 0) A.push({ label: "\"" + n + " " + (n === 1 ? "person" : "people") + " here got sick from the old " + (what === "larder" ? "food" : "water") + " this week.\"", cat, truth: true, str: Math.min(1, 0.4 + 0.2 * n) });
+      A.push({ label: "\"Half the village got sick from the old " + (what === "larder" ? "food" : "water") + ".\"", cat, truth: n >= pop / 2, str: 0.9 });
+      if (G.thing.S) {
+        const qn = stationQ(G.thing.S, now);
+        A.push({ label: "\"I tested it. The new water is cleaner than what you drink now.\"", cat, truth: qn >= 0 && qn > (st.lastQ >= 0 ? st.lastQ + 0.05 : 0.5), str: 0.7 });
+      }
+    } else if (G.id === "move") {
+      const c = G.dest;
+      const spare = Math.max(0, c.b - c.pop);
+      A.push({ label: "\"" + cap(vname(c)) + " has " + spare + " spare bed" + (spare === 1 ? "" : "s") + ".\"", cat, truth: true, str: 0.5 });
+      const en = s.g.entry;
+      if ((en.m || []).length) A.push({ label: "\"This village is short of " + en.m.join(" and ") + ".\"", cat, truth: true, str: 0.6 + 0.1 * en.m.length });
+      if (en.hl) A.push({ label: "\"Look around. " + en.hl + " people here have no bed.\"", cat, truth: true, str: 0.5 });
+      A.push({ label: "\"Nobody there has been sick in weeks.\"", cat, truth: !(c.m || []).some((x) => x === "workers" || x === "outbreak"), str: 0.6 });
+    } else if (G.id === "rest") {
+      const peak = st.stage === "peak" || (st.gi && st.gi.stage === "sick");
+      A.push({ label: "\"You're at your worst right now. Only rest helps.\"", cat, truth: peak, str: 0.7 });
+      if (sickNow.length) A.push({ label: "\"" + who(sickNow[0].st) + " is sick too. You'll make each other worse.\"", cat, truth: true, str: 0.4 });
+    } else if (G.id === "wash") {
+      A.push({ label: "\"Your hands are dirty right now. That's how it spreads.\"", cat, truth: handsLevel(st, now) > 0.1, str: 0.7 });
+      const n = recent("touch");
+      A.push({ label: "\"" + Math.max(1, n) + " " + (Math.max(1, n) === 1 ? "person" : "people") + " here caught something from touching things.\"", cat, truth: n >= 1, str: 0.6 });
+    } else A.push({ label: "\"I've seen people believe that and get sick anyway.\"", cat, truth: true, str: 0.6 });
+  } else if (cat === "myth") {
+    const m = GOAL_MYTH[G.id];
+    if (m) A.push({ label: "\"Didn't you know? " + cap(MYTHS[m].say) + ".\"", cat, myth: m });
+  } else if (cat === "lie") {
+    for (const id in LIES) if (LIES[id].goal === G.id) A.push({ label: "\"Trust me: " + LIES[id].say + ".\"", cat, lie: id });
+  } else if (cat === "threat") {
+    A.push({ label: "\"Do it, or else.\"", cat });
+    A.push({ label: "\"Do it, or you'll regret it.\"", cat });
+  }
+  return A;
+}
+function chance(s, G, a) {
+  const st = s.st;
+  const P = st.ps;
+  const gul = st.gul || 0;
+  const o = openness(st, s.g, s.pk);
+  const falseFact = a.cat === "evidence" && !a.truth;
+  let base = 0;
+  if (a.cat === "safety") base = 0.25 + 0.25 * st.germ + (P === "anxious" ? 0.2 : 0) - (P === "grumpy" ? 0.1 : 0) - (P === "cheerful" ? 0.05 : 0);
+  else if (a.cat === "favour") base = 0.1 + 0.45 * Math.max(0, trustOf(st, s.pk)) + (P === "cheerful" ? 0.15 : 0) - (P === "grumpy" ? 0.15 : 0) + (a.gift ? 0.25 : 0) + (s.gift ? 0.1 : 0);
+  else if (falseFact) base = 0.15 + 0.6 * gul + 0.2 * (a.str || 0.5) - (P === "blunt" ? 0.1 : 0);
+  else if (a.cat === "evidence") base = 0.2 + 0.45 * (a.str || 0.5) + (P === "blunt" ? 0.15 : 0) + (P === "grumpy" ? 0.1 : 0);
+  else if (a.cat === "myth") base = 0.05 + 0.6 * gul + (P === "anxious" ? 0.1 : 0) - (P === "blunt" ? 0.1 : 0);
+  else if (a.cat === "lie") base = 0.1 + 0.75 * gul - (P === "blunt" ? 0.1 : 0);
+  else if (a.cat === "threat") base = 0.2 + (P === "anxious" ? 0.3 : 0) + (P === "secretive" ? 0.05 : 0) - (P === "grumpy" ? 0.2 : 0) - (P === "blunt" ? 0.1 : 0);
+  let resist = 0;
+  const stub = st.stub || 0;
+  if (G.id === "new" || G.id === "move") resist = stub * (a.cat === "evidence" && !falseFact ? 0.3 : 0.55); // facts get through to stubborn people best
+  if (G.id === "move" && stub >= STUB_STAY) resist += 0.25;
+  if (G.id === "wash") resist = 0.15 * (1 - st.germ);
+  if (G.id === "drop") resist = 0.15 + 0.2 * stub;
+  if (G.id === "rest" && mythEffect(st, "rest-")) resist += 0.2;
+  const tr = a.cat === "threat" ? 0 : 0.35 * o;
+  if (st.hk) {
+    if (!(st.srm > nowTicks())) return HECK_PERSUADE; // a heckler: 1 in 1,000 without a serum
+    return clamp(base + 0.25 + Math.max(tr, 0) - resist * 0.3, 0.15, 0.9); // calmed: grudges and stubbornness set aside for a day
+  }
+  if (s.g && s.g.members.some((m) => m.st.hk && m.st !== st)) base -= HECK_DRAG; // someone has been talking them out of it
+  if (st.edu) {
+    if (a.cat === "evidence" && !falseFact) {
+      base += 0.25; // the educated are moved by facts
+      resist *= 0.4;
+    } else if (falseFact) base -= 0.2; // and check them
+    else if (a.cat === "myth" || a.cat === "lie") base -= 0.1;
+  }
+  return clamp(base + tr - resist, 0.02, 0.95);
+}
+function applyGoal(s, G, how) {
+  const { st, now } = s;
+  if (G.id === "new") {
+    if (how === "threat") st.cmp = ["new", Math.round(now + THREAT_COMPLY_DAYS * DAY)];
+    else st.acc = now;
+  } else if (G.id === "rest") st.br = Math.round(now + (how === "threat" ? THREAT_COMPLY_DAYS : 4) * DAY);
+  else if (G.id === "wash") st.germ = Math.min(0.95, st.germ + (how === "threat" ? 0.05 : 0.15));
+  else if (G.id === "drop") dropBelief(st, G.code);
+  else if (G.id === "move") {
+    saveState(s.e, st);
+    const m = s.g.members.find((x) => x.e.id === s.e.id);
+    if (m) system.runTimeout(() => moveTo(m, s.g, G.dest, nowTicks(), "persuaded"), 40);
+  }
+}
+const YES = {
+  safety: ["You're right. Better safe than sorry.", "Alright. I don't want to get sick."],
+  favour: ["For you? Alright.", "Fine, since you asked nicely."],
+  evidence: ["Hm. I can't argue with that.", "Well. When you put it like that..."],
+  myth: ["Really? Then I'd better!", "I had no idea! Of course."],
+  lie: ["Really? Then I will.", "Oh! Well, if you say so."],
+};
+const NO = {
+  safety: ["I'll take my chances.", "I'm safe enough as I am."],
+  favour: ["I don't owe you anything.", "Sorry. Not even for you."],
+  evidence: ["That proves nothing.", "Maybe. I'm still not doing it."],
+  myth: ["That's an old wives' tale.", "I don't believe that."],
+  lie: ["I don't believe you.", "Hm. No."],
+};
+function attempt(s, G, a) {
+  const { st, pk, now } = s;
+  const isLie = a.cat === "lie" || (a.cat === "evidence" && !a.truth);
+  if (a.cat === "threat") return threaten(s, G);
+  const p = chance(s, G, a);
+  const ok = Math.random() < p;
+  if (ok && st.hk) reformHeckler(s.e, st, pk);
+  const P = st.ps;
+  let t;
+  if (a.gift && giftInHand(s.p)) giveGiftSilently(s);
+  if (ok) {
+    if (isLie) addBelief(st, "l:" + (a.lie || (G.id === "drop" ? "trader" : G.id === "move" ? "plenty" : G.id === "rest" ? "die" : G.id === "wash" ? "rich" : "cure")), pk, now);
+    if (a.cat === "myth") addBelief(st, "m:" + a.myth, pk, now);
+    if (a.cat === "favour") addTrust(st, pk, -0.04); // a favour spends a little goodwill
+    applyGoal(s, G, isLie ? "lie" : a.cat);
+    t = pick(YES[isLie ? "lie" : a.cat] || YES.lie);
+    if (G.id === "move") t += " I'll pack my things.";
+    note(s, "p", "agreed: " + G.label.replace(/\.$/, "").toLowerCase() + " (" + (isLie ? "you lied" : a.cat) + ")");
+  } else {
+    if (!st.pf) st.pf = {};
+    st.pf[G.id] = now;
+    const caught = isLie && (st.gul || 0) < GULLIBLE_TRUE && Math.random() < 0.55 + (P === "blunt" ? 0.3 : 0) - (st.gul || 0);
+    if (caught) {
+      addTrust(st, pk, -TRUST_CAUGHT);
+      bump(st, "lc", pk);
+      t = pick(["That's not true, and you know it.", "You're lying to me.", "Do you think I'm a fool?"]);
+      note(s, "p", "caught you lying");
+    } else if (a.cat === "myth" && P === "blunt") {
+      addTrust(st, pk, -0.08);
+      t = "That's nonsense, and you know it.";
+      note(s, "p", "refused: " + G.label.replace(/\.$/, "").toLowerCase());
+    } else {
+      t = pick(NO[isLie ? "lie" : a.cat] || NO.lie);
+      note(s, "p", "refused: " + G.label.replace(/\.$/, "").toLowerCase());
+    }
+  }
+  saveState(s.e, st);
+  dbg(who(st) + (ok ? " agreed to " : " refused to ") + G.id + " (" + a.cat + (isLie ? ", untrue" : "") + ", chance " + p.toFixed(2) + ")");
+  if (ok && G.id === "move") {
+    showMenu(s, voice(s, t), [["Safe travels.", endTalk]]);
+    return;
+  }
+  say(s, t, [["Ask something else.", back], ["Goodbye.", bye]]);
+}
+function giveGiftSilently(s) {
+  const gi = giftInHand(s.p);
+  if (!gi) return;
+  consumeHeld(s.p);
+  if (gi.food) {
+    const inv = invOf(s.e);
+    if (inv) addItems(inv, gi.id, 1);
+  }
+  addTrust(s.st, s.pk, TRUST_GIFT / 3);
+}
+// a threat always costs trust (with them and with anyone watching); they may give in, run, or run to the golem
+function threaten(s, G) {
+  const { st, pk, e, p } = s;
+  const ok = Math.random() < chance(s, G, { cat: "threat" });
+  addTrust(st, pk, -TRUST_THREAT);
+  bump(st, "thr", pk);
+  witnesses(e, pk, -TRUST_WITNESS, 10);
+  const P = st.ps;
+  let t;
+  if (ok) {
+    applyGoal(s, G, "threat");
+    t = pick(["F-fine! Fine! Just leave me alone!", "Alright! Alright. I'll do it."]);
+    note(s, "p", "gave in to a threat: " + G.label.replace(/\.$/, "").toLowerCase() + " (for now)");
+    saveState(e, st);
+    say(s, t, [["Good.", endTalk]]);
+    if (Math.random() < 0.4) system.runTimeout(() => runFrom(s), 30);
+    return;
+  }
+  note(s, "p", "was threatened and refused");
+  saveState(e, st);
+  if ((P === "grumpy" || P === "blunt") && Math.random() < 0.5) {
+    say(s, pick(["You don't scare me.", "Is that a threat? Get out of my sight."]), [["...", endTalk]]);
+    return;
+  }
+  const golem = golemNear(e);
+  if (golem && Math.random() < 0.6) {
+    tell(p, "\u00a7c" + who(st) + ": " + voice(s, "Help! Golem! HELP!"));
+    endTalk(s);
+    const g = golem.location;
+    lures.set(e.id, { x: g.x, y: g.y, z: g.z, until: system.currentTick + 200 });
+    system.runTimeout(() => {
+      try {
+        if (golem.isValid !== false) golem.applyDamage(1, { cause: "entityAttack", damagingEntity: p }); // the golem takes it as an attack on the village
+      } catch (err) {}
+    }, 40);
+    return;
+  }
+  tell(p, "\u00a7c" + who(st) + ": " + voice(s, "Get away from me!"));
+  endTalk(s);
+  runFrom(s);
+}
+function runFrom(s) {
+  try {
+    startFlee({ e: s.e, st: s.st }, { e: s.p, st: { n: 0 } }, "panic", 1);
+  } catch (err) {}
+}
+function golemNear(e) {
+  try {
+    const list = e.dimension.getEntities({ type: "minecraft:iron_golem", location: e.location, maxDistance: 24 });
+    return list && list.length ? list[0] : null;
+  } catch (err) {
+    return null;
+  }
+}
+// leave for another village along the road (shared by resettling and persuasion)
+function moveTo(m, g, dest, now, why) {
+  const { e, st } = m;
+  if (!e || e.isValid === false || transit.length >= TRANSIT_MAX) return false;
+  delete st.hl;
+  delete st.hs;
+  saveState(e, st);
+  const saved = e.getDynamicProperty("vc:data");
+  errands.delete(e.id);
+  dropErrand(e.id);
+  goneNow(e, st, "l");
+  const bd = Math.hypot(dest.x - g.x, dest.z - g.z);
+  transit.push({ s: saved, nm: (e.nameTag || "").startsWith("\u00a7") ? who(getState(e)) : e.nameTag || "", lk: captureLook(e), to: dest.id, at: now + (bd * TRANSIT_TICKS_PER_BLOCK) / ROAD_SPEED / Math.max(0.01, CFG.speed), via: "road", tries: 0 });
+  world.sendMessage("\u00a7e[Cold] " + who(st) + (why === "persuaded" ? " packs up and sets out along the road to " : " has no bed in " + vname(g.entry) + " and sets out along the road to ") + vname(dest) + (why === "persuaded" ? "." : ", which has a spare one."));
+  try {
+    e.remove();
+  } catch (err) {
+    try {
+      e.kill();
+    } catch (err2) {}
+  }
+  g.members = g.members.filter((x) => x !== m);
+  roadsDirty = true;
+  return true;
+}
+
+// ---- events: sneak + tap to talk; hitting a villager; the notebook item
+function talkTap(p, target) {
+  if (inDanger(target.id)) {
+    system.run(() => {
+      try {
+        const st = getState(target);
+        bar(p, "§c" + who(st) + (isBaby(target) ? " is too scared to talk!" : " is running for their life, not talking!"));
+      } catch (err) {}
+    });
+    return;
+  }
+  const cur = talks.get(p.id);
+  if (cur && system.currentTick - (cur.t || 0) < 1200) return; // already talking (a form left open for a minute no longer counts)
+  talks.delete(p.id);
+  system.run(() => {
+    try {
+      openTalk(p, target);
+    } catch (err) {
+      talks.delete(p.id);
+      console.warn("[Cold] talk error: " + err);
+    }
+  });
+}
+try {
+  if (world.afterEvents.entityHurt)
+    world.afterEvents.entityHurt.subscribe((ev) => {
+      try {
+        const victim = ev.hurtEntity;
+        const att = ev.damageSource && ev.damageSource.damagingEntity;
+        if (!victim || !att || att.typeId !== "minecraft:player" || !isVillagerType(victim.typeId)) return;
+        const pk = pkey(att);
+        const st = getState(victim);
+        addTrust(st, pk, -TRUST_HIT);
+        saveState(victim, st);
+        witnesses(victim, pk, -TRUST_WITNESS, 10);
+      } catch (err) {}
+    });
+} catch (e) {}
+
+// ---- not every villager wants to talk: too busy, too sick, or just not in the mood
+function refusal(s) {
+  const { st, e, pk, now } = s;
+  if (st.hk && !(st.srm > now) && Math.random() < 0.6) {
+    showMenu(s, voice(s, pick(HECK_JEERS)), [["...", endTalk]]);
+    return true;
+  }
+  if (CFG.talkRefuse === false) return false;
+  const P = st.ps;
+  const tr = trustOf(st, pk);
+  if (Array.isArray(st.nt) && st.nt[0] === pk && now < st.nt[1]) {
+    showMenu(s, voice(s, pick(["I told you, not now.", "Not now. I mean it.", "Still no."])), [["...", endTalk]]);
+    return true;
+  }
+  // too sick: a rough or moderate case at its worst, or laid up in bed
+  const sev = st.gi && st.gi.stage === "sick" ? st.gi.sev : st.stage === "peak" ? st.sev : null;
+  const r = rest.get(e.id);
+  const sickP = (sev === "rough" ? 0.6 : sev === "moderate" ? 0.3 : 0) + (r && r.on ? 0.25 : 0);
+  if (sickP > 0 && Math.random() < sickP) {
+    note(s, "s", "was too ill to talk");
+    showMenu(s, voice(s, pick(["*cough* Not now... I can barely stand.", "Please. I just need to lie down.", "*groan* Come back when I'm better."])), [
+      ["Get some rest.", endTalk],
+      ["Can I just ask how you're feeling?", (s2) => (Math.random() < 0.5 + 0.3 * tr ? healthOpen(s2) : (say(s2, "...Not today.", [["Alright.", endTalk]])))],
+    ]);
+    return true;
+  }
+  // too busy: in the middle of an errand, or just working
+  let tod = 6000;
+  try {
+    tod = timeOfDay(now);
+  } catch (err) {}
+  const onErrand = errands.has(e.id) || drinking.has(e.id) || washing.has(e.id) || cleaning.has(e.id);
+  const busyP = onErrand ? 0.55 : !st.old && tod > 1000 && tod < 11000 ? 0.08 : 0;
+  if (Math.random() < busyP) {
+    const t = onErrand ? pick(["Can't stop, I'm in the middle of something!", "Not now, I've got my hands full.", "Later! This won't carry itself."]) : pick(["Sorry, I'm busy. Work to do.", "Can it wait? I'm working.", "Not now, I'm behind as it is."]);
+    showMenu(s, voice(s, t), [["It'll only take a minute.", persist], ["Alright, another time.", endTalk]]);
+    return true;
+  }
+  // not in the mood
+  const sadNow = moodNow(st, now);
+  const moodP = 0.04 + (sadNow && sadNow.sad ? 0.15 : 0) + (tr < -0.25 ? 0.45 : 0) + (P === "grumpy" ? 0.12 : 0) + (P === "secretive" ? 0.06 : 0) - Math.max(0, tr) * 0.1;
+  if (Math.random() < moodP) {
+    const t = tr < -0.25 ? pick(["I've nothing to say to you.", "Leave me alone.", "Go away."]) : P === "grumpy" ? pick(["Not in the mood.", "Go bother someone else."]) : pick(["I don't feel like talking right now.", "Maybe another time.", "Sorry. Not today."]);
+    showMenu(s, voice(s, t), [["Please?", persist], ["Fine.", endTalk]]);
+    return true;
+  }
+  return false;
+}
+// pushing past a "not now": sometimes they give in; otherwise they remember you pushed
+function persist(s) {
+  const o = openness(s.st, s.g, s.pk);
+  if (Math.random() < 0.25 + 0.4 * Math.max(0, o)) {
+    s.n++;
+    const tv = voice(s, pick(["Fine. Quickly, then.", "Alright, alright. What is it?", "*sigh* Go on."]));
+    s.cur = { text: tv, opts: rootOpts(s) };
+    showMenu(s, tv, s.cur.opts);
+    return;
+  }
+  s.st.nt = [s.pk, Math.round(s.now + 1000)]; // won't talk to you for about an hour
+  addTrust(s.st, s.pk, -0.02);
+  showMenu(s, voice(s, pick(["I said not now.", "No means no.", "You're not listening, are you?"])), [["...", endTalk]]);
+}
+
+// ---- tangents: whatever you are talking about, they may bring something else up (being ill, a pattern, a rumour, a sick neighbour)
+function tangent(s, cat) {
+  const st = s.st;
+  const P = PERSONALITIES[st.ps] || PERSONALITIES.blunt;
+  if (Math.random() >= 0.3 * (0.4 + P.talk)) return "";
+  const ways = [];
+  if (feelsSick(st) && cat !== "health" && !s.hide && !s.said.has("tg:sick") && Math.random() < P.open) {
+    ways.push(() => {
+      s.said.add("tg:sick");
+      const d = fuzzNum(s, Math.max(0, Math.floor((s.now - illSince(st, s.now)) / DAY)));
+      note(s, "s", "mentioned having " + symptomsOf(curSid(st)) + " " + sinceWord(d));
+      s.extra.push(["You don't sound well. Are you alright?", healthOpen]);
+      return pick(["*cough* Sorry. ", "*sniff* Excuse me. ", ""]) + "I've had " + symptomsOf(curSid(st)) + " " + sinceWord(d) + ".";
+    });
+  }
+  const ps = cat !== "health" ? selfPatterns(st, s.now) : [];
+  if (ps.length && !s.said.has("tg:pat")) {
+    ways.push(() => {
+      s.said.add("tg:pat");
+      const top = ps[0];
+      if (top.k === "food") {
+        top.w = fuzzFood(s, top.w);
+        s.extra.push(["Does anyone else get sick from " + top.w + "?", (s2) => hFoodOthers(s2, top.w)]);
+      }
+      note(s, top.k === "food" ? "f" : top.k === "water" ? "w" : "s", patternLine(top, false));
+      return "Funny thing. " + patternLine(top, true);
+    });
+  }
+  const bel = st.bel || [];
+  if (bel.length && cat !== "know" && !s.said.has("tg:bel")) {
+    ways.push(() => {
+      s.said.add("tg:bel");
+      const b = pick(bel);
+      note(s, "b", "believes " + beliefText(b[0]));
+      return "Oh, and you know what they say: " + beliefText(b[0]) + ".";
+    });
+  }
+  const md = moodNow(st, s.now);
+  if (md && md.sad && !s.said.has("tg:gone") && !s.said.has("gone")) {
+    ways.push(() => {
+      s.said.add("tg:gone");
+      const g = goneRec(md.n);
+      if (g) s.extra.push(["What happened to " + g[1] + "?", (s2) => kGone(s2, md.n)]);
+      return goneLine(st, md.n, md.kind, false);
+    });
+  }
+  const sickO = liveMembers(s).filter((m) => m.e.id !== s.e.id && feelsSick(m.st));
+  if (sickO.length && !s.said.has("tg:other")) {
+    ways.push(() => {
+      s.said.add("tg:other");
+      const m = pick(sickO);
+      const nm = fuzzName(s, who(m.st));
+      note(s, "v", "mentioned " + nm + " has " + symptomsOf(curSid(m.st)));
+      if (!s.said.has("o:" + nm)) {
+        s.said.add("o:" + nm);
+        s.extra.push(["How is " + nm + " doing?", (s2) => hOther(s2, nm, rootOpts)]);
+      }
+      return "Poor " + nm + " is laid up with " + symptomsOf(curSid(m.st)) + ", you know.";
+    });
+  }
+  return ways.length ? " " + pick(ways)() : "";
+}
+
+// ---- "Let's just chat."
+function chatOpen(s) {
+  say(s, pick(["Sure! What's on your mind?", "I could use a break.", "Chat? Alright."]) + tangent(s, "chat"), chatOpts(s));
+}
+function chatOpts(s) {
+  const o = [];
+  const add = (key, label, fn) => {
+    if (!s.said.has(key)) o.push([label, (s2) => { s2.said.add(key); fn(s2); }, key]);
+  };
+  add("c:day", "How's your day going?", cDay);
+  add("c:weather", "What do you make of the weather?", cWeather);
+  add("c:work", "What keeps you busy?", cWork);
+  add("c:home", "What was it like where you grew up?", cHome);
+  add("c:family", "Got any family?", cFamily);
+  add("c:story", "Tell me a story.", cStory);
+  o.push(["Let's talk about something else.", back]);
+  return o;
+}
+function chatSay(s, t) {
+  say(s, t + tangent(s, "chat"), chatOpts(s));
+}
+function cDay(s) {
+  const st = s.st;
+  const t = feelsSick(st) ? "Slow. Everything takes twice as long when you feel like this." : st.hunger < 0.35 ? "Hungry, mostly. Can't think of much else." : st.hl ? "Long. I didn't sleep well out there." : (st.stress || 0) > 0.3 ? "Long. I'm worn out." : pick(["Busy, but good.", "Can't complain. The sun's out, more or less.", "Quiet. I like quiet."]);
+  about(s, feelsSick(st) ? { k: "i", sid: curSid(st), n: st.n } : st.hl ? { k: "me" } : { k: "work" });
+  chatSay(s, t);
+}
+function cWeather(s) {
+  const st = s.st;
+  const env = envCache.get(s.e.id);
+  const wet = !!(env && env.raining);
+  const t = wet
+    ? st.rg === "desert" ? "Rain! A blessing. Truly." : st.rg === "swamp" ? "Wet. Same as always." : "Wet and miserable. It gets into my bones."
+    : st.rg === "snow" ? "Cold, as always. You get used to it." : st.rg === "desert" ? "Hot. Always hot." : pick(["Fine day for it.", "Nice enough. Could use a breeze.", "Clear skies. Can't ask for more."]);
+  if (wet) about(s, { k: "rain" });
+  about(s, { k: "r", rg: st.rg });
+  chatSay(s, t);
+}
+function cWork(s) {
+  const st = s.st;
+  const en = s.g ? s.g.entry : null;
+  let t = st.carryW ? "Hauling water, mostly. Up and down, all day." : st.carry ? "Bringing in the harvest. My back knows it." : pick(["There's always something to do around here.", "Oh, this and that. Mostly that.", "Work, eat, sleep. Same as everyone."]);
+  if (en && (en.m || []).includes("workers")) t += " There's more of it now, with so many down sick.";
+  about(s, { k: "work" });
+  chatSay(s, t);
+}
+function cHome(s) {
+  const R = REGIONS[s.st.rg] || REGIONS.plains;
+  note(s, "a", "grew up in " + R.label);
+  about(s, { k: "r", rg: s.st.rg });
+  chatSay(s, R.home + ". " + pick(TALES[s.st.rg] || TALES.plains));
+}
+function cFamily(s) {
+  const st = s.st;
+  const babies = liveMembers(s).filter((m) => m.baby).length;
+  let t;
+  if (st.bred !== undefined && s.now - st.bred < 3 * DAY) t = "We just had a little one! Barely sleeps, but what a joy.";
+  else if (st.old) t = babies ? "Grandchildren running everywhere. I can't keep track of their names." : "They've all grown and gone. It's quiet now.";
+  else t = babies ? "Not of my own yet. But the little ones here keep us all busy." : "Just me. And this village, I suppose.";
+  about(s, { k: "fam" });
+  chatSay(s, t);
+}
+function cStory(s) {
+  let t = pick(STORIES);
+  if (s.st.old) t = "When I was young... " + t + " Or was that my brother? Ha.";
+  about(s, { k: "me" });
+  chatSay(s, t);
+}
+
+// ---- more of what they "know" (it can be wrong)
+function kTips(s) {
+  const st = s.st;
+  const myth = (st.bel || []).find((b) => b[0].startsWith("m:"));
+  let t;
+  let real = true;
+  if (myth && Math.random() < 0.5 + 0.4 * (st.gul || 0)) {
+    t = "Easy. Everyone knows " + beliefText(myth[0]) + ".";
+    real = false;
+  } else if (germNow(st) >= 0.6) t = pick(["Wash your hands before you eat. And keep away from anyone sneezing.", "Clean water and clean hands. That's all there is to it.", "If someone's coughing, give them room. And cook your meat."]);
+  else t = pick(["Eat well and don't fuss. Fussing makes you sick.", "Never been sick a day... well, not many days.", "A good night's sleep in a proper bed. Nothing better."]);
+  if (!real) about(s, { k: "b", code: myth[0] });
+  note(s, "b", "advice: " + t.replace(/^Easy\. Everyone knows /, "").replace(/\.$/, "") + (real ? "" : " (a belief)"));
+  say(s, t + tangent(s, "know"), knowOpts(s));
+}
+function kPeople(s) {
+  const mem = liveMembers(s).filter((m) => m.e.id !== s.e.id && !m.baby);
+  const facts = [];
+  for (const m of mem) {
+    const st = m.st;
+    const nm = who(st);
+    if (st.carrier) facts.push([nm, "washes their hands all day long. Scrubs till they're red. Odd, isn't it?", "washes their hands constantly"]);
+    if (st.seeker) facts.push([nm, "keeps hanging around whoever's sick. Strange one.", "hangs around sick people"]);
+    if (st.germ < 0.25) facts.push([nm, "never washes. Never! I've watched.", "never washes their hands"]);
+    if (st.germ > 0.85) facts.push([nm, "won't touch a door handle without a rag.", "very careful about germs"]);
+    if (st.hl) facts.push([nm, "sleeps outside. No bed, poor thing.", "sleeps outside"]);
+    if ((st.weak || 0) >= 0.3) facts.push([nm, "has never been the same since that bad fever.", "weak since a bad illness"]);
+    if ((st.ill || []).filter((x) => s.now - x[1] <= 10 * DAY).length >= 3) facts.push([nm, "is always sick. Always.", "is sick all the time"]);
+  }
+  let t;
+  if (!facts.length) t = "Not really. We're a dull lot.";
+  else {
+    const f = pick(facts);
+    const nm = fuzzName(s, f[0]);
+    t = nm + " " + f[1];
+    about(s, { k: "p", nm });
+    s.conf = true;
+    note(s, "v", "says " + nm + " " + f[2]);
+  }
+  say(s, t + tangent(s, "know"), knowOpts(s));
+}
+function kOthers(s) {
+  const en = s.g ? s.g.entry : null;
+  const others = vil.v.filter((c) => en && c.id !== en.id && c.d === en.d && connected(en.id, c.id));
+  let t;
+  if (!others.length) t = "We don't hear much from outside. No road goes anywhere from here.";
+  else {
+    const c = pick(others);
+    const wrong = Math.random() < (s.st.old ? 0.35 : 0.15); // traveller's tales get mixed up
+    let fact = c.g ? "nobody lives there any more" : c.u >= UNSUP_DECLINE ? "they're struggling, and people are leaving" : (c.m || []).length ? "they're short of " + c.m.map((x) => (x === "shelter" ? "beds" : x === "outbreak" ? "healthy people" : x)).join(" and ") : "they're doing well";
+    if (wrong) fact = fact === "they're doing well" ? "they've got a sickness going round" : "they're doing well";
+    t = "Travellers from " + vname(c) + " say " + fact + ".";
+    about(s, { k: "v", id: c.id });
+    note(s, "v", "heard " + vname(c) + ": " + fact + " (traveller's tale)");
+  }
+  say(s, t + tangent(s, "know"), knowOpts(s));
+}
+
+// ---------- Who likes whom, and noticing who is gone (v0.39) ----------
+// Liking is mostly chemistry (a fixed roll per pair) plus personality, a shared home region, family, and grudges
+// (someone who made you sick). When a villager disappears, the ones who saw it know what happened (died, left, changed);
+// the rest find out by gossip, or after a while assume they went missing. How they feel depends on how they felt about them.
+const GONE_KINDS = { d: "died", l: "left", c: "changed", m: "missing" };
+function loadGone() {
+  try {
+    const raw = world.getDynamicProperty("vc:gone");
+    if (typeof raw === "string") gone = JSON.parse(raw);
+    const ro = world.getDynamicProperty("vc:ro");
+    if (typeof ro === "string") rosters = JSON.parse(ro);
+  } catch (err) {}
+  if (!Array.isArray(gone)) gone = [];
+  if (!rosters || typeof rosters !== "object") rosters = {};
+}
+function saveGone() {
+  try {
+    world.setDynamicProperty("vc:gone", JSON.stringify(gone));
+    for (const k of Object.keys(rosters)) if (!vil.v.some((c) => String(c.id) === k)) delete rosters[k]; // forgotten villages
+    world.setDynamicProperty("vc:ro", JSON.stringify(rosters));
+  } catch (err) {}
+}
+function goneRec(n) {
+  for (let i = gone.length - 1; i >= 0; i--) if (gone[i][0] === n) return gone[i];
+  return null;
+}
+function liveMembers(s) {
+  return ((s.g && s.g.members) || []).filter((m) => {
+    try {
+      return m.e.isValid !== false; // the dead and departed are not part of the village any more
+    } catch (err) {
+      return false;
+    }
+  });
+}
+function hash2(a, b) {
+  let h = (Math.min(a, b) * 73856093) ^ (Math.max(a, b) * 19349663);
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+// how st feels about villager o ({ n, rg }): -1 hates, 1 loves
+function liking(st, o) {
+  let r = -0.3 + 0.8 * hash2(st.n, o.n);
+  if (st.ps === "cheerful") r += 0.15;
+  if (st.ps === "grumpy") r -= 0.15;
+  if (st.rg && st.rg === o.rg) r += 0.1;
+  if ((st.fam || []).includes(o.n)) r += 0.6;
+  r += (st.rel && st.rel[o.n]) || 0;
+  return clamp(r, -1, 1);
+}
+function nudgeRel(st, n, d) {
+  if (!st.rel) st.rel = {};
+  st.rel[n] = Math.round(clamp((st.rel[n] || 0) + d, -0.8, 0.8) * 100) / 100;
+  const keys = Object.keys(st.rel);
+  if (keys.length > 8) {
+    keys.sort((a, b) => Math.abs(st.rel[a]) - Math.abs(st.rel[b]));
+    delete st.rel[keys[0]];
+  }
+}
+function addFam(st, n) {
+  if (!Array.isArray(st.fam)) st.fam = [];
+  if (!st.fam.includes(n)) st.fam.push(n);
+  while (st.fam.length > 6) st.fam.shift();
+}
+// someone has gone: write it down, and those who saw it know at once
+function goneNow(e, st, kind) {
+  try {
+    if (!st || goneRec(st.n)) return;
+    const g = groupOf(e);
+    const p = e.location;
+    const wit = [];
+    const pool = g ? g.members : lastAll.map((v) => ({ e: v.e, st: v.st, baby: v.baby }));
+    for (const m of pool) {
+      if (m.e.id === e.id || m.baby) continue;
+      try {
+        if (m.e.isValid === false) continue;
+        const near = m.e.dimension.id === e.dimension.id && dist(m.e.location, p) <= 16 && m.e.isSleeping !== true;
+        if (kind === "l" || near) wit.push(m); // everyone knows when someone packs up and leaves
+      } catch (err) {}
+    }
+    const now = nowTicks();
+    const rec = [st.n, who(st), g ? g.entry.id : -1, now, kind, wit.map((m) => m.st.n).slice(0, 12), st.rg || ""];
+    gone.push(rec);
+    while (gone.length > 40) gone.shift();
+    saveGone();
+    for (const m of wit) learnGone(m.e, m.st, rec, kind, now, true);
+  } catch (err) {}
+}
+// what a villager believes happened to someone, and how they take it
+function learnGone(e, st, rec, kind, now, saw) {
+  const n = rec[0];
+  if (st.n === n) return;
+  if (!st.kn) st.kn = {};
+  if (st.kn[n] && st.kn[n][0] === kind) return;
+  const first = !st.kn[n];
+  st.kn[n] = [kind, saw ? 1 : 0];
+  const ks = Object.keys(st.kn);
+  if (ks.length > 8) delete st.kn[ks[0]];
+  if (!first && kind !== "d") return; // learning that a missing friend died hurts again; the rest is old news
+  const r = liking(st, { n, rg: rec[6] });
+  if (r >= 0.25) {
+    st.stress = clamp((st.stress || 0) + 0.06 + 0.12 * r, 0, 0.6); // grief wears on them
+    st.mood = [1, n, now, kind];
+    dbg(who(st) + " is upset: " + rec[1] + " " + GONE_KINDS[kind] + (saw ? " (saw it)" : ""));
+  } else if (r <= -0.35) {
+    st.stress = clamp((st.stress || 0) - 0.03, 0, 0.6);
+    st.mood = [2, n, now, kind];
+    dbg(who(st) + " isn't sorry " + rec[1] + " " + (kind === "m" ? "is missing" : GONE_KINDS[kind]));
+  }
+  if (e) saveState(e, st);
+}
+function moodNow(st, now) {
+  if (!Array.isArray(st.mood) || now - st.mood[2] > 3 * DAY) return null;
+  return { sad: st.mood[0] === 1, glad: st.mood[0] === 2, n: st.mood[1], kind: (st.kn && st.kn[st.mood[1]] && st.kn[st.mood[1]][0]) || st.mood[3] };
+}
+// once a minute per village: keep a roster; someone who has not been seen for a while (with the village in view) is missed
+function rosterStep(g, now, all) {
+  const en = g.entry;
+  if (!rosters[en.id]) rosters[en.id] = {};
+  const ro = rosters[en.id];
+  const here = new Set();
+  let back = false;
+  for (const m of g.members) {
+    if (m.e.isValid === false) continue;
+    here.add(String(m.st.n));
+    ro[m.st.n] = [who(m.st), 0, m.st.rg || ""];
+    const rec = goneRec(m.st.n);
+    if (rec && rec[4] === "m") {
+      // turned up again: everyone stops worrying
+      gone = gone.filter((r) => r[0] !== m.st.n);
+      for (const o of g.members) if (o.st.kn) delete o.st.kn[m.st.n];
+      world.sendMessage("\u00a7a[Cold] " + who(m.st) + " has turned up again in " + vname(en) + ".");
+      back = true;
+    }
+  }
+  if (back) saveGone();
+  const loaded = new Set(all.map((v) => String(v.st.n)));
+  const inView = playerPos.some((p) => p.dim === g.dim && Math.hypot(p.x - g.x, p.z - g.z) <= 40);
+  for (const k of Object.keys(ro)) {
+    if (here.has(k)) continue;
+    const n = Number(k);
+    const r = ro[k];
+    if (loaded.has(k) || goneRec(n)) {
+      delete ro[k]; // alive somewhere else (moved on), or already accounted for
+      continue;
+    }
+    if (!inView) continue;
+    r[1]++;
+    if (r[1] < MISSING_MINUTES) continue;
+    delete ro[k];
+    const rec = [n, r[0], en.id, now, "m", [], r[2]];
+    gone.push(rec);
+    while (gone.length > 40) gone.shift();
+    saveGone();
+    world.sendMessage("§7[Cold] People in " + vname(en) + " have noticed " + r[0] + " is missing.");
+  }
+  if (Math.floor(now / 1200) % 5 === 0) saveGone();
+  // everyone who hasn't heard what happened to someone from here assumes they went missing, after a while
+  for (const rec of gone) {
+    if (rec[2] !== en.id || now - rec[3] < MISSING_ASSUME_DAYS * DAY) continue;
+    for (const m of g.members) if (!m.baby && !(m.st.kn && m.st.kn[rec[0]])) learnGone(m.e, m.st, rec, rec[4] === "l" ? "l" : "m", now, false);
+  }
+}
+// gossip passes on the truth about the gone (every 10 seconds, alongside beliefs)
+function goneGossip(all, now) {
+  for (const A of all) {
+    const kn = A.st.kn;
+    if (A.baby || !kn) continue;
+    const P = PERSONALITIES[A.st.ps] || PERSONALITIES.blunt;
+    if (Math.random() >= 0.3 * P.talk) continue;
+    for (const B of all) {
+      if (B === A || B.baby) continue;
+      try {
+        if (B.e.dimension.id !== A.e.dimension.id || dist(A.e.location, B.e.location) > GOSSIP_RADIUS) continue;
+      } catch (err) {
+        continue;
+      }
+      for (const k in kn) {
+        if (kn[k][0] === "m") continue; // a guess is not news
+        const have = B.st.kn && B.st.kn[k];
+        if (have && have[0] === kn[k][0]) continue;
+        const rec = goneRec(Number(k));
+        if (rec) learnGone(B.e, B.st, rec, kn[k][0], now, false);
+      }
+      break;
+    }
+  }
+}
+// how they talk about it
+function goneLine(st, n, kind, short) {
+  const rec = goneRec(n);
+  const nm = rec ? rec[1] : "someone";
+  const r = liking(st, { n, rg: rec ? rec[6] : "" });
+  const saw = st.kn && st.kn[n] && st.kn[n][1];
+  if (r <= -0.35) return kind === "d" ? nm + "'s dead. I won't pretend I'm sorry." : kind === "m" ? nm + "'s gone missing, and good riddance." : nm + "'s gone. Fine by me.";
+  if (kind === "d") return saw ? "I saw " + nm + " die. I can't stop thinking about it." : nm + " died, they say." + (short ? "" : " I can hardly believe it.");
+  if (kind === "l") return nm + " packed up and left." + (r >= 0.25 ? " I miss them already." : "");
+  if (kind === "c") return nm + "... changed. Into something else. I don't want to talk about it.";
+  return r >= 0.25 ? "Nobody's seen " + nm + " in days. I'm worried sick." : nm + "'s gone missing. Probably wandered off.";
+}
+function kGone(s, n) {
+  const k = s.st.kn && s.st.kn[n];
+  const t = k ? goneLine(s.st, n, k[0], false) : "I don't know what happened. Nobody does.";
+  const rec = goneRec(n);
+  if (rec) note(s, "v", "says " + rec[1] + " " + (k ? (k[0] === "m" ? "went missing" : GONE_KINDS[k[0]]) : "is gone") + (k && k[1] ? " (saw it)" : ""));
+  if (rec) about(s, { k: "p", nm: rec[1] });
+  if (k && liking(s.st, { n, rg: rec ? rec[6] : "" }) <= -0.35) s.conf = true;
+  say(s, t, knowOpts(s));
+}
+function kGoneAll(s) {
+  const kn = s.st.kn || {};
+  const ks = Object.keys(kn).slice(-2);
+  let t;
+  if (!ks.length) t = "Not that I know of. Everyone's where they should be.";
+  else {
+    t = ks.map((k) => goneLine(s.st, Number(k), kn[k][0], true)).join(" ");
+    for (const k of ks) {
+      const rec = goneRec(Number(k));
+      if (rec) note(s, "v", "says " + rec[1] + " " + (kn[k][0] === "m" ? "went missing" : GONE_KINDS[kn[k][0]]));
+    }
+  }
+  for (const k of ks) {
+    const rec = goneRec(Number(k));
+    if (rec) about(s, { k: "p", nm: rec[1] });
+  }
+  say(s, t, knowOpts(s));
+}
+function qFriends(s) {
+  const mem = liveMembers(s).filter((m) => m.e.id !== s.e.id && !m.baby);
+  let t;
+  if (!mem.length) t = "There's hardly anyone here to get on with.";
+  else {
+    const scored = mem.map((m) => [m, liking(s.st, m.st)]).sort((a, b) => b[1] - a[1]);
+    const best = scored[0];
+    const worst = scored[scored.length - 1];
+    const bn = fuzzName(s, who(best[0].st));
+    t = best[1] >= 0.25 ? (s.st.fam || []).includes(best[0].st.n) ? bn + ". Family comes first." : bn + ", mostly. We look out for each other." : "I keep to myself, really.";
+    if (worst[1] <= -0.3 && worst !== best) {
+      const wn = who(worst[0].st);
+      t += s.st.ps === "secretive" || s.st.ps === "cheerful" ? " There's someone I avoid, but I won't say who." : " And " + wn + " and I... don't get along.";
+      if (!(s.st.ps === "secretive" || s.st.ps === "cheerful")) note(s, "v", "doesn't get along with " + wn);
+    }
+    if (best[1] >= 0.25) about(s, { k: "p", nm: bn });
+    if (worst[1] <= -0.3 && worst !== best) {
+      about(s, { k: "p", nm: who(worst[0].st) });
+      s.conf = true;
+    }
+    if (best[1] >= 0.25) note(s, "v", "close to " + bn);
+  }
+  say(s, t + tangent(s, "q"), questionsOpts(s));
+}
+
+// ---------- Conversation threads (v0.40) ----------
+// Every answer notes what it mentioned (a person, a food, the water, an illness, a belief, a place, home, work, family,
+// themselves). The next menu offers questions about those things, and each of those answers mentions more things.
+// So a talk can wander from a cough to who they caught it from, to what that person is like, to their family, and on.
+function fu(key, label, fn) {
+  return [label, (s2) => { s2.said.add(key); fn(s2); }, key];
+}
+function tb(s) {
+  return [["Let's talk about something else.", back]];
+}
+function memberNamed(s, nm) {
+  return liveMembers(s).find((m) => who(m.st) === nm) || null;
+}
+function goneNamed(nm) {
+  for (let i = gone.length - 1; i >= 0; i--) if (gone[i][1] === nm) return gone[i];
+  return null;
+}
+// everything mentioned so far stays in play (newest first), so the talk can loop back to something from earlier
+function threadOpts(s) {
+  if (!s.pool) s.pool = [];
+  for (const sj of s.subj.splice(0)) {
+    const key = JSON.stringify(sj);
+    s.pool = s.pool.filter((x) => JSON.stringify(x) !== key);
+    s.pool.unshift(sj);
+  }
+  if (s.pool.length > 14) s.pool.length = 14;
+  const out = [];
+  const seen = new Set();
+  for (const sj of s.pool) {
+    const key = JSON.stringify(sj);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    let n = 0;
+    for (const o of followUps(s, sj)) {
+      if (s.said.has(o[2]) || out.some((x) => x[2] === o[2])) continue;
+      if (!personalOk(s) && /^(pr:|pf:|ps:|ft|mh|mf|bw:)/.test(o[2])) continue; // they don't talk about that with strangers
+      out.push(o);
+      if (++n >= 3 || out.length >= 6) break;
+    }
+    if (out.length >= 6) break;
+  }
+  return out;
+}
+function followUps(s, sj) {
+  const o = [];
+  const st = s.st;
+  switch (sj.k) {
+    case "p": {
+      const nm = sj.nm;
+      if (!nm || nm === who(st)) break;
+      const m = memberNamed(s, nm);
+      const g = !m ? goneNamed(nm) : null;
+      if (g) {
+        o.push(fu("pg:" + nm, "What happened to " + nm + "?", (s2) => kGone(s2, g[0])));
+        o.push(fu("pc:" + nm, "Were you and " + nm + " close?", (s2) => pClose(s2, g)));
+        o.push(fu("pb:" + nm, "Do you think " + nm + " will come back?", (s2) => pReturn(s2, g)));
+        break;
+      }
+      if (!m) break;
+      if (feelsSick(m.st)) o.push(fu("ph:" + nm, "How is " + nm + " doing?", (s2) => hOther(s2, nm, tb)));
+      o.push(fu("pl:" + nm, "What's " + nm + " like?", (s2) => pLike(s2, m)));
+      o.push(fu("pk:" + nm, "How do you know " + nm + "?", (s2) => pKnow(s2, m)));
+      o.push(fu("ps:" + nm, "Does " + nm + " get sick a lot?", (s2) => pSick(s2, m)));
+      o.push(fu("pf:" + nm, "Who is " + nm + " close to?", (s2) => pFriend(s2, m)));
+      if ((m.st.bel || []).length) o.push(fu("pr:" + nm, "What does " + nm + " believe in?", (s2) => pBelief(s2, m)));
+      break;
+    }
+    case "f": {
+      const w = sj.w;
+      o.push(fu("fs:" + w, "Does anyone else get sick from " + w + "?", (s2) => hFoodOthers(s2, w)));
+      o.push(fu("ff:" + w, "Where does the " + w + " come from?", (s2) => fFrom(s2, w)));
+      o.push(fu("fw:" + w, "Who else eats " + w + "?", (s2) => fWho(s2, w)));
+      o.push(fu("fq:" + w, "Will you stop eating " + w + "?", (s2) => fStop(s2, w)));
+      break;
+    }
+    case "w":
+      o.push(fu("wt", "What is the water like here?", wTaste));
+      o.push(fu("ww", "Do people wash there too?", wWash));
+      o.push(fu("wk", "Who looks after the water?", wKeep));
+      o.push(fu("ws", "Has anyone got sick from it?", wSickFrom));
+      break;
+    case "i": {
+      const sid = sj.sid;
+      const own = sj.n === st.n;
+      const label = own ? "it" : "that";
+      o.push(fu("io:" + sid, "Have you seen anyone else with " + symptomsOf(sid) + "?", (s2) => iOthers(s2, sid)));
+      o.push(fu("is:" + sid + ":" + sj.n, own ? "Did it start after anything?" : "Do you know how they caught it?", (s2) => iStart(s2, sid, sj.n)));
+      o.push(fu("ih:" + sid, "What helps with " + label + "?", (s2) => iHelp(s2, sid)));
+      if (own && feelsSick(st)) o.push(fu("iw", "Is it getting worse?", iWorse));
+      break;
+    }
+    case "b": {
+      const c = sj.code;
+      o.push(fu("bw:" + c, "Who told you that?", (s2) => bWho(s2, c)));
+      o.push(fu("br:" + c, "Do you really believe that?", (s2) => bReally(s2, c)));
+      o.push(fu("bc:" + c, "Does everyone here believe it?", (s2) => bCount(s2, c)));
+      break;
+    }
+    case "v": {
+      const c = vil.v.find((x) => x.id === sj.id);
+      if (!c) break;
+      o.push(fu("vl:" + c.id, "What's it like there?", (s2) => vLike(s2, c)));
+      o.push(fu("vt:" + c.id, "Do people go back and forth?", (s2) => vTravel(s2, c)));
+      o.push(fu("vm:" + c.id, "Would you ever move there?", (s2) => vMove(s2, c)));
+      break;
+    }
+    case "r": {
+      const R = REGIONS[sj.rg] || REGIONS.plains;
+      const where = R.label.replace(/^the /, "the ");
+      if (sj.rg === st.rg) {
+        o.push(fu("rm", "Do you miss " + where + "?", rMiss));
+        o.push(fu("rw", "Why did you come here?", rWhy));
+        o.push(fu("rf", "What do people eat in " + where + "?", rFood));
+      }
+      o.push(fu("ro:" + sj.rg, "Is anyone else here from " + where + "?", (s2) => rOthers(s2, sj.rg)));
+      break;
+    }
+    case "l":
+      o.push(fu("ls", "Who keeps the larder stocked?", lStock));
+      o.push(fu("lf", "Is the food in there fresh?", lFresh));
+      break;
+    case "rain":
+      o.push(fu("rs", "Does the rain make people sick here?", rainSick));
+      break;
+    case "work":
+      o.push(fu("kh", "Is the work hard?", wkHard));
+      o.push(fu("kw", "Who do you work with?", wkWith));
+      break;
+    case "fam":
+      if ((st.fam || []).length) o.push(fu("ft", "Tell me about your family.", famTell));
+      o.push(fu("fk", "Are there many children here?", famKids));
+      break;
+    case "me":
+      o.push(fu("ml", "How long have you lived here?", meLong));
+      o.push(fu("mh", "Are you happy here?", meHappy));
+      o.push(fu("mf", "What do you do when you're not working?", meFun));
+      break;
+  }
+  return o;
+}
+// ---- people
+function pLike(s, m) {
+  const r = liking(s.st, m.st);
+  const nm = who(m.st);
+  const desc = pick(PERSON_DESC[m.st.ps] || PERSON_DESC.blunt);
+  let t = cap(nm) + "? " + cap(desc) + ".";
+  t += r >= 0.5 ? " I'd do anything for them." : r >= 0.2 ? " We get on well." : r <= -0.35 ? " Honestly? I can't stand them." : " We're friendly enough.";
+  if (m.st.old) t += " One of our elders, mind you.";
+  if (r <= -0.35) s.conf = true;
+  note(s, "v", "says " + nm + " " + desc + (r <= -0.35 ? "; dislikes them" : r >= 0.5 ? "; very close" : ""));
+  about(s, { k: "p", nm });
+  if (m.st.rg && m.st.rg !== s.st.rg) about(s, { k: "r", rg: m.st.rg });
+  say(s, t, tb(s));
+}
+function pKnow(s, m) {
+  const st = s.st;
+  const nm = who(m.st);
+  let t;
+  if ((st.fam || []).includes(m.st.n)) {
+    const older = (m.st.born ?? 0) < (st.born ?? 0) - 5 * DAY;
+    const younger = (m.st.born ?? 0) > (st.born ?? 0) + 5 * DAY;
+    t = younger ? nm + "'s my little one." : older ? nm + " raised me." : nm + " and I are a pair. Have been for a while.";
+    about(s, { k: "fam" });
+  } else if ((st.rel && st.rel[m.st.n]) <= -0.1) t = nm + " gave me a nasty bug once. Hard to forget that.";
+  else if (m.st.rg && m.st.rg === st.rg) t = "We both came from " + (REGIONS[st.rg] || REGIONS.plains).label + ". That counts for something out here.";
+  else t = liking(st, m.st) >= 0.3 ? "We've been friends since I came here." : "We're neighbours, that's all.";
+  note(s, "v", "on " + nm + ": " + t.replace(nm, "they").slice(0, 60));
+  about(s, { k: "p", nm });
+  say(s, t, tb(s));
+}
+function pSick(s, m) {
+  const nm = fuzzName(s, who(m.st));
+  const L = (m.st.ill || []).filter((x) => s.now - x[1] <= 12 * DAY);
+  const ps = selfPatterns(m.st, s.now);
+  let t;
+  if (!L.length) t = "Hardly ever. Tough as old boots, that one.";
+  else {
+    t = (L.length >= 3 ? "All the time. " : L.length === 2 ? "Now and then. " : "Once, lately. ") + "Last time it was " + symptomsOf(L[L.length - 1][0]) + ".";
+    if (ps.length) {
+      t += " They " + patternLine(ps[0], false).replace(/\b(is|gets|keeps)\b/, (w) => ({ is: "are", gets: "get", keeps: "keep" })[w]) + ", if you ask me.";
+      if (ps[0].k === "food") about(s, { k: "f", w: ps[0].w });
+      if (ps[0].k === "water") about(s, { k: "w" });
+    }
+    about(s, { k: "i", sid: L[L.length - 1][0], n: m.st.n });
+    s.conf = true;
+  }
+  note(s, "s", "says " + nm + " is " + (L.length >= 3 ? "often" : L.length ? "sometimes" : "rarely") + " ill" + (ps.length ? "; " + patternLine(ps[0], false) : ""));
+  about(s, { k: "p", nm });
+  say(s, t, tb(s));
+}
+function pFriend(s, m) {
+  const others = liveMembers(s).filter((x) => x.e.id !== m.e.id && !x.baby);
+  let t;
+  if (!others.length) t = "There's nobody else here, really.";
+  else {
+    const best = others.map((x) => [x, liking(m.st, x.st)]).sort((a, b) => b[1] - a[1])[0];
+    const bn = best[0].e.id === s.e.id ? "me" : fuzzName(s, who(best[0].st));
+    t = best[1] < 0.2 ? who(m.st) + " doesn't really have close friends." : bn === "me" ? "Me, I like to think." : "They're thick as thieves with " + bn + ".";
+    if (bn !== "me" && best[1] >= 0.2) about(s, { k: "p", nm: bn });
+  }
+  about(s, { k: "p", nm: who(m.st) });
+  say(s, t, tb(s));
+}
+function pBelief(s, m) {
+  const b = pick(m.st.bel);
+  const t = who(m.st) + " swears " + beliefText(b[0]) + ".";
+  note(s, "b", "says " + who(m.st) + " believes " + beliefText(b[0]));
+  about(s, { k: "b", code: b[0] });
+  s.conf = true;
+  say(s, t, tb(s));
+}
+function pClose(s, g) {
+  const r = liking(s.st, { n: g[0], rg: g[6] });
+  const t = r >= 0.5 ? "Very. I keep expecting to see them at the door." : r >= 0.2 ? "We were friends. It's strange without them." : r <= -0.35 ? "Close? No. I won't miss them." : "Not especially. But it's sad all the same.";
+  if (r <= -0.35) s.conf = true;
+  about(s, { k: "p", nm: g[1] });
+  say(s, t, tb(s));
+}
+function pReturn(s, g) {
+  const t = g[4] === "d" ? "Come back? They're dead. Nobody comes back from that." : g[4] === "l" ? "Maybe, one day. When things are better here." : g[4] === "c" ? "Not as themselves. Not ever." : (s.st.ps === "anxious" ? "I don't know! I keep thinking the worst." : s.st.ps === "cheerful" ? "Of course they will! They'll turn up any day now." : "I hope so. Nobody knows where they went.");
+  say(s, t, tb(s));
+}
+// ---- food
+function fFrom(s, w) {
+  const src = { fish: "The river. The fishermen bring it in, or the children catch it.", bread: "The larder. The farmers bake it from the wheat.", potatoes: "The fields, behind the houses.", carrots: "The fields, behind the houses.", beetroot: "The fields.", apples: "The trees by the path.", "that strange meat": "I'd rather not say. Someone found it." }[w] || "The animals, out in the pens. The butcher sees to it.";
+  if (w === "fish") about(s, { k: "w" });
+  else about(s, { k: "l" });
+  about(s, { k: "f", w });
+  say(s, src, tb(s));
+}
+function fWho(s, w) {
+  const names = liveMembers(s).filter((m) => m.e.id !== s.e.id && (m.st.ate || []).some((a) => a[0] === w && s.now - a[1] <= 4 * DAY)).map((m) => fuzzName(s, who(m.st)));
+  const t = names.length ? names.slice(0, 3).join(", ") + (names.length > 3 ? " and others" : "") + ", lately." : "Nobody else lately, that I've seen.";
+  for (const n of names.slice(0, 2)) about(s, { k: "p", nm: n });
+  if (names.length) note(s, "f", "says " + names.slice(0, 3).join(", ") + " ate " + w + " lately");
+  about(s, { k: "f", w });
+  say(s, t, tb(s));
+}
+function fStop(s, w) {
+  const b = s.st.stub || 0;
+  const t = b >= 0.6 ? "Stop? I've eaten " + w + " all my life. I'm not changing now." : b >= 0.3 ? "Maybe. If it really is the " + w + "." : "If you think it's the " + w + ", I'll try something else for a while.";
+  note(s, "f", b >= 0.6 ? "won't stop eating " + w : "might stop eating " + w);
+  say(s, t, tb(s));
+}
+// ---- water
+function nearStation(s) {
+  try {
+    return nearestStation(s.e, STATION_RANGE, false);
+  } catch (err) {
+    return null;
+  }
+}
+function wTaste(s) {
+  const S = nearStation(s);
+  let t;
+  if (!S) t = "River water tastes of whatever's upstream. Better not to think about it.";
+  else {
+    const q = stationQ(S, s.now);
+    const dung = poopTaintAt(S.dim, S.x + 0.5, S.z + 0.5) > 0.01;
+    const k = stainKind(stainAt(S.dim, S.x, S.z, s.now), q);
+    t = dung ? "No. It went off when the animals started wandering near it." : k === "red" ? "It's had a funny taste since the butcher started rinsing up there." : k === "brown" ? "It's gone muddy. The farmers wash up there after the fields." : q >= 0 && q < 0.4 ? "It's been bad for a while. Nobody knows why." : "It's always been fine, as far as I know.";
+    if (dung || k) note(s, "w", "says the " + S.type + " water " + (dung ? "went off when animals came near" : k === "red" ? "tastes of the butcher's rinsing" : "is muddy from farmers washing"));
+  }
+  about(s, { k: "w" });
+  say(s, t, tb(s));
+}
+function wWash(s) {
+  const S = nearStation(s);
+  const k = S ? stainKind(stainAt(S.dim, S.x, S.z, s.now), stationQ(S, s.now)) : null;
+  const t = k === "red" ? "The butcher does. Hands all bloody. I've told him." : k === "brown" ? "The farmers rinse the dirt off there, yes." : k === "murky" ? "Everyone does. Where else would they?" : "Not that I've noticed.";
+  if (k) s.conf = true;
+  about(s, { k: "w" });
+  say(s, t, tb(s));
+}
+function wKeep(s) {
+  const S = nearStation(s);
+  let t;
+  let nm = null;
+  if (S && S.type === "cistern") {
+    nm = S.carrier ? nameOfId(S.carrier) : null;
+    t = nm ? nm + " hauls water up from the river for it." : "Whoever's free carries water up from the river.";
+  } else t = S ? "Nobody, really. It fills itself, slowly." : "Nobody looks after a river.";
+  if (nm) about(s, { k: "p", nm });
+  say(s, t, tb(s));
+}
+function wSickFrom(s) {
+  const names = liveMembers(s).filter((m) => m.e.id !== s.e.id && (m.st.ill || []).some((x) => x[2] === "water" && s.now - x[1] <= 10 * DAY)).map((m) => fuzzName(s, who(m.st)));
+  const t = names.length ? names.slice(0, 3).join(" and ") + (names.length > 1 ? " did. Both went down within days of each other." : ", I'm sure of it. Nobody else drank as much.") : "Not that I know of.";
+  for (const n of names.slice(0, 2)) about(s, { k: "p", nm: n });
+  if (names.length) {
+    note(s, "w", "says " + names.slice(0, 3).join(", ") + " got sick from the water");
+    s.conf = true;
+  }
+  say(s, t, tb(s));
+}
+// ---- illness
+function iOthers(s, sid) {
+  const names = liveMembers(s).filter((m) => m.e.id !== s.e.id && (curSid(m.st) === sid && feelsSick(m.st) || (m.st.ill || []).some((x) => x[0] === sid && s.now - x[1] <= 10 * DAY))).map((m) => fuzzName(s, who(m.st)));
+  const t = names.length ? names.slice(0, 3).join(", ") + (names.length > 1 ? ". All the same thing." : " had the same thing.") : "No. Just me, I think.";
+  for (const n of names.slice(0, 2)) about(s, { k: "p", nm: n });
+  if (names.length) note(s, "s", "says " + names.slice(0, 3).join(", ") + " had " + symptomsOf(sid));
+  say(s, t, tb(s));
+}
+function iStart(s, sid, n) {
+  const m = n === s.st.n ? { st: s.st } : liveMembers(s).find((x) => x.st.n === n);
+  const own = n === s.st.n;
+  const L = m ? (m.st.ill || []).filter((x) => x[0] === sid) : [];
+  const r = L[L.length - 1];
+  let t;
+  if (!r) t = own ? "I can't put my finger on it." : "No idea. They don't talk about it.";
+  else {
+    const bits = [];
+    if (r[3]) bits.push((own ? "I'd had " : "they'd had ") + r[3] + " a day or two before");
+    if (r[4] & 1) bits.push("it had been raining for days");
+    if (r[4] & 2) bits.push(own ? "I'd been sleeping outside" : "they'd been sleeping outside");
+    if (r[2] === "water") bits.push(own ? "I'd been drinking from the river" : "they'd been drinking a lot of water");
+    if (r[2] === "air" && Math.random() < 0.6) bits.push("someone had been coughing near " + (own ? "me" : "them"));
+    t = bits.length ? cap(bits.slice(0, 2).join(", and ")) + "." : "Nothing special. It just came on.";
+    if (r[3]) about(s, { k: "f", w: r[3] });
+    if (r[4] & 1) about(s, { k: "rain" });
+    if (r[2] === "water") about(s, { k: "w" });
+  }
+  if (!own && m) about(s, { k: "p", nm: who(m.st) });
+  note(s, "s", (own ? "own illness" : (m ? who(m.st) : "someone") + "'s illness") + ": " + t.slice(0, 70));
+  say(s, t, tb(s));
+}
+function iHelp(s, sid) {
+  const st = s.st;
+  const myth = (st.bel || []).find((b) => b[0].startsWith("m:") && ["m:workoff", "m:pillow", "m:carrots", "m:golem", "m:rainwash"].includes(b[0]));
+  let t;
+  if (myth) {
+    t = "Everyone knows " + beliefText(myth[0]) + ".";
+    about(s, { k: "b", code: myth[0] });
+  } else t = germNow(st) >= 0.6 ? "Rest, clean water, and keep away from everyone till it passes." : st.ps === "grumpy" ? "Nothing helps. You wait." : "Sleep, mostly. And a warm bowl of something.";
+  note(s, "b", "remedy: " + t.slice(0, 60));
+  say(s, t, tb(s));
+}
+function iWorse(s) {
+  const st = s.st;
+  const stage = st.gi ? st.gi.stage : st.stage;
+  const t = stage === "early" || stage === "incubating" ? "Worse every hour, I think." : stage === "peak" || stage === "sick" ? "This is as bad as it's been. It has to turn soon." : "Better, slowly. I can feel it lifting.";
+  say(s, t, tb(s));
+}
+// ---- beliefs
+function bWho(s, code) {
+  const b = (s.st.bel || []).find((x) => x[0] === code);
+  const others = liveMembers(s).filter((m) => m.e.id !== s.e.id && hasBelief(m.st, code));
+  let t;
+  if (b && b[1] && b[1] === s.pk) t = "You did! Don't you remember?";
+  else if (b && b[1]) t = "A traveller. Seemed to know what they were talking about.";
+  else if (others.length) {
+    const nm = fuzzName(s, who(pick(others).st));
+    t = "I heard it from " + nm + ".";
+    about(s, { k: "p", nm });
+  } else t = "My mother. And her mother before her.";
+  s.conf = true;
+  say(s, t, tb(s));
+}
+function bReally(s, code) {
+  const g = s.st.gul || 0;
+  const t = g >= GULLIBLE_TRUE ? "Of course! Why would anyone say it if it wasn't true?" : g >= 0.3 ? "Mostly. It can't hurt, can it?" : "Not really. But you never know.";
+  say(s, t, tb(s));
+}
+function bCount(s, code) {
+  const mem = liveMembers(s).filter((m) => !m.baby);
+  const n = mem.filter((m) => hasBelief(m.st, code)).length;
+  const t = n >= mem.length * 0.6 ? "Nearly everyone." : n >= 3 ? "A fair few of us." : n >= 2 ? "One or two others." : "Just me, I think.";
+  note(s, "b", "says " + (n >= mem.length * 0.6 ? "most" : n >= 2 ? "some" : "few") + " here believe " + beliefText(code));
+  say(s, t, tb(s));
+}
+// ---- other villages
+function vLike(s, c) {
+  const t = c.g ? "Empty, now. Nobody lives there any more." : c.u >= UNSUP_DECLINE ? "Hard times. People are leaving." : (c.m || []).length ? "They're short of " + c.m.map((x) => (x === "shelter" ? "beds" : x === "outbreak" ? "healthy people" : x)).join(" and ") + ", I hear." : "Nice enough. Bigger than here, or so they say.";
+  about(s, { k: "v", id: c.id });
+  say(s, t, tb(s));
+}
+function vTravel(s, c) {
+  const on = transit.filter((t) => t.to === c.id).length;
+  const t = on ? "Someone's on the road there right now." : "Now and then. The road makes it easy.";
+  say(s, t, tb(s));
+}
+function vMove(s, c) {
+  const b = s.st.stub || 0;
+  const t = b >= STUB_STAY ? "Never. I was born here and I'll die here." : s.st.hl ? "If they've a bed for me, I'd think about it." : b >= 0.5 ? "I doubt it. This is home." : "Maybe, if things get bad here.";
+  note(s, "a", b >= STUB_STAY ? "will never leave" : s.st.hl ? "would move for a bed" : "might move if things got bad");
+  say(s, t, tb(s));
+}
+// ---- home
+function rMiss(s) {
+  about(s, { k: "r", rg: s.st.rg });
+  say(s, (REGION_TALK[s.st.rg] || REGION_TALK.plains).miss, tb(s));
+}
+function rWhy(s) {
+  about(s, { k: "r", rg: s.st.rg });
+  say(s, (REGION_TALK[s.st.rg] || REGION_TALK.plains).why, tb(s));
+}
+function rFood(s) {
+  about(s, { k: "r", rg: s.st.rg });
+  say(s, (REGION_TALK[s.st.rg] || REGION_TALK.plains).food, tb(s));
+}
+function rOthers(s, rg) {
+  const names = liveMembers(s).filter((m) => m.e.id !== s.e.id && m.st.rg === rg).map((m) => who(m.st));
+  const t = names.length ? names.slice(0, 3).join(", ") + (names.length > 3 ? ", and a few more." : ".") : "No. Just me.";
+  for (const n of names.slice(0, 2)) about(s, { k: "p", nm: n });
+  say(s, t, tb(s));
+}
+// ---- larder, rain, work, family, themselves
+function lStock(s) {
+  const names = liveMembers(s).filter((m) => m.e.id !== s.e.id && (m.st.carry || 0) > 0).map((m) => who(m.st));
+  const t = names.length ? names[0] + " brings the harvest in. Bakes the bread too." : "The farmers, when they're well enough.";
+  if (names.length) about(s, { k: "p", nm: names[0] });
+  say(s, t, tb(s));
+}
+function lFresh(s) {
+  let days = -1;
+  try {
+    const L = nearestLarder(s.e, LARDER_RANGE, false);
+    if (L) days = larderAge(L, s.now);
+  } catch (err) {}
+  const t = days < 0 ? "We haven't got a larder." : days > 4 ? "Some of it's been in there a long while. I wouldn't eat the bottom layer." : days > 2 ? "Mostly. Eat the newer stuff first." : "Fresh enough. It goes quickly.";
+  if (days > 4) note(s, "f", "says the larder food is old");
+  about(s, { k: "l" });
+  say(s, t, tb(s));
+}
+function rainSick(s) {
+  const mem = liveMembers(s);
+  let n = 0;
+  const names = [];
+  for (const m of mem) if ((m.st.ill || []).some((x) => x[4] & 1)) {
+    n++;
+    if (m.e.id !== s.e.id) names.push(who(m.st));
+  }
+  const t = n >= 3 ? "It does. Every wet spell, half of us start sniffling." : n >= 1 ? "Some. " + (names[0] ? names[0] + " always seems to catch something when it rains." : "I do, at least.") : "Not that I've noticed.";
+  if (names[0]) about(s, { k: "p", nm: names[0] });
+  if (n) note(s, "s", "says " + (n >= 3 ? "many" : "some") + " get sick in the rain");
+  say(s, t, tb(s));
+}
+function wkHard(s) {
+  const st = s.st;
+  const en = s.g ? s.g.entry : null;
+  const t = feelsSick(st) ? "Everything's hard when you feel like this." : en && (en.m || []).includes("workers") ? "Harder than it should be. Too many are off sick." : (st.stress || 0) > 0.3 ? "Some days. Lately, most days." : "Not so bad. You get used to it.";
+  about(s, { k: "work" });
+  say(s, t, tb(s));
+}
+function wkWith(s) {
+  const mem = liveMembers(s).filter((m) => m.e.id !== s.e.id && !m.baby);
+  let t = "Mostly on my own.";
+  if (mem.length) {
+    const m = mem.map((x) => [x, liking(s.st, x.st)]).sort((a, b) => b[1] - a[1])[0][0];
+    t = who(m.st) + ", mostly. " + (liking(s.st, m.st) >= 0.3 ? "Makes the day go faster." : "We manage.");
+    about(s, { k: "p", nm: who(m.st) });
+  }
+  say(s, t, tb(s));
+}
+function famTell(s) {
+  const st = s.st;
+  const fam = (st.fam || []).map((n) => liveMembers(s).find((m) => m.st.n === n) || null);
+  const alive = fam.filter(Boolean);
+  const lost = (st.fam || []).map((n) => goneRec(n)).filter(Boolean);
+  let t = alive.length ? alive.map((m) => who(m.st)).slice(0, 3).join(" and ") + ". They're everything to me." : "There's no one left, now.";
+  if (lost.length) t += " And " + lost[0][1] + "... " + (lost[0][4] === "d" ? "we lost them." : "they're gone.");
+  for (const m of alive.slice(0, 2)) about(s, { k: "p", nm: who(m.st) });
+  if (lost.length) about(s, { k: "p", nm: lost[0][1] });
+  say(s, t, tb(s));
+}
+function famKids(s) {
+  const kids = liveMembers(s).filter((m) => m.baby);
+  const t = kids.length >= 3 ? "Plenty! You can't walk ten steps without tripping over one." : kids.length ? "A few. " + (kids.some((k) => feelsSick(k.st)) ? "One of them's poorly at the moment." : "Noisy little things.") : "Not right now. It's quiet without them.";
+  if (kids.some((k) => feelsSick(k.st))) {
+    const k = kids.find((x) => feelsSick(x.st));
+    about(s, { k: "p", nm: who(k.st) });
+  }
+  say(s, t, tb(s));
+}
+function meLong(s) {
+  const st = s.st;
+  const d = Math.max(0, Math.floor((s.now - (st.born ?? s.now)) / DAY));
+  const t = st.old ? "Longer than anyone. I remember when there were only three houses." : d < 5 ? "Not long at all. I'm still learning everyone's names." : d < 20 ? "A good while now. It feels like home." : "Most of my life.";
+  about(s, { k: "me" });
+  say(s, t, tb(s));
+}
+function meHappy(s) {
+  const st = s.st;
+  const md = moodNow(st, s.now);
+  const en = s.g ? s.g.entry : null;
+  let t;
+  if (md && md.sad) {
+    t = "Not lately. " + goneLine(st, md.n, md.kind, true);
+    const rec = goneRec(md.n);
+    if (rec) about(s, { k: "p", nm: rec[1] });
+  } else if (st.hl) t = "I would be, if I had a bed.";
+  else if (en && en.u >= UNSUP_DECLINE) t = "How can anyone be happy here, the way things are going?";
+  else if (feelsSick(st)) t = "Ask me when I'm well.";
+  else t = (st.stress || 0) > 0.3 ? "Mostly. I'm tired, that's all." : st.ps === "grumpy" ? "Happy? I'm content. Don't push it." : "I am. It's a good place.";
+  say(s, t, tb(s));
+}
+function meFun(s) {
+  about(s, { k: "me" });
+  say(s, PASTIMES[s.st.ps] || PASTIMES.blunt, tb(s));
+}
+
+// fresh things to bring up when a thread has run its course
+function openers(s) {
+  const all = [
+    fu("c:day", "So, how's your day going?", cDay),
+    fu("c:weather", "What do you make of the weather?", cWeather),
+    fu("c:family", "Got any family here?", cFamily),
+    fu("c:story", "Tell me a story.", cStory),
+    fu("c:home", "Where did you grow up?", cHome),
+    fu("rumour", "Heard any rumours lately?", wRumour),
+    fu("people", "Anything odd about anyone here?", kPeople),
+    fu("sick", "Who's been sick lately?", wSick),
+    fu("friends", "Who do you get on with here?", qFriends),
+    fu("gone", "Has anyone gone missing?", kGoneAll),
+    fu("most", "What does the village need most?", nMost),
+    fu("mh", "Are you happy here?", meHappy),
+  ].filter((o) => !s.said.has(o[2]));
+  const out = [];
+  while (all.length && out.length < 2) out.push(all.splice(Math.floor(Math.random() * all.length), 1)[0]);
+  return out;
+}
+
+// ---------- Speech above heads (v0.41): what villagers say to each other, only for players close by ----------
+// The name tag briefly becomes the line being said, then goes back to their name. At most a few at once near a player.
+const speaking = new Map(); // entity id -> { e, nm, until }
+function speak(e, st, text, ticks) {
+  try {
+    if (!e || e.isValid === false) return false;
+    const p = e.location;
+    const near = playerPos.some((q) => q.dim === e.dimension.id && Math.hypot(q.x - p.x, q.z - p.z) <= 10);
+    if (!near) return false;
+    let busy = 0;
+    for (const sp of speaking.values()) {
+      try {
+        if (sp.e.isValid !== false && Math.hypot(sp.e.location.x - p.x, sp.e.location.z - p.z) <= 16 && sp.e.id !== e.id) busy++;
+      } catch (err) {}
+    }
+    if (busy >= 3) return false; // keep it readable
+    let line = String(text);
+    if (line.length > 34) {
+      const cut = line.lastIndexOf(" ", 34);
+      line = line.slice(0, cut > 10 ? cut : 34) + "\n" + line.slice(cut > 10 ? cut + 1 : 34);
+    }
+    e.nameTag = "§f" + line;
+    speaking.set(e.id, { e, nm: who(st), until: system.currentTick + (ticks || 50) });
+    return true;
+  } catch (err) {
+    return false;
+  }
+}
+system.runInterval(() => {
+  const t = system.currentTick;
+  for (const [id, sp] of speaking) {
+    if (t < sp.until) continue;
+    speaking.delete(id);
+    try {
+      if (sp.e.isValid !== false) sp.e.nameTag = sp.nm;
+    } catch (err) {}
+  }
+}, 5);
+function faceEach(a, b) {
+  try {
+    const dx = b.location.x - a.location.x;
+    const dz = b.location.z - a.location.z;
+    a.setRotation({ x: 0, y: (Math.atan2(-dx, dz) * 180) / Math.PI });
+    b.setRotation({ x: 0, y: (Math.atan2(dx, -dz) * 180) / Math.PI });
+  } catch (err) {}
+}
+const pseudoS = (st) => ({ st, used: new Set(), n: 0, confAt: -9 });
+
+// ---------- Meeting up to talk (v0.41) ----------
+// Now and then a villager goes looking for someone they like, walks over, and they stop and talk. That is where news
+// travels: who is sick, rumours, who has gone, and what they think of you. Players close by can "hear" it.
+const meets = []; // { a, b (entity ids), vid, phase: seek|talk, until }
+function canMeet(m, now) {
+  const { e, st } = m;
+  if (m.baby || st.hl || st.slumber || st.quar || st.cave || inDanger(e.id)) return false;
+  if (st.stage === "peak" || (st.gi && st.gi.stage === "sick")) return false;
+  if (errands.has(e.id) || fleeing.has(e.id) || drinking.has(e.id) || washing.has(e.id) || cleaning.has(e.id) || lures.has(e.id) || speaking.has(e.id)) return false;
+  if (meets.some((x) => x.a === e.id || x.b === e.id)) return false;
+  for (const s of talks.values()) if (s.e.id === e.id) return false;
+  try {
+    if (e.isSleeping === true) return false;
+  } catch (err) {}
+  return true;
+}
+function meetStep(now, real, startNew) {
+  if (CFG.meet === false) return;
+  const tod = timeOfDay(now);
+  for (let i = meets.length - 1; i >= 0; i--) {
+    const M = meets[i];
+    const A = entOf(M.a);
+    const B = entOf(M.b);
+    if (!A || !B || real > M.until || (M.phase === "talk" && real > M.end)) {
+      meets.splice(i, 1);
+      continue;
+    }
+    if (M.phase === "talk") {
+      // they stand together and face each other for the whole chat
+      for (const e of [A, B]) {
+        try {
+          e.addEffect("slowness", 30, { amplifier: 250, showParticles: false });
+        } catch (err) {}
+      }
+      if (Math.hypot(A.location.x - B.location.x, A.location.z - B.location.z) > 5) meets.splice(i, 1); // one of them wandered off
+      else faceEach(A, B);
+      continue;
+    }
+    if (M.phase === "seek") {
+      const d = Math.hypot(A.location.x - B.location.x, A.location.z - B.location.z);
+      if (d <= 2.6) {
+        M.phase = "talk";
+        lures.delete(M.a);
+        stopDrive(M.a);
+        startChat(M, A, B, now);
+      } else {
+        lures.set(M.a, { x: B.location.x, y: B.location.y, z: B.location.z, until: real + 60 });
+        if (d <= 8) {
+          try {
+            B.addEffect("slowness", 30, { amplifier: 250, showParticles: false }); // they've seen each other: B waits
+            faceEach(B, A);
+          } catch (err) {}
+        }
+      }
+    }
+  }
+  if (!startNew || tod < 1000 || tod > 11500) return;
+  for (const g of villageGroups) {
+    if (meets.some((M) => M.vid === g.entry.id) || Math.random() > 0.12) continue;
+    const ok = g.members.filter((m) => canMeet(m, now));
+    if (ok.length < 2) continue;
+    const a = pick(ok);
+    let best = null;
+    let bl = 0;
+    for (const o of ok) {
+      if (o === a) continue;
+      try {
+        if (o.e.dimension.id !== a.e.dimension.id || dist(o.e.location, a.e.location) > 32) continue;
+      } catch (err) {
+        continue;
+      }
+      const l = liking(a.st, o.st) + Math.random() * 0.2;
+      if (l > bl) {
+        bl = l;
+        best = o;
+      }
+    }
+    if (!best) continue;
+    meets.push({ a: a.e.id, b: best.e.id, vid: g.entry.id, phase: "seek", until: real + 600 });
+    dbg(who(a.st) + " goes looking for " + who(best.st) + " for a chat");
+  }
+}
+// what they talk about comes from what they really know; the news passes on as they talk
+function chatLines(A, sa, B, sb, now) {
+  const g = groupOf(A);
+  const mem = g ? g.members.filter((m) => m.e.isValid !== false && m.e.id !== A.id && m.e.id !== B.id) : [];
+  const topics = [];
+  const sick = mem.filter((m) => feelsSick(m.st));
+  if (sick.length) {
+    const x = pick(sick);
+    const nm = who(x.st);
+    const r = liking(sb, x.st);
+    const ps = selfPatterns(x.st, now);
+    topics.push({
+      lines: [[0, "Did you hear? " + nm + "'s down with " + symptomsOf(curSid(x.st)).split(",")[0] + "."], [1, r >= 0.25 ? "Oh no. Poor " + nm + "." : r <= -0.35 ? "Can't say I'm surprised." : "Again?"], [0, ps.length && ps[0].k === "food" ? "It's the " + ps[0].w + " again, I'm sure of it." : "Keep your distance, that's all I'll say."]],
+      apply: () => {
+        let mb = heard.get(B.id);
+        if (!mb) heard.set(B.id, (mb = new Map()));
+        mb.set(x.e.id, now);
+        trimHeard(mb);
+      },
+      hear: "telling " + who(sb) + " that " + nm + " is ill",
+    });
+  }
+  const bel = (sa.bel || []).filter((b) => !hasBelief(sb, b[0]));
+  if (bel.length) {
+    const b = pick(bel);
+    const takes = Math.random() < (sb.gul || 0) * 0.9;
+    topics.push({
+      lines: [[0, "They say " + beliefText(b[0]) + "."], [1, takes ? "Really? I'll remember that." : pick(["Nonsense.", "Who told you that?", "I don't believe a word of it."])]],
+      apply: () => {
+        if (takes) addBelief(sb, b[0], b[1], now);
+      },
+      hear: "telling " + who(sb) + " that " + beliefText(b[0]),
+    });
+  }
+  for (const k in sa.kn || {}) {
+    const rec = goneRec(Number(k));
+    const kb = sb.kn && sb.kn[k];
+    if (!rec || sa.kn[k][0] === "m" || (kb && kb[0] === sa.kn[k][0])) continue;
+    topics.push({
+      lines: [[0, sa.kn[k][0] === "d" ? rec[1] + " is dead. I saw it." : sa.kn[k][0] === "l" ? rec[1] + " packed up and left." : rec[1] + " changed. Into something else."], [1, liking(sb, { n: rec[0], rg: rec[6] }) >= 0.25 ? "No... not " + rec[1] + "." : "Huh. Well."]],
+      apply: () => learnGone(B, sb, rec, sa.kn[k][0], now, false),
+      hear: "telling " + who(sb) + " about " + rec[1],
+    });
+    break;
+  }
+  for (const p of world.getPlayers()) {
+    const pk = pkey(p);
+    const t = trustOf(sa, pk);
+    if (Math.abs(t) < 0.3) continue;
+    let near = false;
+    try {
+      near = p.dimension.id === A.dimension.id && dist(p.location, A.location) <= 24;
+    } catch (err) {}
+    const who2 = near ? "that one over there" : "that traveller";
+    topics.push({
+      lines: t > 0 ? [[0, who2 === "that one over there" ? "See that traveller? Good sort." : "That traveller's been good to me."], [1, "Is that so?"]] : [[0, "Watch out for " + who2 + "."], [1, "Why? What happened?"], [0, "Just... watch out."]],
+      apply: () => addTrust(sb, pk, t > 0 ? 0.03 : -0.03), // word of mouth
+      hear: (t > 0 ? "speaking well of you to " : "warning " + who(sb) + " about you") + (t > 0 ? who(sb) : ""),
+    });
+    break;
+  }
+  topics.push({
+    lines: [[0, pick(["Lovely day.", "Busy day?", "Have you eaten?", "How's the family?"])], [1, pick(["Can't complain.", "Same as always.", "Not bad, not bad.", "Could be worse."])]],
+    apply: () => {},
+    hear: null,
+  });
+  topics.pop(); // the plain small talk above; startChat fills with its own
+  return topics;
+}
+const SMALL_TALK = [
+  [[0, "Lovely day."], [1, "Can't complain."], [0, "Wish it stayed like this."]],
+  [[0, "Busy day?"], [1, "Same as always."], [0, "Ha. Isn't it just."]],
+  [[0, "Have you eaten?"], [1, "Bread again. Always bread."], [0, "Better than nothing."]],
+  [[0, "How's the family?"], [1, "Not bad, not bad."], [0, "Glad to hear it."]],
+  [[0, "Did you sleep at all last night?"], [1, "Barely. Someone was coughing."], [0, "Same here."]],
+  [[0, "Looks like rain."], [1, "My knees said so this morning."]],
+  [[0, "The fields look good this year."], [1, "Ask me again after harvest."]],
+  [[0, "Did you see the size of that pumpkin?"], [1, "Ha! I did. Who grew it?"], [0, "No idea. Not me."]],
+  [[0, "Heard the bell earlier?"], [1, "I did. Thought it was trouble."], [0, "Just the wind, I think."]],
+  [[0, "Those children are loud today."], [1, "We were too, once."], [0, "Were we? I don't remember."]],
+  [[0, "Water tastes odd lately."], [1, "Does it? I hadn't noticed."], [0, "Maybe it's just me."]],
+  [[0, "I keep meaning to fix my roof."], [1, "You said that last month."], [0, "And I meant it last month too."]],
+  [[0, "Any news from the road?"], [1, "Nothing worth telling."]],
+  [[0, "My back is killing me."], [1, "Sit down for once, then."], [0, "And who'd do the work?"]],
+  [[0, "Well. Nice talking."], [1, "Likewise. Take care of yourself."]],
+];
+// a chat that runs for a minute or so: real news first, then small talk to fill it out, lines a few seconds apart
+function chatScript(A, sa, B, sb, now) {
+  const news = chatLines(A, sa, B, sb, now);
+  for (let i = news.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [news[i], news[j]] = [news[j], news[i]];
+  }
+  const parts = news.slice(0, 3);
+  const small = SMALL_TALK.slice(0, -1);
+  const used = new Set();
+  const minT = GOSSIP_MIN_SECS * 20;
+  const LINE = 70; // ticks between lines
+  const GAP = 50; // pause between topics
+  let len = () => parts.reduce((a, T) => a + T.lines.length * LINE + GAP, 0);
+  // small talk opens and pads the chat; the news comes in between
+  if (len() < minT) {
+    const k = Math.floor(Math.random() * small.length);
+    used.add(k);
+    parts.unshift({ lines: small[k], apply: () => {}, hear: null });
+  }
+  let guard = 0;
+  while (len() < minT && guard++ < 20) {
+    let k = Math.floor(Math.random() * small.length);
+    if (used.has(k)) continue;
+    used.add(k);
+    parts.splice(1 + Math.floor(Math.random() * parts.length), 0, { lines: small[k], apply: () => {}, hear: null });
+  }
+  parts.push({ lines: SMALL_TALK[SMALL_TALK.length - 1], apply: () => {}, hear: null }); // goodbye
+  return { parts, LINE, GAP, total: len() };
+}
+function startChat(M, A, B, now) {
+  const sa = getState(A);
+  const sb = getState(B);
+  const S = chatScript(A, sa, B, sb, now);
+  dbg(who(sa) + " and " + who(sb) + " stop to talk");
+  M.end = system.currentTick + S.total + 20;
+  M.until = M.end + 40;
+  faceEach(A, B);
+  nudgeRel(sa, sb.n, 0.04); // a good long chat brings people closer
+  nudgeRel(sb, sa.n, 0.04);
+  let at = 10;
+  for (const T of S.parts) {
+    const t0 = at;
+    system.runTimeout(() => {
+      if (!meets.includes(M)) return; // interrupted (danger, someone left)
+      try {
+        T.apply();
+      } catch (err) {}
+    }, t0);
+    let heardBy = false;
+    T.lines.forEach(([who_, line], i) => {
+      system.runTimeout(() => {
+        if (!meets.includes(M)) return;
+        const e = who_ ? B : A;
+        const st = who_ ? sb : sa;
+        if (speak(e, st, voice(pseudoS(st), line, true), 60)) heardBy = true;
+      }, t0 + i * S.LINE);
+    });
+    at += T.lines.length * S.LINE + S.GAP;
+    // a player standing close enough to hear the news notes it down
+    if (T.hear) {
+      system.runTimeout(() => {
+        if (!meets.includes(M)) return;
+        try {
+          for (const p of world.getPlayers()) {
+            if (p.dimension.id !== A.dimension.id || dist(p.location, A.location) > 6) continue;
+            const nb = loadNotes(p);
+            nb.push([Math.floor(nowTicks() / DAY), who(sa), "overheard " + T.hear, 0, "v"]);
+            while (nb.length > NOTEBOOK_MAX) nb.shift();
+            saveNotes(p, nb);
+            if (!heardBy) bar(p, "§7You overhear " + who(sa) + " and " + who(sb) + " talking.");
+          }
+        } catch (err) {}
+      }, at - S.GAP);
+    }
+  }
+}
+// ---------- Kids who want to talk (v0.41) ----------
+// Now and then a child runs up to a player in their village. Sneak and tap them to answer: play, or give an excuse.
+// Some keep pestering, some get bored, some go off sad if ignored. They never follow you out of the village.
+const kids = new Map(); // child entity id -> { pid, vid, cx, cz, phase: come|follow|home, since, pester, arrived }
+let kidCool = new Map(); // player id -> tick a child may come again
+function kidStep(now, real) {
+  if (CFG.kids === false) return;
+  const tod = timeOfDay(now);
+  for (const [id, k] of kids) {
+    const e = entOf(id);
+    const p = world.getPlayers().find((q) => q.id === k.pid);
+    const st = e ? getState(e) : null;
+    if (!e || !st || !p || real - k.since > 20 * 60 * 4) {
+      kidDone(id, k, e, st, null);
+      continue;
+    }
+    let pl = null;
+    try {
+      pl = p.dimension.id === e.dimension.id ? p.location : null;
+    } catch (err) {}
+    if (!pl) {
+      kidDone(id, k, e, st, null);
+      continue;
+    }
+    // never past the edge of the village
+    if (Math.hypot(pl.x - k.cx, pl.z - k.cz) > VILLAGE_LINK + 6) {
+      speak(e, st, pick(["I'm not allowed past here!", "Mama says not past the houses!", "Bye! Come back!"]), 60);
+      kidDone(id, k, e, st, "home");
+      continue;
+    }
+    if (k.phase === "home") continue;
+    const d = Math.hypot(pl.x - e.location.x, pl.z - e.location.z);
+    if (d > 2.6) lures.set(id, { x: pl.x, y: pl.y, z: pl.z, until: real + 60 });
+    if (!k.arrived && d <= 3) {
+      k.arrived = real;
+      k.phase = "follow";
+      tell(p, "§e" + who(st) + " runs up to you and tugs at your sleeve. §7(Sneak and tap them to answer.)");
+      fxBurst(e, true, "minecraft:villager_happy", 5);
+      playSound(e, "mob.villager.yes", 0.9, 1.7);
+      speak(e, st, pick(["Hey! Hey! Mister!", "Wanna play?", "Look what I found!", "Are you a traveller?"]), 60);
+    } else if (k.arrived && Math.random() < 0.08) speak(e, st, pick(["Hey! Are you listening?", "Pleeease?", "Watch this!", "Where are you going?", "Can I come?", "Wanna see a bug?"]), 50);
+    // ignored for a while
+    if (k.arrived && real - k.arrived > 40 * 20 && !k.rolled) {
+      k.rolled = true;
+      const P = PERSONALITIES[st.ps] || PERSONALITIES.blunt;
+      if (Math.random() > P.talk) {
+        speak(e, st, pick(["Fine. Nobody ever plays with me.", "...okay.", "You're no fun."]), 70);
+        fxBurst(e, true, "minecraft:water_splash_particle", 3);
+        kidDone(id, k, e, st, "sad");
+        continue;
+      }
+      k.bored = real + Math.floor(rnd(40, 100)) * 20; // they'll keep tagging along a while
+    }
+    if (k.bored && real > k.bored) {
+      speak(e, st, pick(["Boring!", "I'm gonna go find someone else.", "*yawns*"]), 60);
+      kidDone(id, k, e, st, "bored");
+    }
+  }
+  if (tod < 1000 || tod > 11000) return;
+  for (const p of world.getPlayers()) {
+    if ((kidCool.get(p.id) ?? 0) > real || [...kids.values()].some((k) => k.pid === p.id)) continue;
+    let g = null;
+    try {
+      g = villageGroups.find((x) => x.dim === p.dimension.id && Math.hypot(x.x - p.location.x, x.z - p.location.z) <= VILLAGE_LINK);
+    } catch (err) {}
+    if (!g) continue;
+    const ks = g.members.filter((m) => m.baby && !feelsSick(m.st) && !kids.has(m.e.id) && m.e.isValid !== false);
+    if (!ks.length) continue;
+    const m = pick(ks);
+    const P = PERSONALITIES[m.st.ps] || PERSONALITIES.blunt;
+    if (Math.random() > 0.015 * (0.5 + P.talk)) continue; // checked every second: about once every minute or two with a few kids about
+    try {
+      if (dist(m.e.location, p.location) > 24) continue;
+    } catch (err) {
+      continue;
+    }
+    kids.set(m.e.id, { pid: p.id, vid: g.entry.id, cx: g.x, cz: g.z, phase: "come", since: real, pester: 0 });
+    kidCool.set(p.id, real + 20 * 60 * 3);
+    dbg(who(m.st) + " wants to talk to " + p.name);
+  }
+}
+function kidDone(id, k, e, st, why) {
+  kids.delete(id);
+  lures.delete(id);
+  stopDrive(id);
+  if (e && k && why) {
+    try {
+      lures.set(id, { x: k.cx, y: e.location.y, z: k.cz, until: system.currentTick + 200 }); // back into the village
+    } catch (err) {}
+  }
+}
+// sneak + tap a child who came to you
+function kidTalk(s) {
+  const st = s.st;
+  const k = kids.get(s.e.id);
+  const opener = k && k.pester ? pick(["But you said later!", "Is it later now?", "Pleeease?"]) : pick(["Hi! Hi! Wanna play tag?", "Look! A beetle! Wanna see?", "Are you a traveller? Where are you from?", "I can jump really high! Watch!"]);
+  showMenu(s, opener, [
+    ["Sure, let's play!", kidPlay],
+    ["Sorry, I'm busy right now.", (s2) => kidExcuse(s2, 0.55)],
+    ["Go find your friends.", (s2) => kidExcuse(s2, 0.45)],
+    ["Isn't someone calling you?", (s2) => kidExcuse(s2, 0.25, true)],
+    ["Not now. Go home.", (s2) => kidExcuse(s2, 0.1, false, true)],
+  ]);
+}
+function kidPlay(s) {
+  const st = s.st;
+  const k = kids.get(s.e.id);
+  addTrust(st, s.pk, 0.08);
+  for (const n of st.fam || []) {
+    const m = liveMembers(s).find((x) => x.st.n === n);
+    if (m) addTrust(m.st, s.pk, 0.04); // their family notices
+  }
+  fxBurst(s.e, true, "minecraft:villager_happy", 6);
+  playSound(s.e, "random.levelup", 0.4, 1.8);
+  showMenu(s, pick(["Tag! You're it! *runs off giggling*", "Yay! *shows you a beetle, very proudly*", "*jumps as high as they can* Did you see?! Did you?!"]), [["*laugh* Off you go, then.", endTalk]]);
+  if (k) kidDone(s.e.id, k, s.e, st, "happy");
+}
+// an excuse: some take it, the stubborn keep pestering; a fib may be seen through
+function kidExcuse(s, stay, fib, firm) {
+  const st = s.st;
+  const k = kids.get(s.e.id);
+  const P = PERSONALITIES[st.ps] || PERSONALITIES.blunt;
+  let keep = Math.random() < stay * (0.5 + P.talk) - (k ? k.pester * 0.2 : 0);
+  if (fib && (st.gul || 0) < 0.3 && Math.random() < 0.5) keep = true;
+  if (keep && k) {
+    k.pester++;
+    k.bored = system.currentTick + Math.floor(rnd(30, 80)) * 20;
+    showMenu(s, fib ? "No they're not! I'd hear them!" : pick(["But I'm bored!", "Just for a minute?", "Then I'll wait!"]), [["...", endTalk]]);
+    return;
+  }
+  if (firm) addTrust(st, s.pk, -0.02);
+  const sad = firm || Math.random() < 0.3;
+  showMenu(s, sad ? pick(["...okay.", "*sniff* Fine.", "You're mean."]) : pick(["Okay! Bye!", "Oh! Okay, I'll go!", "Later then! Promise?"]), [["Bye.", endTalk]]);
+  if (sad) fxBurst(s.e, true, "minecraft:water_splash_particle", 3);
+  if (k) kidDone(s.e.id, k, s.e, st, sad ? "sad" : "ok");
+}
+
+// ---------- Getting close (v0.41): conversation changes as trust grows ----------
+// stranger -> acquaintance -> friend -> close friend. Strangers deflect personal questions; friends greet you by name,
+// talk honestly and share what's really on their mind; close friends tell you secrets and ask small favours.
+function tierOf(t) {
+  return t < -0.25 ? 0 : t < 0.15 ? 1 : t < 0.45 ? 2 : t < 0.7 ? 3 : 4; // 0 hostile, 1 stranger, 2 acquaintance, 3 friend, 4 close
+}
+const TIER_NAMES = ["hostile", "a stranger", "an acquaintance", "a friend", "a close friend"];
+function trustUp(st, pk, before) {
+  const a = tierOf(before);
+  const b = tierOf(trustOf(st, pk));
+  if (b > a && b >= 2) {
+    const p = playerByKey(pk);
+    if (p) tell(p, "§a" + who(st) + " has warmed up to you. You're " + TIER_NAMES[b] + " now.");
+  }
+}
+function personalGate(s) {
+  const P = PERSONALITIES[s.st.ps] || PERSONALITIES.blunt;
+  return tierOf(trustOf(s.st, s.pk)) >= 2 || P.talk >= 0.8 || Math.random() < P.open * 0.5;
+}
+function trueFeel(s) {
+  const st = s.st;
+  let t;
+  const md = moodNow(st, s.now);
+  if (feelsSick(st)) {
+    const sev = st.gi ? st.gi.sev : st.sev;
+    t = "Honestly? " + (sev === "rough" ? "Awful. " : sev === "moderate" ? "Bad. " : "Not great. ") + "I've had " + symptomsOf(curSid(st)) + ". I don't tell everyone that.";
+    about(s, { k: "i", sid: curSid(st), n: st.n });
+  } else if (md && md.sad) {
+    t = "Not good. " + goneLine(st, md.n, md.kind, true);
+    const rec = goneRec(md.n);
+    if (rec) about(s, { k: "p", nm: rec[1] });
+  } else if (st.hl) t = "Tired. Sleeping outside wears you down more than people think.";
+  else if ((st.stress || 0) > 0.3) t = "Worn thin, if I'm honest. Too much on my mind.";
+  else t = "Good, actually. Thanks for asking. Not many do.";
+  note(s, "s", "told you honestly how they are: " + t.replace(/^Honestly\? /, "").slice(0, 60));
+  say(s, t, tb(s));
+}
+function personalOpen(s) {
+  say(s, pick(["Go on, then.", "For you? Ask away.", "Personal? Alright."]), [
+    fu("x:fear", "What scares you?", xFear),
+    fu("x:trust", "Is there anyone here you don't trust?", xDistrust),
+    fu("x:village", "What do you really think of this village?", xVillage),
+    ["Let's talk about something else.", back],
+  ]);
+}
+function xFear(s) {
+  const st = s.st;
+  const t = st.ps === "anxious" ? "Everything. Getting sick. Dying like the others. Being alone." : (st.ill || []).length >= 3 ? "Getting sick again. I always seem to." : moodNow(st, s.now) ? "Losing anyone else." : st.old ? "Being forgotten." : pick(["Zombies, at night. I lock the door twice.", "The village falling apart.", "Fire. I don't know why."]);
+  note(s, "a", "fears: " + t.slice(0, 50));
+  say(s, t, tb(s));
+}
+function xDistrust(s) {
+  const mem = liveMembers(s).filter((m) => m.e.id !== s.e.id && !m.baby);
+  let t = "No. We look out for each other here.";
+  if (mem.length) {
+    const w = mem.map((m) => [m, liking(s.st, m.st)]).sort((a, b) => a[1] - b[1])[0];
+    if (w[1] < 0) {
+      t = who(w[0].st) + ". " + (s.st.rel && s.st.rel[w[0].st.n] < 0 ? "They gave me a sickness once and never even said sorry." : "Something about them. I can't explain it.");
+      about(s, { k: "p", nm: who(w[0].st) });
+      s.conf = true;
+      note(s, "v", "doesn't trust " + who(w[0].st));
+    }
+  }
+  say(s, t, tb(s));
+}
+function xVillage(s) {
+  const en = s.g ? s.g.entry : null;
+  const t = !en ? "It's home." : en.u >= UNSUP_DECLINE ? "It's dying. Nobody wants to say it, but it is." : (en.m || []).length ? "It's struggling, more than people admit. We need " + en.m.map((x) => (x === "shelter" ? "beds" : x === "outbreak" ? "healthy hands" : x)).join(" and ") + "." : "It's a good place. I'd not live anywhere else.";
+  note(s, "n", "really thinks: " + t.slice(0, 60));
+  say(s, t, tb(s));
+}
+// close friends: real secrets
+function secretTell(s) {
+  const st = s.st;
+  const mem = liveMembers(s).filter((m) => m.e.id !== s.e.id && !m.baby);
+  const carrier = mem.find((m) => m.st.carrier);
+  const ids = Object.keys(st.sus || {});
+  const culprit = ids.length ? nameOfId(ids[0]) : null;
+  let t;
+  if (carrier && germNow(st) >= 0.4) {
+    t = "I think " + who(carrier.st) + " carries something. They scrub their hands raw, and people who eat at their table get sick.";
+    about(s, { k: "p", nm: who(carrier.st) });
+    note(s, "s", "secret: suspects " + who(carrier.st) + " carries a sickness");
+  } else if (culprit) {
+    t = culprit + " gave me that last sickness. I've never told them I know.";
+    about(s, { k: "p", nm: culprit });
+    note(s, "s", "secret: caught their last illness from " + culprit);
+  } else if ((st.ill || []).length >= 2) {
+    t = "I'm sick more than I let on. I hide it so people don't avoid me.";
+    note(s, "s", "secret: hides how often they're ill");
+  } else t = pick(["I once ate raw chicken on a dare. I was sick for three days and told everyone it was a cold.", "I talk to the iron golem at night. It's a good listener.", "I'm afraid of chickens. Don't laugh."]);
+  s.conf = true;
+  say(s, t, tb(s));
+}
+// close friends: a small favour; doing it means a lot
+function favourAsk(s) {
+  const st = s.st;
+  if (Array.isArray(st.req) && s.now - st.req[1] < 2 * DAY) return say(s, st.req[0] === "food" ? "Did you find me something to eat?" : "Did you get to check on " + st.req[2] + "?", tb(s));
+  const sickFriend = liveMembers(s).filter((m) => m.e.id !== s.e.id && feelsSick(m.st)).sort((a, b) => liking(st, b.st) - liking(st, a.st))[0];
+  let t;
+  if (sickFriend && liking(st, sickFriend.st) >= 0.2) {
+    st.req = ["check", s.now, who(sickFriend.st)];
+    t = "Could you check on " + who(sickFriend.st) + " for me? Ask how they're feeling. I'm worried.";
+    about(s, { k: "p", nm: who(sickFriend.st) });
+  } else if (st.hunger < 0.6 || (s.g && (s.g.entry.m || []).includes("food"))) {
+    st.req = ["food", s.now];
+    t = "If you come across some food, I'd be grateful. Times are lean.";
+  } else t = "Just keep coming by. That's enough for me.";
+  if (st.req) note(s, "p", "asked you: " + (st.req[0] === "food" ? "bring them some food" : "check on " + st.req[2]));
+  say(s, t, tb(s));
+}
+// a favour done: food given, or the friend checked on
+function favourDone(st, pk, kind, nm) {
+  if (!Array.isArray(st.req) || st.req[0] !== kind || (kind === "check" && st.req[2] !== nm)) return false;
+  delete st.req;
+  const before = trustOf(st, pk);
+  addTrust(st, pk, 0.12);
+  trustUp(st, pk, before);
+  return true;
+}
+
+function personalOk(s) {
+  return tierOf(trustOf(s.st, s.pk)) >= 2 || (PERSONALITIES[s.st.ps] || PERSONALITIES.blunt).talk >= 0.8;
+}
+
+
+// ---------- Danger (v0.42) ----------
+// A villager near a zombie, an illager, a vex or a ravager, or one that has just been hurt, is frightened: whatever it
+// was doing (an errand, a chat, following you, a conversation) stops, nothing of ours steers it, and the game's own
+// panic and fleeing take over. It won't stop to talk until it calms down.
+const danger = new Map(); // villager id -> real tick until which it is frightened
+const THREAT_TYPES = new Set(["minecraft:vex", "minecraft:ravager", "minecraft:zoglin", "minecraft:zombie_villager_v2", "minecraft:zombie_villager", "minecraft:husk", "minecraft:drowned", "minecraft:zombie", "minecraft:pillager", "minecraft:vindicator", "minecraft:evoker", "minecraft:illusioner", "minecraft:witch", "vc:cave_critter", "vc:critter"]);
+function inDanger(id) {
+  const u = danger.get(id);
+  return u !== undefined && system.currentTick < u;
+}
+function isThreat(m) {
+  if (THREAT_TYPES.has(m.typeId)) return true;
+  try {
+    const f = m.getComponent("minecraft:type_family");
+    return !!f && (f.hasTypeFamily("zombie") || f.hasTypeFamily("illager"));
+  } catch (err) {
+    return false;
+  }
+}
+function frighten(e, why) {
+  const id = e.id;
+  const was = inDanger(id);
+  danger.set(id, system.currentTick + DANGER_SECS * 20);
+  noDrive.add(id);
+  if (was) return;
+  stopDrive(id);
+  if (errands.has(id)) dropErrand(id);
+  lures.delete(id);
+  drinking.delete(id);
+  washing.delete(id);
+  cleaning.delete(id);
+  for (let i = meets.length - 1; i >= 0; i--) if (meets[i].a === id || meets[i].b === id) meets.splice(i, 1);
+  const k = kids.get(id);
+  const st = cache.get(id);
+  if (k) {
+    kidDone(id, k, null, st, null);
+    const p = world.getPlayers().find((q) => q.id === k.pid);
+    if (p && st) tell(p, "§7[Cold] " + who(st) + " runs off, scared.");
+  }
+  try {
+    if (!st || !feelsSick(st)) e.removeEffect("slowness"); // free to run
+  } catch (err) {}
+  if (st) dbg(who(st) + " is frightened (" + why + ")");
+}
+function dangerStep(players, all, real) {
+  for (const [id, u] of danger) {
+    if (real >= u) {
+      danger.delete(id);
+      noDrive.delete(id);
+    }
+  }
+  if (real % 10 >= 5) return; // twice a second is plenty
+  const threats = [];
+  const seen = new Set();
+  for (const p of players) {
+    let ms = [];
+    try {
+      ms = p.dimension.getEntities({ families: ["monster"], location: p.location, maxDistance: SIM_RADIUS + DANGER_RADIUS });
+    } catch (err) {}
+    for (const m of ms) {
+      if (seen.has(m.id)) continue;
+      seen.add(m.id);
+      try {
+        if (m.isValid !== false && isThreat(m)) threats.push({ d: m.dimension.id, x: m.location.x, y: m.location.y, z: m.location.z, t: m.typeId });
+      } catch (err) {}
+    }
+  }
+  for (const v of all) {
+    try {
+      const e = v.e;
+      const l = e.location;
+      const dim = e.dimension.id;
+      let why = null;
+      for (const t of threats) {
+        if (t.d === dim && Math.abs(t.y - l.y) < 6 && Math.hypot(t.x - l.x, t.z - l.z) <= DANGER_RADIUS) {
+          why = t.t.replace("minecraft:", "").replace(/_v2$/, "").replace(/_/g, " ") + " nearby";
+          break;
+        }
+      }
+      if (!why && e.getComponent("minecraft:onfire")) why = "on fire";
+      if (why) frighten(e, why);
+    } catch (err) {}
+  }
+}
+try {
+  if (world.afterEvents.entityHurt)
+    world.afterEvents.entityHurt.subscribe((ev) => {
+      try {
+        const victim = ev.hurtEntity;
+        if (!victim || !isVillagerType(victim.typeId) || !(ev.damage > 0)) return;
+        const cause = ev.damageSource && ev.damageSource.cause;
+        if (cause === "starve" || cause === "magic" || cause === "wither") return; // illness, not an attack
+        frighten(victim, "hurt");
+      } catch (err) {}
+    });
+} catch (e) {
+  console.warn("[Cold] danger hurt hook unavailable: " + e);
+}
+
+// ---------- Fewer villagers turn into zombies (v0.42) ----------
+// When a zombie kills a villager the game may turn it into a zombie villager. Only some of those conversions are kept;
+// the rest simply died. (Turning will become a disease of its own later.) The mod's own diseases that turn villagers
+// spawn their zombies directly and are not affected.
+try {
+  world.afterEvents.entitySpawn.subscribe((ev) => {
+    try {
+      const z = ev.entity;
+      if (ev.cause !== "Transformed" || (z.typeId !== "minecraft:zombie_villager_v2" && z.typeId !== "minecraft:zombie_villager")) return;
+      if (Math.random() < ZOMBIE_CONVERT_KEEP) return;
+      const l = z.location;
+      const dim = z.dimension;
+      z.remove();
+      try {
+        dim.spawnParticle("minecraft:basic_smoke_particle", { x: l.x, y: l.y + 1, z: l.z });
+      } catch (err) {}
+      dbg("A villager killed by a zombie stayed dead instead of turning");
+    } catch (err) {}
+  });
+} catch (e) {
+  console.warn("[Cold] conversion hook unavailable: " + e);
+}
+
+// ======================================================================
+// ---- Educated villagers and scientists (v0.43)
+// An educated villager is a custom mob (vc:educated_villager) that lives like any villager here, reads in its free time,
+// trades as a scholar, listens to facts, and helps the player reason about remedies. Near a lab bench it becomes a
+// scientist (vc:scientist): it asks the sick for blood (often refused), makes trial remedies at the bench, tries them on
+// patients and tells the player what it has found. Which remedy base helps which illness is shuffled per world.
+// ======================================================================
+function particle(dim, id, l) {
+  if (!CFG.fx) return;
+  try {
+    dim.spawnParticle(id, l);
+  } catch (err) {}
+}
+// stand still facing a point (or straight ahead): the driver's hold needs something to look at
+function stand(e, at) {
+  const p = e.location;
+  if (at) return holdStill(e, at.x, at.z);
+  let f = { x: 0, z: 1 };
+  try {
+    const d = e.getViewDirection();
+    if (Math.hypot(d.x, d.z) > 0.01) f = d;
+  } catch (err) {}
+  const n = Math.hypot(f.x, f.z) || 1;
+  holdStill(e, p.x + (f.x / n) * 2, p.z + (f.z / n) * 2);
+}
+const isEdu = (e) => e.typeId === EDU_TYPE;
+const isSci = (e) => e.typeId === SCI_TYPE;
+const scholarly = (e) => isEdu(e) || isSci(e);
+const reading = new Map(); // id -> real tick when they put the book down
+const benchTime = new Map(); // educated id -> seconds spent beside a free bench
+const sciJobs = new Map(); // scientist id -> { kind: ask|bench|treat, ... }
+const nightBed = new Map(); // id -> { day, bed }
+let benches = null; // [[dim, x, y, z]] lab benches the mod knows about (saved as vc:lb)
+let rxSeed = null;
+let remedyWait = []; // [player id, due world tick, line]
+const READ_LINES = ["Hm. Fascinating.", "*turns a page*", "So that's how it spreads...", "Just one more chapter.", "I knew it!", "Interesting..."];
+const ASK_LINES = ["Might I take a drop of your blood? It's for a cure.", "Just a little blood, please. It could help everyone.", "Would you spare a sample? I'm close to something."];
+const BLOOD_NO = ["Absolutely not!", "Keep that needle away from me.", "I'm sick, not a pincushion.", "No. Go away.", "Ask someone else."];
+const BLOOD_YES = ["...Fine. Be quick.", "If it helps the others.", "Ow! Alright, alright."];
+const TREAT_NO = ["I'm not drinking that.", "What's in it? No.", "I'll just rest, thanks."];
+const TREAT_YES = ["Bottoms up, I suppose.", "Ugh. Tastes awful.", "If you think it'll help..."];
+const EFFECT_WORD = { 1: "much better", 0.5: "a little better", 0: "no change", "-1": "worse" };
+const EFFECT_SHORT = { 1: "works", 0.5: "helps a little", 0: "does nothing", "-1": "makes it worse" };
+
+function hashStr(s) {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+function rxSeedGet() {
+  if (rxSeed !== null) return rxSeed;
+  let v;
+  try {
+    v = world.getDynamicProperty("vc:rx");
+  } catch (err) {}
+  if (typeof v !== "number") {
+    v = Math.floor(Math.random() * 1e9);
+    try {
+      world.setDynamicProperty("vc:rx", v);
+    } catch (err) {}
+  }
+  rxSeed = v;
+  return v;
+}
+const baseWords = () => Object.values(REMEDY_BASES);
+// 1 works, 0.5 helps a little, 0 nothing, -1 makes it worse
+function remedyEffect(sid, word) {
+  const order = baseWords()
+    .map((w) => [hashStr(rxSeedGet() + ":" + sid + ":" + w), w])
+    .sort((a, b) => a[0] - b[0])
+    .map((x) => x[1]);
+  const i = order.indexOf(word);
+  return i === 0 ? 1 : i === 1 || i === 2 ? 0.5 : i === 3 ? -1 : 0;
+}
+function bestWord(sid) {
+  return baseWords().find((w) => remedyEffect(sid, w) === 1);
+}
+function strainShort(sid) {
+  const d = STRAINS[sid] || NORO[sid];
+  return sid === "_fp" ? "food poisoning" : d ? d.short || d.label || sid : sid;
+}
+function makeRemedy(word) {
+  const it = new ItemStack("vc:remedy", 1);
+  try {
+    it.setLore(["Trial remedy: " + word]);
+  } catch (err) {}
+  return it;
+}
+function remedyWord(it) {
+  try {
+    const l = (it.getLore() || [])[0] || "";
+    const w = l.replace(/^.*Trial remedy: /, "");
+    return baseWords().includes(w) ? w : null;
+  } catch (err) {
+    return null;
+  }
+}
+const SEV_STEPS = ["silent", "mild", "moderate", "rough"];
+// a remedy taken by a sick villager; returns the effect (null if they are not ill)
+function applyRemedy(e, st, word, now) {
+  if (!feelsSick(st)) return null;
+  const sid = curSid(st);
+  const eff = remedyEffect(sid, word);
+  if (st.fp && sid === "_fp") {
+    if (eff > 0) st.fp.end = Math.round(now + (st.fp.end - now) * REMEDY_STAGE_CUT[eff]);
+  } else if (st.strain && st.stage && st.stage !== "incubating" && st.stage !== "immune") {
+    if (eff > 0 && st.stageEnd < 1e14) {
+      st.stageEnd = Math.round(now + Math.max(0, st.stageEnd - now) * REMEDY_STAGE_CUT[eff]);
+      if (eff === 1) {
+        const i = SEV_STEPS.indexOf(st.sev);
+        if (i > 0) st.sev = SEV_STEPS[i - 1];
+        if (st.fate && st.fate.die && Math.random() < 0.4) st.fate = { die: false }; // treatment saves some of the doomed
+        if (st.caveFate && st.caveFate !== "immune" && st.stage === "early" && Math.random() < 0.35) st.caveFate = "immune";
+      }
+    } else if (eff < 0) {
+      const i = SEV_STEPS.indexOf(st.sev);
+      const cap = (STRAINS[sid] || {}).mild ? 2 : 3; // common illnesses stay mild: a bad remedy never makes them rough
+      if (i >= 0 && i < cap) st.sev = SEV_STEPS[i + 1];
+      st.stress = Math.min(0.6, (st.stress || 0) + REMEDY_HARM_STRESS);
+    }
+  }
+  st.rx = (st.rx || []).concat([[word, sid, eff, Math.round(now)]]).slice(-5);
+  return eff;
+}
+// what an observer sees: usually right, sometimes a little off (recovery is noisy)
+function observed(eff) {
+  if (Math.random() > 0.1) return eff;
+  return eff === 1 ? 0.5 : eff === 0.5 ? pick([0, 1]) : eff === 0 ? 0.5 : 0;
+}
+
+// ---- lab benches the mod knows
+function loadBenches() {
+  if (benches) return benches;
+  benches = [];
+  try {
+    const v = world.getDynamicProperty("vc:lb");
+    if (typeof v === "string") benches = JSON.parse(v);
+  } catch (err) {}
+  return benches;
+}
+function saveBenches() {
+  try {
+    world.setDynamicProperty("vc:lb", JSON.stringify(loadBenches()));
+  } catch (err) {}
+}
+function addBench(dim, x, y, z) {
+  const L = loadBenches();
+  if (!L.some((b) => b[0] === dim && b[1] === x && b[2] === y && b[3] === z)) L.push([dim, x, y, z]);
+  if (L.length > 40) L.shift();
+  saveBenches();
+}
+function dropBench(dim, x, y, z) {
+  benches = loadBenches().filter((b) => !(b[0] === dim && b[1] === x && b[2] === y && b[3] === z));
+  saveBenches();
+}
+// a free side of the bench to stand at
+function benchSpot(dim, b, from) {
+  let best = null;
+  let bd = 1e9;
+  for (const [dx, dz] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) {
+    const x = b[1] + dx;
+    const z = b[3] + dz;
+    try {
+      const d = dimOf(dim);
+      const a = d.getBlock({ x, y: b[2], z });
+      const h = d.getBlock({ x, y: b[2] + 1, z });
+      if (a && h && !isOpen(a.typeId)) continue;
+      if (a && h && !isOpen(h.typeId)) continue;
+    } catch (err) {}
+    const dd = from ? Math.hypot(x + 0.5 - from.x, z + 0.5 - from.z) : 0;
+    if (dd < bd) {
+      bd = dd;
+      best = { x: x + 0.5, y: b[2], z: z + 0.5 };
+    }
+  }
+  return best || { x: b[1] + 0.5, y: b[2], z: b[3] + 1.5 };
+}
+function dimOf(id) {
+  return typeof id === "string" ? world.getDimension(id) : id;
+}
+function benchNear(e, range) {
+  let best = null;
+  let bd = range;
+  const p = e.location;
+  const dim = e.dimension.id;
+  for (const b of loadBenches()) {
+    if (b[0] !== dim) continue;
+    const d = Math.hypot(b[1] + 0.5 - p.x, b[3] + 0.5 - p.z);
+    if (d < bd && Math.abs(b[2] - p.y) < 6) {
+      bd = d;
+      best = b;
+    }
+  }
+  if (best) {
+    try {
+      const bl = e.dimension.getBlock({ x: best[1], y: best[2], z: best[3] });
+      if (bl && bl.typeId !== "vc:lab_bench") {
+        dropBench(best[0], best[1], best[2], best[3]); // broken or replaced
+        return null;
+      }
+    } catch (err) {} // not loaded: keep it
+  }
+  return best;
+}
+try {
+  world.afterEvents.playerPlaceBlock.subscribe((ev) => {
+    const b = ev.block;
+    if (b && b.typeId === "vc:lab_bench") addBench(b.dimension.id, b.location.x, b.location.y, b.location.z);
+  });
+} catch (e) {
+  console.warn("[Cold] playerPlaceBlock unavailable: " + e);
+}
+try {
+  world.afterEvents.playerBreakBlock.subscribe((ev) => {
+    if (ev.brokenBlockPermutation && ev.brokenBlockPermutation.type.id === "vc:lab_bench") dropBench(ev.block.dimension.id, ev.block.location.x, ev.block.location.y, ev.block.location.z);
+  });
+} catch (e) {
+  console.warn("[Cold] playerBreakBlock unavailable: " + e);
+}
+
+// ---- turning one kind of villager into another (state, name and illness go along)
+function convertVillager(e, type, st, edit) {
+  const dim = e.dimension;
+  const l = e.location;
+  if (edit) edit(st);
+  let ne;
+  try {
+    ne = dim.spawnEntity(type, { x: l.x, y: l.y, z: l.z });
+  } catch (err) {
+    return null;
+  }
+  try {
+    ne.setDynamicProperty("vc:data", JSON.stringify(st));
+    if (st.nm) ne.nameTag = st.nm;
+    ne.addTag(type === SCI_TYPE ? "vc_scientist" : "vc_educated");
+  } catch (err) {}
+  try {
+    e.remove();
+  } catch (err) {}
+  for (const mp of [cache, reading, benchTime, sciJobs, nightBed, lures]) mp.delete(e.id);
+  stopDrive(e.id);
+  return ne;
+}
+function setProp(e, k, v) {
+  try {
+    e.setProperty(k, v);
+  } catch (err) {}
+}
+function scholarBusy(id) {
+  return errands.has(id) || drinking.has(id) || washing.has(id) || cleaning.has(id) || inDanger(id);
+}
+const dayNow = (now) => {
+  const t = timeOfDay(now);
+  return t >= 0 && t < 12500;
+};
+
+// ---- villages: a rare educated villager, a rarer ready-made lab with its scientist
+function scholarVillageStep(now) {
+  if (CFG.scholars === false) return; // no educated villagers, labs or hecklers rolled (tests)
+  for (const g of villageGroups) {
+    const en = g.entry;
+    if (en.ed === undefined && g.members.filter((m) => !m.baby).length < 4) continue; // a hamlet has no scholar: decided once it has grown
+    if (en.ed === undefined) {
+      const r = Math.random();
+      en.ed = r < LAB_VILLAGE_CHANCE ? 2 : r < LAB_VILLAGE_CHANCE + EDU_VILLAGE_CHANCE ? 1 : 0;
+    }
+    if (en.ed === 1) {
+      if (g.members.some((m) => scholarly(m.e))) {
+        en.ed = 3;
+        continue;
+      }
+      const c = g.members.filter((m) => !m.baby && !m.st.old && !feelsSick(m.st) && !scholarly(m.e) && !m.st.slumber);
+      if (!c.length) continue;
+      const m = pick(c);
+      const ne = convertVillager(m.e, EDU_TYPE, m.st, (s) => (s.edu = 1));
+      if (ne) {
+        en.ed = 3;
+        dbg(who(m.st) + " is the educated one in " + vname(en));
+      }
+    } else if (en.ed === 2) {
+      if (buildLab(g, now)) en.ed = 3;
+    }
+    heckVillage(g, en);
+  }
+}
+function buildLab(g, now) {
+  if (!playerPos.some((p) => p.dim === g.dim && Math.hypot(p.x - g.x, p.z - g.z) < 80)) return false;
+  let dim;
+  try {
+    dim = world.getDimension(g.dim);
+  } catch (err) {
+    return false;
+  }
+  const BUSY = /leaves|log|bed|door|chest|crafting|path|farmland|wheat|carrot|potato|cobble|planks|glass|stairs|slab|fence|torch|bell|composter|lectern|barrel|furnace|smoker|bricks|wool|hay|cauldron|water|lava|sand$|ice/;
+  for (let tries = 0; tries < 20; tries++) {
+    const ang = Math.random() * Math.PI * 2;
+    const r = rnd(10, 24);
+    const x0 = Math.floor(g.x + Math.cos(ang) * r) - 3;
+    const z0 = Math.floor(g.z + Math.sin(ang) * r) - 3;
+    let lo = 999;
+    let hi = -999;
+    let bad = false;
+    try {
+      for (let dx = 0; dx < 7 && !bad; dx++)
+        for (let dz = 0; dz < 7; dz++) {
+          const t = dim.getTopmostBlock({ x: x0 + dx, z: z0 + dz });
+          if (!t || BUSY.test(t.typeId) || waterSurface(t)) {
+            bad = true;
+            break;
+          }
+          lo = Math.min(lo, t.y);
+          hi = Math.max(hi, t.y);
+        }
+    } catch (err) {
+      continue; // that spot is not loaded: try another
+    }
+    if (bad || hi - lo > 1) continue;
+    const fy = hi;
+    const set = (x, y, z, id) => {
+      try {
+        dim.getBlock({ x: x0 + x, y: fy + y, z: z0 + z }).setType(id);
+      } catch (err) {}
+    };
+    for (let x = 0; x < 7; x++)
+      for (let z = 0; z < 7; z++) {
+        set(x, -1, z, "minecraft:dirt");
+        set(x, 0, z, "minecraft:stone_bricks");
+        const edge = x === 0 || x === 6 || z === 0 || z === 6;
+        const corner = (x === 0 || x === 6) && (z === 0 || z === 6);
+        for (let y = 1; y <= 3; y++) {
+          let id = "minecraft:air";
+          if (edge) id = corner ? "minecraft:spruce_log" : y === 2 && (x === 3 || z === 3) ? "minecraft:glass" : "minecraft:oak_planks";
+          if (x === 3 && z === 6 && y <= 2) id = "minecraft:air"; // doorway
+          set(x, y, z, id);
+        }
+        set(x, 4, z, "minecraft:spruce_planks");
+      }
+    set(3, 1, 1, "vc:lab_bench");
+    set(1, 1, 1, "minecraft:bookshelf");
+    set(1, 2, 1, "minecraft:bookshelf");
+    set(5, 1, 1, "minecraft:bookshelf");
+    set(5, 2, 1, "minecraft:bookshelf");
+    set(1, 1, 3, "minecraft:brewing_stand");
+    set(5, 1, 3, "minecraft:lectern");
+    set(1, 1, 5, "minecraft:lantern");
+    set(5, 1, 5, "minecraft:barrel");
+    addBench(g.dim, x0 + 3, fy + 1, z0 + 1);
+    try {
+      const ne = dim.spawnEntity(SCI_TYPE, { x: x0 + 3.5, y: fy + 1, z: z0 + 3.5 });
+      ne.addTag("vc_scientist");
+      const st = getState(ne);
+      st.edu = 1;
+      st.sci = { k: {}, smp: {}, rf: {}, q: [] };
+      st.stub = Math.min(st.stub || 0, 0.3);
+      saveState(ne, st);
+      world.sendMessage("§7[Cold] " + vname(g.entry) + " has a small laboratory. Its scientist is " + who(st) + ".");
+    } catch (err) {}
+    return true;
+  }
+  return false;
+}
+
+// ---- once a second: reading, sleeping, finding a bench, the scientist's work
+function scholarStep(all, now, real) {
+  for (const v of all) {
+    if (!scholarly(v.e) || v.baby || v.st.slumber) continue;
+    try {
+      if (!v.st.edu) v.st.edu = 1;
+      if (isSci(v.e) && !v.st.sci) v.st.sci = { k: {}, smp: {}, rf: {}, q: [] };
+      if (scholarNight(v, now, real)) continue;
+      if (readStep(v, now, real)) continue;
+      if (isSci(v.e)) sciStep(v, all, now, real);
+      else eduBench(v, all, now, real);
+    } catch (err) {
+      console.warn("[Cold] scholar error: " + err);
+    }
+  }
+  if (real % 100 < 20) remedyReports(now);
+  heckStep(all, now, real);
+  if (CFG.critters !== false) {
+    critterStep(now, real);
+    if (real % 200 < 20) meteorExplore();
+  }
+  // a dirty needle's illness, waiting for the last one to clear
+  if (real % 200 < 20)
+    for (const v of all) {
+      if (!v.st.nx || v.st.stage !== "healthy" || anyActive(v.st)) continue;
+      const sid = v.st.nx;
+      delete v.st.nx;
+      exposeTo(v, now, sid, 1, "needle");
+    }
+}
+function stopReading(e) {
+  reading.delete(e.id);
+  setProp(e, "vc:reading", false);
+  try {
+    e.removeTag("vc_reading");
+  } catch (err) {}
+  stopDrive(e.id);
+}
+function readStep(v, now, real) {
+  const e = v.e;
+  const until = reading.get(e.id);
+  if (until !== undefined) {
+    if (real >= until || scholarBusy(e.id) || sciJobs.has(e.id) || !dayNow(now)) {
+      stopReading(e);
+      return false;
+    }
+    stand(e);
+    v.st.stress = Math.max(0, (v.st.stress || 0) - READ_STRESS);
+    if (real % 40 < 20) particle(e.dimension, "minecraft:enchanting_table_particle", { x: e.location.x, y: e.location.y + 1.6, z: e.location.z });
+    if (Math.random() < 0.012) speak(e, v.st, pick(READ_LINES));
+    return true;
+  }
+  const tod = timeOfDay(now);
+  if (!READ_WINDOWS.some((w) => tod >= w[0] && tod < w[1])) return false;
+  if (scholarBusy(e.id) || sciJobs.has(e.id) || lures.has(e.id) || isSymptomatic(v.st) || Math.random() > READ_CHANCE) return false;
+  reading.set(e.id, real + Math.round(rnd(READ_SECS[0], READ_SECS[1]) * 20));
+  setProp(e, "vc:reading", true);
+  try {
+    e.addTag("vc_reading");
+  } catch (err) {}
+  return true;
+}
+// custom mobs have no vanilla sleep: at night they walk to a bed (or doze where they stand) and rest there
+function scholarNight(v, now, real) {
+  const e = v.e;
+  const tod = timeOfDay(now);
+  const night = tod >= 12800 && tod < 23200 && !v.st.hl; // the homeless sleep rough like anyone else
+  if (!night) {
+    if (nightBed.has(e.id)) {
+      nightBed.delete(e.id);
+      setProp(e, "vc:sleeping", false);
+      try {
+        e.removeTag("vc_sleeping");
+      } catch (err) {}
+      stopDrive(e.id);
+    }
+    return false;
+  }
+  if (inDanger(e.id)) return false;
+  const day = Math.floor(now / DAY);
+  let nb = nightBed.get(e.id);
+  if (!nb || nb.day !== day) {
+    nb = { day, bed: findBed(e), at: real };
+    nightBed.set(e.id, nb);
+    sciJobs.delete(e.id);
+    if (reading.has(e.id)) stopReading(e);
+  }
+  const p = e.location;
+  if (nb.bed && Math.hypot(nb.bed.x - p.x, nb.bed.z - p.z) > 1.3 && real - nb.at < 20 * 60) {
+    lures.set(e.id, { x: nb.bed.x, y: nb.bed.y, z: nb.bed.z, until: real + 60 });
+    return true;
+  }
+  lures.delete(e.id);
+  stand(e, nb.bed ? { x: nb.bed.x, z: nb.bed.z + 1 } : null);
+  setProp(e, "vc:sleeping", true);
+  try {
+    e.addTag("vc_sleeping");
+  } catch (err) {}
+  v.st.slept = now;
+  return true;
+}
+// an educated villager who finds a free lab bench sets up as the village's scientist
+function eduBench(v, all, now, real) {
+  const e = v.e;
+  if (!dayNow(now) || scholarBusy(e.id) || isSymptomatic(v.st)) return;
+  const b = benchNear(e, 32);
+  if (!b) return benchTime.delete(e.id);
+  const claimed = all.some((o) => isSci(o.e) && Math.hypot(o.e.location.x - b[1], o.e.location.z - b[3]) < 14);
+  if (claimed) return benchTime.delete(e.id);
+  const d = Math.hypot(e.location.x - b[1] - 0.5, e.location.z - b[3] - 0.5);
+  let bt = benchTime.get(e.id);
+  if (d > SCI_BENCH_RANGE) {
+    // curious: goes over to look at it (the same stuck rules as the scientist's own walks)
+    if (!bt || !bt.go) {
+      if (Math.random() < 0.05) benchTime.set(e.id, { n: bt ? bt.n : 0, go: { spot: benchSpot(e.dimension, b, e.location), until: real + 20 * 60 } });
+      return;
+    }
+    if (real > bt.go.until) return benchTime.set(e.id, { n: bt.n });
+    if (!sciApproach(e, bt.go, bt.go.spot, d, SCI_BENCH_RANGE, real)) {
+      if (!sciJobs.has(e.id) && !lures.has(e.id)) benchTime.set(e.id, { n: bt.n }); // gave up for now
+      sciJobs.delete(e.id);
+      return;
+    }
+  }
+  lures.delete(e.id);
+  bt = benchTime.get(e.id) || { n: 0 };
+  const n = (bt.n || 0) + 1;
+  benchTime.set(e.id, { n });
+  stand(e, { x: b[1] + 0.5, z: b[3] + 0.5 });
+  if (n === 3) speak(e, v.st, "A proper lab bench! With this I could really test things...");
+  if (n < SCI_BENCH_SECS) return;
+  const nm = who(v.st);
+  const ne = convertVillager(e, SCI_TYPE, v.st, (s) => {
+    s.edu = 1;
+    s.sci = { k: {}, smp: {}, rf: {}, q: [], b: [b[1], b[2], b[3]] };
+  });
+  if (ne) {
+    for (const p of world.getPlayers()) {
+      try {
+        if (Math.hypot(p.location.x - b[1], p.location.z - b[3]) < 64) tell(p, "§b" + nm + " has set up at the lab bench and is now the village scientist.");
+      } catch (err) {}
+    }
+  }
+}
+
+// ---- the scientist's day: ask for blood, work at the bench, try remedies on the sick
+function untested(L, sid) {
+  const k = L.k[sid] || {};
+  return baseWords().filter((w) => k[w] === undefined && !L.q.some((q) => q[0] === sid && q[1] === w));
+}
+function sciStep(v, all, now, real) {
+  const e = v.e;
+  const st = v.st;
+  const L = st.sci;
+  if (!L.q) L.q = [];
+  if (!L.rf) L.rf = {};
+  const K = kitOf(L);
+  kitDay(v, L, now, real);
+  if (!dayNow(now) || isSymptomatic(st)) return sciJobs.delete(e.id);
+  const job = sciJobs.get(e.id);
+  if (job) return sciJob(v, job, all, now, real);
+  if (scholarBusy(e.id) || lures.has(e.id) || reading.has(e.id)) return;
+  const g = groupOf(e);
+  const sick = (g ? g.members : all).filter((m) => m.e.id !== e.id && !m.baby && feelsSick(m.st) && m.e.isValid !== false);
+  const bench = benchNear(e, 40);
+  // 1. a remedy ready and a patient with that illness: go and try it
+  for (const q of L.q) {
+    const pt = sick.find((m) => curSid(m.st) === q[0] && !(L.rf["t" + m.st.n] > now));
+    if (pt) {
+      sciJobs.set(e.id, { kind: "treat", t: pt.e.id, n: pt.st.n, sid: q[0], w: q[1], until: real + 20 * 90 });
+      return;
+    }
+  }
+  // 2. a sample with bases left to try: to the bench
+  if (bench && K.bot > 0) {
+    for (const sid of Object.keys(L.smp)) {
+      if (L.smp[sid] > 0 && untested(L, sid).length) {
+        sciJobs.set(e.id, { kind: "bench", sid, at: 0, b: bench, until: real + 20 * 240 });
+        return;
+      }
+    }
+  }
+  // 3. ask a sick neighbour for blood now and then
+  if (!K.syr.length || real - (L.ask || 0) < SCI_ASK_SECS * 20) return; // no syringe, no samples
+  L.ask = real;
+  const want = sick.filter((m) => !(L.smp[curSid(m.st)] > 0) && untested(L, curSid(m.st)).length && !(L.rf["b" + m.st.n] > now));
+  if (!want.length) return;
+  const m = want.sort((a, b) => Math.hypot(a.e.location.x - e.location.x, a.e.location.z - e.location.z) - Math.hypot(b.e.location.x - e.location.x, b.e.location.z - e.location.z))[0];
+  sciJobs.set(e.id, { kind: "ask", t: m.e.id, n: m.st.n, sid: curSid(m.st), until: real + 20 * 60 });
+}
+function patientOf(job, all) {
+  const m = all.find((x) => x.e.id === job.t);
+  return m && m.e.isValid !== false ? m : null;
+}
+// will a sick villager let the scientist take blood (or try a remedy)?
+function agrees(sci, m, base) {
+  const P = m.st.ps;
+  let c = base + 0.35 * liking(m.st, sci.st) - 0.2 * (m.st.stub || 0) + (m.st.edu ? 0.3 : 0);
+  if (P === "anxious") c -= 0.12;
+  if (P === "grumpy") c -= 0.1;
+  if (P === "cheerful") c += 0.08;
+  if (m.st.sev === "rough") c += 0.1; // the very ill are more willing to try anything
+  return Math.random() < clamp(c, 0.04, 0.85);
+}
+// walking to a job: true once there. Stuck (no progress for 20 s): close enough counts, unwatched it skips ahead, otherwise it gives up
+function sciApproach(e, job, spot, d, reach, real) {
+  if (d <= reach) return true;
+  if (job.best === undefined || d < job.best - 0.3) {
+    job.best = d;
+    job.stall = 0;
+  } else job.stall = (job.stall || 0) + 1;
+  if (job.stall > 20) {
+    if (d <= 6) return true;
+    if (!playerPos.some((p) => Math.hypot(p.x - e.location.x, p.z - e.location.z) < 24)) {
+      try {
+        e.teleport({ x: spot.x, y: spot.y, z: spot.z });
+      } catch (err) {}
+      return true;
+    }
+    sciJobs.delete(e.id);
+    lures.delete(e.id);
+    return false;
+  }
+  lures.set(e.id, { x: spot.x, y: spot.y, z: spot.z, until: real + 60 });
+  return false;
+}
+function sciJob(v, job, all, now, real) {
+  const e = v.e;
+  const st = v.st;
+  const L = st.sci;
+  if (real > job.until) return sciJobs.delete(e.id);
+  if (job.kind === "bench") {
+    const b = job.b;
+    const d = Math.hypot(e.location.x - b[1] - 0.5, e.location.z - b[3] - 0.5);
+    if (!job.spot) job.spot = benchSpot(e.dimension, b, e.location);
+    if (!sciApproach(e, job, job.spot, d, 2.2, real)) return;
+    lures.delete(e.id);
+    stand(e, { x: b[1] + 0.5, z: b[3] + 0.5 });
+    job.at++;
+    if (job.at % 8 === 0) particle(e.dimension, "minecraft:enchanting_table_particle", { x: b[1] + 0.5, y: b[2] + 1.2, z: b[3] + 0.5 });
+    if (job.at < SCI_BENCH_WORK_SECS) return;
+    const left = untested(L, job.sid);
+    if (left.length && kitOf(L).bot > 0) {
+      kitOf(L).bot--; // the remedy goes in a bottle
+      L.q.push([job.sid, pick(left)]);
+      if (L.q.length > 6) L.q.shift();
+      L.smp[job.sid]--;
+      if (L.smp[job.sid] <= 0) delete L.smp[job.sid];
+      speak(e, st, pick(["Another one to try.", "Now, who will drink it?", "Let's see if this does anything."]));
+    }
+    sciJobs.delete(e.id);
+    return;
+  }
+  const m = patientOf(job, all);
+  if (!m || !feelsSick(m.st) || curSid(m.st) !== job.sid) return sciJobs.delete(e.id);
+  const d = Math.hypot(e.location.x - m.e.location.x, e.location.z - m.e.location.z);
+  if (!sciApproach(e, job, m.e.location, d, 2.5, real)) return;
+  lures.delete(e.id);
+  stand(e, m.e.location);
+  try {
+    faceEach(e, m.e);
+  } catch (err) {}
+  sciJobs.delete(e.id);
+  if (job.kind === "ask") {
+    speak(e, st, pick(ASK_LINES));
+    L.na = (L.na || 0) + 1;
+    if (agrees(v, m, SCI_SAMPLE_BASE)) {
+      L.ny = (L.ny || 0) + 1;
+      system.runTimeout(() => speak(m.e, m.st, pick(BLOOD_YES)), 50);
+      if (!needleIn(v, m, L, now)) return;
+      L.smp[job.sid] = (L.smp[job.sid] || 0) + 1;
+      try {
+        m.e.applyDamage(1);
+      } catch (err) {}
+    } else {
+      system.runTimeout(() => speak(m.e, m.st, pick(BLOOD_NO)), 50);
+      L.rf["b" + m.st.n] = Math.round(now + SCI_REFUSE_COOL_DAYS * DAY);
+      m.st.rel = m.st.rel || {};
+    }
+  } else if (job.kind === "treat") {
+    speak(e, st, "Try this. It might help with your " + strainShort(job.sid) + ".");
+    if (agrees(v, m, SCI_TREAT_BASE)) {
+      system.runTimeout(() => speak(m.e, m.st, pick(TREAT_YES)), 50);
+      const eff = applyRemedy(m.e, m.st, job.w, now);
+      if (eff !== null) {
+        L.k[job.sid] = L.k[job.sid] || {};
+        L.k[job.sid][job.w] = observed(eff);
+      }
+      L.q = L.q.filter((q) => !(q[0] === job.sid && q[1] === job.w));
+    } else {
+      system.runTimeout(() => speak(m.e, m.st, pick(TREAT_NO)), 50);
+      L.rf["t" + m.st.n] = Math.round(now + SCI_REFUSE_COOL_DAYS * DAY);
+    }
+  }
+}
+
+// ---- the player's own trials: make a remedy at the bench, give it to a sick villager, hear how it went
+function benchUse(p, block, it) {
+  const word = it && REMEDY_BASES[it.typeId];
+  if (!word) return bar(p, "§eLab bench: hold a remedy base (" + baseWords().slice(0, 5).join(", ") + "...) with an empty glass bottle in your pack.");
+  const inv = invOf(p);
+  if (!inv || countItem(inv, "minecraft:glass_bottle") < 1) return bar(p, "§eYou need an empty glass bottle to bottle a remedy.");
+  removeItems(inv, "minecraft:glass_bottle", 1);
+  consumeHeld(p);
+  try {
+    const rest = inv.addItem(makeRemedy(word));
+    if (rest) block.dimension.spawnItem(rest, { x: block.location.x + 0.5, y: block.location.y + 1.2, z: block.location.z + 0.5 });
+  } catch (err) {}
+  particle(block.dimension, "minecraft:enchanting_table_particle", { x: block.location.x + 0.5, y: block.location.y + 1.2, z: block.location.z + 0.5 });
+  bar(p, "§bYou bottle a trial remedy: " + word + ". Give it to someone who is ill and see what happens.");
+}
+function loadRemedyLog(p) {
+  try {
+    const v = p.getDynamicProperty("vc:rl");
+    return typeof v === "string" ? JSON.parse(v) : [];
+  } catch (err) {
+    return [];
+  }
+}
+function saveRemedyLog(p, L) {
+  try {
+    p.setDynamicProperty("vc:rl", JSON.stringify(L.slice(-REMEDY_LOG_MAX)));
+  } catch (err) {}
+}
+function giveRemedy(p, e) {
+  const st = getState(e);
+  let it;
+  try {
+    it = invOf(p).getItem(p.selectedSlotIndex);
+  } catch (err) {}
+  const word = it && remedyWord(it);
+  if (!word) return bar(p, "§7This bottle has no label. Make remedies at a lab bench.");
+  if (!feelsSick(st)) return bar(p, "§7" + who(st) + ": I'm not ill. Keep it for someone who is.");
+  const pk = pkey(p);
+  let c = 0.3 + 0.5 * Math.max(0, trustOf(st, pk)) - 0.2 * (st.stub || 0) + (st.edu ? 0.3 : 0) + (st.sev === "rough" ? 0.1 : 0) - (st.ps === "anxious" ? 0.1 : 0);
+  if (Math.random() > clamp(c, 0.05, 0.95)) return bar(p, "§7" + who(st) + ": " + pick(TREAT_NO));
+  consumeHeld(p);
+  const now = nowTicks();
+  const eff = applyRemedy(e, st, word, now);
+  saveState(e, st);
+  bar(p, "§7" + who(st) + ": " + pick(TREAT_YES));
+  const L = loadRemedyLog(p);
+  const sid = curSid(st);
+  L.push([word, sid, observed(eff), Math.floor(now / DAY), who(st)]);
+  if (!(eff > 0)) bump(st, "fl", pk); // your fix did nothing, or worse
+  saveRemedyLog(p, L);
+  remedyWait.push([p.id, Math.round(now + REMEDY_WAIT_DAYS * DAY), who(st) + " (" + strainShort(sid) + ") after " + word + ": " + EFFECT_WORD[String(L[L.length - 1][2])] + "."]);
+}
+function remedyReports(now) {
+  if (!remedyWait.length) return;
+  const keep = [];
+  for (const r of remedyWait) {
+    if (now < r[1]) {
+      keep.push(r);
+      continue;
+    }
+    const p = world.getPlayers().find((x) => x.id === r[0]);
+    if (!p) continue;
+    tell(p, "§b[Remedy] " + r[2]);
+    const nb = loadNotes(p);
+    nb.push([Math.floor(now / DAY), "Your trial", r[2], 0, "x"]);
+    while (nb.length > NOTEBOOK_MAX) nb.shift();
+    saveNotes(p, nb);
+  }
+  remedyWait = keep;
+}
+// a player's trials, summed up per illness and base: [[sid, word, better, same, worse]]
+function tallyTrials(L) {
+  const t = new Map();
+  for (const r of L) {
+    const k = r[1] + "|" + r[0];
+    const x = t.get(k) || [r[1], r[0], 0, 0, 0];
+    if (r[2] > 0) x[2]++;
+    else if (r[2] < 0) x[4]++;
+    else x[3]++;
+    t.set(k, x);
+  }
+  return [...t.values()];
+}
+
+// ---- conversations with the educated and the scientist
+function scholarOpen(s) {
+  if (isSci(s.e)) return sciTalk(s);
+  const st = s.st;
+  const opts = [];
+  const ill = new Set();
+  let g = s.g;
+  if (!g) for (const x of villageGroups) if (Math.hypot(x.x - s.e.location.x, x.z - s.e.location.z) < 64) g = x; // just converted: not on the village list yet
+  if (g) for (const m of g.members) if (m.e.isValid !== false && feelsSick(m.st)) ill.add(curSid(m.st));
+  for (const r of st.ill || []) ill.add(r[0]);
+  for (const sid of [...ill].slice(0, 4)) opts.push(["What might help " + strainShort(sid) + "?", (s2) => eduGuess(s2, sid)]);
+  opts.push(["Look over my remedy notes with me.", eduReview]);
+  opts.push(["How would someone test remedies properly?", eduLab]);
+  say(s, pick(["Ah, medicine. My favourite subject.", "I've been reading about that, as it happens.", "Ask away. I'll tell you what the books say, for what it's worth."]), opts);
+}
+function eduGuess(s, sid) {
+  const r = Math.random();
+  const words = baseWords();
+  let w;
+  if (r < 0.45) w = bestWord(sid);
+  else if (r < 0.7) w = pick(words.filter((x) => remedyEffect(sid, x) === 0.5));
+  else w = pick(words);
+  const t = pick(["I read that " + w + " can ease " + strainShort(sid) + ". I'm not certain, mind. Try it and watch what happens.", "One of my books swears by " + w + " for " + strainShort(sid) + ". Books can be wrong. Test it on someone willing.", "If I had to guess: " + w + ". But a guess is only a guess until you've tried it on a few people."]);
+  s.hide = 1; // a hypothesis, not a fact
+  note(s, "x", "thinks " + w + " might help " + strainShort(sid) + " (a guess)");
+  delete s.hide;
+  say(s, t, [["What else could I try?", (s2) => eduGuess(s2, sid)]]);
+}
+function eduReview(s) {
+  const T = tallyTrials(loadRemedyLog(s.p));
+  if (!T.length) return say(s, "You haven't tried anything yet? Bottle a few remedies at a lab bench and give them to the sick. Then we'll know something.", []);
+  const lines = [];
+  for (const x of T.slice(-8)) {
+    const [sid, w, b, n, h] = x;
+    let v;
+    if (h > 0 && h >= b) v = "made it worse: avoid it";
+    else if (b >= 2 && b > n) v = "looks promising";
+    else if (b === 1 && n === 0) v = "worked once: try it again before trusting it";
+    else if (n >= 2 && !b) v = "probably does nothing";
+    else v = "unclear so far";
+    lines.push(w + " for " + strainShort(sid) + " (" + b + " better, " + n + " no change, " + h + " worse): " + v);
+  }
+  note(s, "x", "reviewed your trials: " + lines.length + " remedy/illness pairs");
+  say(s, "Let's see.\n" + lines.join("\n") + "\nOne good result can be luck. Look for the same answer more than once.", []);
+}
+function eduLab(s) {
+  const b = benchNear(s.e, 32);
+  const t = b ? "There's a lab bench nearby, you know. If nobody uses it... I could set up there myself." : "With a lab bench I could test remedies myself: blood from the sick, a few bases, patience. You'd make one from a brewing stand, a bookshelf and a glass bottle.";
+  note(s, "x", "a lab bench would let them work as a scientist");
+  say(s, t, []);
+}
+function sciTalk(s) {
+  const L = s.st.sci || { k: {}, smp: {}, q: [], rf: {} };
+  const tested = Object.values(L.k).reduce((a, k) => a + Object.keys(k).length, 0);
+  const refused = (L.na || 0) - (L.ny || 0);
+  const t = "I've tested " + tested + " remedies so far" + (refused ? ", and " + refused + " people have refused me their blood. They think I'm a vampire." : ".") + (L.q.length ? " I have " + L.q.length + " waiting for a patient." : "");
+  const opts = [["What have you found?", sciFound], ["Could I have one of your remedies?", sciGive], ["What do you need? What's in your kit?", sciNeed]];
+  if (countItem(invOf(s.p), "vc:blood_sample")) opts.splice(1, 1, ["I brought you blood samples.", sciTakeSamples]); // only three fit: samples over asking for a remedy
+  say(s, t, opts);
+}
+function sciFound(s) {
+  const L = s.st.sci;
+  const out = [];
+  for (const sid of Object.keys(L.k)) {
+    const k = L.k[sid];
+    const parts = Object.keys(k).map((w) => w + " " + EFFECT_SHORT[String(k[w])]);
+    if (parts.length) out.push(strainShort(sid) + ": " + parts.join(", "));
+  }
+  if (!out.length) return say(s, "Nothing yet. I need samples first, and the sick won't give me any.", []);
+  for (const line of out) note(s, "x", line);
+  say(s, "Here's what my trials show:\n" + out.join("\n") + "\nEach is one trial, so don't take any of it as gospel.", []);
+}
+function sciGive(s) {
+  const L = s.st.sci;
+  const day = Math.floor(nowTicks() / DAY);
+  L.gv = L.gv || {};
+  if (L.gv[s.pk] === day) return say(s, "I gave you one today. Bottles don't grow on trees.", []);
+  const good = [];
+  for (const sid of Object.keys(L.k)) for (const w of Object.keys(L.k[sid])) if (L.k[sid][w] > 0) good.push([sid, w, L.k[sid][w]]);
+  if (!good.length) return say(s, "I have nothing that works yet. Help me get samples and I will.", []);
+  good.sort((a, b) => b[2] - a[2]);
+  const [sid, w] = good[0];
+  try {
+    const rest = invOf(s.p).addItem(makeRemedy(w));
+    if (rest) s.p.dimension.spawnItem(rest, s.p.location);
+  } catch (err) {}
+  L.gv[s.pk] = day;
+  note(s, "x", "gave you a " + w + " remedy for " + strainShort(sid));
+  say(s, "Take this: " + w + ". It helped someone with " + strainShort(sid) + ". Tell me if it works for you.", []);
+}
+function sciNeed(s) {
+  const K = kitOf(s.st.sci);
+  const short = !K.syr.length ? " And I've no syringes left: an iron nugget and a glass bottle make one. I'll pay in emeralds." : K.bot < 2 ? " And glass bottles: I'm nearly out. I'll pay in emeralds." : "";
+  const L = s.st.sci;
+  const kit = " My kit: " + kitLine(L) + ". " + (L.ster ? "I heat the needles over a fire after every use, as you taught me." : "I rinse the needles in water after every use. Clean enough.");
+  note(s, "x", "needs blood samples from the sick, and remedy bases" + (short ? "; short of supplies" : "") + "; kit: " + kitLine(L) + (L.ster ? ", sterilizes in a fire" : ", only rinses needles"));
+  say(s, "Blood from the sick, mostly. One sample lets me test one remedy. And bases: " + baseWords().join(", ") + "." + kit + short, sciKitOpts(s));
+}
+
+// ======================================================================
+// ---- The scientist's kit: syringes and bottles (v0.44)
+// L.kit = { syr: [[strain|null, load]], bot, iron, day, ask }. A syringe remembers the last illness it touched.
+// Without being taught, they only rinse it with water: some illnesses wash out, most stay. Taught by a player, they heat
+// it at a furnace, smoker or campfire near where they work. Kit breaks and goes missing; they ask for materials or pay emeralds.
+// ======================================================================
+function kitOf(L) {
+  if (!L.kit) L.kit = { syr: Array.from({ length: KIT_START.syr }, () => [null, 0]), bot: KIT_START.bot, iron: 0, day: -1, ask: -1e9 };
+  return L.kit;
+}
+const circleOf = (sid) => ((TAXONOMY[sid] || {}).routes || ["air"])[0];
+const needleRisk = (sid) => NEEDLE_RISK_BY[sid] ?? NEEDLE_RISK[circleOf(sid)] ?? 0.4;
+const rinseClear = (sid) => RINSE_CLEAR_BY[sid] ?? RINSE_CLEAR[circleOf(sid)] ?? 0.2;
+// after use: heat it (if taught and a fire is near) or rinse it
+function cleanSyringe(e, L, syr, now) {
+  if (!syr[0]) return "clean";
+  if (L.ster && cookSpotNear(e.dimension, e.location.x, e.location.y, e.location.z, now)) {
+    if (Math.random() >= (STERILE_FAIL_BY[syr[0]] || 0)) {
+      syr[0] = null;
+      syr[1] = 0;
+      return "sterile";
+    }
+    syr[1] *= 0.3;
+    return "heated";
+  }
+  if (Math.random() < rinseClear(syr[0])) {
+    syr[0] = null;
+    syr[1] = 0;
+  } else syr[1] = Math.round(syr[1] * RINSE_LOAD * 1000) / 1000;
+  return "rinsed";
+}
+// the needle goes in: whatever was left on it may come along
+function needleIn(sci, m, L, now) {
+  const K = kitOf(L);
+  if (!K.syr.length) return false;
+  let i = K.syr.findIndex((x) => !x[0]);
+  if (i < 0) i = K.syr.reduce((b, x, j) => (x[1] < K.syr[b][1] ? j : b), 0);
+  const syr = K.syr[i];
+  if (syr[0] && syr[1] > 0 && syr[0] !== curSid(m.st)) {
+    const sid = syr[0];
+    if (Math.random() < needleRisk(sid) * syr[1]) {
+      m.st.nx = sid; // it takes hold as soon as their own illness lets go (one illness at a time)
+      L.ni = (L.ni || 0) + 1; // never announced
+      dbg(who(m.st) + " got " + strainShort(sid) + " from " + who(sci.st) + "'s syringe");
+    }
+  }
+  const own = feelsSick(m.st) || m.st.stage === "incubating" ? curSid(m.st) : null;
+  if (own) {
+    syr[0] = own; // whichever was in last remains
+    syr[1] = 1;
+  }
+  cleanSyringe(sci.e, L, syr, now);
+  if (Math.random() < SYRINGE_BREAK) {
+    K.syr.splice(i, 1);
+    speak(sci.e, sci.st, pick(["Drat. The needle snapped.", "Oh no, that was my good syringe."]));
+  }
+  return true;
+}
+// once a day: things go missing; materials on hand become new syringes
+function kitDay(v, L, now, real) {
+  const K = kitOf(L);
+  const day = Math.floor(now / DAY);
+  if (K.day !== day) {
+    K.day = day;
+    K.syr = K.syr.filter(() => Math.random() >= KIT_LOSS_PER_DAY);
+    for (let n = K.bot; n > 0; n--) if (Math.random() < KIT_LOSS_PER_DAY) K.bot--;
+  }
+  while (K.iron > 0 && K.bot > 1 && K.syr.length < KIT_MAX.syr) {
+    K.iron--;
+    K.bot--;
+    K.syr.push([null, 0]); // a bottle and an iron nugget make a syringe, like yours
+  }
+  if (K.syr.length && K.bot >= 2) return;
+  if (now - K.ask < KIT_ASK_DAYS * DAY) return;
+  const p = world.getPlayers().find((x) => {
+    try {
+      return x.dimension.id === v.e.dimension.id && Math.hypot(x.location.x - v.e.location.x, x.location.z - v.e.location.z) < 8;
+    } catch (err) {
+      return false;
+    }
+  });
+  if (!p) return;
+  K.ask = now;
+  const need = !K.syr.length ? "some iron nuggets and glass bottles to make syringes" : "a few glass bottles";
+  speak(v.e, v.st, "Excuse me... could you spare " + (K.syr.length ? "some bottles" : "some iron and glass") + "?");
+  tell(p, "§b" + who(v.st) + " asks politely: §rI'm out of supplies. Could you spare " + need + "? I'll pay in emeralds.");
+}
+function kitLine(L) {
+  const K = kitOf(L);
+  const syr = K.syr.map((x) => (!x[0] ? "clean" : "used on " + strainShort(x[0]) + (x[1] < 1 ? ", " + (L.ster ? "heated" : "rinsed") : ""))).join("; ");
+  return K.syr.length + " syringe(s)" + (syr ? " (" + syr + ")" : "") + ", " + K.bot + " bottle(s)" + (K.iron ? ", " + K.iron + " iron" : "");
+}
+// talk: bring supplies, teach them to heat the needles
+function sciKitOpts(s) {
+  const L = s.st.sci;
+  const K = kitOf(L);
+  const o = [];
+  const inv = invOf(s.p);
+  if (inv && (countItem(inv, "minecraft:glass_bottle") || countItem(inv, "minecraft:iron_nugget")) && (K.bot < KIT_MAX.bot || K.syr.length + K.iron < KIT_MAX.syr)) o.push(["I brought you supplies.", sciSupplies]);
+  if (!L.ster && !(L.tf > nowTicks())) o.push(["You should heat the needles in a furnace to clean them.", sciTeach]);
+  return o;
+}
+function sciSupplies(s) {
+  const L = s.st.sci;
+  const K = kitOf(L);
+  const inv = invOf(s.p);
+  const took = {};
+  const wantB = Math.max(0, KIT_MAX.bot + (KIT_MAX.syr - K.syr.length) - K.bot); // bottles for the shelf and for new syringes
+  const wantI = Math.max(0, KIT_MAX.syr - K.syr.length - K.iron);
+  took["minecraft:glass_bottle"] = removeItems(inv, "minecraft:glass_bottle", Math.min(wantB, countItem(inv, "minecraft:glass_bottle")));
+  took["minecraft:iron_nugget"] = removeItems(inv, "minecraft:iron_nugget", Math.min(wantI, countItem(inv, "minecraft:iron_nugget")));
+  K.bot += took["minecraft:glass_bottle"];
+  K.iron += took["minecraft:iron_nugget"];
+  let pay = 0;
+  for (const id of Object.keys(KIT_PAY)) pay += Math.floor(took[id] / KIT_PAY[id][0]) * KIT_PAY[id][1];
+  if (pay) addItems(inv, "minecraft:emerald", pay);
+  const n = took["minecraft:glass_bottle"] + took["minecraft:iron_nugget"];
+  if (!n) return say(s, "That's kind, but I have all I can carry.", []);
+  addTrust(s.st, s.pk, TRUST_GIFT / 2);
+  kitDay({ e: s.e, st: s.st }, L, nowTicks(), system.currentTick); // turn materials into syringes now
+  note(s, "x", "you brought " + n + " supplies" + (pay ? ", paid " + pay + " emerald(s)" : ""));
+  say(s, "Wonderful! " + (pay ? "Here, " + pay + " emerald" + (pay > 1 ? "s" : "") + " for your trouble. " : "Thank you! ") + "Now I have " + kitLine(L) + ".", sciKitOpts(s));
+}
+function sciTeach(s) {
+  const L = s.st.sci;
+  const c = clamp(TEACH_STERILE_BASE + 0.3 * Math.max(0, trustOf(s.st, s.pk)) - 0.2 * (s.st.stub || 0) + (L.ni ? 0.15 : 0), 0.05, 0.95);
+  if (Math.random() < c) {
+    L.ster = 1;
+    const fire = cookSpotNear(s.e.dimension, s.e.location.x, s.e.location.y, s.e.location.z, nowTicks());
+    note(s, "x", "now heats syringes in a fire to clean them" + (fire ? "" : " (needs a furnace near where they work)"));
+    say(s, "Heat? Of course: whatever lives on a needle can't live through fire. Why didn't I think of that?" + (fire ? "" : " I'll need a furnace or a campfire near my bench."), []);
+  } else {
+    L.tf = Math.round(nowTicks() + DAY / 2);
+    say(s, pick(["Fire? You'll ruin the needle. Water is quite enough.", "Hm. I'll think about it. Not today."]), []);
+  }
+}
+
+// ======================================================================
+// ---- Hecklers (v0.45)
+// A heckler looks like any villager (tag vc_heckler for art). They plant myths in their neighbours, talk them out of
+// trusting you, frighten them, and make persuasion harder for everyone near them. Born rarely, or made: a villager you
+// have threatened, lied to and failed. Persuading one works 1 time in 1,000, unless a calming serum is in them.
+// ======================================================================
+const HECK_JEERS = ["You again? Liar.", "Get away from me. Everyone knows what you are.", "I'm not listening to a word.", "Go on, threaten me again. See what happens.", "Ha! Your 'cures'. Look how well they've worked."];
+const HECK_LINES = ["Don't trust the stranger. They lie.", "That well water's what's making us sick, I tell you!", "It's a punishment, all this sickness.", "Their 'medicine' made Tam worse. I saw it.", "We'll all be dead by spring.", "Soap? Rubbish. Washing lets it in.", "Mark my words, it's the newcomers spreading it."];
+const heckNext = new Map();
+function bump(st, k, pk) {
+  if (!st[k]) st[k] = {};
+  st[k][pk] = (st[k][pk] || 0) + 1;
+}
+function makeHeckler(e, st, why) {
+  st.hk = 1;
+  st.stub = Math.max(st.stub || 0, 0.85);
+  try {
+    e.addTag("vc_heckler");
+  } catch (err) {}
+  dbg(who(st) + " has become a heckler (" + why + ")");
+}
+function reformHeckler(e, st, pk) {
+  st.hk = 0;
+  delete st.srm;
+  for (const k of ["thr", "lc", "fl"]) if (st[k]) delete st[k][pk];
+  if (st.tr) st.tr[pk] = Math.max(st.tr[pk] || 0, 0);
+  try {
+    e.removeTag("vc_heckler");
+  } catch (err) {}
+  dbg(who(st) + " is no longer a heckler");
+}
+// each minute: a rare born heckler; anyone pushed too far becomes one
+function heckVillage(g, en) {
+  const adults = g.members.filter((m) => !m.baby);
+  if (adults.length < 4) return;
+  if (en.hk === undefined) {
+    en.hk = Math.random() < HECK_VILLAGE_CHANCE ? 1 : 0;
+    if (en.hk) {
+      const c = adults.filter((m) => !m.st.old && !scholarly(m.e) && !m.st.hk);
+      if (c.length) {
+        const m = pick(c);
+        makeHeckler(m.e, m.st, "born");
+        // a born heckler resents strangers already, and carries a myth or two
+        m.st.bel = m.st.bel || [];
+        for (const k of Object.keys(MYTHS).sort(() => Math.random() - 0.5).slice(0, 2)) if (!m.st.bel.some((b) => b[0] === "m:" + k)) m.st.bel.push(["m:" + k, 0, nowTicks()]);
+      }
+    }
+  }
+  const crisis = adults.filter((m) => feelsSick(m.st)).length >= HECK_CRISIS * adults.length;
+  for (const m of adults) {
+    if (m.st.hk || scholarly(m.e) || !m.st.tr) continue;
+    for (const pk of Object.keys(m.st.tr)) {
+      if (trustOf(m.st, pk) > HECK_TRUST) continue;
+      if (((m.st.thr || {})[pk] || 0) < HECK_THREATS || ((m.st.lc || {})[pk] || 0) < HECK_LIES) continue;
+      if (((m.st.fl || {})[pk] || 0) < HECK_FAILS && !crisis) continue;
+      makeHeckler(m.e, m.st, "pushed too far");
+      break;
+    }
+  }
+}
+// each second: hecklers work on a neighbour every HECK_EVERY_SECS
+function heckStep(all, now, real) {
+  for (const H of all) {
+    if (!H.st.hk || H.baby || H.st.slumber) continue;
+    try {
+      if (!H.e.hasTag("vc_heckler")) H.e.addTag("vc_heckler");
+    } catch (err) {}
+    if ((heckNext.get(H.e.id) || 0) > real) continue;
+    heckNext.set(H.e.id, real + HECK_EVERY_SECS * 20 * (0.7 + 0.6 * Math.random()));
+    if (H.st.srm > now || isSymptomatic(H.st) || inDanger(H.e.id)) continue; // calmed, or too ill to stir
+    const near = all.filter((o) => o !== H && !o.baby && !o.st.hk && o.e.dimension.id === H.e.dimension.id && dist(o.e.location, H.e.location) <= HECK_RANGE);
+    if (!near.length) continue;
+    const O = pick(near);
+    speak(H.e, H.st, pick(HECK_LINES));
+    // fear-mongering
+    O.st.stress = Math.min(0.6, (O.st.stress || 0) + HECK_STRESS * (O.st.ps === "anxious" ? 1.6 : 1));
+    // turn them against whoever the heckler resents
+    for (const pk of Object.keys(H.st.tr || {})) if (trustOf(H.st, pk) < 0) addTrust(O.st, pk, -HECK_TRUST_HIT * (O.st.edu ? 0.4 : 1));
+    // plant a myth (the educated mostly see through it)
+    const myths = (H.st.bel || []).filter((b) => String(b[0]).startsWith("m:"));
+    const pool = myths.length ? myths.map((b) => b[0]) : Object.keys(MYTHS).map((k) => "m:" + k);
+    const c = HECK_MYTH * (1 + (O.st.gul || 0)) * (O.st.edu ? 0.2 : 1);
+    if (Math.random() < c) {
+      const k = pick(pool);
+      O.st.bel = O.st.bel || [];
+      if (!O.st.bel.some((b) => b[0] === k)) {
+        O.st.bel.push([k, 0, now]);
+        if (O.st.bel.length > 6) O.st.bel.shift();
+        system.runTimeout(() => speak(O.e, O.st, pick(["...Is that true?", "I hadn't thought of that.", "Now I'm scared."])), 60);
+      }
+    } else if (O.st.edu) system.runTimeout(() => speak(O.e, O.st, pick(["Nonsense. Where's your evidence?", "That's not how illness works."])), 60);
+  }
+}
+
+// ---- syringes in the player's hands: draw blood, and the calming serum
+function playerSyringe(p, e, id) {
+  const st = getState(e);
+  const now = nowTicks();
+  if (id === "vc:serum_syringe") {
+    if (!st.hk) return bar(p, "§7" + who(st) + " doesn't need calming.");
+    consumeHeld(p);
+    st.srm = Math.round(now + SERUM_DAYS * DAY);
+    saveState(e, st);
+    try {
+      e.addEffect("slowness", 60, { amplifier: 0, showParticles: false });
+    } catch (err) {}
+    return bar(p, "§b" + who(st) + " goes quiet and blinks. For a day, they'll actually listen to you.");
+  }
+  // vc:syringe: ask for blood
+  if (!feelsSick(st)) return bar(p, "§7" + who(st) + " isn't ill: their blood won't tell anyone anything.");
+  const pk = pkey(p);
+  const c = clamp(PLAYER_BLOOD_BASE + 0.5 * Math.max(0, trustOf(st, pk)) - 0.2 * (st.stub || 0) + (st.edu ? 0.25 : 0) - (st.hk ? 1 : 0) - (st.ps === "anxious" ? 0.12 : 0), 0, 0.9);
+  if (Math.random() >= c) {
+    addTrust(st, pk, -0.02);
+    saveState(e, st);
+    return bar(p, "§7" + who(st) + ": " + pick(BLOOD_NO));
+  }
+  consumeHeld(p);
+  const sid = curSid(st);
+  const it = new ItemStack("vc:blood_sample", 1);
+  try {
+    it.setLore(["Blood: " + who(st) + ", " + strainShort(sid), "§8" + sid]);
+  } catch (err) {}
+  try {
+    const rest = invOf(p).addItem(it);
+    if (rest) e.dimension.spawnItem(rest, p.location);
+    e.applyDamage(1);
+  } catch (err) {}
+  bar(p, "§7" + who(st) + ": " + pick(BLOOD_YES) + " §b(a blood sample: give it to a scientist)");
+}
+// talk: hand a scientist your blood samples
+function sciTakeSamples(s) {
+  const inv = invOf(s.p);
+  const L = s.st.sci;
+  let n = 0;
+  for (let i = 0; i < inv.size; i++) {
+    const it = inv.getItem(i);
+    if (!it || it.typeId !== "vc:blood_sample") continue;
+    let sid = null;
+    try {
+      sid = ((it.getLore() || [])[1] || "").replace(/^§8/, "");
+    } catch (err) {}
+    if (!sid || !(STRAINS[sid] || NORO[sid] || sid === "_fp")) continue;
+    L.smp[sid] = (L.smp[sid] || 0) + it.amount;
+    n += it.amount;
+    inv.setItem(i, undefined);
+  }
+  if (!n) return say(s, "Those aren't labelled. I can't use them.", []);
+  addTrust(s.st, s.pk, TRUST_GIFT);
+  note(s, "x", "you gave " + n + " blood sample(s)");
+  say(s, "Samples! And I didn't have to beg anyone for them. Thank you. I'll get to work.", []);
+}
+
+// ======================================================================
+// ---- Cave Critters and their meteor sites (v0.46)
+// Meteor sites are found while exploring: each 512-block cell is checked once, and a site is laid down out of sight
+// (behind the player, 110-170 blocks away) so it looks as if it was always there: a bowl-shaped pit with the cracked
+// meteor at the bottom, tunnels from the pit wall, and one or two dark chambers where the critters sleep.
+// Critters are shy: asleep in the chamber until someone walks in or hurts one, and then the whole nest turns hostile.
+// Some nights a few roam out. They hate light: one that sees an outdoor light near its site screams, runs at it and smashes it.
+// They are not linked to the cave critter disease yet.
+// ======================================================================
+let meteorSites = null; // [{ d, x, y, z, ch: [[x, y, z]], b: 0 planned | 2 built, w: hostile-until tick, L: [[x, y, z]] lights }]
+let meteorCells = null;
+let meteorJob = null; // { site, edits, i, ready }
+const critters = new Map(); // id -> { m: sleep|roam|hunt|home|hostile, tgt, w, until }
+const LIGHT_SET = new Set(LIGHT_BLOCKS);
+const SITE_KEEP = /bedrock|chest|barrel|spawner|portal|end_|command|structure|water|lava|bed$/;
+function loadSites() {
+  if (meteorSites) return meteorSites;
+  meteorSites = [];
+  meteorCells = new Set();
+  try {
+    const v = world.getDynamicProperty("vc:ms");
+    if (typeof v === "string") meteorSites = JSON.parse(v);
+    const c = world.getDynamicProperty("vc:mc");
+    if (typeof c === "string") meteorCells = new Set(JSON.parse(c));
+  } catch (err) {}
+  return meteorSites;
+}
+function saveSites() {
+  try {
+    world.setDynamicProperty("vc:ms", JSON.stringify(loadSites().slice(-30)));
+    world.setDynamicProperty("vc:mc", JSON.stringify([...meteorCells].slice(-400)));
+  } catch (err) {}
+}
+function mulberry(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const SOFT_TOP = /leaves|log|vine|grass$|short_grass|tall_grass|fern|flower|poppy|dandelion|bush|snow_layer|mushroom|sapling|cane|azalea|propagule|dripleaf|_roots|wood$/;
+// the plan for a site: block edits [x, y, z, id] (last write wins) and the chambers' floor centres. Null if unsuitable.
+// topAt(x, z) -> y of the highest block; typeAt(x, y, z) -> block id. Pure, so it can be tested away from the game.
+function meteorPlan(cx, cz, seed, topAt, typeAt) {
+  const R0 = mulberry(seed);
+  const rr = (a) => a[0] + R0() * (a[1] - a[0]);
+  const ri = (a) => Math.floor(rr([a[0], a[1] + 1]));
+  const ground = (x, z) => {
+    let y = topAt(x, z);
+    for (let k = 0; k < 24 && SOFT_TOP.test(typeAt(x, y, z)); k++) y--;
+    return y;
+  };
+  const g = ground(cx, cz);
+  if (/water|lava|ice/.test(typeAt(cx, topAt(cx, cz), cz))) return null;
+  const edits = new Map();
+  const put = (x, y, z, id) => edits.set(x + "," + y + "," + z, [x, y, z, id]);
+  const R = Math.round(rr(CRATER_R));
+  const D = Math.round(rr(CRATER_DEPTH));
+  const floorAt = (r) => g - Math.round(D * (1 - (r / R) * (r / R)));
+  // the pit: a bowl dug from the centre's ground level, its floor scorched, the trees above it gone
+  for (let dx = -R - 2; dx <= R + 2; dx++)
+    for (let dz = -R - 2; dz <= R + 2; dz++) {
+      const r = Math.hypot(dx, dz);
+      const x = cx + dx;
+      const z = cz + dz;
+      const top = topAt(x, z);
+      const lg = ground(x, z);
+      if (r <= R) {
+        const fy = floorAt(r);
+        for (let y = fy + 1; y <= Math.max(top, g) + 2; y++) put(x, y, z, "minecraft:air");
+        for (let y = lg + 1; y < fy; y++) put(x, y, z, "minecraft:dirt"); // a dip in the land: filled up to the bowl
+        const q = R0();
+        put(x, fy, z, r < R * 0.5 ? (q < 0.35 ? "minecraft:blackstone" : q < 0.6 ? "minecraft:basalt" : q < 0.8 ? "minecraft:cobbled_deepslate" : "minecraft:tuff") : q < 0.5 ? "minecraft:coarse_dirt" : q < 0.8 ? "minecraft:gravel" : "minecraft:cobbled_deepslate");
+      } else if (r <= R + 2 && lg <= g + 1 && R0() < 0.75) {
+        put(x, lg + 1, z, R0() < 0.6 ? "minecraft:coarse_dirt" : "minecraft:gravel"); // the thrown-up rim
+        for (let y = lg + 2; y <= top; y++) put(x, y, z, "minecraft:air");
+      }
+    }
+  // tunnels from the pit wall; the first few end in chambers
+  const nT = ri(TUNNELS);
+  const nC = Math.min(nT, ri(CHAMBERS));
+  const chambers = [];
+  const a0 = R0() * Math.PI * 2;
+  for (let t = 0; t < nT; t++) {
+    let a = a0 + (t * Math.PI * 2) / nT + (R0() - 0.5) * 0.6;
+    let x = cx + Math.cos(a) * (R - 1);
+    let z = cz + Math.sin(a) * (R - 1);
+    let y = floorAt(R - 1) + 1;
+    const len = ri(TUNNEL_LEN);
+    const deep = g - 14 - Math.floor(R0() * 6);
+    for (let i = 0; i < len; i++) {
+      a += (R0() - 0.5) * 0.35;
+      x += Math.cos(a);
+      z += Math.sin(a);
+      if (y > deep) y -= 0.45;
+      const fx = Math.floor(x);
+      const fy = Math.floor(y);
+      const fz = Math.floor(z);
+      for (let ox = -1; ox <= 1; ox++) for (let oz = -1; oz <= 1; oz++) for (let oy = 0; oy <= 2; oy++) put(fx + ox, fy + oy, fz + oz, "minecraft:air"); // 3 tall: critters are nearly 3 blocks
+      if (R0() < 0.04) put(fx, fy - 1, fz, "minecraft:gravel");
+    }
+    if (t < nC) {
+      const CR = Math.round(rr(CHAMBER_R));
+      const mx = Math.floor(x + Math.cos(a) * (CR - 1));
+      const mz = Math.floor(z + Math.sin(a) * (CR - 1));
+      const floor = Math.floor(y);
+      for (let dx = -CR; dx <= CR; dx++)
+        for (let dz = -CR; dz <= CR; dz++)
+          for (let dy = 0; dy <= 6; dy++) {
+            const e = (dx * dx) / (CR * CR) + (dz * dz) / (CR * CR) + ((dy - 1) * (dy - 1)) / 36;
+            if (e > 1) continue;
+            put(mx + dx, floor + dy, mz + dz, "minecraft:air");
+            if (dy === 0) put(mx + dx, floor - 1, mz + dz, R0() < 0.06 ? "minecraft:bone_block" : R0() < 0.3 ? "minecraft:gravel" : "minecraft:tuff");
+          }
+      // the tunnel's last stretch reaches into the chamber
+      for (let k = 0; k <= CR; k++) {
+        const px = Math.floor(x + Math.cos(a) * k);
+        const pz = Math.floor(z + Math.sin(a) * k);
+        for (let ox = -1; ox <= 1; ox++) for (let oz = -1; oz <= 1; oz++) for (let oy = 0; oy <= 2; oy++) put(px + ox, floor + oy, pz + oz, "minecraft:air");
+      }
+      chambers.push([mx, floor, mz]);
+    }
+  }
+  // the meteor itself, cracked open at the bottom of the pit: hollow, one side split away
+  const my = floorAt(0) + 1;
+  for (let dx = -3; dx <= 3; dx++)
+    for (let dz = -3; dz <= 3; dz++)
+      for (let dy = -2; dy <= 3; dy++) {
+        const d = Math.hypot(dx, dy * 1.15, dz);
+        if (d > 2.6) continue;
+        const open = d < 1.3 || (dx > 0 && dz > 0 && dy >= 0);
+        const q = R0();
+        put(cx + dx, my + dy, cz + dz, open ? "minecraft:air" : q < 0.45 ? "minecraft:blackstone" : q < 0.7 ? "minecraft:basalt" : q < 0.92 ? "minecraft:obsidian" : "minecraft:gilded_blackstone");
+      }
+  return { edits: [...edits.values()], chambers, y: g, R, D, meteor: [cx, my, cz] };
+}
+function siteOf(e) {
+  let v;
+  try {
+    v = e.getDynamicProperty("vc:home");
+  } catch (err) {}
+  if (typeof v !== "string") return null;
+  const [i, c] = JSON.parse(v);
+  const s = loadSites()[i];
+  return s && s.ch[c] ? { s, i, ch: s.ch[c] } : null;
+}
+// ---- exploring: each cell checked once; a site goes in out of sight, its area held loaded while it is built
+function meteorExplore() {
+  loadSites();
+  if (meteorJob) return;
+  for (const p of world.getPlayers()) {
+    let l;
+    try {
+      if (p.dimension.id !== "minecraft:overworld") continue;
+      l = p.location;
+    } catch (err) {
+      continue;
+    }
+    const key = Math.floor(l.x / METEOR_CELL) + ":" + Math.floor(l.z / METEOR_CELL);
+    if (meteorCells.has(key)) continue;
+    meteorCells.add(key);
+    saveSites();
+    if (Math.random() >= METEOR_CELL_CHANCE) continue;
+    let back = 0;
+    try {
+      const v = p.getViewDirection();
+      back = Math.atan2(-v.z, -v.x);
+    } catch (err) {}
+    const a = back + (Math.random() - 0.5) * 1.2;
+    const d = METEOR_DIST[0] + Math.random() * (METEOR_DIST[1] - METEOR_DIST[0]);
+    const x = Math.floor(l.x + Math.cos(a) * d);
+    const z = Math.floor(l.z + Math.sin(a) * d);
+    if (loadSites().some((s) => Math.hypot(s.x - x, s.z - z) < 200)) continue;
+    startSite(x, z, Math.floor(Math.random() * 1e9));
+    return;
+  }
+}
+function startSite(x, z, seed) {
+  const site = { d: "minecraft:overworld", x, y: 0, z, ch: [], b: 0, w: 0, L: [], sd: seed };
+  meteorJob = { site, edits: null, i: 0, waited: 0 };
+  areaRun(site.d, "tickingarea add circle " + x + " 64 " + z + " 4 vc_meteor");
+  return meteorJob;
+}
+// each game tick while a site is being laid down
+function meteorTick() {
+  const J = meteorJob;
+  if (!J) return;
+  const dim = world.getDimension(J.site.d);
+  if (!J.edits) {
+    let plan = null;
+    try {
+      plan = meteorPlan(J.site.x, J.site.z, J.site.sd, (x, z) => {
+        const t = dim.getTopmostBlock({ x, z });
+        if (!t) throw new Error("unloaded");
+        return t.y;
+      }, (x, y, z) => {
+        const b = dim.getBlock({ x, y, z });
+        if (!b) throw new Error("unloaded");
+        return b.typeId;
+      });
+    } catch (err) {
+      if (++J.waited > 20 * 60) endSite(false); // the area never loaded
+      return;
+    }
+    if (!plan) return endSite(false); // water: no site here
+    J.edits = plan.edits;
+    J.site.y = plan.y;
+    J.site.ch = plan.chambers;
+    J.site.m = plan.meteor;
+    return;
+  }
+  const end = Math.min(J.edits.length, J.i + METEOR_EDITS_PER_TICK);
+  for (; J.i < end; J.i++) {
+    const [x, y, z, id] = J.edits[J.i];
+    let b;
+    try {
+      b = dim.getBlock({ x, y, z });
+    } catch (err) {}
+    if (!b) return; // not loaded yet: try again next tick
+    try {
+      if (!SITE_KEEP.test(b.typeId) && b.typeId !== id) b.setType(id);
+    } catch (err) {}
+  }
+  if (J.i >= J.edits.length) endSite(true);
+}
+function endSite(ok) {
+  const J = meteorJob;
+  meteorJob = null;
+  areaRun(J.site.d, "tickingarea remove vc_meteor");
+  if (!ok || !J.site.ch.length) return;
+  const sites = loadSites();
+  sites.push(J.site);
+  J.site.b = 2;
+  const idx = sites.length - 1;
+  const dim = world.getDimension(J.site.d);
+  const R = mulberry(J.site.sd ^ 0x5eed);
+  J.site.ch.forEach((c, ci) => {
+    const n = CRITTERS_PER_CHAMBER[0] + Math.floor(R() * (CRITTERS_PER_CHAMBER[1] - CRITTERS_PER_CHAMBER[0] + 1));
+    for (let k = 0; k < n; k++) {
+      try {
+        const e = dim.spawnEntity(CRITTER_TYPE, { x: c[0] + 0.5 + (R() - 0.5) * 4, y: c[1], z: c[2] + 0.5 + (R() - 0.5) * 4 });
+        e.setDynamicProperty("vc:home", JSON.stringify([idx, ci]));
+        setProp(e, "vc:sleeping", true);
+      } catch (err) {}
+    }
+  });
+  saveSites();
+  dbg("meteor site at " + J.site.x + " " + J.site.z + " with " + J.site.ch.length + " chamber(s)");
+}
+// ---- lights placed near a site are ones its critters can find
+function noteLight(b) {
+  if (!LIGHT_SET.has(b.typeId)) return;
+  for (const s of loadSites()) {
+    if (s.d !== b.dimension.id || Math.hypot(s.x - b.location.x, s.z - b.location.z) > CRITTER_LIGHT_SITE_R) continue;
+    s.L = (s.L || []).filter((l) => !(l[0] === b.location.x && l[1] === b.location.y && l[2] === b.location.z));
+    s.L.push([b.location.x, b.location.y, b.location.z]);
+    if (s.L.length > 30) s.L.shift();
+    saveSites();
+  }
+}
+try {
+  world.afterEvents.playerPlaceBlock.subscribe((ev) => {
+    if (ev.block) noteLight(ev.block);
+  });
+} catch (e) {}
+function scream(e) {
+  try {
+    e.dimension.playSound("mob.ghast.scream", e.location, { pitch: 0.45, volume: 3 });
+    e.dimension.playSound("mob.enderman.scream", e.location, { pitch: 0.6, volume: 2 });
+  } catch (err) {}
+  setProp(e, "vc:screaming", true);
+  system.runTimeout(() => {
+    try {
+      if (e.isValid) setProp(e, "vc:screaming", false);
+    } catch (err) {}
+  }, 50);
+}
+function outdoorLight(dim, l) {
+  try {
+    const b = dim.getBlock({ x: l[0], y: l[1], z: l[2] });
+    if (!b || !LIGHT_SET.has(b.typeId)) return false;
+    const t = dim.getTopmostBlock({ x: l[0], z: l[2] });
+    return !t || t.y <= l[1]; // nothing above it: it can be seen from outside
+  } catch (err) {
+    return false;
+  }
+}
+const watchedNear = (l, r) => playerPos.some((p) => Math.hypot(p.x - l.x, p.z - l.z) < r);
+// ---- each second: what every critter is doing
+const chamberIn = new Map(); // player|site|chamber -> last second they were seen inside
+// ---- shared: sun, shade, entities by id
+function entityById(id) {
+  try {
+    const e = world.getEntity(id);
+    return e && e.isValid !== false ? e : null;
+  } catch (err) {
+    return null;
+  }
+}
+function healthShare(e) {
+  try {
+    const h = e.getComponent("minecraft:health");
+    return h ? h.currentValue / (h.effectiveMax || h.defaultValue || 40) : 1;
+  } catch (err) {
+    return 1;
+  }
+}
+// in daylight with nothing overhead
+function inSun(e, now, tall) {
+  const t = timeOfDay(now);
+  if (t >= 12800 && t < 23200) return false;
+  try {
+    const top = e.dimension.getTopmostBlock({ x: Math.floor(e.location.x), z: Math.floor(e.location.z) });
+    return !top || top.y < e.location.y + (tall || 1);
+  } catch (err) {
+    return false;
+  }
+}
+// a spot nearby with a roof over it (trees, overhangs, a tunnel mouth)
+function findShade(e, r, tall) {
+  const dim = e.dimension;
+  const p = e.location;
+  let best = null;
+  let bd = Infinity;
+  for (let k = 0; k < 48; k++) {
+    const a = Math.random() * Math.PI * 2;
+    const d = 2 + Math.random() * r;
+    const x = Math.floor(p.x + Math.cos(a) * d);
+    const z = Math.floor(p.z + Math.sin(a) * d);
+    try {
+      const top = dim.getTopmostBlock({ x, z });
+      for (let y = Math.floor(p.y) + 3; y >= Math.floor(p.y) - 4; y--) {
+        if (!isOpen(dim.getBlock({ x, y, z }).typeId) || !isOpen(dim.getBlock({ x, y: y + 1, z }).typeId) || isOpen(dim.getBlock({ x, y: y - 1, z }).typeId)) continue;
+        if (top && top.y >= y + (tall || 1) && d < bd) {
+          bd = d;
+          best = { x: x + 0.5, y, z: z + 0.5 };
+        }
+        break;
+      }
+    } catch (err) {}
+  }
+  return best;
+}
+const hitsFor = (id) => {
+  for (const [re, n] of BREAK_HITS) if (re.test(id)) return n === null ? null : Math.max(1, Math.round(n * (0.85 + Math.random() * 0.3)));
+  return 4;
+};
+function inChamber(s, l) {
+  for (let i = 0; i < (s.ch || []).length; i++) {
+    const c = s.ch[i];
+    if (Math.hypot(l.x - c[0], l.z - c[2]) <= CRITTER_WAKE_R && Math.abs(l.y - c[1]) < 6) return i;
+  }
+  return -1;
+}
+
+// ---- the Cave Critter
+// modes: sleep | roam | hunt (a light) | home | windup | rage | agony | stalk | hide | grab (a villager)
+function startRage(e, c, target, real, now) {
+  if (["windup", "rage", "agony", "stalk", "hide"].includes(c.m)) return;
+  c.m = "windup";
+  c.vic = target.id;
+  c.until = real + RAGE_WINDUP_SECS * 20;
+  c.t0 = real;
+  c.hardUsed = false;
+  c.hard = 0;
+  c.imm = 0;
+  const day = !(timeOfDay(now) >= 12800 && timeOfDay(now) < 23200);
+  c.breakAt = real + (day ? 0 : (RAGE_BREAK_NIGHT_SECS[0] + Math.random() * (RAGE_BREAK_NIGHT_SECS[1] - RAGE_BREAK_NIGHT_SECS[0])) * 20);
+  c.angry = day;
+  c.hits = {};
+  c.best = Infinity;
+  c.since = real;
+  c.w = {};
+  stopDrive(e.id);
+  holdStill(e, target.location.x, target.location.z);
+  setProp(e, "vc:sleeping", false);
+  setProp(e, "vc:hostile", true);
+  try {
+    e.triggerEvent("vc:rage");
+  } catch (err) {}
+  scream(e);
+  dbg("a cave critter wakes for " + (target.typeId === "minecraft:player" ? target.name : "a villager"));
+}
+function endRage(e, c) {
+  c.m = "home";
+  c.vic = null;
+  c.w = {};
+  setProp(e, "vc:hostile", false);
+  setProp(e, "vc:hardened", false);
+  try {
+    e.triggerEvent("vc:calm");
+  } catch (err) {}
+}
+// something disturbed a chamber: the nearest sleeper wakes, and the others may stir
+function disturb(s, ci, target, real, now, all) {
+  const ch = s.ch[ci];
+  const here = all.filter((x) => {
+    const h = siteOf(x);
+    return h && h.s === s && h.ch === ch;
+  });
+  if (!here.length) return;
+  here.sort((a, b) => dist(a.location, target.location) - dist(b.location, target.location));
+  here.forEach((x, k) => {
+    const c = critters.get(x.id) || { m: "sleep", w: {} };
+    critters.set(x.id, c);
+    if (c.m === "grab" || k === 0 || Math.random() < RAGE_STIR) startRage(x, c, target, real, now);
+  });
+}
+// a light put down inside a chamber is a disturbance too
+try {
+  world.afterEvents.playerPlaceBlock.subscribe((ev) => {
+    const b = ev.block;
+    if (!b || !LIGHT_SET.has(b.typeId) || !ev.player) return;
+    for (const s of loadSites()) {
+      if (s.d !== b.dimension.id) continue;
+      const ci = inChamber(s, b.location);
+      if (ci < 0) continue;
+      let all = [];
+      try {
+        all = b.dimension.getEntities({ type: CRITTER_TYPE });
+      } catch (err) {}
+      disturb(s, ci, ev.player, system.currentTick, nowTicks(), all);
+    }
+  });
+} catch (e) {}
+// hurting one: the attacker becomes its target, unless it already has one: then it swats them away
+try {
+  world.afterEvents.entityHurt.subscribe((ev) => {
+    const e = ev.hurtEntity;
+    const by = ev.damageSource && ev.damageSource.damagingEntity;
+    if (!e || !by) return;
+    if (e.typeId === SMALL_TYPE) return smallHurt(e, by);
+    if (by.typeId === SMALL_TYPE && isVillagerType(e.typeId)) return critterBite(e);
+    if (e.typeId !== CRITTER_TYPE) return;
+    const c = critters.get(e.id) || { m: "sleep", w: {} };
+    critters.set(e.id, c);
+    const raging = ["windup", "rage", "agony", "stalk", "hide"].includes(c.m);
+    if (!raging) return startRage(e, c, by, system.currentTick, nowTicks());
+    if (by.id === c.vic) return;
+    // anyone else: one swipe that throws them back, then ignored
+    try {
+      const dx = by.location.x - e.location.x;
+      const dz = by.location.z - e.location.z;
+      const d = Math.hypot(dx, dz) || 1;
+      by.applyKnockback({ x: (dx / d) * RAGE_SWIPE_KNOCK, z: (dz / d) * RAGE_SWIPE_KNOCK }, 0.55);
+      by.applyDamage(3, { cause: "entityAttack", damagingEntity: e });
+    } catch (err) {}
+  });
+} catch (e) {}
+// bang on whatever is in the way; when enough hits land, it breaks
+function bangThrough(e, c, target) {
+  const p = e.location;
+  const dx = target.location.x - p.x;
+  const dz = target.location.z - p.z;
+  const d = Math.hypot(dx, dz) || 1;
+  const dim = e.dimension;
+  for (const step of [1, 1.6]) {
+    const x = Math.floor(p.x + (dx / d) * step);
+    const z = Math.floor(p.z + (dz / d) * step);
+    for (let oy = 0; oy <= 2; oy++) {
+      const y = Math.floor(p.y) + oy;
+      let b;
+      try {
+        b = dim.getBlock({ x, y, z });
+      } catch (err) {}
+      if (!b || isOpen(b.typeId) || /water|lava/.test(b.typeId)) continue;
+      const key = x + "," + y + "," + z;
+      const need = c.hits[key + "n"] || (c.hits[key + "n"] = hitsFor(b.typeId));
+      if (need === null) continue; // it can't break this: try the next
+      c.hits[key] = (c.hits[key] || 0) + 1;
+      try {
+        dim.playSound(/planks|log|wood|door|fence|chest|barrel/.test(b.typeId) ? "mob.zombie.wood" : "mob.zombie.metal", b.location, { pitch: 0.6, volume: 1.5 });
+      } catch (err) {}
+      if (c.hits[key] >= need) {
+        try {
+          dim.runCommand("setblock " + x + " " + y + " " + z + " air destroy");
+        } catch (err) {}
+        try {
+          const nb = dim.getBlock({ x, y, z });
+          if (nb && !isOpen(nb.typeId)) nb.setType("minecraft:air");
+        } catch (err) {}
+        delete c.hits[key];
+        delete c.hits[key + "n"];
+      }
+      return true; // one hit a second
+    }
+  }
+  return false;
+}
+function rageStep(e, c, now, real, night) {
+  const T = entityById(c.vic);
+  const p = e.location;
+  if (!T || (T.getComponent && healthShare(T) <= 0) || T.dimension.id !== e.dimension.id || dist(T.location, p) > RAGE_GIVE_UP) return endRage(e, c);
+  const sun = inSun(e, now, 2.5);
+  if (c.m === "windup") {
+    holdStill(e, T.location.x, T.location.z);
+    if (real >= c.until) c.m = "rage";
+    return;
+  }
+  if (c.m === "agony") {
+    holdStill(e, p.x + 1, p.z);
+    if (real < c.until) return;
+    c.hard = real + RAGE_HARD_SECS * 20; // hardened skin: the sun can't stop it for a while
+    setProp(e, "vc:hardened", true);
+    c.m = "rage";
+    return;
+  }
+  const hard = c.hard > real;
+  if (c.hard && !hard && c.hardOn) {
+    c.hardOn = false;
+    setProp(e, "vc:hardened", false);
+  }
+  if (hard) c.hardOn = true;
+  // the sun
+  if (c.m === "rage" && sun && !hard && !(c.imm > real)) {
+    if (!c.hardUsed) {
+      c.hardUsed = true;
+      c.m = "agony";
+      c.until = real + RAGE_AGONY_SECS * 20;
+      scream(e);
+      return;
+    }
+    // softened: it panics. Strong enough, it stalks you from the shade; hurt, it hides till it can go home
+    c.m = healthShare(e) >= RAGE_STALK_HEALTH ? "stalk" : "hide";
+    c.shade = findShade(e, 20, 3);
+    c.w = {};
+  }
+  if (c.m === "stalk" || c.m === "hide") {
+    if (night) {
+      if (c.m === "hide") return endRage(e, c); // dark again: safe to go home
+      c.m = "rage";
+      return;
+    }
+    if (!c.shade || (sun && Math.hypot(c.shade.x - p.x, c.shade.z - p.z) < 1.5)) c.shade = findShade(e, 20, 3);
+    if (sun && c.shade) {
+      walk(e, c.shade, RAGE_PUSH, c.w);
+      try {
+        if (!(c.burn > real)) {
+          e.setOnFire(2, true);
+          c.burn = real + 40;
+        }
+      } catch (err) {}
+      return;
+    }
+    holdStill(e, T.location.x, T.location.z); // in the shadows, watching
+    if (c.m === "stalk" && dist(T.location, p) < 48 && Math.random() < 0.08) {
+      c.imm = real + RAGE_SPRINT_SECS * 20; // a dash across the open ground towards you
+      c.m = "rage";
+      c.w = {};
+      scream(e);
+    }
+    return;
+  }
+  // the chase
+  if (c.imm && c.imm <= real && sun) {
+    c.imm = 0;
+    c.m = "stalk";
+    c.shade = findShade(e, 20, 3);
+    return;
+  }
+  const d = dist(T.location, p);
+  if (d < 2.4 && Math.abs(T.location.y - p.y) < 2.5) {
+    holdStill(e, T.location.x, T.location.z);
+    try {
+      T.applyDamage(RAGE_DAMAGE, { cause: "entityAttack", damagingEntity: e });
+    } catch (err) {}
+    c.best = d;
+    c.since = real;
+    return;
+  }
+  walk(e, { x: T.location.x, y: T.location.y, z: T.location.z }, RAGE_PUSH, c.w);
+  if (d < c.best - 0.5) {
+    c.best = d;
+    c.since = real;
+  } else if (real - c.since > RAGE_STUCK_SECS * 20 && real >= c.breakAt) {
+    if (!c.angry) {
+      c.angry = true;
+      scream(e); // it's had enough of waiting
+    }
+    bangThrough(e, c, T);
+  }
+}
+// ---- each second: what every Cave Critter is doing
+function critterStep(now, real) {
+  let list = [];
+  let small = [];
+  try {
+    const dim = world.getDimension("minecraft:overworld");
+    list = dim.getEntities({ type: CRITTER_TYPE });
+    small = dim.getEntities({ type: SMALL_TYPE });
+  } catch (err) {
+    return;
+  }
+  const tod = timeOfDay(now);
+  const night = tod >= 13000 && tod < 22800;
+  const sites = loadSites();
+  // intruders in a chamber: a player wakes it; a villager is seized
+  for (const s of sites)
+    for (let ci = 0; ci < (s.ch || []).length; ci++) {
+      const ch = s.ch[ci];
+      for (const p of world.getPlayers()) {
+        try {
+          if (p.dimension.id !== s.d || inChamber(s, p.location) !== ci) continue;
+          const key = p.id + "|" + s.x + "," + s.z + "|" + ci;
+          if (!(chamberIn.get(key) > real - 40)) disturb(s, ci, p, real, now, list); // once per entry, not every second inside
+          chamberIn.set(key, real);
+        } catch (err) {}
+      }
+    }
+  for (const e of list) {
+    try {
+      critterOne(e, now, real, night, sites);
+    } catch (err) {
+      console.warn("[Cold] critter error: " + err);
+    }
+  }
+  try {
+    smallStep(small, sites, now, real);
+  } catch (err) {
+    console.warn("[Cold] small critter error: " + err);
+  }
+  if (real % 1200 < 20) for (const id of critters.keys()) if (!list.some((e) => e.id === id) && !small.some((e) => e.id === id)) critters.delete(id);
+}
+function critterOne(e, now, real, night, sites) {
+  const h = siteOf(e);
+  let c = critters.get(e.id);
+  if (!c) critters.set(e.id, (c = { m: "sleep", w: {} }));
+  const p = e.location;
+  if (["windup", "rage", "agony", "stalk", "hide"].includes(c.m)) return rageStep(e, c, now, real, night);
+  if (!h) return; // a critter with no nest just wanders (spawn egg)
+  const home = { x: h.ch[0] + 0.5, y: h.ch[1], z: h.ch[2] + 0.5 };
+  const atHome = Math.hypot(p.x - home.x, p.z - home.z) < 5 && Math.abs(p.y - home.y) < 4;
+  // a villager who stumbles in: it waits, or closes in, and seizes them
+  if (c.m === "sleep" || c.m === "grab") {
+    const v = (c.m === "grab" && entityById(c.vic)) || null;
+    let prey = v;
+    if (!prey && c.m === "sleep")
+      try {
+        prey = e.dimension.getEntities({ location: home, maxDistance: CRITTER_WAKE_R }).find((x) => isVillagerType(x.typeId) && Math.abs(x.location.y - home.y) < 6) || null;
+      } catch (err) {}
+    if (prey && inChamber(h.s, prey.location) >= 0) {
+      if (c.m !== "grab") {
+        c.m = "grab";
+        c.vic = prey.id;
+        c.w = {};
+        setProp(e, "vc:sleeping", false);
+      }
+      const d = dist(prey.location, p);
+      if (d <= GRAB_R) {
+        try {
+          prey.kill();
+        } catch (err) {}
+        scream(e);
+        c.m = "home";
+        c.vic = null;
+        return;
+      }
+      if (d < 5) holdStill(e, prey.location.x, prey.location.z); // it waits for them to come closer...
+      else walk(e, prey.location, 0.08, c.w); // ...or creeps towards them
+      return;
+    }
+    if (c.m === "grab") c.m = "home";
+  }
+  const goHome = () => {
+    if (!watchedNear(p, 40) && !watchedNear(home, 40)) {
+      e.teleport(home); // nobody to see it slip back down the tunnel
+      c.m = "sleep";
+      return;
+    }
+    walk(e, home, 0.16, c.w);
+  };
+  if (!night && c.m !== "sleep") c.m = "home"; // daylight: back to the dark
+  if (c.m === "home") {
+    if (atHome) c.m = "sleep";
+    else return goHome();
+  }
+  if (c.m === "sleep") {
+    if (!atHome) return goHome();
+    holdStill(e, home.x + 1, home.z);
+    setProp(e, "vc:sleeping", true);
+    if (night && real % 1200 < 20 && Math.random() < CRITTER_ROAM_CHANCE) {
+      const a = Math.random() * Math.PI * 2;
+      const r = CRITTER_ROAM_R[0] + Math.random() * (CRITTER_ROAM_R[1] - CRITTER_ROAM_R[0]);
+      const tx = Math.floor(h.s.x + Math.cos(a) * r);
+      const tz = Math.floor(h.s.z + Math.sin(a) * r);
+      let ty = h.s.y + 1;
+      try {
+        const t = e.dimension.getTopmostBlock({ x: tx, z: tz });
+        if (t) ty = t.y + 1;
+      } catch (err) {}
+      c.m = "roam";
+      c.tgt = { x: tx + 0.5, y: ty, z: tz + 0.5 };
+      c.w = {};
+      setProp(e, "vc:sleeping", false);
+    }
+    return;
+  }
+  // out at night: any light in sight is hunted down
+  if (c.m === "roam") {
+    for (const l of h.s.L || []) {
+      if (Math.hypot(l[0] - p.x, l[2] - p.z) > CRITTER_SEE_LIGHT || !outdoorLight(e.dimension, l)) continue;
+      c.m = "hunt";
+      const dx = p.x - (l[0] + 0.5);
+      const dz = p.z - (l[2] + 0.5);
+      const dd = Math.hypot(dx, dz) || 1;
+      c.tgt = { x: l[0] + 0.5 + (dx / dd) * 1.3, y: l[1], z: l[2] + 0.5 + (dz / dd) * 1.3 }; // the spot in front of it
+      c.light = l;
+      c.w = {};
+      c.until = real + 20 * 90;
+      scream(e);
+      break;
+    }
+  }
+  if (c.m === "hunt") {
+    const l = c.light;
+    if (!outdoorLight(e.dimension, l) || real > c.until) {
+      c.m = "roam";
+      return;
+    }
+    if (Math.hypot(l[0] + 0.5 - p.x, l[2] + 0.5 - p.z) < 2.5 && Math.abs(l[1] - p.y) < 3) {
+      try {
+        e.dimension.runCommand("setblock " + l[0] + " " + l[1] + " " + l[2] + " air destroy");
+      } catch (err) {}
+      try {
+        const b = e.dimension.getBlock({ x: l[0], y: l[1], z: l[2] });
+        if (b && LIGHT_SET.has(b.typeId)) b.setType("minecraft:air");
+      } catch (err) {}
+      h.s.L = h.s.L.filter((x) => x !== l);
+      saveSites();
+      c.m = "roam";
+      return;
+    }
+    walk(e, c.tgt, 0.24, c.w);
+    return;
+  }
+  if (c.m === "roam") {
+    if (!c.tgt || Math.hypot(c.tgt.x - p.x, c.tgt.z - p.z) < 2) {
+      c.m = "home";
+      return;
+    }
+    walk(e, c.tgt, 0.1, c.w);
+  }
+}
+
+// ---- Critters: small, four-legged, the original carriers of the cave disease
+const smallSun = new Map(); // id -> sun meter 0..1
+function smallSiteOf(e) {
+  let v;
+  try {
+    v = e.getDynamicProperty("vc:home");
+  } catch (err) {}
+  if (typeof v !== "string") return null;
+  const s = loadSites()[JSON.parse(v)[0]];
+  return s || null;
+}
+function critterBite(v) {
+  const st = getState(v);
+  if (exposeTo({ e: v, st }, nowTicks(), "cave", CRITTER_BITE, "bite")) dbg(who(st) + " was bitten by a critter and caught the cave disease");
+  saveState(v, st);
+}
+function smallHurt(e, by) {
+  // hurt: it bolts for the dark unless the pack is with it
+  const c = critters.get(e.id);
+  if (c && !c.pack) {
+    c.m = "flee";
+    c.w = {};
+    c.tgt = null;
+  }
+}
+function hatch(s, n) {
+  const dim = world.getDimension(s.d);
+  const m = s.m || [s.x, s.y - 4, s.z];
+  for (let k = 0; k < n; k++) {
+    try {
+      const e = dim.spawnEntity(SMALL_TYPE, { x: m[0] + 0.5 + (Math.random() - 0.5) * 2, y: m[1] + 1, z: m[2] + 0.5 + (Math.random() - 0.5) * 2 });
+      e.setDynamicProperty("vc:home", JSON.stringify([loadSites().indexOf(s), 0]));
+    } catch (err) {}
+  }
+}
+const ORE_RE = /_ore$|^minecraft:ancient_debris$/;
+// a full search of the rock around it, a slice each second (so no single tick does it all); null until done
+function findOre(e, c) {
+  const R = CRITTER_ORE_R;
+  const H = 5;
+  const W = 2 * R + 1;
+  const total = W * W * (2 * H + 1);
+  if (!c.scan) c.scan = { i: 0, o: { x: Math.floor(e.location.x), y: Math.floor(e.location.y), z: Math.floor(e.location.z) }, best: null, bd: Infinity };
+  const S = c.scan;
+  const dim = e.dimension;
+  const end = Math.min(total, S.i + 600);
+  for (; S.i < end; S.i++) {
+    const dx = (S.i % W) - R;
+    const dz = (Math.floor(S.i / W) % W) - R;
+    const dy = Math.floor(S.i / (W * W)) - H;
+    const x = S.o.x + dx;
+    const y = S.o.y + dy;
+    const z = S.o.z + dz;
+    try {
+      const b = dim.getBlock({ x, y, z });
+      if (b && ORE_RE.test(b.typeId)) {
+        const d = Math.hypot(dx, dy, dz);
+        if (d < S.bd) {
+          S.bd = d;
+          S.best = { x, y, z, id: b.typeId };
+        }
+      }
+    } catch (err) {}
+  }
+  if (S.i < total) return undefined; // still looking
+  c.scan = null;
+  return S.best;
+}
+function smallStep(list, sites, now, real) {
+  const tod = timeOfDay(now);
+  const night = tod >= 13000 && tod < 22800;
+  // sites without their critters yet (new, or from before v0.47): they hatch from the meteor
+  for (const s of sites) {
+    if (s.cr !== undefined || s.b !== 2) continue;
+    if (!playerPos.some((p) => p.dim === s.d && Math.hypot(p.x - s.x, p.z - s.z) < 96)) continue;
+    s.cr = 1;
+    hatch(s, CRITTERS_AT_SITE[0] + Math.floor(Math.random() * (CRITTERS_AT_SITE[1] - CRITTERS_AT_SITE[0] + 1)));
+    saveSites();
+  }
+  for (const e of list) {
+    const s = smallSiteOf(e);
+    let c = critters.get(e.id);
+    if (!c) critters.set(e.id, (c = { m: "idle", w: {}, next: real + 20 * (5 + Math.random() * 20), ore: real + 20 * Math.random() * CRITTER_ORE_EVERY_SECS }));
+    const p = e.location;
+    // the sun meter
+    let m = smallSun.has(e.id) ? smallSun.get(e.id) : 1;
+    const sun = inSun(e, now, 0.6);
+    m = sun ? Math.max(0, m - 1 / CRITTER_SUN_SECS) : Math.min(1, m + 1 / CRITTER_SHADE_SECS);
+    smallSun.set(e.id, m);
+    if (sun && m <= 0) {
+      try {
+        e.setOnFire(2, true);
+      } catch (err) {}
+    }
+    // the pack: three or more together find their nerve
+    let n = 0;
+    for (const o of list) if (o !== e && dist(o.location, p) < 10) n++;
+    const pack = n + 1 >= CRITTER_PACK;
+    if (pack !== !!c.pack) {
+      c.pack = pack;
+      try {
+        e.triggerEvent(pack ? "vc:pack" : "vc:shy");
+      } catch (err) {}
+    }
+    // out in the sun too long: they rush back inside
+    if (sun && m < CRITTER_RETREAT_AT && c.m !== "flee") {
+      c.m = "flee";
+      c.w = {};
+      c.tgt = null;
+    }
+    if (c.m === "flee") {
+      if (!c.tgt) c.tgt = findShade(e, 16, 1) || (s && s.m ? { x: s.m[0] + 0.5, y: s.m[1], z: s.m[2] + 0.5 } : null);
+      if (!sun && m > 0.6) c.m = "idle";
+      else if (c.tgt) walk(e, c.tgt, 0.28, c.w);
+      continue;
+    }
+    if (pack && c.m !== "eat") continue; // the pack hunts with the game's own AI
+    // eating ore: chewed out of the rock within reach
+    if (c.m === "ore") {
+      const o = c.o;
+      let b;
+      try {
+        b = e.dimension.getBlock(o);
+      } catch (err) {}
+      if (!b || b.typeId !== o.id || real > c.until) {
+        c.m = "idle";
+        continue;
+      }
+      if (Math.hypot(o.x + 0.5 - p.x, o.y - p.y, o.z + 0.5 - p.z) < 3.5) {
+        c.m = "eat";
+        c.until = real + 20 * 6;
+      } else walk(e, { x: o.x + 0.5, y: o.y, z: o.z + 0.5 }, 0.14, c.w);
+      continue;
+    }
+    if (c.m === "eat") {
+      holdStill(e, c.o.x + 0.5, c.o.z + 0.5);
+      if (real < c.until) continue;
+      try {
+        const b = e.dimension.getBlock(c.o);
+        if (b && b.typeId === c.o.id) {
+          b.setType(/coal_ore/.test(c.o.id) ? CRITTER_SPENT_COAL : /deepslate/.test(c.o.id) ? "minecraft:deepslate" : "minecraft:stone");
+          if (s) {
+            s.ore = (s.ore || 0) + 1;
+            const count = list.filter((x) => smallSiteOf(x) === s).length;
+            if (s.ore >= CRITTER_ORE_PER_HATCH && count < CRITTER_CAP) {
+              s.ore -= CRITTER_ORE_PER_HATCH;
+              hatch(s, 1); // fed: one more hatches from the meteor
+            }
+            saveSites();
+          }
+        }
+      } catch (err) {}
+      c.m = "idle";
+      continue;
+    }
+    // now and then one goes looking for ore
+    if (real >= c.ore) {
+      const o = findOre(e, c);
+      if (o === undefined) continue; // still searching
+      c.ore = real + 20 * CRITTER_ORE_EVERY_SECS * (0.6 + Math.random() * 0.8);
+      if (o) {
+        c.m = "ore";
+        c.o = o;
+        c.until = real + 20 * 60;
+        c.w = {};
+        continue;
+      }
+    }
+    // otherwise they creep about the pit: down the tunnels, up on the rim
+    if (!s) continue;
+    if (c.m === "walk" && c.tgt) {
+      if (Math.hypot(c.tgt.x - p.x, c.tgt.z - p.z) < 1.5 || real > c.until) {
+        c.m = "idle";
+        c.next = real + 20 * (5 + Math.random() * 20);
+      } else walk(e, c.tgt, 0.12, c.w);
+      continue;
+    }
+    if (real < c.next) continue;
+    const a = Math.random() * Math.PI * 2;
+    const r = Math.random() < 0.5 ? 12 + Math.random() * 6 : Math.random() * 8; // the rim, or the pit floor
+    const tx = Math.floor(s.x + Math.cos(a) * r);
+    const tz = Math.floor(s.z + Math.sin(a) * r);
+    let ty = s.y;
+    try {
+      const t = e.dimension.getTopmostBlock({ x: tx, z: tz });
+      if (t) ty = t.y + 1;
+    } catch (err) {}
+    if (m < 0.6 && !night) continue; // not with the sun meter this low
+    c.m = "walk";
+    c.tgt = { x: tx + 0.5, y: ty, z: tz + 0.5 };
+    c.until = real + 20 * 40;
+    c.w = {};
+  }
+}
+
+// a site being laid down: a few hundred block edits every game tick
+system.runInterval(() => {
+  if (!meteorJob) return;
+  try {
+    meteorTick();
+  } catch (err) {
+    console.warn("[Cold] meteor error: " + err);
+    meteorJob = null;
+  }
+}, 1);

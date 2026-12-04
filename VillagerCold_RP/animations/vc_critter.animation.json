@@ -1,0 +1,57 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.vc_critter.look": {
+      "loop": true,
+      "bones": {
+        "head": {
+          "rotation": [
+            "query.target_x_rotation * 0.5",
+            "query.target_y_rotation",
+            0
+          ]
+        }
+      }
+    },
+    "animation.vc_critter.walk": {
+      "loop": true,
+      "bones": {
+        "leg0": {
+          "rotation": [
+            0,
+            "math.cos(query.anim_time * 40) * 22 * query.modified_move_speed",
+            "math.max(0, math.sin(query.anim_time * 40)) * 14 * query.modified_move_speed"
+          ]
+        },
+        "leg3": {
+          "rotation": [
+            0,
+            "math.cos(query.anim_time * 40) * 22 * query.modified_move_speed",
+            "-math.max(0, math.sin(query.anim_time * 40)) * 14 * query.modified_move_speed"
+          ]
+        },
+        "leg1": {
+          "rotation": [
+            0,
+            "-math.cos(query.anim_time * 40) * 22 * query.modified_move_speed",
+            "-math.max(0, -math.sin(query.anim_time * 40)) * 14 * query.modified_move_speed"
+          ]
+        },
+        "leg2": {
+          "rotation": [
+            0,
+            "-math.cos(query.anim_time * 40) * 22 * query.modified_move_speed",
+            "math.max(0, -math.sin(query.anim_time * 40)) * 14 * query.modified_move_speed"
+          ]
+        },
+        "head": {
+          "rotation": [
+            0,
+            0,
+            "math.sin(query.anim_time * 3) * 8"
+          ]
+        }
+      }
+    }
+  }
+}

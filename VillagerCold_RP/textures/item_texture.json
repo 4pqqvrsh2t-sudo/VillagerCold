@@ -1,0 +1,96 @@
+{
+  "resource_pack_name": "VillagerCold",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "vc:used_tissue": {
+      "textures": "textures/items/used_tissue"
+    },
+    "vc:cold_remedy": {
+      "textures": "textures/items/cold_remedy"
+    },
+    "vc:clipboard": {
+      "textures": "textures/items/clipboard"
+    },
+    "vc:soap": {
+      "textures": "textures/items/soap"
+    },
+    "vc:speed_dial": {
+      "textures": "textures/items/speed_dial"
+    },
+    "vc:contagion_dial": {
+      "textures": "textures/items/contagion_dial"
+    },
+    "vc:syringe_mild": {
+      "textures": "textures/items/syringe_mild"
+    },
+    "vc:syringe_rough": {
+      "textures": "textures/items/syringe_rough"
+    },
+    "vc:egg_seeker": {
+      "textures": "textures/items/egg_seeker"
+    },
+    "vc:egg_extreme": {
+      "textures": "textures/items/egg_extreme"
+    },
+    "vc:uv_lamp": {
+      "textures": "textures/items/uv_lamp"
+    },
+    "vc:spoiled_food": {
+      "textures": "textures/items/spoiled_food"
+    },
+    "vc:water_tester": {
+      "textures": "textures/items/water_tester"
+    },
+    "vc:strain_samples": {
+      "textures": "textures/items/strain_samples"
+    },
+    "vc:larder_kit": {
+      "textures": "textures/items/larder_kit"
+    },
+    "vc:harvest_basket": {
+      "textures": "textures/items/harvest_basket"
+    },
+    "vc:well_kit": {
+      "textures": "textures/items/well_kit"
+    },
+    "vc:cistern_kit": {
+      "textures": "textures/items/cistern_kit"
+    },
+    "vc:water_bottle": {
+      "textures": "textures/items/water_bottle"
+    },
+    "vc:tainted_meat": {
+      "textures": "textures/items/tainted_meat"
+    },
+    "vc:carrier_test": {
+      "textures": "textures/items/carrier_test"
+    },
+    "vc:water_bottle_red": {
+      "textures": "textures/items/water_bottle_red"
+    },
+    "vc:water_bottle_brown": {
+      "textures": "textures/items/water_bottle_brown"
+    },
+    "vc:water_bottle_murky": {
+      "textures": "textures/items/water_bottle_murky"
+    },
+    "vc:purify_tablet": {
+      "textures": "textures/items/purify_tablet"
+    },
+    "vc:notebook": {
+      "textures": "textures/items/notebook"
+    },
+    "vc:remedy": {
+      "textures": "textures/items/remedy"
+    },
+    "vc:syringe": {
+      "textures": "textures/items/syringe"
+    },
+    "vc:blood_sample": {
+      "textures": "textures/items/blood_sample"
+    },
+    "vc:serum_syringe": {
+      "textures": "textures/items/serum_syringe"
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "format_version": "1.8.0",
+  "render_controllers": {
+    "controller.render.vc_cave_critter": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Texture.default"
+      ],
+      "overlay_color": {
+        "r": 0.15,
+        "g": 0.15,
+        "b": 0.18,
+        "a": "query.property('vc:hardened') ? 0.45 : 0.0"
+      }
+    }
+  }
+}

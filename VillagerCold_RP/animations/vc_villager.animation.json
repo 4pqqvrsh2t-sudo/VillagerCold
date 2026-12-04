@@ -1,0 +1,83 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.vc_villager.look": {
+      "loop": true,
+      "bones": {
+        "head": {
+          "rotation": [
+            "query.target_x_rotation",
+            "query.target_y_rotation",
+            0
+          ]
+        }
+      }
+    },
+    "animation.vc_villager.walk": {
+      "loop": true,
+      "bones": {
+        "leg0": {
+          "rotation": [
+            "math.cos(query.anim_time * 38.17) * 40.0 * query.modified_move_speed",
+            0,
+            0
+          ]
+        },
+        "leg1": {
+          "rotation": [
+            "math.cos(query.anim_time * 38.17 + 180) * 40.0 * query.modified_move_speed",
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.vc_villager.no_book": {
+      "loop": true,
+      "bones": {
+        "book": {
+          "scale": 0
+        }
+      }
+    },
+    "animation.vc_villager.read": {
+      "loop": true,
+      "bones": {
+        "head": {
+          "rotation": [
+            25,
+            "math.sin(query.anim_time * 20) * 3",
+            0
+          ]
+        },
+        "arms": {
+          "rotation": [
+            -20,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.vc_villager.sleep": {
+      "loop": true,
+      "bones": {
+        "body": {
+          "rotation": [
+            -90,
+            0,
+            0
+          ],
+          "position": [
+            0,
+            -10,
+            12
+          ]
+        },
+        "book": {
+          "scale": 0
+        }
+      }
+    }
+  }
+}

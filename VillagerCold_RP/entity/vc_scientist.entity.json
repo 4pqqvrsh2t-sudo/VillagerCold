@@ -1,0 +1,37 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "vc:scientist",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/vc_scientist"
+      },
+      "geometry": {
+        "default": "geometry.vc_villager"
+      },
+      "animations": {
+        "look": "animation.vc_villager.look",
+        "walk": "animation.vc_villager.walk",
+        "no_book": "animation.vc_villager.no_book",
+        "read": "animation.vc_villager.read",
+        "sleep": "animation.vc_villager.sleep",
+        "pose": "controller.animation.vc_villager.pose"
+      },
+      "scripts": {
+        "animate": [
+          "pose"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.vc_villager"
+      ],
+      "spawn_egg": {
+        "base_color": "#e8e8e8",
+        "overlay_color": "#3fa34d"
+      }
+    }
+  }
+}

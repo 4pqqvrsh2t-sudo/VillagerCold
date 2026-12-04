@@ -1,0 +1,18 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "vc:syringe_rough",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "vc:syringe_rough",
+      "minecraft:display_name": {
+        "value": "item.vc:syringe_rough.name"
+      },
+      "minecraft:max_stack_size": 1
+    }
+  }
+}

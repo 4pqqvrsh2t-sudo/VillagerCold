@@ -1,0 +1,50 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.vc_villager.pose": {
+      "initial_state": "idle",
+      "states": {
+        "idle": {
+          "animations": [
+            "look",
+            "walk",
+            "no_book"
+          ],
+          "transitions": [
+            {
+              "reading": "query.property('vc:reading')"
+            },
+            {
+              "sleeping": "query.property('vc:sleeping')"
+            }
+          ]
+        },
+        "reading": {
+          "animations": [
+            "read"
+          ],
+          "transitions": [
+            {
+              "idle": "!query.property('vc:reading')"
+            },
+            {
+              "sleeping": "query.property('vc:sleeping')"
+            }
+          ],
+          "blend_transition": 0.3
+        },
+        "sleeping": {
+          "animations": [
+            "sleep"
+          ],
+          "transitions": [
+            {
+              "idle": "!query.property('vc:sleeping')"
+            }
+          ],
+          "blend_transition": 0.5
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "resource_pack_name": "VillagerCold",
+  "texture_name": "atlas.terrain",
+  "padding": 8,
+  "num_mip_levels": 4,
+  "texture_data": {
+    "vc_dung": {
+      "textures": "textures/blocks/vc_dung"
+    },
+    "vc_lab_bench_top": {
+      "textures": "textures/blocks/vc_lab_bench_top"
+    },
+    "vc_lab_bench_side": {
+      "textures": "textures/blocks/vc_lab_bench_side"
+    },
+    "vc_lab_bench_bottom": {
+      "textures": "textures/blocks/vc_lab_bench_bottom"
+    },
+    "vc_spent_coal": {
+      "textures": "textures/blocks/vc_spent_coal"
+    }
+  }
+}
