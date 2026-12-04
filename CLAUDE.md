@@ -1,0 +1,152 @@
+# Villager Cold
+
+A Minecraft Bedrock add-on for mobile, built on the Script API. Villagers catch realistic illnesses that spread through village life. Players can't catch anything yet.
+
+*Current version: v0.47.0 (December 3, 2026).*
+
+## Git workflow (permanent rules)
+
+- **At the start of every session, run `git pull` before touching any files.**
+- **Whenever you finish creating or editing any files, models, textures or JSON, commit and push all changes to `main` on GitHub right away, without waiting to be asked.**
+- Remote: `origin` → `https://github.com/4pqqvrsh2t-sudo/VillagerCold.git`, branch `main`.
+
+## Repository layout
+
+```
+VillagerCold_BP/                 behavior pack
+  manifest.json
+  pack_icon.png
+  scripts/
+    main.js                      all game logic (~12k lines)
+    config.js                    tuning constants and data tables only, no logic
+    path.js                      A* pathfinding and the walking driver
+    talk_data.js                 conversation data: names, regions, myths, lies
+  entities/                      educated_villager, scientist, critter, cave_critter
+  items/                         30 items (syringes, water bottles, kits, notebook, ...)
+  blocks/                        lab_bench, dung, spent_coal
+  recipes/                       shapeless recipes, plus one furnace recipe (tainted meat)
+  trading/                       vc_scientist.json, vc_scholar.json
+  loot_tables/vc/none.json
+VillagerCold_RP/                 resource pack
+  manifest.json
+  pack_icon.png
+  entity/                        vc_*.entity.json (client entities)
+  models/entity/                 vc_villager, vc_critter, vc_cave_critter .geo.json
+  models/blocks/                 dung.geo.json
+  animations/                    vc_villager, vc_critter, vc_cave_critter
+  animation_controllers/         same three
+  render_controllers/            same three
+  particles/                     haze_brown, haze_grey, haze_red
+  textures/
+    item_texture.json, terrain_texture.json
+    items/  blocks/  entity/
+  texts/                         en_US.lang, languages.json
+```
+
+## Namespace and identifiers
+
+- Namespace: **`vc:`** for entities, items, blocks, entity properties and commands (`vc:educated_villager`, `vc:scientist`, `vc:critter`, `vc:cave_critter`, `vc:lab_bench`, `vc:syringe`, ...).
+- Texture short names use a `vc_` prefix (`vc_lab_bench_top`, `vc_dung`, `vc_spent_coal`). Item icons are keyed by the item's short name.
+- Entity tags use the `vc_` prefix (see Animation hooks).
+- Villager types the scripts track (`TYPES` in `config.js`): `minecraft:villager_v2`, `minecraft:villager`, `vc:educated_villager`, `vc:scientist`.
+
+## Format versions
+
+| Files | format_version |
+|---|---|
+| Both manifests | `2` |
+| BP entities, items, blocks | `1.21.60` |
+| BP recipes | `1.20.10` |
+| RP client entities | `1.10.0` |
+| RP geometry | `1.12.0` |
+| RP animations | `1.8.0` |
+| RP animation controllers | `1.10.0` |
+| RP render controllers | `1.8.0` |
+| RP particles | `1.10.0` |
+
+- `min_engine_version`: `[1, 21, 60]` in both packs.
+- Script dependencies: `@minecraft/server` `2.9.0`, `@minecraft/server-ui` `2.0.0`.
+- BP depends on the RP by UUID (`2c3bf46a-e078-4ce5-b56f-9f0c0b6d06e4`).
+- On each release, bump the version in **all** places: both headers, the script module, the BP's dependency on the RP, and the pack names (`... v0.47.0`).
+
+## Where it stands
+
+- The **common tier is done** and kept mild.
+- Built since v0.42:
+  - Educated Villagers and Scientists
+  - lab benches and trial remedies
+  - the scientist's kit (syringes, bottles, dirty needles)
+  - Hecklers
+  - syringes, blood samples and the Calming Serum
+  - meteor sites with Cave Critters (an SCP-096-style rage) and Critters
+
+## Planned, not built yet
+
+### Diseases
+- 100 diseases in 4 tiers (common, uncommon, rare, exotic), 25 per tier, spread over 5 circles: Air, Water, Food, Mobs and Transformative.
+- **Uncommon tier:** about 16 more still to pick and build (9 done).
+  - **Husk Blight** (Uncommon, Transformative): a spiny desert flower spreads like a fungus, then camouflages once the patch is big enough. It puffs out spores and keeps a small spore cloud over the middle of the patch (20-block radius). Breaking any flower makes the whole patch burst. Infection comes from thorn cuts or breathing the spores, and the villager ends up a **husk** (mild enough that villages survive).
+- **Rare and Exotic tiers:** not started. The Dancing Plague is reserved for Exotic.
+- **Zombie turning** as its own disease. For now only about 25% of vanilla conversions happen.
+- **Player circle:** diseases players can catch. Players become immune to raw-food diseases, and villagers react to a sick player.
+- **Cave critter disease:**
+  - Critters biting villagers is now its origin.
+  - Still to link: the Cave Critters themselves, and whether "turned" villagers become critters.
+  - Still to decide: whether players can be bitten too.
+
+### Medicine and research
+- Infected meat to study, and blood turned into vaccines.
+- A sample vial system. Blood samples exist now and could grow into it.
+- Cures for carriers (typhoid carriers, for example).
+- Cold medicine that eases symptoms, boiled water, and masks (judged complex).
+- A proper water-cleaning system to replace the purify tablet.
+- Possible: a "critter ichor" drop for scientists to research the cave disease.
+
+### Villages and villagers
+- Per-village disease profiles (locals immune, newcomers not).
+- A sick wandering villager who arrives from outside.
+- Board-up blocks and queued world edits.
+- Stubbornness also affecting soap and tablet adoption.
+- Wasting tremor drops.
+- More visible symptoms for diseases that show few.
+- Retuning the SARS device.
+- A `vc:resettle` command.
+
+### Creatures
+- More custom mobs (the Educated Villager was "the first of a few").
+- **Spent Coal Ore** (`vc:spent_coal`): a placeholder. The owner will define what it is and does.
+- Possible: Critters guarding the tunnels and gathering at the chamber when there's noise.
+
+## Art and sound (the owner makes these)
+
+- Sprites and animations for the Educated Villager, Scientist, Cave Critter and Critter (placeholder skins are in).
+- A distinct notebook icon (it's currently a copy of the clipboard).
+- Custom sounds, including the critters' scream (it borrows ghast and enderman sounds for now).
+- A green zombie skin.
+
+### Animation hooks already in place
+- Tags: `vc_elder`, `vc_homeless`, `vc_washing` (hand scrub), `vc_slumber` (sleeping), `vc_educated`, `vc_scientist`, `vc_reading`, `vc_sleeping`, `vc_heckler`.
+- Entity properties: `vc:reading`, `vc:sleeping`, `vc:hostile`, `vc:screaming`, `vc:hardened`.
+
+## Still to check on a real device
+
+- **Walking:** the walking driver (the strong Slowness trick is an untested assumption).
+- **From v0.38–v0.42:** conversation menus, kids approaching, gossip text above heads, road docks, `entity_born` spawns.
+- **Performance:** whether the 96-block range stays smooth on the phone (drop it to 80 if not).
+- **Custom mobs:** models, poses, trading, doors; the walk to bed at night; climbing.
+- **Lab and remedies:** lab hut placement, the lab bench block, remedy lore.
+- **Meteor sites:** a site being laid down while exploring.
+- **Cave Critters:**
+  - the rage chase speed (the lab caps it near 2 blocks a second; it's meant to be about 4);
+  - block breaking;
+  - shade-finding;
+  - the light hunt.
+
+## Ground rules
+
+- Blind updates are fine ("I trust you in this"): there's no way to test in-game here, so build carefully and list what needs a device check.
+- Common diseases stay mild, and villages shouldn't just fail.
+- Villagers cook their own food and should behave naturally, never look forced.
+- Keep storage low, and don't clash with shaders or other mods.
+- Tuning numbers go in `config.js`; logic stays in `main.js`.
+- Remind the owner now and then of what's planned but not built.
