@@ -23,12 +23,14 @@ VillagerCold_BP/                 behavior pack
     talk_data.js                 conversation data: names, regions, myths, lies
   entities/                      educated_villager, scientist, critter, cave_critter
   items/                         30 items (syringes, water bottles, kits, notebook, ...)
-  blocks/                        lab_bench, dung, spent_coal
+  blocks/                        lab_bench, dung, spent_coal, rocks_<type> (x10)
+  features/, feature_rules/      cave-floor scatter for the rocks
   recipes/                       shapeless recipes, plus one furnace recipe (tainted meat)
   trading/                       vc_scientist.json, vc_scholar.json
   loot_tables/vc/none.json
 tools/
   gen_critters.py                generates the critter models and skins
+  gen_rocks.py                   generates every Rocks file (blocks, items, features, model, textures, lang)
 VillagerCold_RP/                 resource pack
   manifest.json
   pack_icon.png
@@ -138,6 +140,11 @@ VillagerCold_RP/                 resource pack
 - Custom sounds, including the critters' scream (it borrows ghast and enderman sounds for now).
 - A green zombie skin.
 
+- **Rocks** (Dec 4, `vc:rocks_<type>`): loose pebble piles, one block + item per rock: stone, cobblestone, andesite, diorite, granite, deepslate, tuff, calcite, blackstone, basalt. Pebbles are a shade darker than their rock (lighter for the dark ones).
+  - Everything comes from `tools/gen_rocks.py`; edit `ROCKS` there and re-run. Shared model `geometry.vc_rocks`, turned by `minecraft:cardinal_direction`. No collision, gravel sounds, breaks instantly and drops itself.
+  - Spawn on cave floors in new chunks (feature rules; blackstone and basalt only at meteor sites), and thickly in Critter chambers (`ROCKS_CHAMBER`), tunnels and the pit (`meteorPlan`).
+  - Stepping onto a pile (`pebbleStep`, every 4 ticks) is always a hush sound, even sneaking. Walking sets off sculk/wardens as a normal step; sneaking drops a snowball beside your feet so its landing is a vibration (`ROCKS_SNEAK_VIBRATION`).
+
 ### Animation hooks already in place
 - Tags: `vc_elder`, `vc_homeless`, `vc_washing` (hand scrub), `vc_slumber` (sleeping), `vc_educated`, `vc_scientist`, `vc_reading`, `vc_sleeping`, `vc_heckler`.
 - Entity properties: `vc:reading`, `vc:sleeping`, `vc:hostile`, `vc:screaming`, `vc:hardened`.
@@ -157,6 +164,7 @@ VillagerCold_RP/                 resource pack
   - block breaking;
   - shade-finding;
   - the light hunt.
+- **Rocks:** that the feature rules place pebbles in caves (and aren't too many/few); that the snowball trick sets off sculk sensors and wardens without hitting the player; the model's cube rotations render.
 
 ## Ground rules
 

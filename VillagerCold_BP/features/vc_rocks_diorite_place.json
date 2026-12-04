@@ -1,0 +1,59 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:single_block_feature": {
+    "description": {
+      "identifier": "vc:rocks_diorite_place"
+    },
+    "places_block": [
+      {
+        "block": {
+          "name": "vc:rocks_diorite",
+          "states": {
+            "minecraft:cardinal_direction": "north"
+          }
+        },
+        "weight": 1
+      },
+      {
+        "block": {
+          "name": "vc:rocks_diorite",
+          "states": {
+            "minecraft:cardinal_direction": "east"
+          }
+        },
+        "weight": 1
+      },
+      {
+        "block": {
+          "name": "vc:rocks_diorite",
+          "states": {
+            "minecraft:cardinal_direction": "south"
+          }
+        },
+        "weight": 1
+      },
+      {
+        "block": {
+          "name": "vc:rocks_diorite",
+          "states": {
+            "minecraft:cardinal_direction": "west"
+          }
+        },
+        "weight": 1
+      }
+    ],
+    "enforce_placement_rules": false,
+    "enforce_survivability_rules": false,
+    "may_attach_to": {
+      "min_sides_must_attach": 1,
+      "bottom": [
+        "minecraft:diorite",
+        "minecraft:stone"
+      ]
+    },
+    "may_replace": [
+      "minecraft:air",
+      "minecraft:cave_air"
+    ]
+  }
+}

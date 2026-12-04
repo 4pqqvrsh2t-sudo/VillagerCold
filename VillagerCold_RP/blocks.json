@@ -1,0 +1,37 @@
+{
+  "format_version": [
+    1,
+    1,
+    0
+  ],
+  "vc:rocks_stone": {
+    "sound": "gravel"
+  },
+  "vc:rocks_cobblestone": {
+    "sound": "gravel"
+  },
+  "vc:rocks_andesite": {
+    "sound": "gravel"
+  },
+  "vc:rocks_diorite": {
+    "sound": "gravel"
+  },
+  "vc:rocks_granite": {
+    "sound": "gravel"
+  },
+  "vc:rocks_deepslate": {
+    "sound": "gravel"
+  },
+  "vc:rocks_tuff": {
+    "sound": "gravel"
+  },
+  "vc:rocks_calcite": {
+    "sound": "gravel"
+  },
+  "vc:rocks_blackstone": {
+    "sound": "gravel"
+  },
+  "vc:rocks_basalt": {
+    "sound": "gravel"
+  }
+}

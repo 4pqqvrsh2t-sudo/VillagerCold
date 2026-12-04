@@ -985,3 +985,10 @@ export const HUSH_STEP_CHANCE = 0.3; // per second of walking on rock (sprinting
 export const HUSH_TWIST_MAX = 225; // degrees the head can twist past the body
 export const WHIMPER_CHANCE = 0.07; // per second, per sleeping critter with a player near
 export const ROCK_BLOCKS = ["minecraft:stone", "minecraft:cobblestone", "minecraft:mossy_cobblestone", "minecraft:gravel", "minecraft:tuff", "minecraft:deepslate", "minecraft:cobbled_deepslate", "minecraft:andesite", "minecraft:diorite", "minecraft:granite", "minecraft:calcite", "minecraft:blackstone", "minecraft:basalt", "minecraft:smooth_basalt", "minecraft:bone_block", "minecraft:dripstone_block", "minecraft:pointed_dripstone", "minecraft:magma", "minecraft:obsidian", "minecraft:coal_ore", "minecraft:deepslate_coal_ore", "minecraft:iron_ore", "minecraft:deepslate_iron_ore", "vc:spent_coal"];
+
+// ---- Rocks (v0.48): loose pebbles. Stepping on them is always a sound, even sneaking (see gen_rocks.py for the types)
+export const ROCKS_TYPES = ["stone", "cobblestone", "andesite", "diorite", "granite", "deepslate", "tuff", "calcite", "blackstone", "basalt"];
+export const ROCKS_CHAMBER = 0.22; // share of a chamber's floor strewn with pebbles
+export const ROCKS_TUNNEL = 0.05; // per step of a tunnel
+export const ROCKS_PIT = 0.06; // per block of the scorched pit floor
+export const ROCKS_SNEAK_VIBRATION = true; // sneaking over pebbles still sets off sculk and wardens (a dropped "pebble" lands)

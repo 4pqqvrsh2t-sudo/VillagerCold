@@ -91,6 +91,36 @@
     },
     "vc:serum_syringe": {
       "textures": "textures/items/serum_syringe"
+    },
+    "vc:rocks_stone": {
+      "textures": "textures/items/rocks_stone"
+    },
+    "vc:rocks_cobblestone": {
+      "textures": "textures/items/rocks_cobblestone"
+    },
+    "vc:rocks_andesite": {
+      "textures": "textures/items/rocks_andesite"
+    },
+    "vc:rocks_diorite": {
+      "textures": "textures/items/rocks_diorite"
+    },
+    "vc:rocks_granite": {
+      "textures": "textures/items/rocks_granite"
+    },
+    "vc:rocks_deepslate": {
+      "textures": "textures/items/rocks_deepslate"
+    },
+    "vc:rocks_tuff": {
+      "textures": "textures/items/rocks_tuff"
+    },
+    "vc:rocks_calcite": {
+      "textures": "textures/items/rocks_calcite"
+    },
+    "vc:rocks_blackstone": {
+      "textures": "textures/items/rocks_blackstone"
+    },
+    "vc:rocks_basalt": {
+      "textures": "textures/items/rocks_basalt"
     }
   }
 }

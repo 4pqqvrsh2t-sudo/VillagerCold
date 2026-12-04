@@ -1,0 +1,31 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:scatter_feature": {
+    "description": {
+      "identifier": "vc:rocks_deepslate_scatter"
+    },
+    "places_feature": "vc:rocks_deepslate_place",
+    "iterations": 10,
+    "x": {
+      "distribution": "uniform",
+      "extent": [
+        0,
+        15
+      ]
+    },
+    "z": {
+      "distribution": "uniform",
+      "extent": [
+        0,
+        15
+      ]
+    },
+    "y": {
+      "distribution": "uniform",
+      "extent": [
+        -60,
+        4
+      ]
+    }
+  }
+}

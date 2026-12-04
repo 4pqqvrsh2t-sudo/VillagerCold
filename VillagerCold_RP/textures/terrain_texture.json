@@ -18,6 +18,36 @@
     },
     "vc_spent_coal": {
       "textures": "textures/blocks/vc_spent_coal"
+    },
+    "vc_rocks_stone": {
+      "textures": "textures/blocks/vc_rocks_stone"
+    },
+    "vc_rocks_cobblestone": {
+      "textures": "textures/blocks/vc_rocks_cobblestone"
+    },
+    "vc_rocks_andesite": {
+      "textures": "textures/blocks/vc_rocks_andesite"
+    },
+    "vc_rocks_diorite": {
+      "textures": "textures/blocks/vc_rocks_diorite"
+    },
+    "vc_rocks_granite": {
+      "textures": "textures/blocks/vc_rocks_granite"
+    },
+    "vc_rocks_deepslate": {
+      "textures": "textures/blocks/vc_rocks_deepslate"
+    },
+    "vc_rocks_tuff": {
+      "textures": "textures/blocks/vc_rocks_tuff"
+    },
+    "vc_rocks_calcite": {
+      "textures": "textures/blocks/vc_rocks_calcite"
+    },
+    "vc_rocks_blackstone": {
+      "textures": "textures/blocks/vc_rocks_blackstone"
+    },
+    "vc_rocks_basalt": {
+      "textures": "textures/blocks/vc_rocks_basalt"
     }
   }
 }
