@@ -75,6 +75,7 @@ tile.vc:critter_egg.name=Cave Critter Eggs
 item.vc:raw_vaccine.name=Raw Vaccine
 item.vc:live_culture.name=Live Culture
 item.vc:large_egg.name=Large Egg
+item.vc:foul_vaccine.name=Foul Syringe
 item.vc:vial.name=Glass Vial
 item.vc:vial_iron.name=Iron-Sealed Vial
 item.vc:vial_copper.name=Copper-Sealed Vial

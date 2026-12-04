@@ -3,7 +3,7 @@
 // Spread: sneezes/coughs only (surface/hand spread comes in a later version).
 
 import { world, system, ItemStack, BlockPermutation } from "@minecraft/server";
-import { DAY, TYPES, STAGE_DAYS, NEXT, CONTAG, RATES, SEVERITY, SNEEZE, COUGH, BABY_SUSCEPTIBILITY, SEEKER_SUSCEPTIBILITY, SEEKER_CHANCE, EXTREME_CHANCE, GERM_BOOST, FIT_CHANCE, PERCEIVE, LEVELS, MEMORY_DAYS, REP_DAYS, SIM_RADIUS, SCAN_TICKS, STRESS_RAIN, STRESS_COLD, STRESS_SLEEPLESS, STRESS_DECAY, STRESS_SLEEP_DECAY, STRESS_FED, ACQUIRED_DAYS, HARD_LIFE_DAYS, SOFT_LIFE_DAYS, TOUCH_CHANCE, FACE_TOUCH_SECS, HAND_INFECT, REST_BONUS, SICKDAY_CHANCE, WELL_QUALITY, CISTERN_MAX, CISTERN_LOW, POUR_UNITS, STATION_RANGE, STATION_MAX, BOTTLE_EVERY, BOTTLE_BATCH, BOTTLE_STOCK_MAX, RIVER_SEARCH, STALE_PER_DAY, FORGE, HUNGER_PER_DAY, HUNGRY_AT, SATED_AT, STRESS_HUNGRY, LARDER_RANGE, LARDER_MAX, CRAFT_MIN_WHEAT, KEEP_BREAD, TAKE_HOME_CHANCE, ERRAND_TICKS, FOOD_VALUE, DRINK_STRESS, IRRITATION, GI_BASE, STRAINS, STRAIN_ORDER, BREATH_BASE, TOUCH_BASE, sdef, normPath, NORO, RELATED, NORO_SEV_CONTAG, GI_SEVERITY_DAYS, VIRAL_WATER, SPLASH_RADIUS, SPLASH_BASE, PUDDLE_INFECT_DAYS, PUDDLE_TOUCH, AIR_SYDNEY, BURST_SYDNEY, FOOD_INFECT, STRESS_DEHYDRATION, RUNOFF_PER_PUDDLE, BIOME_RULES, PUDDLE_DAYS, CLEAN_GERM, CLEAN_CHANCE, VOMIT_PERCEIVE, FP_DAYS, QUARANTINE_DAYS, GOSSIP_DAYS, GOSSIP_RADIUS, GOSSIP_BONUS, LONELY_TICKS, WATER_SEARCH, NIGHT_COUGH, DISTURB_RADIUS, DISTURB_STRESS, REFUSE_TRADE, APPETITE_TARGET, APPETITE_SEV, HARD_BLOCKS, WELL_MAX, WELL_SEEP_PER_DAY, BREAK_CHANCE, STUMBLE_CHANCE, WAKE_CHANCE, DEADLY_WEAK_IMMUNE, WEAK_LIFE_MAX, ANIMALS, ANIMAL_INFECT_CHANCE, ANIMAL_SPILLOVER, TAINT_INFECT, FEAR_RADIUS, BLEED_EVERY, RAW_MEATS, BUDGET_MS, SURFACE_CAP, STALE_TICKS, VILLAGE_LINK, WORKERS_MIN, WORKERS_CRISIS, ONE_NEED_HARDSHIP, NEGLECT_RAMP, UNSUP_DECLINE, LEAVE_BASE, STAY_DEATH_AFTER, STAY_DEATH_CHANCE, TREK_MAX, TREK_SUCCESS, TRANSIT_TICKS_PER_BLOCK, ROAD_SPEED, ROAD_MIN, ROAD_MAX, ROAD_CHANCE, ROADS_MAX, ROAD_TILES_PER_SEC, CELL, CELL_MIN_TILES, AID_MAX, AID_KEEP_PER_VILLAGER, GHOST_RANGE, VILLAGES_MAX, TRANSIT_MAX, PATH_CONVERTIBLE, PATH_IDS, ROUTES, CATEGORIES, TAXONOMY, RETIRED, RAW_COOKED, TAPEWORM_MEATS, COOK_BLOCKS, COOK_RANGE, RAW_FOODPOISON, RAW_TAPEWORM, STAPH_CROSS, CUT_FORGE_CHANCE, CUT_DAYS, LEPTO_QUALITY, LEPTO_WADE, CAVE_CUT_HIT, CAVE_DIE, CAVE_TURN, CAVE_FOOD_INFECT, CAVE_HANDS_INFECT, CAVE_FARM_DAYS, CAVE_FARM_CELL, CAVE_SEARCH, CAVE_ATTACK, CAVE_SAFE_FOOD, ZOMBIE_TYPES, CROP_BLOCKS, WATER_GIARDIA, WATER_HEPA, ANIMAL_INFECT_MILD, ANIMAL_SEED_MILD, ANIMAL_SPILL_MILD, CAT_STRAINS, CAT_WILD_INFECT, CAT_VILLAGE_DIST, CAT_WILD_CAP, CAT_WILD_CHANCE, CAVE_NIGHT_FROM, CAVE_NIGHT_TO, CAVE_PATH_FACTOR, CAVE_CLUSTER_WEIGHT, CAVE_SITE_SCATTER, PROF_EVENTS, CAVE_SHADE_RANGE, AREA_CAP, AREA_CHUNKS, VISIT_RADIUS, AREA_VISITED_LOAD, AREA_VISITED_DROP, AREA_RING_MIN, AREA_RING_MAX, AREA_RING_DROP, AREA_EVERY, WATER_CHOLERA, WATER_CRYPTO, WATER_TYPHOID, WATER_FLUKE, CARRIER_HANDS, LISTERIA_DAYS, LISTERIA_OLD, BOTULISM_DAYS, BOTULISM_OLD, ERGOT_DAYS, ERGOT_OLD, RABIES_DIE, RABIES_BITE, RABIES_BITE_RATE, WASTING_TURN, FLUKE_RANGE, MOB_STRAINS, TRADER_GIFT, TRADER_RANGE, TRADER_GIVE_DIST, TRADER_POTION, IRON_DUST, POOP_ANIMALS, POOP_EVERY_DAYS, POOP_BLOCK_CHANCE, POOP_RADIUS, POOP_TAINT, POOP_TAINT_MAX, POOP_PUFF_DROP, DIP_DAYS, POOP_LIFE_DAYS, POOP_RAIN_SPEED, POOP_FARMER_CLEAR, POOP_MAX, POOP_RANGE, STAIN_BUTCHER, STAIN_FARMER, STAIN_OTHER, RINSE_CHANCE, STAIN_RED_Q, STAIN_BROWN_Q, STAIN_GREY_Q, STAIN_SHOW, STAIN_DECAY_FLOW, STAIN_DECAY_STILL, MIX_DIRTY_BIAS, LEAK_Q, TABLET_Q, DRINK_RINSE, LINGER, CLOUD_OUT_HALF, CLOUD_HALF_OPEN, CLOUD_BASE, CLOUD_RADIUS, CLOUD_MAX, CLOUD_MERGE, CONE, INDOOR_WALLS, WALL_REACH, POP_PLOT_FEEDS, POP_ITEMS_PER_HEAD, POP_WATER_PER_HEAD, POP_EXTRA_MID, POP_EXTRA_BIG, BED_SCAN_DAYS, BREED_UPKEEP_PER_DAY, BREED_URGENT_GAP, BREED_URGENT_SHARE, BREED_URGENT_PER_GAP, BREED_URGENT_MIN, BREED_URGENT_MAX, BREED_COOLDOWN_DAYS, BREED_COOLDOWN_URGENT, BREED_HUNGER_MIN, BREED_WEAK_MAX, BREED_STRESS_MAX, BREED_PAIR_RANGE, COURT_SECS, BIRTH_FOOD, BREED_DAY_SHARE, BABY_BASE_SPREAD, ROUGH_FROM, ROUGH_TO, ROUGH_RATE, ROUGH_CEIL, ROUGH_SLEEP, ROUGH_RANGE, RESETTLE_DAYS, RESETTLE_CHANCE, STUB_ADOPT_DAYS, STUB_STAY, ELDER_AGE_DAYS, ELDER_SPAWN, ELDER_MIN, ELDER_IMMUNE, TRUST_PERSONAL, TRUST_CHAT, TRUST_GIFT, TRUST_CAUGHT, TRUST_THREAT, TRUST_WITNESS, TRUST_HIT, TRUST_HELP, ROAD_WORD, GULLIBLE_TRUE, LIE_FIND_PER_DAY, BELIEF_SPREAD, PERSUADE_COOL_DAYS, THREAT_COMPLY_DAYS, NOTEBOOK_MAX, FOLK_MYTH_CHANCE, MISSING_MINUTES, MISSING_ASSUME_DAYS, DANGER_RADIUS, DANGER_SECS, GOSSIP_MIN_SECS, ZOMBIE_CONVERT_KEEP, EDU_TYPE, SCI_TYPE, EDU_VILLAGE_CHANCE, LAB_VILLAGE_CHANCE, SCI_BENCH_RANGE, SCI_BENCH_SECS, READ_WINDOWS, READ_CHANCE, READ_SECS, READ_STRESS, SCI_ASK_SECS, SCI_SAMPLE_BASE, SCI_REFUSE_COOL_DAYS, SCI_BENCH_WORK_SECS, SCI_TREAT_BASE, REMEDY_WAIT_DAYS, REMEDY_STAGE_CUT, REMEDY_HARM_STRESS, REMEDY_LOG_MAX, REMEDY_BASES, KIT_START, KIT_MAX, NEEDLE_RISK, NEEDLE_RISK_BY, RINSE_CLEAR, RINSE_CLEAR_BY, RINSE_LOAD, STERILE_FAIL_BY, SYRINGE_BREAK, KIT_LOSS_PER_DAY, KIT_ASK_DAYS, KIT_PAY, TEACH_STERILE_BASE, HECK_VILLAGE_CHANCE, HECK_TRUST, HECK_THREATS, HECK_LIES, HECK_FAILS, HECK_CRISIS, HECK_PERSUADE, HECK_EVERY_SECS, HECK_RANGE, HECK_MYTH, HECK_TRUST_HIT, HECK_STRESS, HECK_DRAG, SERUM_DAYS, PLAYER_BLOOD_BASE, CRITTER_TYPE, METEOR_CELL, METEOR_CELL_CHANCE, METEOR_DIST, METEOR_EDITS_PER_TICK, CRATER_R, CRATER_DEPTH, TUNNELS, TUNNEL_LEN, CHAMBERS, CHAMBER_R, CRITTERS_PER_CHAMBER, CRITTER_WAKE_R, CRITTER_CALM_SECS, CRITTER_ROAM_CHANCE, CRITTER_ROAM_R, CRITTER_SEE_LIGHT, CRITTER_LIGHT_SITE_R, LIGHT_BLOCKS, RAGE_WINDUP_SECS, RAGE_PUSH, RAGE_DAMAGE, RAGE_GIVE_UP, RAGE_HARD_SECS, RAGE_AGONY_SECS, RAGE_SPRINT_SECS, RAGE_STALK_HEALTH, RAGE_BREAK_NIGHT_SECS, RAGE_STUCK_SECS, RAGE_SWIPE_KNOCK, RAGE_STIR, GRAB_R, BREAK_HITS, SMALL_TYPE, CRITTERS_AT_SITE, CRITTER_CAP, CRITTER_SUN_SECS, CRITTER_SHADE_SECS, CRITTER_RETREAT_AT, CRITTER_PACK, CRITTER_BITE, CRITTER_ORE_EVERY_SECS, CRITTER_ORE_R, CRITTER_ORE_PER_HATCH, CRITTER_SPENT_COAL, HUSH_HEAR_R, HUSH_TRIES, HUSH_GAP_SECS, HUSH_FORGET_SECS, HUSH_STARE_R, HUSH_MUSIC_EVERY_SECS, HUSH_STEP_CHANCE, HUSH_TWIST_MAX, WHIMPER_CHANCE, ROCK_BLOCKS, ROCKS_CHAMBER, ROCKS_TUNNEL, ROCKS_PIT, ROCKS_SNEAK_VIBRATION, VAX_WATER_BOTTLES, VAX_GROW_DAYS, VAX_FEED_WINDOW, VAX_BOIL_SECS, VAX_EGG_DOSES, VAX_EGG_KIND, VAX_VIAL_MAX, VAX_SHELF, VAX_MAX_ADJUVANTS, VAX_EXEMPT, VAX_BASE, GORGE_SEEDS, GORGE_DAYS, GORGE_ITEMS, NEST_EGGS, ADJUVANTS } from "./config.js";
+import { DAY, TYPES, STAGE_DAYS, NEXT, CONTAG, RATES, SEVERITY, SNEEZE, COUGH, BABY_SUSCEPTIBILITY, SEEKER_SUSCEPTIBILITY, SEEKER_CHANCE, EXTREME_CHANCE, GERM_BOOST, FIT_CHANCE, PERCEIVE, LEVELS, MEMORY_DAYS, REP_DAYS, SIM_RADIUS, SCAN_TICKS, STRESS_RAIN, STRESS_COLD, STRESS_SLEEPLESS, STRESS_DECAY, STRESS_SLEEP_DECAY, STRESS_FED, ACQUIRED_DAYS, HARD_LIFE_DAYS, SOFT_LIFE_DAYS, TOUCH_CHANCE, FACE_TOUCH_SECS, HAND_INFECT, REST_BONUS, SICKDAY_CHANCE, WELL_QUALITY, CISTERN_MAX, CISTERN_LOW, POUR_UNITS, STATION_RANGE, STATION_MAX, BOTTLE_EVERY, BOTTLE_BATCH, BOTTLE_STOCK_MAX, RIVER_SEARCH, STALE_PER_DAY, FORGE, HUNGER_PER_DAY, HUNGRY_AT, SATED_AT, STRESS_HUNGRY, LARDER_RANGE, LARDER_MAX, CRAFT_MIN_WHEAT, KEEP_BREAD, TAKE_HOME_CHANCE, ERRAND_TICKS, FOOD_VALUE, DRINK_STRESS, IRRITATION, GI_BASE, STRAINS, STRAIN_ORDER, BREATH_BASE, TOUCH_BASE, sdef, normPath, NORO, RELATED, NORO_SEV_CONTAG, GI_SEVERITY_DAYS, VIRAL_WATER, SPLASH_RADIUS, SPLASH_BASE, PUDDLE_INFECT_DAYS, PUDDLE_TOUCH, AIR_SYDNEY, BURST_SYDNEY, FOOD_INFECT, STRESS_DEHYDRATION, RUNOFF_PER_PUDDLE, BIOME_RULES, PUDDLE_DAYS, CLEAN_GERM, CLEAN_CHANCE, VOMIT_PERCEIVE, FP_DAYS, QUARANTINE_DAYS, GOSSIP_DAYS, GOSSIP_RADIUS, GOSSIP_BONUS, LONELY_TICKS, WATER_SEARCH, NIGHT_COUGH, DISTURB_RADIUS, DISTURB_STRESS, REFUSE_TRADE, APPETITE_TARGET, APPETITE_SEV, HARD_BLOCKS, WELL_MAX, WELL_SEEP_PER_DAY, BREAK_CHANCE, STUMBLE_CHANCE, WAKE_CHANCE, DEADLY_WEAK_IMMUNE, WEAK_LIFE_MAX, ANIMALS, ANIMAL_INFECT_CHANCE, ANIMAL_SPILLOVER, TAINT_INFECT, FEAR_RADIUS, BLEED_EVERY, RAW_MEATS, BUDGET_MS, SURFACE_CAP, STALE_TICKS, VILLAGE_LINK, WORKERS_MIN, WORKERS_CRISIS, ONE_NEED_HARDSHIP, NEGLECT_RAMP, UNSUP_DECLINE, LEAVE_BASE, STAY_DEATH_AFTER, STAY_DEATH_CHANCE, TREK_MAX, TREK_SUCCESS, TRANSIT_TICKS_PER_BLOCK, ROAD_SPEED, ROAD_MIN, ROAD_MAX, ROAD_CHANCE, ROADS_MAX, ROAD_TILES_PER_SEC, CELL, CELL_MIN_TILES, AID_MAX, AID_KEEP_PER_VILLAGER, GHOST_RANGE, VILLAGES_MAX, TRANSIT_MAX, PATH_CONVERTIBLE, PATH_IDS, ROUTES, CATEGORIES, TAXONOMY, RETIRED, RAW_COOKED, TAPEWORM_MEATS, COOK_BLOCKS, COOK_RANGE, RAW_FOODPOISON, RAW_TAPEWORM, STAPH_CROSS, CUT_FORGE_CHANCE, CUT_DAYS, LEPTO_QUALITY, LEPTO_WADE, CAVE_CUT_HIT, CAVE_DIE, CAVE_TURN, CAVE_FOOD_INFECT, CAVE_HANDS_INFECT, CAVE_FARM_DAYS, CAVE_FARM_CELL, CAVE_SEARCH, CAVE_ATTACK, CAVE_SAFE_FOOD, ZOMBIE_TYPES, CROP_BLOCKS, WATER_GIARDIA, WATER_HEPA, ANIMAL_INFECT_MILD, ANIMAL_SEED_MILD, ANIMAL_SPILL_MILD, CAT_STRAINS, CAT_WILD_INFECT, CAT_VILLAGE_DIST, CAT_WILD_CAP, CAT_WILD_CHANCE, CAVE_NIGHT_FROM, CAVE_NIGHT_TO, CAVE_PATH_FACTOR, CAVE_CLUSTER_WEIGHT, CAVE_SITE_SCATTER, PROF_EVENTS, CAVE_SHADE_RANGE, AREA_CAP, AREA_CHUNKS, VISIT_RADIUS, AREA_VISITED_LOAD, AREA_VISITED_DROP, AREA_RING_MIN, AREA_RING_MAX, AREA_RING_DROP, AREA_EVERY, WATER_CHOLERA, WATER_CRYPTO, WATER_TYPHOID, WATER_FLUKE, CARRIER_HANDS, LISTERIA_DAYS, LISTERIA_OLD, BOTULISM_DAYS, BOTULISM_OLD, ERGOT_DAYS, ERGOT_OLD, RABIES_DIE, RABIES_BITE, RABIES_BITE_RATE, WASTING_TURN, FLUKE_RANGE, MOB_STRAINS, TRADER_GIFT, TRADER_RANGE, TRADER_GIVE_DIST, TRADER_POTION, IRON_DUST, POOP_ANIMALS, POOP_EVERY_DAYS, POOP_BLOCK_CHANCE, POOP_RADIUS, POOP_TAINT, POOP_TAINT_MAX, POOP_PUFF_DROP, DIP_DAYS, POOP_LIFE_DAYS, POOP_RAIN_SPEED, POOP_FARMER_CLEAR, POOP_MAX, POOP_RANGE, STAIN_BUTCHER, STAIN_FARMER, STAIN_OTHER, RINSE_CHANCE, STAIN_RED_Q, STAIN_BROWN_Q, STAIN_GREY_Q, STAIN_SHOW, STAIN_DECAY_FLOW, STAIN_DECAY_STILL, MIX_DIRTY_BIAS, LEAK_Q, TABLET_Q, DRINK_RINSE, LINGER, CLOUD_OUT_HALF, CLOUD_HALF_OPEN, CLOUD_BASE, CLOUD_RADIUS, CLOUD_MAX, CLOUD_MERGE, CONE, INDOOR_WALLS, WALL_REACH, POP_PLOT_FEEDS, POP_ITEMS_PER_HEAD, POP_WATER_PER_HEAD, POP_EXTRA_MID, POP_EXTRA_BIG, BED_SCAN_DAYS, BREED_UPKEEP_PER_DAY, BREED_URGENT_GAP, BREED_URGENT_SHARE, BREED_URGENT_PER_GAP, BREED_URGENT_MIN, BREED_URGENT_MAX, BREED_COOLDOWN_DAYS, BREED_COOLDOWN_URGENT, BREED_HUNGER_MIN, BREED_WEAK_MAX, BREED_STRESS_MAX, BREED_PAIR_RANGE, COURT_SECS, BIRTH_FOOD, BREED_DAY_SHARE, BABY_BASE_SPREAD, ROUGH_FROM, ROUGH_TO, ROUGH_RATE, ROUGH_CEIL, ROUGH_SLEEP, ROUGH_RANGE, RESETTLE_DAYS, RESETTLE_CHANCE, STUB_ADOPT_DAYS, STUB_STAY, ELDER_AGE_DAYS, ELDER_SPAWN, ELDER_MIN, ELDER_IMMUNE, TRUST_PERSONAL, TRUST_CHAT, TRUST_GIFT, TRUST_CAUGHT, TRUST_THREAT, TRUST_WITNESS, TRUST_HIT, TRUST_HELP, ROAD_WORD, GULLIBLE_TRUE, LIE_FIND_PER_DAY, BELIEF_SPREAD, PERSUADE_COOL_DAYS, THREAT_COMPLY_DAYS, NOTEBOOK_MAX, FOLK_MYTH_CHANCE, MISSING_MINUTES, MISSING_ASSUME_DAYS, DANGER_RADIUS, DANGER_SECS, GOSSIP_MIN_SECS, ZOMBIE_CONVERT_KEEP, EDU_TYPE, SCI_TYPE, EDU_VILLAGE_CHANCE, LAB_VILLAGE_CHANCE, SCI_BENCH_RANGE, SCI_BENCH_SECS, READ_WINDOWS, READ_CHANCE, READ_SECS, READ_STRESS, SCI_ASK_SECS, SCI_SAMPLE_BASE, SCI_REFUSE_COOL_DAYS, SCI_BENCH_WORK_SECS, SCI_TREAT_BASE, REMEDY_WAIT_DAYS, REMEDY_STAGE_CUT, REMEDY_HARM_STRESS, REMEDY_LOG_MAX, REMEDY_BASES, KIT_START, KIT_MAX, NEEDLE_RISK, NEEDLE_RISK_BY, RINSE_CLEAR, RINSE_CLEAR_BY, RINSE_LOAD, STERILE_FAIL_BY, SYRINGE_BREAK, KIT_LOSS_PER_DAY, KIT_ASK_DAYS, KIT_PAY, TEACH_STERILE_BASE, HECK_VILLAGE_CHANCE, HECK_TRUST, HECK_THREATS, HECK_LIES, HECK_FAILS, HECK_CRISIS, HECK_PERSUADE, HECK_EVERY_SECS, HECK_RANGE, HECK_MYTH, HECK_TRUST_HIT, HECK_STRESS, HECK_DRAG, SERUM_DAYS, PLAYER_BLOOD_BASE, CRITTER_TYPE, METEOR_CELL, METEOR_CELL_CHANCE, METEOR_DIST, METEOR_EDITS_PER_TICK, CRATER_R, CRATER_DEPTH, TUNNELS, TUNNEL_LEN, CHAMBERS, CHAMBER_R, CRITTERS_PER_CHAMBER, CRITTER_WAKE_R, CRITTER_CALM_SECS, CRITTER_ROAM_CHANCE, CRITTER_ROAM_R, CRITTER_SEE_LIGHT, CRITTER_LIGHT_SITE_R, LIGHT_BLOCKS, RAGE_WINDUP_SECS, RAGE_PUSH, RAGE_DAMAGE, RAGE_GIVE_UP, RAGE_HARD_SECS, RAGE_AGONY_SECS, RAGE_SPRINT_SECS, RAGE_STALK_HEALTH, RAGE_BREAK_NIGHT_SECS, RAGE_STUCK_SECS, RAGE_SWIPE_KNOCK, RAGE_STIR, GRAB_R, BREAK_HITS, SMALL_TYPE, CRITTERS_AT_SITE, CRITTER_CAP, CRITTER_SUN_SECS, CRITTER_SHADE_SECS, CRITTER_RETREAT_AT, CRITTER_PACK, CRITTER_BITE, CRITTER_ORE_EVERY_SECS, CRITTER_ORE_R, CRITTER_ORE_PER_HATCH, CRITTER_SPENT_COAL, HUSH_HEAR_R, HUSH_TRIES, HUSH_GAP_SECS, HUSH_FORGET_SECS, HUSH_STARE_R, HUSH_MUSIC_EVERY_SECS, HUSH_STEP_CHANCE, HUSH_TWIST_MAX, WHIMPER_CHANCE, ROCK_BLOCKS, ROCKS_CHAMBER, ROCKS_TUNNEL, ROCKS_PIT, ROCKS_SNEAK_VIBRATION, VAX_WATER_BOTTLES, VAX_GROW_DAYS, VAX_FEED_WINDOW, VAX_BOIL_SECS, VAX_EGG_DOSES, VAX_EGG_KIND, VAX_VIAL_MAX, VAX_SHELF, VAX_MAX_ADJUVANTS, VAX_EXEMPT, VAX_BASE, GORGE_SEEDS, GORGE_DAYS, GORGE_ITEMS, CRITTER_EGG_SECS, CRITTER_EGG_CAP, VAX_COLD_RATES, VAX_COLD_CHESTS, VAX_SCAN_SECS, VAX_COLD_CAP_DAYS, VAX_WEAK_BELOW, ADJUVANTS } from "./config.js";
 import { REGION_BY_MARK, REGIONS, PERSONALITIES, PERSONALITY_BITS, ELDER_BITS, BABBLE, SYMPTOMS, FOOD_WORDS, MYTHS, GOAL_MYTH, LIES, TRUST_WORDS, TALES, STORIES, CONF_TAILS, PERSON_DESC, REGION_TALK, PASTIMES } from "./talk_data.js";
 import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
 import { walk, setDrive, stopDrive, driveTick, WALK_SPEED, noDrive, holdStill, isOpen } from "./path.js";
@@ -11333,7 +11333,6 @@ function meteorPlan(cx, cz, seed, topAt, typeAt) {
                 const q = R0();
                 pebbles.push([mx + dx, floor, mz + dz, q < 0.45 ? "tuff" : q < 0.65 ? "deepslate" : q < 0.78 ? "calcite" : q < 0.9 ? "blackstone" : "basalt"]);
               }
-              if (R0() < NEST_EGGS) pebbles.push([mx + dx, floor, mz + dz, "!vc:critter_egg"]); // the nest's eggs (laid last, so they win the spot)
             }
           }
       // the tunnel's last stretch reaches into the chamber
@@ -12001,16 +12000,23 @@ function isWaterBottle(it) {
   }
 }
 // a vaccine's numbers travel in the item's lore: "§8vx|strain|pot|days|broad|onset|gentle|trust|doses|goes-off (thousands of ticks)" plus readable lines
-function vaxLore(v) {
+const COND = (f) => (f > 0.66 ? "Fresh" : f > 0.33 ? "Warming" : "Overheating");
+// 1 = just made (or kept cold), 0 = gone foul
+function freshness(v, now) {
+  if (v.live || !v.exp) return 1;
+  const span = Math.max(1, v.exp - (v.made || v.exp - DAY));
+  return clamp((v.exp - now) / span, 0, 1);
+}
+function vaxLore(v, now) {
   const hrs = v.onset * 24;
-  const L = ["§7" + strainShort(v.sid), "§8vx|" + [v.sid, v.pot.toFixed(2), v.days.toFixed(1), v.broad.toFixed(2), v.onset.toFixed(2), v.gentle ? 1 : 0, v.trust.toFixed(2), v.doses, Math.round((v.exp || 0) / 1000)].join("|")];
+  const L = ["§7" + strainShort(v.sid), "§8vx|" + [v.sid, v.pot.toFixed(2), v.days.toFixed(1), v.broad.toFixed(2), v.onset.toFixed(2), v.gentle ? 1 : 0, v.trust.toFixed(2), v.doses, Math.round((v.exp || 0) / 10), Math.round((v.made || 0) / 10)].join("|")];
   if (v.live) return L.concat(["§cStill alive: not safe to inject", "§8Boil it first"]);
   L.push("§8Protection: " + Math.round(v.pot * 100) + "%", "§8Lasts: " + v.days.toFixed(1) + " days", "§8Works after: " + (hrs < 1.5 ? "about an hour" : Math.round(hrs) + " hours"));
   if (v.broad > 0) L.push("§8Related diseases: " + Math.round(v.broad * 100) + "%");
   if (v.gentle) L.push("§8Gentle: no sore arm");
   if (v.trust > 0) L.push("§8Villagers like it");
-  if (v.exp) L.push("§8Goes off on day " + Math.floor(v.exp / DAY));
-  if (v.doses > 1 || FILLED_VIALS.includes(v.type || "")) L.push("§8Doses: " + v.doses);
+  if (v.exp) L.push("§8Condition: " + COND(freshness(v, now ?? nowTicks())) + " §8(keep it cold)");
+  if (FILLED_VIALS.includes(v.type || "")) L.push("§8Doses: " + v.doses);
   return L;
 }
 function vaxOf(it) {
@@ -12018,7 +12024,7 @@ function vaxOf(it) {
     for (const l of it.getLore() || []) {
       if (!l.startsWith("§8vx|")) continue;
       const q = l.slice(5).split("|");
-      return { sid: q[0], pot: +q[1], days: +q[2], broad: +q[3], onset: +q[4], gentle: +q[5] === 1, trust: +q[6], doses: +q[7], exp: (+q[8] || 0) * 1000, live: it.typeId === "vc:live_culture", type: it.typeId };
+      return { sid: q[0], pot: +q[1], days: +q[2], broad: +q[3], onset: +q[4], gentle: +q[5] === 1, trust: +q[6], doses: +q[7], exp: (+q[8] || 0) * 10, made: (+q[9] || 0) * 10, live: it.typeId === "vc:live_culture", type: it.typeId };
     }
   } catch (err) {}
   return null;
@@ -12135,7 +12141,7 @@ function incubatorUse(p, b, id, it) {
   if (id === "vc:syringe") {
     consumeHeld(p);
     const live = stage === 4;
-    const v = { sid: d.s, pot: VAX_BASE.pot, days: VAX_BASE.days, broad: VAX_BASE.broad, onset: VAX_BASE.onset, gentle: false, trust: 0, doses: 1, live, exp: live ? 0 : now + VAX_SHELF.syringe * DAY };
+    const v = { sid: d.s, pot: VAX_BASE.pot, days: VAX_BASE.days, broad: VAX_BASE.broad, onset: VAX_BASE.onset, gentle: false, trust: 0, doses: 1, live, exp: live ? 0 : now + VAX_SHELF.syringe * DAY, made: now };
     giveTo(p, vaxStack(live ? "vc:live_culture" : "vc:raw_vaccine", v));
     d.n -= 1;
     if (d.n <= 0) {
@@ -12303,7 +12309,7 @@ function formulate(p) {
           trust += a.trust || 0;
           doses += a.doses || 0;
         }
-        const out = { sid: v.sid, pot: clamp(pot, 0.2, 0.97), days, broad: clamp(broad, 0, 1), onset, gentle, trust, doses: Math.min(VAX_VIAL_MAX, doses), live: false, exp: now + VAX_SHELF[vialKind(vt)] * DAY };
+        const out = { sid: v.sid, pot: clamp(pot, 0.2, 0.97), days, broad: clamp(broad, 0, 1), onset, gentle, trust, doses: Math.min(VAX_VIAL_MAX, doses), live: false, exp: now + VAX_SHELF[vialKind(vt)] * DAY, made: now };
         removeItems(inv, vt, 1);
         for (const a of chosen) removeItems(inv, a.id, 1);
         giveTo(p, new ItemStack("vc:syringe", poured)); // the syringes are emptied
@@ -12330,8 +12336,8 @@ function giveVaccine(p, e, id) {
   const inv = invOf(p);
   if (spoiled(v, now)) {
     // gone off: the contents are wasted, the glass or syringe comes back empty
-    inv.setItem(slot, new ItemStack(id.startsWith("vc:vaccine_vial") ? id.replace("vaccine_vial", "vial") : "vc:syringe", 1));
-    return bar(p, "§cThis has gone off. §7You pour it away.");
+    inv.setItem(slot, id.startsWith("vc:vaccine_vial") ? new ItemStack(id.replace("vaccine_vial", "vial"), 1) : foulStack(1));
+    return bar(p, "§cIt overheated and turned foul. §7Keep vaccines in a cold chest.");
   }
   if (anyActive(st) || feelsSick(st)) return bar(p, "§7" + who(st) + " is already ill: it's too late for a vaccine.");
   const pk = pkey(p);
@@ -12362,7 +12368,9 @@ function giveVaccine(p, e, id) {
   }
   const from = now + Math.round(v.onset * DAY);
   st.vax = (st.vax || []).filter((x) => x[1] > now && x[0] !== v.sid);
-  st.vax.push([v.sid, from + Math.round(v.days * DAY), v.pot, v.broad, from]);
+  const fr = freshness(v, now);
+  const mult = fr >= VAX_WEAK_BELOW ? 1 : 0.3 + 0.7 * (fr / VAX_WEAK_BELOW); // heat weakens it before it spoils
+  st.vax.push([v.sid, from + Math.round(v.days * DAY), v.pot * mult, v.broad, from]);
   addTrust(st, pk, 0.03 + v.trust);
   let sore = "";
   if (!v.gentle && Math.random() < VAX_BASE.reaction) {
@@ -12373,7 +12381,165 @@ function giveVaccine(p, e, id) {
     } catch (err) {}
   }
   saveState(e, st);
-  bar(p, "§b" + who(st) + " is vaccinated against " + strainShort(v.sid) + ". §7" + (v.onset < 0.1 ? "It works within the hour." : "It takes about " + Math.round(v.onset * 24) + " hours to work.") + sore);
+  bar(p, "§b" + who(st) + " is vaccinated against " + strainShort(v.sid) + ". §7" + (v.onset < 0.1 ? "It works within the hour." : "It takes about " + Math.round(v.onset * 24) + " hours to work.") + (mult < 1 ? " §cIt was weakened by heat." : "") + sore);
+}
+// ---- cold storage and ageing. A syringe or vial slowly overheats until it is useless and turns foul (vc:foul_vaccine).
+// A chest with ice touching its top, bottom and back and an air gap at the front ages them slowly (ice < packed ice < blue ice).
+// Chests are remembered once opened; each VAX_SCAN_SECS every remembered chest and every pack is aged.
+const foulStack = (n) => {
+  const it = new ItemStack("vc:foul_vaccine", n);
+  try {
+    it.setLore(["§cOverheated: it has turned foul", "§8Useless. Don't inject it."]);
+  } catch (err) {}
+  return it;
+};
+const FRONT = { north: [0, -1], south: [0, 1], west: [-1, 0], east: [1, 0] }; // which way the front of a chest faces
+function chestFacing(b) {
+  try {
+    const f = b.permutation.getState("minecraft:cardinal_direction");
+    if (typeof f === "string") return f;
+    return { 2: "north", 3: "south", 4: "west", 5: "east" }[b.permutation.getState("facing_direction")];
+  } catch (err) {
+    return undefined;
+  }
+}
+function coldRate(b) {
+  const f = chestFacing(b);
+  if (!FRONT[f]) return null;
+  const [fx, fz] = FRONT[f];
+  const { x, y, z } = b.location;
+  const at = (dx, dy, dz) => {
+    try {
+      return b.dimension.getBlock({ x: x + dx, y: y + dy, z: z + dz });
+    } catch (err) {
+      return undefined;
+    }
+  };
+  const top = at(0, 1, 0), bottom = at(0, -1, 0), back = at(-fx, 0, -fz), front = at(fx, 0, fz);
+  if (!top || !bottom || !back || !front || !front.isAir) return null; // the air gap is the front
+  const r = [top, bottom, back].map((q) => VAX_COLD_RATES[q.typeId]);
+  return r.some((v) => v === undefined) ? null : (r[0] + r[1] + r[2]) / 3;
+}
+function chestPair(b) {
+  const f = chestFacing(b);
+  if (!FRONT[f]) return null;
+  const sx = FRONT[f][1] !== 0 ? 1 : 0;
+  const sz = FRONT[f][0] !== 0 ? 1 : 0;
+  for (const k of [1, -1]) {
+    try {
+      const n = b.dimension.getBlock({ x: b.location.x + sx * k, y: b.location.y, z: b.location.z + sz * k });
+      if (n && n.typeId === b.typeId && chestFacing(n) === f) return n;
+    } catch (err) {}
+  }
+  return null;
+}
+let coldList = null; // [[dim, x, y, z, last scanned tick]]
+function coldLoad() {
+  if (!coldList) {
+    try {
+      const r = world.getDynamicProperty("vc:coldchests");
+      coldList = typeof r === "string" ? JSON.parse(r) : [];
+    } catch (err) {
+      coldList = [];
+    }
+  }
+  return coldList;
+}
+const coldSave = () => {
+  try {
+    world.setDynamicProperty("vc:coldchests", JSON.stringify(coldList || []));
+  } catch (err) {}
+};
+try {
+  world.afterEvents.playerInteractWithBlock.subscribe((ev) => {
+    const b = ev.block;
+    if (!VAX_COLD_CHESTS.includes(b.typeId)) return;
+    const L = coldLoad();
+    const l = b.location;
+    if (L.some((e) => e[0] === b.dimension.id && e[1] === l.x && e[2] === l.y && e[3] === l.z)) return;
+    L.push([b.dimension.id, l.x, l.y, l.z, nowTicks()]);
+    if (L.length > 300) L.shift();
+    coldSave();
+  });
+} catch (e) {}
+// ages one stack: returns the item to put back, or null when nothing changed
+function ageItem(it, now, ext) {
+  const v = vaxOf(it);
+  if (!v) return null;
+  if (ext && !v.live && v.exp) v.exp += ext;
+  if (spoiled(v, now)) return it.typeId === "vc:raw_vaccine" ? foulStack(it.amount) : FILLED_VIALS.includes(it.typeId) ? new ItemStack(it.typeId.replace("vaccine_vial", "vial"), 1) : null;
+  const lore = vaxLore(v, now);
+  try {
+    if (JSON.stringify(lore) === JSON.stringify(it.getLore())) return null;
+    it.setLore(lore);
+  } catch (err) {
+    return null;
+  }
+  return it;
+}
+function vaxScan() {
+  const now = nowTicks();
+  for (const p of world.getPlayers()) {
+    try {
+      const inv = invOf(p);
+      for (let i = 0; i < inv.size; i++) {
+        const it = inv.getItem(i);
+        if (!it || !isVaxItem(it.typeId)) continue;
+        const r = ageItem(it, now, 0);
+        if (r) inv.setItem(i, r);
+      }
+    } catch (err) {}
+  }
+  const L = coldLoad();
+  const done = new Set();
+  for (let i = L.length - 1; i >= 0; i--) {
+    const e = L[i];
+    try {
+      const b = world.getDimension(e[0]).getBlock({ x: e[1], y: e[2], z: e[3] });
+      if (!b) continue; // not loaded
+      if (!VAX_COLD_CHESTS.includes(b.typeId)) {
+        L.splice(i, 1);
+        continue;
+      }
+      const dt = Math.min(now - e[4], VAX_COLD_CAP_DAYS * DAY);
+      e[4] = now;
+      const key = e[0] + "|" + e[1] + "," + e[2] + "," + e[3];
+      if (done.has(key) || dt <= 0) continue;
+      done.add(key);
+      const pr = chestPair(b);
+      if (pr) done.add(e[0] + "|" + pr.location.x + "," + pr.location.y + "," + pr.location.z);
+      let rate = coldRate(b);
+      if (pr) {
+        const r2 = coldRate(pr);
+        rate = rate === null || r2 === null ? null : (rate + r2) / 2; // a double chest needs both halves iced
+      }
+      const ext = rate === null ? 0 : Math.round(dt * (1 - rate));
+      const inv = b.getComponent("inventory");
+      const c = inv && inv.container;
+      if (!c) continue;
+      for (let j = 0; j < c.size; j++) {
+        const it = c.getItem(j);
+        if (!it || !isVaxItem(it.typeId)) continue;
+        const r = ageItem(it, now, ext);
+        if (r) c.setItem(j, r);
+      }
+    } catch (err) {}
+  }
+  coldSave();
+}
+system.runInterval(vaxScan, VAX_SCAN_SECS * 20);
+// Critters lay eggs in their chamber (called from smallStep)
+function layEgg(e, s) {
+  try {
+    if (inChamber(s, e.location) < 0 || (s.eg || 0) >= CRITTER_EGG_CAP) return;
+    const l = e.location;
+    const b = e.dimension.getBlock({ x: Math.floor(l.x), y: Math.floor(l.y), z: Math.floor(l.z) });
+    const under = b && b.below();
+    if (!b || b.typeId !== "minecraft:air" || !under || under.isAir || under.isLiquid) return;
+    b.setPermutation(BlockPermutation.resolve("vc:critter_egg", { "minecraft:cardinal_direction": ["north", "east", "south", "west"][Math.floor(Math.random() * 4)] }));
+    s.eg = (s.eg || 0) + 1;
+    saveSites();
+  } catch (err) {}
 }
 // ---- large eggs: sneak + seeds on a chicken force-feeds it. GORGE_SEEDS in a day, GORGE_DAYS days running, and its next egg is a large one
 const GORGE_SET = new Set(GORGE_ITEMS);
@@ -12441,7 +12607,11 @@ try {
 // taking a nest egg is a sound in the cave, like placing a block
 try {
   world.afterEvents.playerBreakBlock.subscribe((ev) => {
-    if (ev.brokenBlockPermutation && ev.brokenBlockPermutation.type.id === "vc:critter_egg") caveNoise(ev.player, ev.block.location, "block");
+    if (!ev.brokenBlockPermutation || ev.brokenBlockPermutation.type.id !== "vc:critter_egg") return;
+    const l = ev.block.location;
+    for (const s of loadSites()) if (s.d === ev.block.dimension.id && (s.ch || []).some((c) => Math.hypot(l.x - c[0], l.z - c[2]) <= CRITTER_WAKE_R + 4)) s.eg = Math.max(0, (s.eg || 0) - 1);
+    saveSites();
+    caveNoise(ev.player, l, "block");
   });
 } catch (e) {}
 // ---- Rocks (v0.48): pebbles crunch underfoot. Always a sound to the critters, sneaking or not;
@@ -12747,6 +12917,13 @@ function smallStep(list, sites, now, real) {
     let c = critters.get(e.id);
     if (!c) critters.set(e.id, (c = { m: "idle", w: {}, next: real + 20 * (5 + Math.random() * 20), ore: real + 20 * Math.random() * CRITTER_ORE_EVERY_SECS }));
     const p = e.location;
+    if (s) {
+      if (c.egg === undefined) c.egg = real + 20 * CRITTER_EGG_SECS * (0.3 + Math.random() * 0.7);
+      else if (real >= c.egg) {
+        c.egg = real + 20 * CRITTER_EGG_SECS * (0.7 + Math.random() * 0.6);
+        layEgg(e, s);
+      }
+    }
     // the sun meter
     let m = smallSun.has(e.id) ? smallSun.get(e.id) : 1;
     const sun = inSun(e, now, 0.6);

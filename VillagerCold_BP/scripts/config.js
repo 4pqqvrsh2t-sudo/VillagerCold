@@ -1008,7 +1008,13 @@ export const VAX_BASE = { pot: 0.5, days: 3, broad: 0, onset: 0.5, reaction: 0.3
 export const GORGE_SEEDS = 12; // seeds force-fed (sneak + seeds on a chicken) in one day...
 export const GORGE_DAYS = 3; // ...for this many days running, and its next egg is a large egg
 export const GORGE_ITEMS = ["minecraft:wheat_seeds", "minecraft:beetroot_seeds", "minecraft:melon_seeds", "minecraft:pumpkin_seeds"];
-export const NEST_EGGS = 0.014; // per chamber floor block: Cave Critter eggs in the nest
+export const CRITTER_EGG_SECS = 240; // a Critter in its chamber lays an egg about this often
+export const CRITTER_EGG_CAP = 6; // eggs a site's nest holds at once (taking one frees room)
+export const VAX_COLD_RATES = { "minecraft:ice": 0.4, "minecraft:packed_ice": 0.25, "minecraft:blue_ice": 0.12 }; // how fast vaccines age in a chest with this ice on top, below and behind (1 = normal)
+export const VAX_COLD_CHESTS = ["minecraft:chest", "minecraft:trapped_chest"];
+export const VAX_SCAN_SECS = 10; // how often vaccines in packs and opened chests are aged
+export const VAX_COLD_CAP_DAYS = 1; // a chest nobody looked at for longer than this counts for no more
+export const VAX_WEAK_BELOW = 0.5; // below this freshness the shot starts to weaken (down to 30% at the end)
 // each ore / crystal does a different thing. pot: + protection; dur: x lasts; broad: + protection from related strains; onset: kicks in after this many days;
 // gentle: no sore arm; trust: + goodwill from the villager; doses: + doses in the vial
 export const ADJUVANTS = [

@@ -266,6 +266,7 @@ def main():
         "raw_vaccine": syringe_icon((236, 188, 70)),   # amber: neutralised, safe
         "live_culture": syringe_icon((120, 210, 70)),  # green: still alive
         "large_egg": large_egg_icon(),
+        "foul_vaccine": syringe_icon((96, 98, 36)),  # overheated: murky brown-green
     }
     for kind, suffix in (("glass", ""), ("iron", "_iron"), ("copper", "_copper")):
         icons["vial" + suffix] = vial_icon(kind, None)
@@ -280,6 +281,7 @@ def main():
     dump(os.path.join(BP, "blocks/critter_egg.json"), critter_egg_block())
     for k in ("raw_vaccine", "live_culture"): dump(os.path.join(BP, "items/%s.json" % k), item_json(k, 16))
     dump(os.path.join(BP, "items/large_egg.json"), item_json("large_egg", 16))
+    dump(os.path.join(BP, "items/foul_vaccine.json"), item_json("foul_vaccine", 16))
     for suffix in ("", "_iron", "_copper"):
         dump(os.path.join(BP, "items/vial%s.json" % suffix), item_json("vial" + suffix, 16))
         dump(os.path.join(BP, "items/vaccine_vial%s.json" % suffix), item_json("vaccine_vial" + suffix, 1))
@@ -309,7 +311,7 @@ def main():
     b["vc:critter_egg"] = {"sound": "stone"}
     dump(bp, b)
     names = {"tile.vc:incubator.name": "Culture Incubator", "tile.vc:critter_egg.name": "Cave Critter Eggs", "item.vc:raw_vaccine.name": "Raw Vaccine",
-             "item.vc:live_culture.name": "Live Culture", "item.vc:large_egg.name": "Large Egg",
+             "item.vc:live_culture.name": "Live Culture", "item.vc:large_egg.name": "Large Egg", "item.vc:foul_vaccine.name": "Foul Syringe",
              "item.vc:vial.name": "Glass Vial", "item.vc:vial_iron.name": "Iron-Sealed Vial", "item.vc:vial_copper.name": "Copper-Sealed Vial",
              "item.vc:vaccine_vial.name": "Vaccine Vial", "item.vc:vaccine_vial_iron.name": "Iron-Sealed Vaccine Vial", "item.vc:vaccine_vial_copper.name": "Copper-Sealed Vaccine Vial"}
     lp = os.path.join(RP, "texts/en_US.lang")

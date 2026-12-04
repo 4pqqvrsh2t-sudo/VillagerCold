@@ -148,6 +148,9 @@
     },
     "vc:vaccine_vial_copper": {
       "textures": "textures/items/vaccine_vial_copper"
+    },
+    "vc:foul_vaccine": {
+      "textures": "textures/items/foul_vaccine"
     }
   }
 }
