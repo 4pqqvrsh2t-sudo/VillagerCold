@@ -51,6 +51,9 @@
     },
     "vc_incubator": {
       "textures": "textures/blocks/vc_incubator"
+    },
+    "vc_critter_egg": {
+      "textures": "textures/blocks/vc_critter_egg"
     }
   }
 }

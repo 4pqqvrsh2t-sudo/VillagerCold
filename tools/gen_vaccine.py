@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Generates the vaccine kit: Culture Incubator block + model, Raw Vaccine / Live Culture syringes, Vials, recipes.
+"""Generates the vaccine kit: Culture Incubator (a bottle on an iron ring and legs), Raw Vaccine / Live Culture syringes,
+the three vials (glass, iron-sealed, copper-sealed) with their filled forms, the Large Egg item, the Cave Critter Egg block, recipes.
 
 Run from the repo root:  python3 tools/gen_vaccine.py
 Writes into both packs and updates terrain_texture.json, item_texture.json, blocks.json and en_US.lang.
@@ -75,15 +76,22 @@ def syringe_icon(fluid):
     return out
 
 OUT, GLASS, GLASS_HI = (44, 34, 38, 255), (205, 225, 232, 255), (240, 250, 252, 255)
+CAPS = {  # cap, band (None = no band), speck
+    "glass": ((150, 110, 70), None, None),
+    "iron": ((150, 152, 158), (112, 114, 120), None),
+    "copper": ((200, 114, 72), (170, 92, 58), (84, 176, 144)),
+}
 
-def vial_icon(fluid):
-    """A stoppered glass vial; fluid=None is empty."""
+def vial_icon(kind, fluid):
+    """A stoppered glass vial; fluid=None is empty. The metal vials have a capped, banded neck."""
+    cap, band, speck = CAPS[kind]
     px = [(0, 0, 0, 0)] * 256
     def put(x, y, c): px[y * 16 + x] = c
-    for y in range(2, 5):  # cork
-        for x in range(6, 10): put(x, y, (150, 110, 70, 255))
-    for x in range(5, 11): put(x, 5, OUT)
-    for y in range(6, 14):  # body
+    for y in range(2, 5):
+        for x in range(6, 10): put(x, y, cap + (255,))
+    if speck: put(7, 3, speck + (255,))
+    for x in range(5, 11): put(x, 5, band + (255,) if band else OUT)
+    for y in range(6, 14):
         for x in range(4, 12):
             edge = x in (4, 11) or y == 13
             put(x, y, OUT if edge else GLASS)
@@ -97,74 +105,132 @@ def vial_icon(fluid):
                 put(x, y, (clamp(fluid[0] * shade * top), clamp(fluid[1] * shade * top), clamp(fluid[2] * shade * top), 255))
     return px
 
+def large_egg_icon():
+    px = [(0, 0, 0, 0)] * 256
+    cx, cy, rx, ry = 7.5, 8.2, 5.4, 6.8
+    for y in range(16):
+        for x in range(16):
+            dx, dy = (x - cx) / rx, (y - cy) / ry
+            if dy < 0: dx *= 1.0 + 0.35 * -dy  # narrower at the top
+            d = dx * dx + dy * dy
+            if d > 1.0: continue
+            light = 1.12 - 0.3 * ((dy + 1) / 2) - 0.1 * dx
+            c = (clamp(238 * light), clamp(214 * light), clamp(172 * light), 255)
+            if d > 0.8: c = (clamp(150 * light), clamp(120 * light), clamp(86 * light), 255)
+            if (x * 7 + y * 13) % 17 == 0 and d < 0.6: c = (200, 164, 120, 255)  # speckle
+            px[y * 16 + x] = c
+    return px
+
 # ---------------------------------------------------------------- the incubator
-# palette: 8x8 cells of 2x2 px in a 16x16 texture
+# palette: 8x8 cells of 2x2 px in a 16x16 texture; some cells are see-through (the block renders with blend)
 PAL = [
-    (176, 128, 64),   # 0 brass
-    (116, 80, 44),    # 1 dark brass
-    (96, 98, 104),    # 2 iron
-    (58, 60, 66),     # 3 dark iron
-    (238, 226, 196),  # 4 egg, clean
-    (190, 205, 120),  # 5 egg, injected (sickly)
-    (120, 220, 90),   # 6 egg, teeming (bright, glows)
-    (170, 200, 230),  # 7 egg, neutralised (pale blue)
-    (200, 60, 50),    # 8 red knob
+    (104, 106, 112, 255),  # 0 iron
+    (62, 64, 70, 255),     # 1 dark iron
+    (205, 232, 240, 55),   # 2 glass
+    (84, 152, 226, 150),   # 3 water, clear
+    (98, 124, 44, 205),    # 4 water, foul
+    (232, 230, 220, 238),  # 5 water, boiled and opaque
+    (240, 228, 198, 255),  # 6 egg
+    (232, 204, 158, 255),  # 7 large egg
+    (96, 98, 108, 255),    # 8 critter egg
+    (190, 196, 202, 255),  # 9 critter egg spots
+    (150, 110, 70, 255),   # 10 cork
 ]
 def pal_uv(i): return [(i % 8) * 2, (i // 8) * 2]
 
-def pal_texture():
+def pal_texture(pal):
     px = [(0, 0, 0, 0)] * 256
-    for i, c in enumerate(PAL):
+    for i, c in enumerate(pal):
         cx, cy = pal_uv(i)
         for y in range(cy, cy + 2):
-            for x in range(cx, cx + 2): px[y * 16 + x] = c + (255,)
+            for x in range(cx, cx + 2): px[y * 16 + x] = c
     return px
 
 def cube(o, s, col):
     uv = {f: {"uv": pal_uv(col), "uv_size": [1, 1]} for f in ("north", "south", "east", "west", "up", "down")}
     return {"origin": o, "size": s, "uv": uv}
 
-def egg(col):
-    return [cube([-1.5, 2, -1.5], [3, 1, 3], col), cube([-2.5, 3, -2.5], [5, 3, 5], col), cube([-2, 6, -2], [4, 1, 4], col), cube([-1, 7, -1], [2, 1, 2], col)]
+def egg_cubes(kind):
+    if kind == 0:
+        return [cube([-1, 2.5, -1], [2, 1, 2], 6), cube([-1.5, 3.5, -1.5], [3, 2, 3], 6), cube([-1, 5.5, -1], [2, 1, 2], 6)]
+    if kind == 1:
+        return [cube([-2, 2.5, -2], [4, 1, 4], 7), cube([-2.5, 3.5, -2.5], [5, 4, 5], 7), cube([-2, 7.5, -2], [4, 1, 4], 7)]
+    return [cube([-2.5, 2.5, -2.5], [5, 1, 5], 8), cube([-3, 3.5, -3], [6, 5, 6], 8), cube([-2.5, 8.5, -2.5], [5, 1, 5], 8),
+            cube([-3.05, 5, -1], [0.1, 2, 2], 9), cube([1, 6, 3.0], [2, 2, 0.1], 9)]
 
 def geometry():
-    base = [cube([-7, 0, -7], [14, 1, 14], 3), cube([-6, 1, -6], [12, 1, 12], 2)]
-    for sx in (-6, 5):
-        for sz in (-6, 5): base.append(cube([sx, 2, sz], [1, 8, 1], 0))
-    for z in (-6, 5): base.append(cube([-6, 10, z], [12, 1, 1], 1))
-    for x in (-6, 5): base.append(cube([x, 10, -5], [1, 1, 10], 1))
-    for z in (-6, 5): base.append(cube([-6, 4, z], [12, 1, 1], 0))  # cradle bars
-    for x in (-6, 5): base.append(cube([x, 4, -5], [1, 1, 10], 0))
-    base.append(cube([-1, 11, -1], [2, 1, 2], 8))
-    bones = [{"name": "frame", "pivot": [0, 0, 0], "cubes": base}]
-    for name, col in (("egg_clean", 4), ("egg_sick", 5), ("egg_grown", 6), ("egg_done", 7)):
-        bones.append({"name": name, "pivot": [0, 0, 0], "cubes": egg(col)})
+    frame = []
+    for x in (-6, 5):  # four legs up to the ring
+        for z in (-6, 5): frame.append(cube([x, 0, z], [1, 7, 1], 1))
+    for y in (1, 6):  # a cradle under the bottle and the ring around it
+        for z in (-6, 5): frame.append(cube([-6, y, z], [12, 1, 1], 0))
+        for x in (-6, 5): frame.append(cube([x, y, -5], [1, 1, 10], 0))
+    bottle = [cube([-5, 2, -5], [10, 10, 10], 2), cube([-2, 12, -2], [4, 2, 4], 2), cube([-1.5, 14, -1.5], [3, 1.5, 3], 10)]
+    bones = [{"name": "frame", "pivot": [0, 0, 0], "cubes": frame}, {"name": "bottle", "pivot": [0, 0, 0], "cubes": bottle}]
+    for name, col in (("water_clear", 3), ("water_foul", 4), ("water_milk", 5)):
+        bones.append({"name": name, "pivot": [0, 0, 0], "cubes": [cube([-4, 2.2, -4], [8, 7, 8], col)]})
+    for name, kind in (("egg_normal", 0), ("egg_large", 1), ("egg_critter", 2)):
+        bones.append({"name": name, "pivot": [0, 0, 0], "cubes": egg_cubes(kind)})
     return {"format_version": "1.12.0", "minecraft:geometry": [{"description": {"identifier": "geometry.vc_incubator", "texture_width": 16, "texture_height": 16}, "bones": bones}]}
 
 def block_json():
-    st = "q.block_state('vc:stage')"
+    st, eg = "q.block_state('vc:stage')", "q.block_state('vc:egg')"
     return {
         "format_version": "1.21.60",
         "minecraft:block": {
-            "description": {"identifier": "vc:incubator", "menu_category": {"category": "items"}, "states": {"vc:stage": [0, 1, 2, 3, 4]}},
+            "description": {"identifier": "vc:incubator", "menu_category": {"category": "items"}, "states": {"vc:stage": [0, 1, 2, 3, 4, 5], "vc:egg": [0, 1, 2]}},
             "components": {
                 "minecraft:geometry": {
                     "identifier": "geometry.vc_incubator",
-                    "bone_visibility": {"egg_clean": st + " == 1", "egg_sick": st + " == 2", "egg_grown": st + " == 3", "egg_done": st + " == 4"},
+                    "bone_visibility": {
+                        "water_clear": "%s >= 1 && %s <= 3" % (st, st), "water_foul": st + " == 4", "water_milk": st + " == 5",
+                        "egg_normal": "%s >= 2 && %s == 0" % (st, eg), "egg_large": "%s >= 2 && %s == 1" % (st, eg), "egg_critter": "%s >= 2 && %s == 2" % (st, eg),
+                    },
                 },
-                "minecraft:material_instances": {"*": {"texture": "vc_incubator", "render_method": "alpha_test", "ambient_occlusion": False}},
-                "minecraft:collision_box": {"origin": [-7, 0, -7], "size": [14, 12, 14]},
-                "minecraft:selection_box": {"origin": [-7, 0, -7], "size": [14, 12, 14]},
+                "minecraft:material_instances": {"*": {"texture": "vc_incubator", "render_method": "blend", "ambient_occlusion": False}},
+                "minecraft:collision_box": {"origin": [-7, 0, -7], "size": [14, 16, 14]},
+                "minecraft:selection_box": {"origin": [-7, 0, -7], "size": [14, 16, 14]},
                 "minecraft:destructible_by_mining": {"seconds_to_destroy": 1.0},
                 "minecraft:destructible_by_explosion": {"explosion_resistance": 2},
                 "minecraft:light_dampening": 0,
-                "minecraft:map_color": "#b08040",
+                "minecraft:map_color": "#68666c",
                 "minecraft:display_name": "tile.vc:incubator.name",
             },
-            "permutations": [{"condition": st + " == 3", "components": {"minecraft:light_emission": 5}}],  # a live culture glows faintly
         },
     }
 
+# ---------------------------------------------------------------- the cave critter egg (a nest block)
+EGG_PAL = [(122, 122, 132, 255), (78, 78, 92, 255), (180, 182, 190, 255)]
+def egg_cluster():
+    cubes = []
+    for ox, oz in ((-4, -4), (1, -3), (-2, 1)):
+        def c(o, s, col): return cube([ox + o[0], o[1], oz + o[2]], s, col)
+        cubes += [c([0, 0, 0], [3, 1, 3], 0), c([-0.5, 1, -0.5], [4, 3, 4], 0), c([0, 4, 0], [3, 1, 3], 0), c([-0.55, 2, 0.5], [0.1, 1, 1.5], 1), c([1, 3, 3.55], [1.5, 1, 0.1], 2)]
+    return {"format_version": "1.12.0", "minecraft:geometry": [{"description": {"identifier": "geometry.vc_critter_egg", "texture_width": 16, "texture_height": 16}, "bones": [{"name": "eggs", "pivot": [0, 0, 0], "cubes": cubes}]}]}
+
+def critter_egg_block():
+    return {
+        "format_version": "1.21.60",
+        "minecraft:block": {
+            "description": {"identifier": "vc:critter_egg", "menu_category": {"category": "nature"},
+                            "traits": {"minecraft:placement_direction": {"enabled_states": ["minecraft:cardinal_direction"]}}},
+            "components": {
+                "minecraft:geometry": "geometry.vc_critter_egg",
+                "minecraft:material_instances": {"*": {"texture": "vc_critter_egg", "render_method": "alpha_test"}},
+                "minecraft:collision_box": {"origin": [-6, 0, -6], "size": [12, 5, 12]},
+                "minecraft:selection_box": {"origin": [-6, 0, -6], "size": [12, 5, 12]},
+                "minecraft:destructible_by_mining": {"seconds_to_destroy": 0.6},
+                "minecraft:map_color": "#7a7a84",
+                "minecraft:display_name": "tile.vc:critter_egg.name",
+            },
+            "permutations": [
+                {"condition": "q.block_state('minecraft:cardinal_direction') == '%s'" % d, "components": {"minecraft:transformation": {"rotation": [0, a, 0]}}}
+                for d, a in (("north", 0), ("east", 90), ("south", 180), ("west", 270))
+            ],
+        },
+    }
+
+# ---------------------------------------------------------------- items and recipes
 def item_json(ident, stack):
     return {
         "format_version": "1.21.60",
@@ -174,16 +240,15 @@ def item_json(ident, stack):
         },
     }
 
-def recipe(ident, ingredients, result, count):
-    return {
-        "format_version": "1.20.10",
-        "minecraft:recipe_shapeless": {
-            "description": {"identifier": "vc:%s_recipe" % ident},
-            "tags": ["crafting_table"],
-            "ingredients": [dict(item=i, **({"count": n} if n > 1 else {})) for i, n in ingredients],
-            "result": {"item": result, "count": count},
-        },
-    }
+BUTTONS = ["stone", "polished_blackstone", "wooden", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry", "bamboo", "pale_oak", "crimson", "warped"]
+
+def shaped(ident, pattern, key, result):
+    return {"format_version": "1.20.10", "minecraft:recipe_shaped": {"description": {"identifier": "vc:" + ident}, "tags": ["crafting_table"], "pattern": pattern,
+            "key": {k: {"item": v} for k, v in key.items()}, "result": {"item": result, "count": 1}}}
+
+def shapeless(ident, ingredients, result):
+    return {"format_version": "1.20.10", "minecraft:recipe_shapeless": {"description": {"identifier": "vc:" + ident}, "tags": ["crafting_table"],
+            "ingredients": [dict(item=i, **({"count": n} if n > 1 else {})) for i, n in ingredients], "result": {"item": result, "count": 1}}}
 
 def dump(path, obj):
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -191,6 +256,7 @@ def dump(path, obj):
         json.dump(obj, f, indent=2)
         f.write("\n")
 
+FLUID = (90, 200, 190)
 def main():
     base = os.path.join(ROOT, "tools/serum_syringe_base.png")
     if not os.path.exists(base):  # keep a pristine copy of the shape so re-runs never recolour a recolour
@@ -199,24 +265,39 @@ def main():
     icons = {
         "raw_vaccine": syringe_icon((236, 188, 70)),   # amber: neutralised, safe
         "live_culture": syringe_icon((120, 210, 70)),  # green: still alive
-        "vial": vial_icon(None),
-        "vaccine_vial": vial_icon((90, 200, 190)),
+        "large_egg": large_egg_icon(),
     }
+    for kind, suffix in (("glass", ""), ("iron", "_iron"), ("copper", "_copper")):
+        icons["vial" + suffix] = vial_icon(kind, None)
+        icons["vaccine_vial" + suffix] = vial_icon(kind, FLUID)
     for k, px in icons.items():
         write_png(os.path.join(RP, "textures/items/%s.png" % k), 16, 16, px)
-    write_png(os.path.join(RP, "textures/blocks/vc_incubator.png"), 16, 16, pal_texture())
+    write_png(os.path.join(RP, "textures/blocks/vc_incubator.png"), 16, 16, pal_texture(PAL))
+    write_png(os.path.join(RP, "textures/blocks/vc_critter_egg.png"), 16, 16, pal_texture(EGG_PAL))
     dump(os.path.join(RP, "models/blocks/incubator.geo.json"), geometry())
+    dump(os.path.join(RP, "models/blocks/critter_egg.geo.json"), egg_cluster())
     dump(os.path.join(BP, "blocks/incubator.json"), block_json())
-    dump(os.path.join(BP, "items/raw_vaccine.json"), item_json("raw_vaccine", 16))
-    dump(os.path.join(BP, "items/live_culture.json"), item_json("live_culture", 16))
-    dump(os.path.join(BP, "items/vial.json"), item_json("vial", 64))
-    dump(os.path.join(BP, "items/vaccine_vial.json"), item_json("vaccine_vial", 1))
-    dump(os.path.join(BP, "recipes/incubator.json"), recipe("incubator", [("minecraft:copper_ingot", 2), ("minecraft:iron_ingot", 1), ("minecraft:glass_bottle", 1)], "vc:incubator", 1))
-    dump(os.path.join(BP, "recipes/vial.json"), recipe("vial", [("minecraft:glass_bottle", 1)], "vc:vial", 2))
+    dump(os.path.join(BP, "blocks/critter_egg.json"), critter_egg_block())
+    for k in ("raw_vaccine", "live_culture"): dump(os.path.join(BP, "items/%s.json" % k), item_json(k, 16))
+    dump(os.path.join(BP, "items/large_egg.json"), item_json("large_egg", 16))
+    for suffix in ("", "_iron", "_copper"):
+        dump(os.path.join(BP, "items/vial%s.json" % suffix), item_json("vial" + suffix, 16))
+        dump(os.path.join(BP, "items/vaccine_vial%s.json" % suffix), item_json("vaccine_vial" + suffix, 1))
+    dump(os.path.join(BP, "recipes/incubator.json"), shapeless("incubator_recipe", [("minecraft:glass_bottle", 3), ("minecraft:iron_ingot", 3)], "vc:incubator"))
+    for old in ("vial.json",):
+        f = os.path.join(BP, "recipes", old)
+        if os.path.exists(f): os.remove(f)
+    for b in BUTTONS:
+        btn = "minecraft:%s_button" % b
+        dump(os.path.join(BP, "recipes/vial_%s.json" % b), shaped("vial_" + b, ["B", "G"], {"B": btn, "G": "minecraft:glass_bottle"}, "vc:vial"))
+        for metal, suffix in (("iron", "_iron"), ("copper", "_copper")):
+            dump(os.path.join(BP, "recipes/vial_%s_%s.json" % (metal, b)),
+                 shaped("vial_%s_%s" % (metal, b), [" B ", "NKN", " G "], {"B": btn, "N": "minecraft:%s_nugget" % metal, "K": "minecraft:kelp", "G": "minecraft:glass_bottle"}, "vc:vial" + suffix))
 
     tp = os.path.join(RP, "textures/terrain_texture.json")
     t = json.load(open(tp))
     t["texture_data"]["vc_incubator"] = {"textures": "textures/blocks/vc_incubator"}
+    t["texture_data"]["vc_critter_egg"] = {"textures": "textures/blocks/vc_critter_egg"}
     dump(tp, t)
     ip = os.path.join(RP, "textures/item_texture.json")
     i = json.load(open(ip))
@@ -224,10 +305,13 @@ def main():
     dump(ip, i)
     bp = os.path.join(RP, "blocks.json")
     b = json.load(open(bp))
-    b["vc:incubator"] = {"sound": "metal"}
+    b["vc:incubator"] = {"sound": "glass"}
+    b["vc:critter_egg"] = {"sound": "stone"}
     dump(bp, b)
-    names = {"tile.vc:incubator.name": "Culture Incubator", "item.vc:raw_vaccine.name": "Raw Vaccine", "item.vc:live_culture.name": "Live Culture",
-             "item.vc:vial.name": "Empty Vial", "item.vc:vaccine_vial.name": "Vaccine Vial"}
+    names = {"tile.vc:incubator.name": "Culture Incubator", "tile.vc:critter_egg.name": "Cave Critter Eggs", "item.vc:raw_vaccine.name": "Raw Vaccine",
+             "item.vc:live_culture.name": "Live Culture", "item.vc:large_egg.name": "Large Egg",
+             "item.vc:vial.name": "Glass Vial", "item.vc:vial_iron.name": "Iron-Sealed Vial", "item.vc:vial_copper.name": "Copper-Sealed Vial",
+             "item.vc:vaccine_vial.name": "Vaccine Vial", "item.vc:vaccine_vial_iron.name": "Iron-Sealed Vaccine Vial", "item.vc:vaccine_vial_copper.name": "Copper-Sealed Vaccine Vial"}
     lp = os.path.join(RP, "texts/en_US.lang")
     lines = [l for l in open(lp).read().splitlines() if l.split("=")[0] not in names]
     lines += ["%s=%s" % kv for kv in names.items()]

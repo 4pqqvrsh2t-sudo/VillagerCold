@@ -133,6 +133,21 @@
     },
     "vc:vaccine_vial": {
       "textures": "textures/items/vaccine_vial"
+    },
+    "vc:large_egg": {
+      "textures": "textures/items/large_egg"
+    },
+    "vc:vial_iron": {
+      "textures": "textures/items/vial_iron"
+    },
+    "vc:vaccine_vial_iron": {
+      "textures": "textures/items/vaccine_vial_iron"
+    },
+    "vc:vial_copper": {
+      "textures": "textures/items/vial_copper"
+    },
+    "vc:vaccine_vial_copper": {
+      "textures": "textures/items/vaccine_vial_copper"
     }
   }
 }

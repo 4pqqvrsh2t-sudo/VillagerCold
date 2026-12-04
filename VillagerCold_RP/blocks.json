@@ -35,6 +35,9 @@
     "sound": "gravel"
   },
   "vc:incubator": {
-    "sound": "metal"
+    "sound": "glass"
+  },
+  "vc:critter_egg": {
+    "sound": "stone"
   }
 }

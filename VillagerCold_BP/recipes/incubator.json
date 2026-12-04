@@ -9,14 +9,12 @@
     ],
     "ingredients": [
       {
-        "item": "minecraft:copper_ingot",
-        "count": 2
+        "item": "minecraft:glass_bottle",
+        "count": 3
       },
       {
-        "item": "minecraft:iron_ingot"
-      },
-      {
-        "item": "minecraft:glass_bottle"
+        "item": "minecraft:iron_ingot",
+        "count": 3
       }
     ],
     "result": {

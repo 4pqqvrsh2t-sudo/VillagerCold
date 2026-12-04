@@ -146,11 +146,13 @@ VillagerCold_RP/                 resource pack
   - Spawn on cave floors in new chunks (feature rules; blackstone and basalt only at meteor sites), and thickly in Critter chambers (`ROCKS_CHAMBER`), tunnels and the pit (`meteorPlan`).
   - Stepping onto a pile (`pebbleStep`, every 4 ticks) is always a hush sound, even sneaking. Walking sets off sculk/wardens as a normal step; sneaking drops a snowball beside your feet so its landing is a vibration (`ROCKS_SNEAK_VIBRATION`).
 
-- **Vaccines** (Dec 4, `vaccine` section of main.js, `VAX_*` and `ADJUVANTS` in config.js; art from `tools/gen_vaccine.py`):
-  - **Culture Incubator** (`vc:incubator`, state `vc:stage` 0-4). Egg in the cradle, a blood sample injected (the empty syringe comes back), about half a day to grow (it glows green), then a lit campfire directly under it for `VAX_HEAT_SECS` neutralises it. Each egg gives `VAX_BATCH_DOSES` syringe draws.
-  - A syringe on a teeming egg draws a **Live Culture** (infects the villager); on a neutralised one a **Raw Vaccine** (one dose). `VAX_EXEMPT` strains (the cave disease) won't grow.
-  - At a **lab bench**, a raw syringe + an empty **Vial** opens a form: up to 3 adjuvants, one each of iron, diamond, gold, quartz, copper, amethyst, redstone, lapis, emerald, coal (potency, duration, related-strain cover, onset, no sore arm, trust, doses). The vial holds `VAX_VIAL_DOSES` doses (+ coal).
-  - Numbers live in the item's lore (`§8vx|...`). A vaccinated villager gets `st.vax`; `infect()` and `startNoro()` call `vaxBlocks()`. Refusal and trust follow the same rules as blood samples.
+- **Vaccines** (Dec 4, `Vaccines` section of main.js, `VAX_*`, `GORGE_*`, `ADJUVANTS` in config.js; art from `tools/gen_vaccine.py`, which also writes the 42 vial recipes):
+  - **Culture Incubator** (`vc:incubator`, states `vc:stage` 0-5, `vc:egg` 0-2): a bottle on an iron ring and legs, sat above a campfire. Fill with a bucket or 3 water bottles, add an egg, inject a blood sample, then add **sugar every day** (growth only counts while it has sugar; `VAX_GROW_DAYS`). Done = foul water and `vc:haze_brown` particles. A lit campfire underneath boils it (`VAX_BOIL_SECS`) into opaque water. The block's data lives in a world dynamic property per block (`vc:inc|dim|x,y,z`).
+  - **Eggs set the yield:** regular 1 syringe, **Large Egg** 5 (sneak + seeds on a chicken: `GORGE_SEEDS` a day for `GORGE_DAYS` days, then its next egg is large), **Cave Critter Egg** 15 (`vc:critter_egg` block in the nests, `NEST_EGGS`; breaking one is a hush sound). `VAX_EXEMPT` strains (the cave disease) won't grow.
+  - A syringe draws a **Live Culture** from foul water (infects the villager) or a **Raw Vaccine** from boiled water.
+  - **Vials** hold `VAX_VIAL_MAX` (5) doses: glass (button over a bottle), iron- or copper-sealed (button, kelp, two nuggets, bottle). At a **lab bench**, raw syringes plus a vial open a form: how many syringes to pour in, which vial, and up to 3 adjuvants (iron, diamond, gold, quartz, copper, amethyst, redstone, lapis, emerald, coal).
+  - **Shelf life** (`VAX_SHELF`): raw syringe 2 days, glass vial 6, iron 20, copper 15 (25% less: it oxidises the seal). The go-off tick is in the lore; an expired dose is poured away on use.
+  - Numbers live in the item's lore (`§8vx|...`). A vaccinated villager gets `st.vax`; `infect()` and `startNoro()` call `vaxBlocks()`.
 
 ### Animation hooks already in place
 - Tags: `vc_elder`, `vc_homeless`, `vc_washing` (hand scrub), `vc_slumber` (sleeping), `vc_educated`, `vc_scientist`, `vc_reading`, `vc_sleeping`, `vc_heckler`.
@@ -171,7 +173,7 @@ VillagerCold_RP/                 resource pack
   - block breaking;
   - shade-finding;
   - the light hunt.
-- **Vaccines:** that `bone_visibility` swaps the egg models, the campfire check (`extinguished` state), the lab bench form opening on a raw syringe, and a thrown egg being cancelled at the incubator.
+- **Vaccines:** that `bone_visibility` swaps the water and egg models (and the `blend` material looks right), the campfire check (`extinguished` state), water bottles being recognised (the potion component's effect id), the lab bench form, a thrown egg being cancelled at the incubator, the chicken laying a large egg, and the vial recipes loading (all button ids).
 - **Rocks:** that the feature rules place pebbles in caves (and aren't too many/few); that the snowball trick sets off sculk sensors and wardens without hitting the player; the model's cube rotations render.
 
 ## Ground rules

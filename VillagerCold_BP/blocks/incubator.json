@@ -12,7 +12,13 @@
           1,
           2,
           3,
-          4
+          4,
+          5
+        ],
+        "vc:egg": [
+          0,
+          1,
+          2
         ]
       }
     },
@@ -20,16 +26,18 @@
       "minecraft:geometry": {
         "identifier": "geometry.vc_incubator",
         "bone_visibility": {
-          "egg_clean": "q.block_state('vc:stage') == 1",
-          "egg_sick": "q.block_state('vc:stage') == 2",
-          "egg_grown": "q.block_state('vc:stage') == 3",
-          "egg_done": "q.block_state('vc:stage') == 4"
+          "water_clear": "q.block_state('vc:stage') >= 1 && q.block_state('vc:stage') <= 3",
+          "water_foul": "q.block_state('vc:stage') == 4",
+          "water_milk": "q.block_state('vc:stage') == 5",
+          "egg_normal": "q.block_state('vc:stage') >= 2 && q.block_state('vc:egg') == 0",
+          "egg_large": "q.block_state('vc:stage') >= 2 && q.block_state('vc:egg') == 1",
+          "egg_critter": "q.block_state('vc:stage') >= 2 && q.block_state('vc:egg') == 2"
         }
       },
       "minecraft:material_instances": {
         "*": {
           "texture": "vc_incubator",
-          "render_method": "alpha_test",
+          "render_method": "blend",
           "ambient_occlusion": false
         }
       },
@@ -41,7 +49,7 @@
         ],
         "size": [
           14,
-          12,
+          16,
           14
         ]
       },
@@ -53,7 +61,7 @@
         ],
         "size": [
           14,
-          12,
+          16,
           14
         ]
       },
@@ -64,16 +72,8 @@
         "explosion_resistance": 2
       },
       "minecraft:light_dampening": 0,
-      "minecraft:map_color": "#b08040",
+      "minecraft:map_color": "#68666c",
       "minecraft:display_name": "tile.vc:incubator.name"
-    },
-    "permutations": [
-      {
-        "condition": "q.block_state('vc:stage') == 3",
-        "components": {
-          "minecraft:light_emission": 5
-        }
-      }
-    ]
+    }
   }
 }

@@ -993,14 +993,22 @@ export const ROCKS_TUNNEL = 0.05; // per step of a tunnel
 export const ROCKS_PIT = 0.06; // per block of the scorched pit floor
 export const ROCKS_SNEAK_VIBRATION = true; // sneaking over pebbles still sets off sculk and wardens (a dropped "pebble" lands)
 
-// ---- Vaccines (v0.48): egg culture in the Culture Incubator, a campfire beneath neutralises it, a vial takes adjuvants
-export const VAX_CULTURE_DAYS = 0.5; // an injected egg needs this long to grow the culture
-export const VAX_HEAT_SECS = 45; // a lit campfire under a cultured egg this long neutralises it
-export const VAX_BATCH_DOSES = 3; // syringes one egg yields
-export const VAX_VIAL_DOSES = 2; // doses in a vial (the raw syringe is one)
+// ---- Vaccines (v0.48): a bottle of water, an egg, a blood sample and daily sugar grow a culture; boiling neutralises it
+export const VAX_WATER_BOTTLES = 3; // water bottles to fill the incubator (a bucket does it in one)
+export const VAX_GROW_DAYS = 3; // days of sugar-fed growth the culture needs
+export const VAX_FEED_WINDOW = 0.25; // sugar can be added again once less than this share of a day of food is left
+export const VAX_BOIL_SECS = 45; // a lit campfire under the finished culture this long boils it
+export const VAX_EGG_DOSES = { "minecraft:egg": 1, "minecraft:brown_egg": 1, "minecraft:blue_egg": 1, "vc:large_egg": 5, "vc:critter_egg": 15 }; // syringes an egg yields
+export const VAX_EGG_KIND = { "minecraft:egg": 0, "minecraft:brown_egg": 0, "minecraft:blue_egg": 0, "vc:large_egg": 1, "vc:critter_egg": 2 }; // the egg model shown
+export const VAX_VIAL_MAX = 5; // doses a vial holds
+export const VAX_SHELF = { syringe: 2, glass: 6, iron: 20, copper: 15 }; // days before the vaccine goes off; copper oxidises the seal (25% less than iron)
 export const VAX_MAX_ADJUVANTS = 3;
 export const VAX_EXEMPT = ["cave"]; // nothing grows from these: the cave disease can't be vaccinated against (yet)
-export const VAX_BASE = { pot: 0.5, days: 3, broad: 0, onset: 0.5, reaction: 0.35 }; // a plain raw vaccine: protection, days it lasts, share carried over to related strains, days to kick in, sore-arm chance
+export const VAX_BASE = { pot: 0.5, days: 3, broad: 0, onset: 0.5, reaction: 0.35 }; // a plain vaccine: protection, days it lasts, share carried over to related strains, days to kick in, sore-arm chance
+export const GORGE_SEEDS = 12; // seeds force-fed (sneak + seeds on a chicken) in one day...
+export const GORGE_DAYS = 3; // ...for this many days running, and its next egg is a large egg
+export const GORGE_ITEMS = ["minecraft:wheat_seeds", "minecraft:beetroot_seeds", "minecraft:melon_seeds", "minecraft:pumpkin_seeds"];
+export const NEST_EGGS = 0.014; // per chamber floor block: Cave Critter eggs in the nest
 // each ore / crystal does a different thing. pot: + protection; dur: x lasts; broad: + protection from related strains; onset: kicks in after this many days;
 // gentle: no sore arm; trust: + goodwill from the villager; doses: + doses in the vial
 export const ADJUVANTS = [
