@@ -157,6 +157,57 @@
     },
     "vc:contagion_flask": {
       "textures": "textures/items/contagion_flask"
+    },
+    "vc:rx_honey_soother": {
+      "textures": "textures/items/rx_honey_soother"
+    },
+    "vc:rx_elderberry_syrup": {
+      "textures": "textures/items/rx_elderberry_syrup"
+    },
+    "vc:rx_chicken_soup": {
+      "textures": "textures/items/rx_chicken_soup"
+    },
+    "vc:rx_bone_broth": {
+      "textures": "textures/items/rx_bone_broth"
+    },
+    "vc:rx_rehydration_drink": {
+      "textures": "textures/items/rx_rehydration_drink"
+    },
+    "vc:rx_charcoal_slurry": {
+      "textures": "textures/items/rx_charcoal_slurry"
+    },
+    "vc:rx_bark_tea": {
+      "textures": "textures/items/rx_bark_tea"
+    },
+    "vc:rx_poppy_tea": {
+      "textures": "textures/items/rx_poppy_tea"
+    },
+    "vc:rx_mould_broth": {
+      "textures": "textures/items/rx_mould_broth"
+    },
+    "vc:rx_allium_tonic": {
+      "textures": "textures/items/rx_allium_tonic"
+    },
+    "vc:rx_vitamin_cordial": {
+      "textures": "textures/items/rx_vitamin_cordial"
+    },
+    "vc:rx_raw_egg_tonic": {
+      "textures": "textures/items/rx_raw_egg_tonic"
+    },
+    "vc:rx_lily_tea": {
+      "textures": "textures/items/rx_lily_tea"
+    },
+    "vc:rx_dandelion_tea": {
+      "textures": "textures/items/rx_dandelion_tea"
+    },
+    "vc:rx_chamomile_tea": {
+      "textures": "textures/items/rx_chamomile_tea"
+    },
+    "vc:rx_seed_paste": {
+      "textures": "textures/items/rx_seed_paste"
+    },
+    "vc:rx_carrot_mash": {
+      "textures": "textures/items/rx_carrot_mash"
     }
   }
 }

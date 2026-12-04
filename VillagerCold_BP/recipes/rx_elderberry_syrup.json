@@ -1,0 +1,24 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "vc:rx_elderberry_syrup"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "minecraft:honey_bottle"
+      },
+      {
+        "item": "minecraft:sweet_berries",
+        "count": 2
+      }
+    ],
+    "result": {
+      "item": "vc:rx_elderberry_syrup",
+      "count": 1
+    }
+  }
+}

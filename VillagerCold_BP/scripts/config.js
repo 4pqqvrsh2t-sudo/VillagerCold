@@ -861,6 +861,38 @@ export const SCI_TREAT_BASE = 0.35; // a sick villager agrees to try the scienti
 export const REMEDY_WAIT_DAYS = 0.25; // how long before you hear how a remedy you gave went
 export const REMEDY_STAGE_CUT = { 1: 0.4, 0.5: 0.75 }; // works / helps a little: share of the stage left
 export const REMEDY_HARM_STRESS = 0.08;
+// ---- Real-world remedies (v0.49): edible/drinkable, crafted at a crafting table (tools/gen_remedies.py makes the items and recipes).
+// What each strain is: the kind of germ decides what can work (antibiotics do nothing to a virus).
+export const PATHOGEN = {
+  virus: ["rhino", "influenza", "coronavirus", "adenovirus", "rsv", "hfmd", "norwalk", "sydney", "sars", "hemfever", "hepa", "cattlepox", "rabies", "measles"],
+  bacteria: ["strep", "foodpoison", "_fp", "lepto", "catscratch", "pertussis", "tuberculosis", "cholera", "typhoid", "listeria", "psittacosis", "brucellosis"],
+  parasite: ["tapeworm", "giardia", "crypto", "toxoplasmosis", "duskfluke"],
+  toxin: ["staph", "botulism", "ergotism"],
+  other: ["ringworm", "cave", "wasting", "sleepwillow", "wanderfever", "ironlung"],
+};
+// per remedy: fx = what it does to a strain (looked up by strain id, then by germ kind, then "*").
+//   cut: share of the current stage left (0.5 = twice as fast), sev: -1 milder / +1 worse, save: chance a doomed villager is saved,
+//   poison: harms them. calm: stress taken off. player: [effect, seconds, amplifier] given to a player who drinks it.
+// Most illnesses have no cure: the point is that the real ones are few, the comforting ones do nothing, and a few folk cures are dangerous.
+export const RX = {
+  honey_soother: { calm: 0.05, player: [["regeneration", 4, 0]], fx: { rhino: { sev: -1 }, influenza: { sev: -1 }, coronavirus: { sev: -1 }, pertussis: { sev: -1 }, strep: { sev: -1 } } }, // honey does ease a cough
+  elderberry_syrup: { calm: 0.03, player: [["absorption", 20, 0]], fx: { influenza: { cut: 0.6 }, coronavirus: { cut: 0.8 }, rhino: { cut: 0.85 } } }, // elderberry may shorten flu
+  chicken_soup: { calm: 0.1, player: [["saturation", 2, 0], ["regeneration", 4, 0]], fx: { rhino: { cut: 0.8 }, influenza: { cut: 0.8 }, coronavirus: { cut: 0.8 }, adenovirus: { cut: 0.85 }, rsv: { cut: 0.85 } } }, // fluids, rest and a little anti-inflammatory
+  bone_broth: { calm: 0.12, player: [["saturation", 3, 0]], fx: {} }, // comforting, feeds you, cures nothing
+  rehydration_drink: { calm: 0.04, player: [["saturation", 1, 0]], fx: { cholera: { cut: 0.5, save: 0.85 }, norwalk: { cut: 0.6, sev: -1 }, sydney: { cut: 0.6, sev: -1 }, giardia: { cut: 0.8 }, crypto: { cut: 0.8 }, foodpoison: { cut: 0.6, sev: -1 }, _fp: { cut: 0.6, sev: -1 }, typhoid: { cut: 0.9, save: 0.3 }, staph: { cut: 0.6, sev: -1 } } }, // sugar, salt (kelp) and water: oral rehydration saves most cholera patients
+  charcoal_slurry: { calm: 0, player: [["nausea", 4, 0]], fx: { foodpoison: { cut: 0.5, sev: -1 }, _fp: { cut: 0.5, sev: -1 }, staph: { cut: 0.5, sev: -1 } } }, // activated charcoal binds ingested toxins
+  bark_tea: { calm: 0.03, player: [["resistance", 15, 0]], fx: { influenza: { sev: -1 }, coronavirus: { sev: -1 }, sars: { sev: -1 }, measles: { sev: -1 }, typhoid: { sev: -1 }, brucellosis: { sev: -1 }, catscratch: { sev: -1 }, hfmd: { sev: -1 }, strep: { sev: -1 }, rsv: { sev: -1 }, hemfever: { sev: 1 } } }, // willow bark (salicin, aspirin's parent) eases fever and aches but doesn't cure; aspirin is dangerous in haemorrhagic fevers
+  poppy_tea: { calm: 0.15, vSlow: 600, player: [["slowness", 20, 0], ["regeneration", 3, 0]], fx: { pertussis: { sev: -1 }, tuberculosis: { sev: -1 }, influenza: { sev: -1 }, strep: { sev: -1 }, typhoid: { sev: 1 }, foodpoison: { sev: 1 }, _fp: { sev: 1 }, cholera: { sev: 1 }, listeria: { sev: 1 } } }, // opium quiets a cough and pain, drowses, and in gut infections slowing the bowel traps the germs
+  mould_broth: { calm: 0, player: [["nausea", 5, 0]], fx: { strep: { cut: 0.4, sev: -1 }, tuberculosis: { cut: 0.85 }, pertussis: { cut: 0.85 }, bacteria: { cut: 0.5, sev: -1, save: 0.5 } } }, // penicillin-like mould: kills bacteria, does nothing to viruses
+  allium_tonic: { calm: 0.02, player: [], fx: {} }, // garlic may keep colds away, it doesn't treat them
+  vitamin_cordial: { calm: 0.02, player: [["absorption", 20, 0]], fx: {} }, // vitamin C doesn't cure a cold
+  raw_egg_tonic: { calm: 0, player: [["hunger", 10, 1], ["nausea", 5, 0]], fx: { "*": { sev: 1 } } }, // a raw-egg tonic carries salmonella
+  lily_tea: { calm: 0, player: [["poison", 5, 0], ["nausea", 8, 0]], fx: { "*": { sev: 1, poison: true } } }, // lily of the valley is poison to the heart
+  dandelion_tea: { calm: 0.04, player: [], fx: {} }, // a pleasant "liver tonic" with nothing in it
+  chamomile_tea: { calm: 0.25, player: [["slowness", 10, 0]], fx: {} }, // calms and sends you to sleep; the infection is untouched
+  seed_paste: { calm: 0, player: [], fx: { tapeworm: { cut: 0.5, sev: -1 } } }, // pumpkin seeds were an old cure for tapeworm
+  carrot_mash: { calm: 0.03, player: [["night_vision", 20, 0]], fx: { measles: { cut: 0.8, sev: -1, save: 0.5 } } }, // vitamin A cuts measles deaths
+};
 export const REMEDY_LOG_MAX = 30;
 // trial-remedy bases: each illness has one that works, two that help a little, one that makes it worse, the rest do nothing.
 // Which is which is shuffled per world, so it has to be found out by trial and error.

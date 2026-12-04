@@ -1,0 +1,23 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "vc:rx_chamomile_tea"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "minecraft:honey_bottle"
+      },
+      {
+        "item": "minecraft:oxeye_daisy"
+      }
+    ],
+    "result": {
+      "item": "vc:rx_chamomile_tea",
+      "count": 1
+    }
+  }
+}

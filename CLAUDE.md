@@ -158,6 +158,12 @@ VillagerCold_RP/                 resource pack
     - **Drink it** and you get symptoms by circle for about 90 s (`DRINK_SICK`): a placeholder until the player circle exists.
     - **Brew it:** use the bottle on a **brewing stand** with gunpowder in the pack; `FLASK_BREW_SECS` later a **Contagion Flask** (`vc:contagion_flask`, lore `§8cf|strain|potency`) pops out above the stand. Potency = 30% + 0.4 x temperature + water kind.
     - **Throw it** (use in the air): a snowball carries tag `vc_fl|strain|potency`; where it lands everything within `FLASK_RADIUS` (not players) is exposed with chance potency x falloff. Villagers go through `exposeTo` (so immunity and vaccines count) and lose trust in the thrower; other mobs are weakened and may be tagged infected (`vc_inf`), so they spread it by contact.
+  - **Real-world remedies** (`vc:rx_<id>`, 17 of them; `RX` and `PATHOGEN` in config.js, items/icons/recipes from `tools/gen_remedies.py`): edible or drinkable, made at a crafting table from flowers, meats, honey, sugar and so on (shapeless recipes). Each one mirrors a real folk or medical treatment. They sit beside the old shuffled "trial remedies" of the scientist's lab.
+    - **Work:** rehydration drink (sugar + kelp + melon; cholera and gut illnesses), mould broth (bread + brown mushroom + sugar; bacteria only, never viruses), carrot mash (vitamin A, measles), charcoal slurry (food toxins), seed paste (tapeworm).
+    - **Help a little:** honey soother, elderberry syrup, chicken soup, mangrove bark tea (eases fever, but harms haemorrhagic fever), poppy tea (quiets a cough, but harms gut infections).
+    - **Do nothing:** bone broth, allium tonic, berry cordial, dandelion tea, daisy tea (calms only).
+    - **Harm:** raw egg tonic, lily tea (poison).
+    - Tap a sick villager with one to offer it (consent roll like the trial remedy; the report comes after `REMEDY_WAIT_DAYS`). A player who eats one gets a small perk, and it treats a culture-bottle sickness the same way (`vc:sick`). Only illnesses that already show symptoms respond; most have no cure at all. The scientists don't use these yet.
   - Numbers live in the item's lore (`§8vx|...`). A vaccinated villager gets `st.vax`; `infect()` and `startNoro()` call `vaxBlocks()`.
 
 ### Animation hooks already in place
