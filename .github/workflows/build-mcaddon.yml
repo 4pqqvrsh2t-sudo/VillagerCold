@@ -10,6 +10,36 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check scripts for syntax errors
+        run: |
+          mkdir -p "$RUNNER_TEMP/jscheck"
+          for f in VillagerCold_BP/scripts/*.js; do
+            cp "$f" "$RUNNER_TEMP/jscheck/$(basename "$f" .js).mjs"
+            node --check "$RUNNER_TEMP/jscheck/$(basename "$f" .js).mjs" || { echo "::error file=$f::syntax error"; exit 1; }
+          done
+
+      - name: Check JSON files parse
+        run: |
+          python3 - <<'PY'
+          import glob, json, re, sys
+          bad = 0
+          for p in glob.glob('VillagerCold_*/**/*.json', recursive=True):
+              s = open(p, encoding='utf-8-sig').read()
+              try:
+                  json.loads(s)
+              except Exception:
+                  try:
+                      json.loads(re.sub(r'^\s*//.*$', '', s, flags=re.M))
+                  except Exception as e:
+                      print(f'::error file={p}::{e}')
+                      bad += 1
+          sys.exit(1 if bad else 0)
+          PY
+
       - name: Zip packs into VillagerCold.mcaddon
         run: zip -r -X VillagerCold.mcaddon VillagerCold_BP VillagerCold_RP
 
