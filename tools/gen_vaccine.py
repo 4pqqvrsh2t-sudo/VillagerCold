@@ -250,22 +250,17 @@ INC_TILES = [
 ]
 EGG_TILES = [tile_stone_egg(41, False), tile_stone_egg(47, False), tile_stone_egg(43, True)]  # the nest block: shell, darker shell, pitted
 
-def atlas(tiles, size):
-    px = [(0, 0, 0, 0)] * (size * size)
-    per = size // 16
-    for i, t in enumerate(tiles):
-        ox, oy = (i % per) * 16, (i // per) * 16
-        for y in range(16):
-            for x in range(16): px[(oy + y) * size + ox + x] = t[y * 16 + x]
-    return px
+INC_NAMES = ["iron", "dark", "glass", "water", "foul", "milk", "egg", "egg_large", "critter", "critter_pit", "cork"]
+EGG_NAMES = ["shell", "shell_dark", "pits"]
+def tile_name(col, names): return names[col]
 
-def tile_uv(i, size): return [(i % (size // 16)) * 16, (i // (size // 16)) * 16]
-
-def cube(o, s, col, size=64):
+def cube(o, s, col, names=None):
+    """One 16x16 texture per material (the terrain atlas needs every block texture to be 16x16); each face names its material
+    instance and samples the top-left of the texture at 1 texel per model pixel."""
     sx, sy, sz = s
-    base = tile_uv(col, size)
+    nm = (names or INC_NAMES)[col]
     dims = {"north": (sx, sy), "south": (sx, sy), "east": (sz, sy), "west": (sz, sy), "up": (sx, sz), "down": (sx, sz)}
-    uv = {f: {"uv": base, "uv_size": [min(16, d[0]) or 0.1, min(16, d[1]) or 0.1]} for f, d in dims.items()}
+    uv = {f: {"uv": [0, 0], "uv_size": [min(16, d[0]) or 0.1, min(16, d[1]) or 0.1], "material_instance": nm} for f, d in dims.items()}
     return {"origin": o, "size": s, "uv": uv}
 
 def egg_cubes(kind):
@@ -289,7 +284,7 @@ def geometry():
         bones.append({"name": name, "pivot": [0, 0, 0], "cubes": [cube([-4, 2.2, -4], [8, 7, 8], col)]})
     for name, kind in (("egg_normal", 0), ("egg_large", 1), ("egg_critter", 2)):
         bones.append({"name": name, "pivot": [0, 0, 0], "cubes": egg_cubes(kind)})
-    return {"format_version": "1.12.0", "minecraft:geometry": [{"description": {"identifier": "geometry.vc_incubator", "texture_width": 64, "texture_height": 64}, "bones": bones}]}
+    return {"format_version": "1.12.0", "minecraft:geometry": [{"description": {"identifier": "geometry.vc_incubator", "texture_width": 16, "texture_height": 16}, "bones": bones}]}
 
 def block_json():
     st, eg = "q.block_state('vc:stage')", "q.block_state('vc:egg')"
@@ -305,7 +300,7 @@ def block_json():
                         "egg_normal": "%s >= 2 && %s == 0" % (st, eg), "egg_large": "%s >= 2 && %s == 1" % (st, eg), "egg_critter": "%s >= 2 && %s == 2" % (st, eg),
                     },
                 },
-                "minecraft:material_instances": {"*": {"texture": "vc_incubator", "render_method": "blend", "ambient_occlusion": False}},
+                "minecraft:material_instances": dict({"*": {"texture": "vc_inc_iron", "render_method": "alpha_test"}}, **{n: {"texture": "vc_inc_" + n, "render_method": "blend" if n in ("glass", "water", "foul", "milk") else "alpha_test", "ambient_occlusion": False} for n in INC_NAMES}),
                 "minecraft:collision_box": {"origin": [-7, 0, -7], "size": [14, 16, 14]},
                 "minecraft:selection_box": {"origin": [-7, 0, -7], "size": [14, 16, 14]},
                 "minecraft:destructible_by_mining": {"seconds_to_destroy": 1.0},
@@ -321,9 +316,9 @@ def block_json():
 def egg_cluster():
     cubes = []
     for ox, oz in ((-4, -4), (1, -3), (-2, 1)):
-        def c(o, s, col): return cube([ox + o[0], o[1], oz + o[2]], s, col, 32)
+        def c(o, s, col): return cube([ox + o[0], o[1], oz + o[2]], s, col, EGG_NAMES)
         cubes += [c([0, 0, 0], [3, 1, 3], 0), c([-0.5, 1, -0.5], [4, 3, 4], 0), c([0, 4, 0], [3, 1, 3], 0), c([-0.55, 2, 0.5], [0.1, 1, 1.5], 1), c([1, 3, 3.55], [1.5, 1, 0.1], 2)]
-    return {"format_version": "1.12.0", "minecraft:geometry": [{"description": {"identifier": "geometry.vc_critter_egg", "texture_width": 32, "texture_height": 32}, "bones": [{"name": "eggs", "pivot": [0, 0, 0], "cubes": cubes}]}]}
+    return {"format_version": "1.12.0", "minecraft:geometry": [{"description": {"identifier": "geometry.vc_critter_egg", "texture_width": 16, "texture_height": 16}, "bones": [{"name": "eggs", "pivot": [0, 0, 0], "cubes": cubes}]}]}
 
 def critter_egg_block():
     return {
@@ -333,7 +328,7 @@ def critter_egg_block():
                             "traits": {"minecraft:placement_direction": {"enabled_states": ["minecraft:cardinal_direction"]}}},
             "components": {
                 "minecraft:geometry": "geometry.vc_critter_egg",
-                "minecraft:material_instances": {"*": {"texture": "vc_critter_egg", "render_method": "alpha_test"}},
+                "minecraft:material_instances": dict({"*": {"texture": "vc_egg_shell", "render_method": "alpha_test"}}, **{n: {"texture": "vc_egg_" + n, "render_method": "alpha_test"} for n in EGG_NAMES}),
                 "minecraft:collision_box": {"origin": [-6, 0, -6], "size": [12, 5, 12]},
                 "minecraft:selection_box": {"origin": [-6, 0, -6], "size": [12, 5, 12]},
                 "minecraft:destructible_by_mining": {"seconds_to_destroy": 0.6},
@@ -474,8 +469,11 @@ def main():
     }
     for k, px in icons.items():
         write_png(os.path.join(RP, "textures/items/%s.png" % k), 16, 16, px)
-    write_png(os.path.join(RP, "textures/blocks/vc_incubator.png"), 64, 64, atlas(INC_TILES, 64))
-    write_png(os.path.join(RP, "textures/blocks/vc_critter_egg.png"), 32, 32, atlas(EGG_TILES, 32))
+    for old in ("vc_incubator", "vc_critter_egg"):
+        f = os.path.join(RP, "textures/blocks/%s.png" % old)
+        if os.path.exists(f): os.remove(f)
+    for n, t in zip(INC_NAMES, INC_TILES): write_png(os.path.join(RP, "textures/blocks/vc_inc_%s.png" % n), 16, 16, t)
+    for n, t in zip(EGG_NAMES, EGG_TILES): write_png(os.path.join(RP, "textures/blocks/vc_egg_%s.png" % n), 16, 16, t)
     dump(os.path.join(RP, "models/blocks/incubator.geo.json"), geometry())
     dump(os.path.join(RP, "models/blocks/critter_egg.geo.json"), egg_cluster())
     dump(os.path.join(BP, "blocks/incubator.json"), block_json())
@@ -501,8 +499,9 @@ def main():
 
     tp = os.path.join(RP, "textures/terrain_texture.json")
     t = json.load(open(tp))
-    t["texture_data"]["vc_incubator"] = {"textures": "textures/blocks/vc_incubator"}
-    t["texture_data"]["vc_critter_egg"] = {"textures": "textures/blocks/vc_critter_egg"}
+    for k in ("vc_incubator", "vc_critter_egg"): t["texture_data"].pop(k, None)
+    for n in INC_NAMES: t["texture_data"]["vc_inc_" + n] = {"textures": "textures/blocks/vc_inc_" + n}
+    for n in EGG_NAMES: t["texture_data"]["vc_egg_" + n] = {"textures": "textures/blocks/vc_egg_" + n}
     dump(tp, t)
     ip = os.path.join(RP, "textures/item_texture.json")
     i = json.load(open(ip))

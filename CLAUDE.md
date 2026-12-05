@@ -128,7 +128,7 @@ VillagerCold_RP/                 resource pack
 - Study the real vanilla textures first: https://mcasset.cloud/26.3/assets/minecraft/textures/item (and `.../block`); raw files at `assets.mcasset.cloud/26.3/assets/minecraft/textures/...`. A few are kept in `tools/art/vanilla/`.
 - Vanilla's style: a few hard tones per object (light, base, mid, dark), light from the upper left, a darker outline and darker lower-right edge, small glints, and real per-pixel pattern (never 2x2 colour cells).
 - Always start from the owner's bases in `tools/art/` (bottle, bowl, syringes); build bottle liquids with the potion-overlay method.
-- Blocks: 16x16 tiles in a tile atlas, one texel per model pixel (`cube()` in `gen_vaccine.py`); rocks use the vanilla rock texture tinted (`gen_rocks.py`).
+- Blocks: **every terrain texture must be 16x16** (a bigger one breaks the whole atlas and other blocks lose their textures). Use one 16x16 file per material, chosen per face with `material_instance` in the geometry, one texel per model pixel (`cube()` in `gen_vaccine.py`); rocks use the vanilla rock texture tinted (`gen_rocks.py`).
 - Edit the generator scripts and re-run them rather than hand-editing PNGs.
 
 ## Art and sound (the owner makes these)
@@ -199,6 +199,8 @@ VillagerCold_RP/                 resource pack
 - **Rocks:** that the feature rules place pebbles in caves (and aren't too many/few); that the snowball trick sets off sculk sensors and wardens without hitting the player; the model's cube rotations render.
 
 ## Ground rules
+
+- **Never declare the same top-level name twice in a script module** (functions included): in an ES module that is a SyntaxError and the whole add-on stops working. Before every push, check `main.js` for duplicate top-level `function`/`const` names and for imports that clash with local names (there is no JS runtime here).
 
 - Blind updates are fine ("I trust you in this"): there's no way to test in-game here, so build carefully and list what needs a device check.
 - Common diseases stay mild, and villages shouldn't just fail.

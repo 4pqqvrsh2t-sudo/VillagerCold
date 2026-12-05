@@ -18,7 +18,19 @@
       "minecraft:geometry": "geometry.vc_critter_egg",
       "minecraft:material_instances": {
         "*": {
-          "texture": "vc_critter_egg",
+          "texture": "vc_egg_shell",
+          "render_method": "alpha_test"
+        },
+        "shell": {
+          "texture": "vc_egg_shell",
+          "render_method": "alpha_test"
+        },
+        "shell_dark": {
+          "texture": "vc_egg_shell_dark",
+          "render_method": "alpha_test"
+        },
+        "pits": {
+          "texture": "vc_egg_pits",
           "render_method": "alpha_test"
         }
       },

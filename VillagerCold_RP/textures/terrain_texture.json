@@ -49,11 +49,47 @@
     "vc_rocks_basalt": {
       "textures": "textures/blocks/vc_rocks_basalt"
     },
-    "vc_incubator": {
-      "textures": "textures/blocks/vc_incubator"
+    "vc_inc_iron": {
+      "textures": "textures/blocks/vc_inc_iron"
     },
-    "vc_critter_egg": {
-      "textures": "textures/blocks/vc_critter_egg"
+    "vc_inc_dark": {
+      "textures": "textures/blocks/vc_inc_dark"
+    },
+    "vc_inc_glass": {
+      "textures": "textures/blocks/vc_inc_glass"
+    },
+    "vc_inc_water": {
+      "textures": "textures/blocks/vc_inc_water"
+    },
+    "vc_inc_foul": {
+      "textures": "textures/blocks/vc_inc_foul"
+    },
+    "vc_inc_milk": {
+      "textures": "textures/blocks/vc_inc_milk"
+    },
+    "vc_inc_egg": {
+      "textures": "textures/blocks/vc_inc_egg"
+    },
+    "vc_inc_egg_large": {
+      "textures": "textures/blocks/vc_inc_egg_large"
+    },
+    "vc_inc_critter": {
+      "textures": "textures/blocks/vc_inc_critter"
+    },
+    "vc_inc_critter_pit": {
+      "textures": "textures/blocks/vc_inc_critter_pit"
+    },
+    "vc_inc_cork": {
+      "textures": "textures/blocks/vc_inc_cork"
+    },
+    "vc_egg_shell": {
+      "textures": "textures/blocks/vc_egg_shell"
+    },
+    "vc_egg_shell_dark": {
+      "textures": "textures/blocks/vc_egg_shell_dark"
+    },
+    "vc_egg_pits": {
+      "textures": "textures/blocks/vc_egg_pits"
     }
   }
 }

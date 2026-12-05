@@ -12558,7 +12558,7 @@ function bottleOf(it) {
   return null;
 }
 const flaskPot = (b) => clamp(FLASK_BASE + b.heat * FLASK_HEAT + DISTIL_BASES[b.base].pot, 0, FLASK_MAX);
-function bottleStack(b) {
+function cultureBottleStack(b) {
   const it = new ItemStack("vc:culture_bottle", 1);
   try {
     it.setLore(["§7" + strainShort(b.sid), "§8dw|" + [b.sid, b.heat.toFixed(2), b.base].join("|"), "§8Water: " + DISTIL_BASES[b.base].name, "§8Temperature: " + TEMP(1 - b.heat), "§cDrinking it makes you ill", "§8Brew it with gunpowder at a brewing stand"]);
@@ -12625,7 +12625,7 @@ function distil(p) {
     removeItems(inv, "minecraft:string", 1);
     takeWater(inv, kind);
     giveTo(p, new ItemStack("vc:syringe", 1)); // the needle comes back empty and clean
-    giveTo(p, bottleStack({ sid, heat, base: kind }));
+    giveTo(p, cultureBottleStack({ sid, heat, base: kind }));
     try {
       p.dimension.playSound("random.pop", p.location, { pitch: 0.6 });
     } catch (err) {}

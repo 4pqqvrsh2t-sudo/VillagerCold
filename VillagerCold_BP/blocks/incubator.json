@@ -36,8 +36,62 @@
       },
       "minecraft:material_instances": {
         "*": {
-          "texture": "vc_incubator",
+          "texture": "vc_inc_iron",
+          "render_method": "alpha_test"
+        },
+        "iron": {
+          "texture": "vc_inc_iron",
+          "render_method": "alpha_test",
+          "ambient_occlusion": false
+        },
+        "dark": {
+          "texture": "vc_inc_dark",
+          "render_method": "alpha_test",
+          "ambient_occlusion": false
+        },
+        "glass": {
+          "texture": "vc_inc_glass",
           "render_method": "blend",
+          "ambient_occlusion": false
+        },
+        "water": {
+          "texture": "vc_inc_water",
+          "render_method": "blend",
+          "ambient_occlusion": false
+        },
+        "foul": {
+          "texture": "vc_inc_foul",
+          "render_method": "blend",
+          "ambient_occlusion": false
+        },
+        "milk": {
+          "texture": "vc_inc_milk",
+          "render_method": "blend",
+          "ambient_occlusion": false
+        },
+        "egg": {
+          "texture": "vc_inc_egg",
+          "render_method": "alpha_test",
+          "ambient_occlusion": false
+        },
+        "egg_large": {
+          "texture": "vc_inc_egg_large",
+          "render_method": "alpha_test",
+          "ambient_occlusion": false
+        },
+        "critter": {
+          "texture": "vc_inc_critter",
+          "render_method": "alpha_test",
+          "ambient_occlusion": false
+        },
+        "critter_pit": {
+          "texture": "vc_inc_critter_pit",
+          "render_method": "alpha_test",
+          "ambient_occlusion": false
+        },
+        "cork": {
+          "texture": "vc_inc_cork",
+          "render_method": "alpha_test",
           "ambient_occlusion": false
         }
       },
