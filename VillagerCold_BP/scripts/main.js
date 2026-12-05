@@ -11908,6 +11908,1113 @@ function stareStep(e, c, real) {
   freeze(e);
   stareAt(e, T);
 }
+// ======================================================================
+// ---- Vaccines (v0.48). The Culture Incubator is a bottle on an iron ring and legs (block states vc:stage, vc:egg):
+//   0 empty -> 1 water (a bucket, or 3 water bottles) -> 2 an egg in it -> 3 a blood sample injected, growing: sugar every day
+//   -> 4 foul water, particles (done) -> 5 boiled by a campfire underneath: the egg hangs in opaque water
+// A syringe draws a raw vaccine (stage 5) or a live culture (stage 4, dangerous). A regular egg gives 1 syringe, a large egg 5
+// (force-fed chicken), a Cave Critter egg 15 (nest). At a lab bench raw syringes are poured into a vial (5 doses) with up to 3 adjuvants.
+// Vaccines spoil: syringes fast, glass vials slowly, iron-sealed vials longest, copper-sealed 25% less (the seal oxidises).
+// A vaccinated villager keeps st.vax = [[strain, until, potency, broad, from]]; infect() and startNoro() consult it.
+// ======================================================================
+const INC_PREFIX = "vc:inc|";
+const EGG_IDS = new Set(Object.keys(VAX_EGG_KIND));
+const VIAL_TYPES = ["vc:vial", "vc:vial_iron", "vc:vial_copper"];
+const FILLED_VIALS = ["vc:vaccine_vial", "vc:vaccine_vial_iron", "vc:vaccine_vial_copper"];
+const isVaxItem = (id) => id === "vc:raw_vaccine" || id === "vc:live_culture" || FILLED_VIALS.includes(id);
+const vialKind = (id) => (id.endsWith("_iron") ? "iron" : id.endsWith("_copper") ? "copper" : "glass");
+const incKey = (b) => INC_PREFIX + b.dimension.id + "|" + b.location.x + "," + b.location.y + "," + b.location.z;
+function incGet(b) {
+  try {
+    const v = world.getDynamicProperty(incKey(b));
+    return typeof v === "string" ? JSON.parse(v) : null;
+  } catch (err) {
+    return null;
+  }
+}
+function incSet(b, d) {
+  try {
+    world.setDynamicProperty(incKey(b), d ? JSON.stringify(d) : undefined);
+  } catch (err) {}
+}
+function incState(b, stage, egg) {
+  try {
+    let perm = b.permutation.withState("vc:stage", stage);
+    if (egg !== undefined) perm = perm.withState("vc:egg", egg);
+    b.setPermutation(perm);
+  } catch (err) {}
+}
+function fireBelow(b) {
+  try {
+    const u = b.below();
+    return !!u && (u.typeId === "minecraft:campfire" || u.typeId === "minecraft:soul_campfire") && u.permutation.getState("extinguished") === false;
+  } catch (err) {
+    return false;
+  }
+}
+function aimedAtVaxBlock(p) {
+  try {
+    const h = p.getBlockFromViewDirection({ maxDistance: 6 });
+    return !!h && !!h.block && (h.block.typeId === "vc:incubator" || h.block.typeId === "vc:lab_bench");
+  } catch (err) {
+    return false;
+  }
+}
+function heldStack(p) {
+  try {
+    return invOf(p).getItem(p.selectedSlotIndex);
+  } catch (err) {
+    return null;
+  }
+}
+function giveTo(p, it) {
+  try {
+    const rest = invOf(p).addItem(it);
+    if (rest) p.dimension.spawnItem(rest, p.location);
+  } catch (err) {}
+}
+// water bottles: a "minecraft:potion" whose effect is Water (the add-on's own water bottles are handled as items)
+function isWaterBottle(it) {
+  try {
+    if (it.typeId !== "minecraft:potion") return false;
+    const pc = it.getComponent("minecraft:potion");
+    return !!pc && String(pc.potionEffectType.id).toLowerCase().includes("water");
+  } catch (err) {
+    return false;
+  }
+}
+// a vaccine's numbers travel in the item's lore: "§8vx|strain|pot|days|broad|onset|gentle|trust|doses|goes-off (thousands of ticks)" plus readable lines
+const TEMP = (f) => (f > 0.66 ? "Cool" : f > 0.33 ? "Warm" : "Hot");
+const COND = (f) => (f > 0.66 ? "Fresh" : f > 0.33 ? "Warming" : "Overheating");
+// 1 = just made (or kept cold), 0 = gone foul
+function freshness(v, now) {
+  if (!v.exp) return 1;
+  const span = Math.max(1, v.exp - (v.made || v.exp - DAY));
+  return clamp((v.exp - now) / span, 0, 1);
+}
+function vaxLore(v, now) {
+  const hrs = v.onset * 24;
+  const L = ["§7" + strainShort(v.sid), "§8vx|" + [v.sid, v.pot.toFixed(2), v.days.toFixed(1), v.broad.toFixed(2), v.onset.toFixed(2), v.gentle ? 1 : 0, v.trust.toFixed(2), v.doses, Math.round((v.exp || 0) / 10), Math.round((v.made || 0) / 10)].join("|")];
+  if (v.live) return L.concat(["§cStill alive: not safe to inject", "§8Boil it first", ...(v.exp ? ["§8Temperature: " + TEMP(freshness(v, now ?? nowTicks())) + " §8(keep it cold)"] : [])]);
+  L.push("§8Protection: " + Math.round(v.pot * 100) + "%", "§8Lasts: " + v.days.toFixed(1) + " days", "§8Works after: " + (hrs < 1.5 ? "about an hour" : Math.round(hrs) + " hours"));
+  if (v.broad > 0) L.push("§8Related diseases: " + Math.round(v.broad * 100) + "%");
+  if (v.gentle) L.push("§8Gentle: no sore arm");
+  if (v.trust > 0) L.push("§8Villagers like it");
+  if (v.exp) L.push("§8Condition: " + COND(freshness(v, now ?? nowTicks())) + " §8(keep it cold)");
+  if (FILLED_VIALS.includes(v.type || "")) L.push("§8Doses: " + v.doses);
+  return L;
+}
+function vaxOf(it) {
+  try {
+    for (const l of it.getLore() || []) {
+      if (!l.startsWith("§8vx|")) continue;
+      const q = l.slice(5).split("|");
+      return { sid: q[0], pot: +q[1], days: +q[2], broad: +q[3], onset: +q[4], gentle: +q[5] === 1, trust: +q[6], doses: +q[7], exp: (+q[8] || 0) * 10, made: (+q[9] || 0) * 10, live: it.typeId === "vc:live_culture", type: it.typeId };
+    }
+  } catch (err) {}
+  return null;
+}
+function vaxStack(typeId, v) {
+  const it = new ItemStack(typeId, 1);
+  v.type = typeId;
+  try {
+    it.setLore(vaxLore(v));
+  } catch (err) {}
+  return it;
+}
+const spoiled = (v, now) => !v.live && v.exp > 0 && now > v.exp;
+// protection a villager has right now against a strain (0..1): same strain in full, related strains by relatedness x breadth
+function vaxProtection(st, sid, now) {
+  let best = 0;
+  for (const v of st.vax || []) {
+    if (now < v[4] || now > v[1]) continue;
+    const k = v[0] === sid ? 1 : relatedness(v[0], sid) * v[3];
+    best = Math.max(best, v[2] * k);
+  }
+  return best;
+}
+function vaxBlocks(st, sid, now) {
+  if (!st.vax || !st.vax.length) return false;
+  const pr = vaxProtection(st, sid, now);
+  return pr > 0 && Math.random() < pr;
+}
+const incNote = (p, t) => bar(p, "§7" + t);
+// growth is counted only while the culture has sugar (absolute time, so it also catches up after a chunk was unloaded)
+function settle(d, now) {
+  d.g = (d.g || 0) + Math.max(0, Math.min(now, d.fu || 0) - (d.l || now));
+  d.l = now;
+}
+function hoursLeft(d, now) {
+  return Math.max(0, Math.round(((d.fu || 0) - now) / (DAY / 24)));
+}
+function incubatorUse(p, b, id, it) {
+  const now = nowTicks();
+  const stage = b.permutation.getState("vc:stage") ?? 0;
+  const dim = b.dimension;
+  const at = { x: b.location.x + 0.5, y: b.location.y + 0.6, z: b.location.z + 0.5 };
+  const snd = (name, o) => {
+    try {
+      dim.playSound(name, at, o);
+    } catch (err) {}
+  };
+  let d = incGet(b) || {};
+  if (stage === 0) {
+    let add = 0;
+    if (id === "minecraft:water_bucket") {
+      add = VAX_WATER_BOTTLES;
+      consumeHeld(p);
+      giveTo(p, new ItemStack("minecraft:bucket", 1));
+    } else if (it && isWaterBottle(it)) {
+      add = 1;
+      consumeHeld(p);
+      giveTo(p, new ItemStack("minecraft:glass_bottle", 1));
+    } else if (id && (EGG_IDS.has(id) || id === "vc:syringe" || id === "vc:blood_sample")) return incNote(p, "Add water first: a bucket, or " + VAX_WATER_BOTTLES + " water bottles.");
+    else return incNote(p, "Empty. Pour in water: a bucket, or " + (d.w ? VAX_WATER_BOTTLES - d.w + " more water bottle(s)." : VAX_WATER_BOTTLES + " water bottles."));
+    d.w = Math.min(VAX_WATER_BOTTLES, (d.w || 0) + add);
+    snd("bucket.fill_water", { volume: 0.6 });
+    if (d.w >= VAX_WATER_BOTTLES) {
+      incState(b, 1);
+      incSet(b, { w: d.w });
+      return incNote(p, "The bottle is full. Now put an egg in.");
+    }
+    incSet(b, d);
+    return incNote(p, d.w + "/" + VAX_WATER_BOTTLES + " bottles.");
+  }
+  if (stage === 1) {
+    if (!id || VAX_EGG_KIND[id] === undefined) return incNote(p, "Water's in. Put an egg in: a regular egg gives 1 syringe, a large egg 5, a Cave Critter egg 15.");
+    consumeHeld(p);
+    incSet(b, { w: VAX_WATER_BOTTLES, n: VAX_EGG_DOSES[id] });
+    incState(b, 2, VAX_EGG_KIND[id]);
+    snd("random.pop", { pitch: 1.1 });
+    return incNote(p, "The egg sinks. Inject a blood sample from a sick villager.");
+  }
+  if (!d.n) {
+    incState(b, 0, 0);
+    incSet(b, null);
+    return incNote(p, "Something went wrong with the culture: it's been emptied out.");
+  }
+  if (stage === 2) {
+    if (id !== "vc:blood_sample") return incNote(p, "An egg floats in clean water. Inject a blood sample.");
+    let sid = "";
+    try {
+      sid = ((it.getLore() || [])[1] || "").replace(/^§8/, "");
+    } catch (err) {}
+    if (!sid || !(STRAINS[sid] || NORO[sid])) return incNote(p, "That sample isn't labelled: you can't tell what you'd be growing.");
+    if (VAX_EXEMPT.includes(sid)) return bar(p, "§7Nothing grows from this sample. Whatever this is, an egg can't hold it.");
+    consumeHeld(p);
+    giveTo(p, new ItemStack("vc:syringe", 1)); // the empty syringe comes back
+    incSet(b, { w: d.w, n: d.n, s: sid, g: 0, fu: 0, l: now });
+    incState(b, 3);
+    snd("random.fizz", { volume: 0.5, pitch: 1.4 });
+    return bar(p, "§bInjected. §7The bacteria need sugar to breed: add some now, and again every day. (" + strainShort(sid) + ")");
+  }
+  if (stage === 3) {
+    settle(d, now);
+    if (id === "minecraft:sugar") {
+      if ((d.fu || 0) - now > VAX_FEED_WINDOW * DAY) return incNote(p, "Plenty of sugar left in the water (" + hoursLeft(d, now) + " hours).");
+      consumeHeld(p);
+      d.fu = Math.max(now, d.fu || 0) + DAY;
+      incSet(b, d);
+      snd("random.pop", { pitch: 0.7 });
+      return bar(p, "§bSugar stirred in. §7Growth " + Math.min(99, Math.floor((d.g / (VAX_GROW_DAYS * DAY)) * 100)) + "%: add more tomorrow.");
+    }
+    incSet(b, d);
+    const pct = Math.min(99, Math.floor((d.g / (VAX_GROW_DAYS * DAY)) * 100));
+    if (now >= (d.fu || 0)) return incNote(p, "Growth " + pct + "%. The bacteria have eaten all the sugar: add more.");
+    return incNote(p, "Growth " + pct + "%. Sugar lasts about " + hoursLeft(d, now) + " more hours.");
+  }
+  if (id === "vc:syringe") {
+    consumeHeld(p);
+    const live = stage === 4;
+    const v = { sid: d.s, pot: VAX_BASE.pot, days: VAX_BASE.days, broad: VAX_BASE.broad, onset: VAX_BASE.onset, gentle: false, trust: 0, doses: 1, live, exp: now + VAX_SHELF.syringe * DAY, made: now };
+    giveTo(p, vaxStack(live ? "vc:live_culture" : "vc:raw_vaccine", v));
+    d.n -= 1;
+    if (d.n <= 0) {
+      incSet(b, null);
+      incState(b, 0, 0);
+      bar(p, "§7That was the last of it. You empty the bottle out.");
+    } else {
+      incSet(b, d);
+      bar(p, live ? "§cA live culture. Don't inject it: boil it first." : "§bRaw vaccine drawn. §7" + d.n + " left. It goes off in " + VAX_SHELF.syringe + " days: pour it into a vial at a lab bench.");
+    }
+    return;
+  }
+  if (stage === 4) return bar(p, "§2Foul-smelling: the culture is done. §7Light a campfire right under the bottle to boil it. (A syringe now draws it live.)");
+  if (fireBelow(b)) return incNote(p, "Boiled. " + d.n + " syringe(s) left.");
+  return incNote(p, "The egg hangs in opaque water: " + d.n + " syringe(s) left. Use an empty syringe.");
+}
+// the incubator, the lab bench: before the event so a thrown egg or a stray syringe use is cancelled
+try {
+  world.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
+    const b = ev.block;
+    const p = ev.player;
+    const it = ev.itemStack;
+    const id = it && it.typeId;
+    if (b.typeId === "vc:incubator") {
+      const mine = id && (EGG_IDS.has(id) || VAX_EGG_KIND[id] !== undefined || id === "vc:blood_sample" || id === "vc:syringe" || id === "minecraft:sugar" || id === "minecraft:water_bucket" || id === "minecraft:bucket" || isWaterBottle(it) || TOOL_IDS.has(id));
+      if (mine) ev.cancel = true;
+      else if (id) return; // a block being placed against it, etc.
+      const t = system.currentTick;
+      if (t - (lastUse.get(p.id + "inc") ?? -100) < 4) return;
+      lastUse.set(p.id + "inc", t);
+      system.run(() => {
+        try {
+          incubatorUse(p, b, id, heldStack(p));
+        } catch (err) {
+          console.warn("[Cold] incubator: " + err);
+        }
+      });
+    } else if (b.typeId === "minecraft:brewing_stand" && id === "vc:culture_bottle") {
+      ev.cancel = true;
+      const t = system.currentTick;
+      if (t - (lastUse.get(p.id + "brew") ?? -100) < 10) return;
+      lastUse.set(p.id + "brew", t);
+      system.run(() => brewStart(p, b));
+    } else if (b.typeId === "vc:lab_bench" && (id === "vc:live_culture" || id === "vc:blood_sample")) {
+      ev.cancel = true;
+      const t = system.currentTick;
+      if (t - (lastUse.get(p.id + "dist") ?? -100) < 20) return;
+      lastUse.set(p.id + "dist", t);
+      system.run(() => distil(p));
+    } else if (b.typeId === "vc:lab_bench" && id === "vc:raw_vaccine") {
+      ev.cancel = true;
+      const t = system.currentTick;
+      if (t - (lastUse.get(p.id + "form") ?? -100) < 20) return;
+      lastUse.set(p.id + "form", t);
+      system.run(() => formulate(p));
+    }
+  });
+} catch (e) {
+  console.warn("[Cold] playerInteractWithBlock unavailable: " + e);
+}
+// each 2 seconds: the culture grows, turns foul, boils
+system.runInterval(() => {
+  let ids = [];
+  try {
+    ids = world.getDynamicPropertyIds().filter((k) => k.startsWith(INC_PREFIX));
+  } catch (err) {
+    return;
+  }
+  const now = nowTicks();
+  for (const k of ids) {
+    try {
+      const [, dimId, pos] = k.split("|");
+      const [x, y, z] = pos.split(",").map(Number);
+      const dim = world.getDimension(dimId);
+      const b = dim.getBlock({ x, y, z });
+      if (!b) continue; // not loaded
+      if (b.typeId !== "vc:incubator") {
+        world.setDynamicProperty(k, undefined);
+        continue;
+      }
+      const d = JSON.parse(world.getDynamicProperty(k));
+      const stage = b.permutation.getState("vc:stage");
+      const top = { x: x + 0.5, y: y + 1.0, z: z + 0.5 };
+      if (stage === 3) {
+        settle(d, now);
+        if (d.g >= VAX_GROW_DAYS * DAY) {
+          incState(b, 4);
+          dim.playSound("random.orb", top, { volume: 0.4, pitch: 0.6 });
+        }
+        world.setDynamicProperty(k, JSON.stringify(d));
+      } else if (stage === 4) {
+        dim.spawnParticle("vc:haze_brown", top); // the foul smell
+        if (fireBelow(b)) {
+          d.heat = (d.heat || 0) + 2;
+          dim.spawnParticle("minecraft:basic_smoke_particle", top);
+          if (d.heat >= VAX_BOIL_SECS) {
+            incState(b, 5);
+            dim.playSound("random.fizz", top, { volume: 0.6, pitch: 0.8 });
+          }
+          world.setDynamicProperty(k, JSON.stringify(d));
+        }
+      } else if (stage === 5 && fireBelow(b)) dim.spawnParticle("minecraft:basic_smoke_particle", top);
+    } catch (err) {}
+  }
+}, 40);
+// the lab bench: pour raw syringes into a vial, choosing adjuvants
+function formulate(p) {
+  const held = heldStack(p);
+  const v = held && held.typeId === "vc:raw_vaccine" ? vaxOf(held) : null;
+  const now = nowTicks();
+  if (!v) return;
+  if (spoiled(v, now)) return bar(p, "§7This raw vaccine has gone off.");
+  const inv = invOf(p);
+  const vials = VIAL_TYPES.filter((t) => countItem(inv, t) > 0);
+  if (!vials.length) return bar(p, "§7You need an empty vial: a glass bottle with a button above it.");
+  // every good raw syringe of the same strain in the pack
+  let avail = 0;
+  for (let i = 0; i < inv.size; i++) {
+    const s2 = inv.getItem(i);
+    if (!s2 || s2.typeId !== "vc:raw_vaccine") continue;
+    const w = vaxOf(s2);
+    if (w && w.sid === v.sid && !spoiled(w, now)) avail += s2.amount;
+  }
+  const maxN = Math.min(VAX_VIAL_MAX, avail);
+  const have = ADJUVANTS.filter((a) => countItem(inv, a.id) > 0);
+  const f = new ModalFormData().title("Vaccine formulation: " + strainShort(v.sid));
+  const ix = {};
+  let n = 0;
+  if (vials.length > 1) {
+    ix.vial = n++;
+    f.dropdown("Vial", vials.map((t) => ({ glass: "Glass vial (goes off in " + VAX_SHELF.glass + " days)", iron: "Iron-sealed (" + VAX_SHELF.iron + " days)", copper: "Copper-sealed (" + VAX_SHELF.copper + " days)" })[vialKind(t)]), { defaultValueIndex: 0 });
+  }
+  if (maxN > 1) {
+    ix.count = n++;
+    f.slider("Syringes to pour in (a vial holds " + VAX_VIAL_MAX + ")", 1, maxN, { valueStep: 1, defaultValue: maxN });
+  }
+  ix.adj = n;
+  for (const a of have) f.toggle(a.name + " x" + countItem(inv, a.id) + ": " + a.note, { defaultValue: false });
+  const go = (tries) => {
+    f.show(p).then(
+      (r) => {
+        if (!r || r.canceled) {
+          if (r && r.cancelationReason === "UserBusy" && tries < 4) system.runTimeout(() => go(tries + 1), 10);
+          return;
+        }
+        const val = r.formValues || [];
+        const vt = vials[ix.vial !== undefined ? val[ix.vial] : 0];
+        const pour = ix.count !== undefined ? Math.round(val[ix.count]) : 1;
+        const chosen = have.filter((a, i) => val[ix.adj + i] === true);
+        if (chosen.length > VAX_MAX_ADJUVANTS) return bar(p, "§7A vial holds at most " + VAX_MAX_ADJUVANTS + " additives.");
+        if (!vt || !countItem(inv, vt) || countItem(inv, "vc:raw_vaccine") < pour) return;
+        for (const a of chosen) if (!countItem(inv, a.id)) return;
+        // take the syringes (same strain, still good)
+        let left = pour;
+        for (let i = 0; i < inv.size && left > 0; i++) {
+          const s2 = inv.getItem(i);
+          if (!s2 || s2.typeId !== "vc:raw_vaccine") continue;
+          const w = vaxOf(s2);
+          if (!w || w.sid !== v.sid || spoiled(w, now)) continue;
+          const take = Math.min(left, s2.amount);
+          if (take >= s2.amount) inv.setItem(i, undefined);
+          else {
+            s2.amount -= take;
+            inv.setItem(i, s2);
+          }
+          left -= take;
+        }
+        const poured = pour - left;
+        if (poured <= 0) return;
+        let pot = v.pot, days = v.days, broad = v.broad, onset = v.onset, gentle = false, trust = 0, doses = poured;
+        for (const a of chosen) {
+          pot += a.pot || 0;
+          days *= a.dur || 1;
+          broad += a.broad || 0;
+          if (a.onset !== undefined) onset = Math.min(onset, a.onset);
+          if (a.gentle) gentle = true;
+          trust += a.trust || 0;
+          doses += a.doses || 0;
+        }
+        const out = { sid: v.sid, pot: clamp(pot, 0.2, 0.97), days, broad: clamp(broad, 0, 1), onset, gentle, trust, doses: Math.min(VAX_VIAL_MAX, doses), live: false, exp: now + VAX_SHELF[vialKind(vt)] * DAY, made: now };
+        removeItems(inv, vt, 1);
+        for (const a of chosen) removeItems(inv, a.id, 1);
+        giveTo(p, new ItemStack("vc:syringe", poured)); // the syringes are emptied
+        giveTo(p, vaxStack(vt.replace("vc:vial", "vc:vaccine_vial"), out));
+        try {
+          p.dimension.playSound("random.pop", p.location, { pitch: 0.8 });
+        } catch (err) {}
+        bar(p, "§bA vial of " + strainShort(v.sid) + " vaccine: " + out.doses + " dose(s), " + Math.round(out.pot * 100) + "% protection.");
+      },
+      () => {}
+    );
+  };
+  go(0);
+}
+const VAX_NO = ["No needles for me, thanks.", "I feel fine. I don't need that.", "What's in it? No.", "Not today."];
+// use a vaccine item on a villager
+function giveVaccine(p, e, id) {
+  const st = getState(e);
+  const now = nowTicks();
+  const held = heldStack(p);
+  const v = held ? vaxOf(held) : null;
+  if (!v) return bar(p, "§7This one isn't labelled.");
+  const slot = p.selectedSlotIndex;
+  const inv = invOf(p);
+  if (spoiled(v, now)) {
+    // gone off: the contents are wasted, the glass or syringe comes back empty
+    inv.setItem(slot, id.startsWith("vc:vaccine_vial") ? new ItemStack(id.replace("vaccine_vial", "vial"), 1) : foulStack(1));
+    return bar(p, "§cIt overheated and turned foul. §7Keep vaccines in a cold chest.");
+  }
+  if (anyActive(st) || feelsSick(st)) return bar(p, "§7" + who(st) + " is already ill: it's too late for a vaccine.");
+  const pk = pkey(p);
+  const c = clamp(0.55 + 0.4 * trustOf(st, pk) - 0.35 * (st.stub || 0) + (st.edu ? 0.25 : 0) - (st.hk ? 1 : 0) - (st.ps === "anxious" ? 0.1 : 0), 0.05, 0.95);
+  if (Math.random() >= c) {
+    addTrust(st, pk, -0.02);
+    saveState(e, st);
+    return bar(p, "§7" + who(st) + ": " + pick(VAX_NO));
+  }
+  // spend one dose
+  if (id.startsWith("vc:vaccine_vial")) {
+    v.doses -= 1;
+    if (v.doses <= 0) inv.setItem(slot, new ItemStack(id.replace("vaccine_vial", "vial"), 1));
+    else {
+      try {
+        held.setLore(vaxLore(v));
+        inv.setItem(slot, held);
+      } catch (err) {}
+    }
+  } else {
+    consumeHeld(p);
+    giveTo(p, new ItemStack("vc:syringe", 1));
+  }
+  if (id === "vc:live_culture") {
+    if (NORO[v.sid]) startNoro({ e, st, baby: isBaby(e) }, now, v.sid, 1, "live culture");
+    else infect(e, st, now, null, "live culture", v.sid);
+    return bar(p, "§c...it was still alive. " + who(st) + " will fall ill.");
+  }
+  const from = now + Math.round(v.onset * DAY);
+  st.vax = (st.vax || []).filter((x) => x[1] > now && x[0] !== v.sid);
+  const fr = freshness(v, now);
+  const mult = fr >= VAX_WEAK_BELOW ? 1 : 0.3 + 0.7 * (fr / VAX_WEAK_BELOW); // heat weakens it before it spoils
+  st.vax.push([v.sid, from + Math.round(v.days * DAY), v.pot * mult, v.broad, from]);
+  addTrust(st, pk, 0.03 + v.trust);
+  let sore = "";
+  if (!v.gentle && Math.random() < VAX_BASE.reaction) {
+    st.stress = Math.min(1, (st.stress || 0) + 0.05);
+    sore = " They rub their arm.";
+    try {
+      e.addEffect("slowness", 300, { amplifier: 0, showParticles: false });
+    } catch (err) {}
+  }
+  saveState(e, st);
+  bar(p, "§b" + who(st) + " is vaccinated against " + strainShort(v.sid) + ". §7" + (v.onset < 0.1 ? "It works within the hour." : "It takes about " + Math.round(v.onset * 24) + " hours to work.") + (mult < 1 ? " §cIt was weakened by heat." : "") + sore);
+}
+// ---- cold storage and ageing. A syringe or vial slowly overheats until it is useless and turns foul (vc:foul_vaccine).
+// A chest with ice touching its top, bottom and back and an air gap at the front ages them slowly (ice < packed ice < blue ice).
+// Chests are remembered once opened; each VAX_SCAN_SECS every remembered chest and every pack is aged.
+const foulStack = (n) => {
+  const it = new ItemStack("vc:foul_vaccine", n);
+  try {
+    it.setLore(["§cOverheated: it has turned foul", "§8Useless. Don't inject it."]);
+  } catch (err) {}
+  return it;
+};
+const FRONT = { north: [0, -1], south: [0, 1], west: [-1, 0], east: [1, 0] }; // which way the front of a chest faces
+function chestFacing(b) {
+  try {
+    const f = b.permutation.getState("minecraft:cardinal_direction");
+    if (typeof f === "string") return f;
+    return { 2: "north", 3: "south", 4: "west", 5: "east" }[b.permutation.getState("facing_direction")];
+  } catch (err) {
+    return undefined;
+  }
+}
+function coldRate(b) {
+  const f = chestFacing(b);
+  if (!FRONT[f]) return null;
+  const [fx, fz] = FRONT[f];
+  const { x, y, z } = b.location;
+  const at = (dx, dy, dz) => {
+    try {
+      return b.dimension.getBlock({ x: x + dx, y: y + dy, z: z + dz });
+    } catch (err) {
+      return undefined;
+    }
+  };
+  const top = at(0, 1, 0), bottom = at(0, -1, 0), back = at(-fx, 0, -fz), front = at(fx, 0, fz);
+  if (!top || !bottom || !back || !front || !front.isAir) return null; // the air gap is the front
+  const r = [top, bottom, back].map((q) => VAX_COLD_RATES[q.typeId]);
+  return r.some((v) => v === undefined) ? null : (r[0] + r[1] + r[2]) / 3;
+}
+function chestPair(b) {
+  const f = chestFacing(b);
+  if (!FRONT[f]) return null;
+  const sx = FRONT[f][1] !== 0 ? 1 : 0;
+  const sz = FRONT[f][0] !== 0 ? 1 : 0;
+  for (const k of [1, -1]) {
+    try {
+      const n = b.dimension.getBlock({ x: b.location.x + sx * k, y: b.location.y, z: b.location.z + sz * k });
+      if (n && n.typeId === b.typeId && chestFacing(n) === f) return n;
+    } catch (err) {}
+  }
+  return null;
+}
+let coldList = null; // [[dim, x, y, z, last scanned tick]]
+function coldLoad() {
+  if (!coldList) {
+    try {
+      const r = world.getDynamicProperty("vc:coldchests");
+      coldList = typeof r === "string" ? JSON.parse(r) : [];
+    } catch (err) {
+      coldList = [];
+    }
+  }
+  return coldList;
+}
+const coldSave = () => {
+  try {
+    world.setDynamicProperty("vc:coldchests", JSON.stringify(coldList || []));
+  } catch (err) {}
+};
+try {
+  world.afterEvents.playerInteractWithBlock.subscribe((ev) => {
+    const b = ev.block;
+    if (!VAX_COLD_CHESTS.includes(b.typeId)) return;
+    const L = coldLoad();
+    const l = b.location;
+    if (L.some((e) => e[0] === b.dimension.id && e[1] === l.x && e[2] === l.y && e[3] === l.z)) return;
+    L.push([b.dimension.id, l.x, l.y, l.z, nowTicks()]);
+    if (L.length > 300) L.shift();
+    coldSave();
+  });
+} catch (e) {}
+// ages one stack: returns the item to put back, or null when nothing changed
+function ageItem(it, now, ext) {
+  const v = vaxOf(it);
+  if (!v) return null;
+  if (ext && v.exp) v.exp += ext;
+  if (spoiled(v, now)) return it.typeId === "vc:raw_vaccine" ? foulStack(it.amount) : FILLED_VIALS.includes(it.typeId) ? new ItemStack(it.typeId.replace("vaccine_vial", "vial"), 1) : null;
+  const lore = vaxLore(v, now);
+  try {
+    if (JSON.stringify(lore) === JSON.stringify(it.getLore())) return null;
+    it.setLore(lore);
+  } catch (err) {
+    return null;
+  }
+  return it;
+}
+function vaxScan() {
+  const now = nowTicks();
+  for (const p of world.getPlayers()) {
+    try {
+      const inv = invOf(p);
+      for (let i = 0; i < inv.size; i++) {
+        const it = inv.getItem(i);
+        if (!it || !isVaxItem(it.typeId)) continue;
+        const r = ageItem(it, now, 0);
+        if (r) inv.setItem(i, r);
+      }
+    } catch (err) {}
+  }
+  const L = coldLoad();
+  const done = new Set();
+  for (let i = L.length - 1; i >= 0; i--) {
+    const e = L[i];
+    try {
+      const b = world.getDimension(e[0]).getBlock({ x: e[1], y: e[2], z: e[3] });
+      if (!b) continue; // not loaded
+      if (!VAX_COLD_CHESTS.includes(b.typeId)) {
+        L.splice(i, 1);
+        continue;
+      }
+      const dt = Math.min(now - e[4], VAX_COLD_CAP_DAYS * DAY);
+      e[4] = now;
+      const key = e[0] + "|" + e[1] + "," + e[2] + "," + e[3];
+      if (done.has(key) || dt <= 0) continue;
+      done.add(key);
+      const pr = chestPair(b);
+      if (pr) done.add(e[0] + "|" + pr.location.x + "," + pr.location.y + "," + pr.location.z);
+      let rate = coldRate(b);
+      if (pr) {
+        const r2 = coldRate(pr);
+        rate = rate === null || r2 === null ? null : (rate + r2) / 2; // a double chest needs both halves iced
+      }
+      const ext = rate === null ? 0 : Math.round(dt * (1 - rate));
+      const inv = b.getComponent("inventory");
+      const c = inv && inv.container;
+      if (!c) continue;
+      for (let j = 0; j < c.size; j++) {
+        const it = c.getItem(j);
+        if (!it || !isVaxItem(it.typeId)) continue;
+        const r = ageItem(it, now, ext);
+        if (r) c.setItem(j, r);
+      }
+    } catch (err) {}
+  }
+  coldSave();
+}
+system.runInterval(vaxScan, VAX_SCAN_SECS * 20);
+// ---- distilling: don't throw old needles away. A Live Culture (or a blood sample) + a bottle of water + string, at a lab bench,
+// empties the syringe into the bottle: a Culture Bottle. Drinking it makes you ill; brewed with gunpowder at a brewing stand it becomes a
+// Contagion Flask, thrown like a splash potion at FLASK_BASE + the syringe's temperature + the water's kind (mundane, thick).
+const BREW_PREFIX = "vc:brew|";
+// "§8dw|strain|heat|base"
+function bottleOf(it) {
+  try {
+    for (const l of it.getLore() || []) {
+      if (!l.startsWith("§8dw|")) continue;
+      const q = l.slice(5).split("|");
+      return { sid: q[0], heat: +q[1] || 0, base: DISTIL_BASES[q[2]] ? q[2] : "water" };
+    }
+  } catch (err) {}
+  return null;
+}
+const flaskPot = (b) => clamp(FLASK_BASE + b.heat * FLASK_HEAT + DISTIL_BASES[b.base].pot, 0, FLASK_MAX);
+function cultureBottleStack(b) {
+  const it = new ItemStack("vc:culture_bottle", 1);
+  try {
+    it.setLore(["§7" + strainShort(b.sid), "§8dw|" + [b.sid, b.heat.toFixed(2), b.base].join("|"), "§8Water: " + DISTIL_BASES[b.base].name, "§8Temperature: " + TEMP(1 - b.heat), "§cDrinking it makes you ill", "§8Brew it with gunpowder at a brewing stand"]);
+  } catch (err) {}
+  return it;
+}
+// which kind of clean water a stack is (null when it isn't one)
+function waterKind(it) {
+  try {
+    if (it.typeId === "vc:water_bottle") return "water";
+    if (it.typeId !== "minecraft:potion") return null;
+    const id = String(it.getComponent("minecraft:potion").potionEffectType.id).toLowerCase();
+    return id.includes("mundane") ? "mundane" : id.includes("thick") ? "thick" : id.includes("water") ? "water" : null;
+  } catch (err) {
+    return null;
+  }
+}
+function waterHave(inv) {
+  const have = {};
+  for (let i = 0; i < inv.size; i++) {
+    const it = inv.getItem(i);
+    const k = it && waterKind(it);
+    if (k) have[k] = (have[k] || 0) + it.amount;
+  }
+  return have;
+}
+function takeWater(inv, kind) {
+  for (let i = 0; i < inv.size; i++) {
+    const it = inv.getItem(i);
+    if (!it || waterKind(it) !== kind) continue;
+    if (it.amount <= 1) inv.setItem(i, undefined);
+    else {
+      it.amount -= 1;
+      inv.setItem(i, it);
+    }
+    return true;
+  }
+  return false;
+}
+function distil(p) {
+  const held = heldStack(p);
+  if (!held || (held.typeId !== "vc:live_culture" && held.typeId !== "vc:blood_sample")) return;
+  const inv = invOf(p);
+  let sid, heat = 0;
+  if (held.typeId === "vc:live_culture") {
+    const v = vaxOf(held);
+    if (!v) return bar(p, "§7This one isn't labelled.");
+    sid = v.sid;
+    heat = 1 - freshness(v, nowTicks());
+  } else {
+    try {
+      sid = ((held.getLore() || [])[1] || "").replace(/^§8/, "");
+    } catch (err) {}
+    if (!sid || !(STRAINS[sid] || NORO[sid] || sid === "_fp")) return bar(p, "§7This sample isn't labelled.");
+  }
+  if (!countItem(inv, "minecraft:string")) return bar(p, "§7Distilling needs string, and a bottle of water, in your pack.");
+  const have = waterHave(inv);
+  const kinds = Object.keys(DISTIL_BASES).filter((k) => have[k] > 0);
+  if (!kinds.length) return bar(p, "§7Distilling needs a bottle of clean water in your pack (mundane or thick water makes a stronger potion).");
+  const done = (kind) => {
+    const cur = heldStack(p);
+    if (!cur || cur.typeId !== held.typeId || !countItem(inv, "minecraft:string") || !(waterHave(inv)[kind] > 0)) return;
+    consumeHeld(p);
+    removeItems(inv, "minecraft:string", 1);
+    takeWater(inv, kind);
+    giveTo(p, new ItemStack("vc:syringe", 1)); // the needle comes back empty and clean
+    giveTo(p, cultureBottleStack({ sid, heat, base: kind }));
+    try {
+      p.dimension.playSound("random.pop", p.location, { pitch: 0.6 });
+    } catch (err) {}
+    bar(p, "§aDistilled: " + strainShort(sid) + " in " + DISTIL_BASES[kind].name.toLowerCase() + " water. §7Don't drink it. Brew it with gunpowder to make a flask.");
+  };
+  if (kinds.length === 1) return done(kinds[0]);
+  const f = new ModalFormData().title("Distil " + strainShort(sid));
+  f.dropdown("Water", kinds.map((k) => DISTIL_BASES[k].name + " water x" + have[k] + (DISTIL_BASES[k].pot ? " (stronger)" : "")), { defaultValueIndex: 0 });
+  const go = (tries) => {
+    f.show(p).then(
+      (r) => {
+        if (!r || r.canceled) {
+          if (r && r.cancelationReason === "UserBusy" && tries < 4) system.runTimeout(() => go(tries + 1), 10);
+          return;
+        }
+        done(kinds[(r.formValues || [0])[0]] || kinds[0]);
+      },
+      () => {}
+    );
+  };
+  go(0);
+}
+// drinking a culture bottle: symptoms for a while (the full player illness comes with the player circle)
+function playerSick(p, sid, heat) {
+  const list = DRINK_SICK[circleOf(sid)] || DRINK_SICK.air;
+  const ticks = Math.round(DRINK_SICK_SECS * 20 * (0.7 + 0.6 * heat));
+  for (const [fx, amp] of list) {
+    try {
+      p.addEffect(fx, ticks, { amplifier: amp, showParticles: false });
+    } catch (err) {}
+  }
+  try {
+    p.setDynamicProperty("vc:sick", JSON.stringify({ sid, until: system.currentTick + ticks, list }));
+  } catch (err) {}
+  bar(p, "§2That was a mistake. §7You feel the " + strainShort(sid) + " settling in.");
+}
+try {
+  world.afterEvents.itemCompleteUse.subscribe((ev) => {
+    const it = ev.itemStack;
+    if (!it || it.typeId !== "vc:culture_bottle") return;
+    const b = bottleOf(it);
+    if (b) playerSick(ev.source, b.sid, b.heat);
+  });
+} catch (e) {
+  console.warn("[Cold] itemCompleteUse unavailable: " + e);
+}
+// brewing: a culture bottle + gunpowder on a brewing stand, a few seconds later a Contagion Flask pops out above it
+const brewKey = (b) => BREW_PREFIX + b.dimension.id + "|" + b.location.x + "," + b.location.y + "," + b.location.z;
+function brewStart(p, b) {
+  const held = heldStack(p);
+  const bt = held && held.typeId === "vc:culture_bottle" ? bottleOf(held) : null;
+  if (!bt) return bar(p, "§7This bottle isn't labelled.");
+  const inv = invOf(p);
+  if (!countItem(inv, "minecraft:gunpowder")) return bar(p, "§7Brewing it into a throwable flask needs gunpowder in your pack.");
+  try {
+    if (world.getDynamicProperty(brewKey(b))) return bar(p, "§7This stand is already brewing something.");
+    consumeHeld(p);
+    removeItems(inv, "minecraft:gunpowder", 1);
+    world.setDynamicProperty(brewKey(b), JSON.stringify({ s: bt.sid, h: bt.heat, b: bt.base, end: nowTicks() + FLASK_BREW_SECS * 20 }));
+  } catch (err) {
+    return;
+  }
+  try {
+    p.dimension.playSound("random.fizz", b.location, { pitch: 0.7 });
+  } catch (err) {}
+  bar(p, "§bBrewing... §7a flask will appear above the stand in " + FLASK_BREW_SECS + " seconds.");
+}
+system.runInterval(() => {
+  let ids = [];
+  try {
+    ids = world.getDynamicPropertyIds().filter((k) => k.startsWith(BREW_PREFIX));
+  } catch (err) {
+    return;
+  }
+  const now = nowTicks();
+  for (const k of ids) {
+    try {
+      const [, dimId, pos] = k.split("|");
+      const [x, y, z] = pos.split(",").map(Number);
+      const dim = world.getDimension(dimId);
+      const blk = dim.getBlock({ x, y, z });
+      if (!blk) continue; // not loaded
+      if (blk.typeId !== "minecraft:brewing_stand") {
+        world.setDynamicProperty(k, undefined);
+        continue;
+      }
+      const d = JSON.parse(world.getDynamicProperty(k));
+      const top = { x: x + 0.5, y: y + 1.0, z: z + 0.5 };
+      if (now < d.end) {
+        dim.spawnParticle("vc:haze_brown", top);
+        continue;
+      }
+      world.setDynamicProperty(k, undefined);
+      const pot = flaskPot({ heat: d.h, base: d.b });
+      const it = new ItemStack("vc:contagion_flask", 1);
+      try {
+        it.setLore(["§7" + strainShort(d.s), "§8cf|" + [d.s, pot.toFixed(2)].join("|"), "§8Potency: " + Math.round(pot * 100) + "%", "§8Water: " + DISTIL_BASES[d.b].name, "§cThrow it at someone"]);
+      } catch (err) {}
+      dim.spawnItem(it, top);
+      dim.playSound("random.pop", top, { pitch: 0.9 });
+    } catch (err) {}
+  }
+}, 40);
+// throwing: a snowball carries the flask (tag vc_fl|strain|potency); where it lands the flask breaks
+function throwFlask(p) {
+  const held = heldStack(p);
+  if (!held || held.typeId !== "vc:contagion_flask") return;
+  let data = null;
+  try {
+    for (const l of held.getLore() || []) if (l.startsWith("§8cf|")) data = l.slice(5).split("|");
+  } catch (err) {}
+  if (!data) return bar(p, "§7This flask isn't labelled.");
+  consumeHeld(p);
+  try {
+    const dir = p.getViewDirection();
+    const h = p.getHeadLocation();
+    const sb = p.dimension.spawnEntity("minecraft:snowball", { x: h.x + dir.x * 0.8, y: h.y + dir.y * 0.8, z: h.z + dir.z * 0.8 });
+    sb.addTag("vc_fl|" + data[0] + "|" + data[1]);
+    const pr = sb.getComponent("minecraft:projectile");
+    if (pr) {
+      try {
+        pr.owner = p;
+      } catch (err) {}
+      pr.shoot({ x: dir.x * 1.3, y: dir.y * 1.3 + 0.1, z: dir.z * 1.3 });
+    }
+    p.dimension.playSound("random.bow", p.location, { pitch: 1.3 });
+  } catch (err) {
+    giveTo(p, held); // couldn't throw: keep it
+  }
+}
+function flaskBurst(proj, loc, dim) {
+  let tag = null;
+  try {
+    for (const t of proj.getTags()) if (t.startsWith("vc_fl|")) tag = t;
+  } catch (err) {
+    return;
+  }
+  if (!tag) return;
+  const [, sid, ps] = tag.split("|");
+  const pot = +ps || FLASK_BASE;
+  let thrower = null;
+  try {
+    const pr = proj.getComponent("minecraft:projectile");
+    thrower = pr && pr.owner;
+  } catch (err) {}
+  try {
+    proj.remove();
+  } catch (err) {}
+  const now = nowTicks();
+  let hitV = 0, hitM = 0;
+  try {
+    dim.playSound("random.glass", loc, { pitch: 0.9 });
+    for (let i = 0; i < 10; i++) dim.spawnParticle("vc:haze_brown", { x: loc.x + (Math.random() - 0.5) * 2, y: loc.y + Math.random() * 1.2, z: loc.z + (Math.random() - 0.5) * 2 });
+  } catch (err) {}
+  let list = [];
+  try {
+    list = dim.getEntities({ location: loc, maxDistance: FLASK_RADIUS });
+  } catch (err) {}
+  for (const e of list) {
+    try {
+      if (e.typeId === "minecraft:player" || e.typeId === "minecraft:item" || e.typeId === "minecraft:snowball" || e.typeId.startsWith("vc:") && !TYPES.includes(e.typeId)) continue;
+      const d = Math.hypot(e.location.x - loc.x, e.location.y - loc.y, e.location.z - loc.z);
+      const chance = pot * Math.max(0.2, 1 - d / FLASK_RADIUS);
+      if (TYPES.includes(e.typeId)) {
+        const st = getState(e);
+        const v = { e, st, baby: isBaby(e) };
+        const sick = exposeTo(v, now, sid, chance, "a thrown flask", 0.8, null);
+        if (thrower && thrower.typeId === "minecraft:player") addTrust(st, pkey(thrower), -TRUST_HIT);
+        st.stress = Math.min(1, (st.stress || 0) + 0.15);
+        saveState(e, st);
+        hitV++;
+        if (sick) dbg(who(st) + " was splashed with " + sid);
+      } else if (typeof e.addEffect === "function") {
+        if (Math.random() < chance) {
+          if (STRAINS[sid] && !e.hasTag("vc_inf")) infectAnimal(e, sid);
+          e.addEffect("weakness", 300, { amplifier: 0, showParticles: true });
+          e.addEffect("slowness", 200, { amplifier: 0, showParticles: false });
+        }
+        hitM++;
+      }
+    } catch (err) {}
+  }
+  if (thrower && thrower.typeId === "minecraft:player") bar(thrower, "§7The flask breaks." + (hitV + hitM ? " It caught " + (hitV ? hitV + " villager(s)" : "") + (hitV && hitM ? " and " : "") + (hitM ? hitM + " other creature(s)" : "") + "." : ""));
+}
+try {
+  world.afterEvents.projectileHitBlock.subscribe((ev) => flaskBurst(ev.projectile, ev.location, ev.dimension));
+  world.afterEvents.projectileHitEntity.subscribe((ev) => flaskBurst(ev.projectile, ev.location, ev.dimension));
+} catch (e) {
+  console.warn("[Cold] projectile hits unavailable: " + e);
+}
+// ---- real-world remedies: edible and drinkable (RX in config.js). Tap a sick villager with one to offer it; drink or eat it yourself.
+const rxId = (id) => (id && id.startsWith("vc:rx_") && RX[id.slice(6)] ? id.slice(6) : null);
+function pathogenKind(sid) {
+  for (const k of Object.keys(PATHOGEN)) if (PATHOGEN[k].includes(sid)) return k;
+  return "other";
+}
+const rxSpec = (rx, sid) => {
+  const f = (RX[rx] || {}).fx || {};
+  return f[sid] || f[pathogenKind(sid)] || f["*"] || null;
+};
+// 1 works, 0.5 helps a little, 0 nothing, -1 makes it worse
+function rxLevel(spec) {
+  if (!spec) return 0;
+  if (spec.sev > 0 || spec.poison) return -1;
+  if ((spec.cut !== undefined && spec.cut <= 0.6) || spec.save >= 0.5) return 1;
+  return spec.cut < 1 || spec.sev < 0 ? 0.5 : 0;
+}
+function rxApply(e, st, rx, now) {
+  const d = RX[rx];
+  const sid = curSid(st);
+  const spec = rxSpec(rx, sid) || {};
+  st.stress = Math.max(0, (st.stress || 0) - (d.calm || 0));
+  const step = (sev) => {
+    const i = SEV_STEPS.indexOf(sev);
+    const cap = (STRAINS[sid] || {}).mild ? 2 : 3; // common illnesses stay mild: a bad remedy never makes them rough
+    if (spec.sev < 0 && i > 0) return SEV_STEPS[i - 1];
+    if (spec.sev > 0 && i >= 0 && i < cap) return SEV_STEPS[i + 1];
+    return sev;
+  };
+  if (st.fp && sid === "_fp") {
+    if (spec.cut < 1) st.fp.end = Math.round(now + (st.fp.end - now) * spec.cut);
+  } else if (st.gi && st.gi.stage !== "incubating") {
+    if (spec.cut < 1 && st.gi.end < 1e14) st.gi.end = Math.round(now + Math.max(0, st.gi.end - now) * spec.cut);
+    if (spec.sev) st.gi.sev = step(st.gi.sev);
+  } else if (st.strain && st.stage && st.stage !== "incubating" && st.stage !== "immune") {
+    if (spec.cut < 1 && st.stageEnd < 1e14) st.stageEnd = Math.round(now + Math.max(0, st.stageEnd - now) * spec.cut);
+    if (spec.sev) st.sev = step(st.sev);
+    if (spec.save && st.fate && st.fate.die && Math.random() < spec.save) st.fate = { die: false }; // proper treatment saves the doomed
+  }
+  if (spec.sev > 0) st.stress = Math.min(0.6, (st.stress || 0) + REMEDY_HARM_STRESS);
+  try {
+    if (spec.poison) e.addEffect("poison", 100, { amplifier: 0, showParticles: true });
+    if (d.vSlow) e.addEffect("slowness", d.vSlow, { amplifier: 1, showParticles: false });
+  } catch (err) {}
+  return rxLevel(spec);
+}
+const RX_BOWLS = new Set(["chicken_soup", "bone_broth", "mould_broth", "seed_paste", "carrot_mash"]);
+function giveRx(p, e, held) {
+  const rx = held && rxId(held.typeId);
+  if (!rx) return;
+  const st = getState(e);
+  if (!feelsSick(st)) return bar(p, "§7" + who(st) + ": I'm not ill. Keep it for someone who is.");
+  const pk = pkey(p);
+  const c = 0.3 + 0.5 * Math.max(0, trustOf(st, pk)) - 0.2 * (st.stub || 0) + (st.edu ? 0.3 : 0) + (st.sev === "rough" ? 0.1 : 0) - (st.ps === "anxious" ? 0.1 : 0);
+  if (Math.random() > clamp(c, 0.05, 0.95)) return bar(p, "§7" + who(st) + ": " + pick(TREAT_NO));
+  consumeHeld(p);
+  giveTo(p, new ItemStack(RX_BOWLS.has(rx) ? "minecraft:bowl" : "minecraft:glass_bottle", 1)); // the container comes back
+  const now = nowTicks();
+  const sid = curSid(st);
+  const eff = rxApply(e, st, rx, now);
+  saveState(e, st);
+  bar(p, "§7" + who(st) + ": " + pick(TREAT_YES));
+  if (!(eff > 0)) bump(st, "fl", pk);
+  remedyWait.push([p.id, Math.round(now + REMEDY_WAIT_DAYS * DAY), who(st) + " (" + strainShort(sid) + ") after " + rx.replace(/_/g, " ") + ": " + EFFECT_WORD[String(observed(eff))] + "."]);
+}
+try {
+  world.beforeEvents.playerInteractWithEntity.subscribe((ev) => {
+    const id = ev.itemStack && ev.itemStack.typeId;
+    if (!rxId(id) || !TYPES.includes(ev.target.typeId)) return;
+    ev.cancel = true; // no trade screen: you are offering it
+    const t = system.currentTick;
+    if (t - (lastUse.get(ev.player.id + "rx") ?? -100) < 10) return;
+    lastUse.set(ev.player.id + "rx", t);
+    const p = ev.player, tg = ev.target;
+    system.run(() => giveRx(p, tg, heldStack(p)));
+  });
+} catch (e) {
+  console.warn("[Cold] remedy offering unavailable: " + e);
+}
+// a player eats or drinks one: its small perk, and it treats the sickness from a culture bottle the way it would a villager's
+try {
+  world.afterEvents.itemCompleteUse.subscribe((ev) => {
+    const rx = ev.itemStack && rxId(ev.itemStack.typeId);
+    if (!rx) return;
+    const p = ev.source;
+    for (const [fx, secs, amp] of RX[rx].player || []) {
+      try {
+        p.addEffect(fx, secs * 20, { amplifier: amp, showParticles: false });
+      } catch (err) {}
+    }
+    let sk = null;
+    try {
+      const r = p.getDynamicProperty("vc:sick");
+      sk = typeof r === "string" ? JSON.parse(r) : null;
+    } catch (err) {}
+    if (!sk || system.currentTick >= sk.until) return;
+    const lvl = rxLevel(rxSpec(rx, sk.sid));
+    const left = sk.until - system.currentTick;
+    const clear = () => {
+      for (const [fx] of sk.list) {
+        try {
+          p.removeEffect(fx);
+        } catch (err) {}
+      }
+    };
+    if (lvl === 1) {
+      clear();
+      p.setDynamicProperty("vc:sick", undefined);
+      bar(p, "§bThat worked: the " + strainShort(sk.sid) + " lets go of you.");
+    } else if (lvl === 0.5) {
+      clear();
+      const ticks = Math.round(left * 0.6);
+      for (const [fx, amp] of sk.list) {
+        try {
+          p.addEffect(fx, ticks, { amplifier: amp, showParticles: false });
+        } catch (err) {}
+      }
+      sk.until = system.currentTick + ticks;
+      p.setDynamicProperty("vc:sick", JSON.stringify(sk));
+      bar(p, "§bYou feel a little better.");
+    } else if (lvl < 0) {
+      try {
+        p.addEffect("nausea", 200, { amplifier: 0, showParticles: false });
+      } catch (err) {}
+      bar(p, "§cThat made it worse.");
+    } else bar(p, "§7Nothing changes.");
+  });
+} catch (e) {
+  console.warn("[Cold] remedy eating unavailable: " + e);
+}
+// Critters lay eggs in their chamber (called from smallStep)
+function layEgg(e, s) {
+  try {
+    if (inChamber(s, e.location) < 0 || (s.eg || 0) >= CRITTER_EGG_CAP) return;
+    const l = e.location;
+    const b = e.dimension.getBlock({ x: Math.floor(l.x), y: Math.floor(l.y), z: Math.floor(l.z) });
+    const under = b && b.below();
+    if (!b || b.typeId !== "minecraft:air" || !under || under.isAir || under.isLiquid) return;
+    b.setPermutation(BlockPermutation.resolve("vc:critter_egg", { "minecraft:cardinal_direction": ["north", "east", "south", "west"][Math.floor(Math.random() * 4)] }));
+    s.eg = (s.eg || 0) + 1;
+    saveSites();
+  } catch (err) {}
+}
+// ---- large eggs: sneak + seeds on a chicken force-feeds it. GORGE_SEEDS in a day, GORGE_DAYS days running, and its next egg is a large one
+const GORGE_SET = new Set(GORGE_ITEMS);
+try {
+  world.beforeEvents.playerInteractWithEntity.subscribe((ev) => {
+    const t = ev.target;
+    const id = ev.itemStack && ev.itemStack.typeId;
+    if (!t || t.typeId !== "minecraft:chicken" || !id || !GORGE_SET.has(id) || ev.player.isSneaking !== true) return;
+    ev.cancel = true; // plain use still feeds a chicken for breeding; only sneaking force-feeds
+    const p = ev.player;
+    system.run(() => gorge(p, t));
+  });
+} catch (e) {
+  console.warn("[Cold] chicken feeding unavailable: " + e);
+}
+function gorge(p, ch) {
+  try {
+    if (ch.getComponent("minecraft:is_baby")) return bar(p, "§7Too young to force-feed.");
+    if (ch.hasTag("vc_gorged")) return bar(p, "§7It's stuffed. Its next egg will be a large one.");
+    const day = Math.floor(nowTicks() / DAY);
+    let g = { d: day, n: 0, s: 0 };
+    try {
+      const raw = ch.getDynamicProperty("vc:gorge");
+      if (typeof raw === "string") g = JSON.parse(raw);
+    } catch (err) {}
+    if (g.d !== day) {
+      g.s = g.d === day - 1 && g.n >= GORGE_SEEDS ? g.s + 1 : 0; // yesterday counts only if it was a full day and nothing was skipped
+      g.d = day;
+      g.n = 0;
+    }
+    consumeHeld(p);
+    g.n += 1;
+    try {
+      ch.dimension.playSound("random.eat", ch.location, { pitch: 1.3, volume: 0.6 });
+    } catch (err) {}
+    if (g.n >= GORGE_SEEDS && g.s + 1 >= GORGE_DAYS) {
+      ch.addTag("vc_gorged");
+      ch.setDynamicProperty("vc:gorge", undefined);
+      return bar(p, "§bThe chicken can't eat another seed. §7Its next egg will be a large one.");
+    }
+    ch.setDynamicProperty("vc:gorge", JSON.stringify(g));
+    bar(p, "§7Seeds today: " + Math.min(g.n, GORGE_SEEDS) + "/" + GORGE_SEEDS + ". Full days in a row: " + (g.n >= GORGE_SEEDS ? g.s + 1 : g.s) + "/" + GORGE_DAYS + ".");
+  } catch (err) {}
+}
+// a stuffed chicken lays a large egg in place of its next ordinary one
+try {
+  world.afterEvents.entitySpawn.subscribe((ev) => {
+    const ent = ev.entity;
+    if (!ent || ent.typeId !== "minecraft:item") return;
+    system.run(() => {
+      try {
+        const item = ent.getComponent("minecraft:item");
+        if (!item || item.itemStack.typeId !== "minecraft:egg") return;
+        const hens = ent.dimension.getEntities({ type: "minecraft:chicken", location: ent.location, maxDistance: 2, tags: ["vc_gorged"] });
+        if (!hens.length) return;
+        const loc = ent.location;
+        ent.remove();
+        ent.dimension.spawnItem(new ItemStack("vc:large_egg", 1), loc);
+        hens[0].removeTag("vc_gorged");
+        ent.dimension.playSound("random.pop", loc, { pitch: 0.7 });
+      } catch (err) {}
+    });
+  });
+} catch (e) {}
+// taking a nest egg is a sound in the cave, like placing a block
+try {
+  world.afterEvents.playerBreakBlock.subscribe((ev) => {
+    if (!ev.brokenBlockPermutation || ev.brokenBlockPermutation.type.id !== "vc:critter_egg") return;
+    const l = ev.block.location;
+    for (const s of loadSites()) if (s.d === ev.block.dimension.id && (s.ch || []).some((c) => Math.hypot(l.x - c[0], l.z - c[2]) <= CRITTER_WAKE_R + 4)) s.eg = Math.max(0, (s.eg || 0) - 1);
+    saveSites();
+    caveNoise(ev.player, l, "block");
+  });
+} catch (e) {}
 // a calm critter caught in daylight burns and makes for the shade (a raging one has its own rules: agony, then hardened skin)
 function sunBurn(e, c, now) {
   if (!inSun(e, now, 2.5)) return false;
