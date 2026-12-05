@@ -27,7 +27,9 @@ REMEDIES = [
     ("carrot_mash", "Carrot Mash", "bowl", (230, 120, 30), [("bowl", 1), ("carrot", 3)]),
 ]
 
-def bowl_icon(food):
+BITS = {"chicken_soup": (236, 214, 170), "bone_broth": (120, 60, 40), "mould_broth": (70, 110, 60), "seed_paste": (240, 230, 190), "carrot_mash": (250, 160, 60)}
+
+def _old_bowl_icon(food):
     px = [(0, 0, 0, 0)] * 256
     def put(x, y, c): px[y * 16 + x] = c
     wood = (120, 84, 50, 255)
@@ -60,7 +62,7 @@ def main():
     names = {}
     for rid, name, conv, col, ing in REMEDIES:
         k = "rx_" + rid
-        px = gv.bottle_icon(col) if conv == "bottle" else bowl_icon(col)
+        px = gv.bottle(col) if conv == "bottle" else gv.bowl(col, BITS.get(rid))
         gv.write_png(os.path.join(RP, "textures/items/%s.png" % k), 16, 16, px)
         gv.dump(os.path.join(BP, "items/%s.json" % k), item(k, conv))
         gv.dump(os.path.join(BP, "recipes/%s.json" % k), gv.shapeless(k, [("minecraft:" + i, n) for i, n in ing], "vc:" + k))

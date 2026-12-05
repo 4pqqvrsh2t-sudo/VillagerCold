@@ -269,6 +269,75 @@ def critter_egg_block():
         },
     }
 
+
+# ---------------------------------------------------------------- the owner's base art (tools/art): every bottle and bowl is built on these
+ART = os.path.join(ROOT, "tools/art")
+def art(name): return list(read_png(os.path.join(ART, name + ".png"))[2])
+
+def shade(c, k): return (clamp(c[0] * k), clamp(c[1] * k), clamp(c[2] * k), 255)
+
+def bottle_inside(px):
+    """The see-through pixels inside the bottle's body (flood fill from the middle)."""
+    seen, todo = set(), [(8, 11)]
+    while todo:
+        x, y = todo.pop()
+        if (x, y) in seen or not (0 <= x < 16 and 7 <= y < 16) or px[y * 16 + x][3]: continue
+        seen.add((x, y)); todo += [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)]
+    return seen
+
+def bottle(fluid=None, bubbles=False, band=None):
+    """The base empty bottle; fluid fills the body with vanilla-style shading (light left and top, dark right and bottom, a glint).
+    band = (light, mid, dark) paints a metal strip round the neck's rim."""
+    px = art("base_bottle")
+    if fluid:
+        cells = bottle_inside(px)
+        xs = [x for x, _ in cells]; ys = [y for _, y in cells]
+        x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
+        for x, y in cells:
+            if y < y0 + 1: continue  # a sliver of air at the top
+            t = (x - x0) / max(1, x1 - x0)
+            k = 1.18 - 0.4 * t
+            if y == y0 + 1: k *= 1.15
+            if y == y1: k *= 0.8
+            px[y * 16 + x] = shade(fluid, k)
+        for gx, gy in ((x0 + 1, y0 + 2), (x0 + 1, y0 + 3)):
+            if (gx, gy) in cells: px[gy * 16 + gx] = shade(fluid, 1.6)
+        if bubbles:
+            for gx, gy in ((x0 + 3, y1 - 2), (x1 - 2, y0 + 3), (x0 + 5, y0 + 2)):
+                if (gx, gy) in cells: px[gy * 16 + gx] = shade(fluid, 1.9)
+    if band:
+        l, m, d = band  # a collar one pixel wider than the neck, lit from the left
+        for x, c in zip((6, 7, 8, 9, 10), (d, l, m, m, d)): px[5 * 16 + x] = c + (255,)
+    return px
+
+# the inside of the bowl: (row, first x, last x)
+BOWL_FILL = ((6, 5, 10), (7, 4, 11), (8, 5, 10))
+def bowl(food, bits=None):
+    """The base bowl filled like a vanilla stew: lighter on top, darker toward the front, with a few chunks."""
+    px = art("base_bowl")
+    for y, a, b in BOWL_FILL:
+        for x in range(a, b + 1):
+            k = {6: 1.2, 7: 1.0, 8: 0.82}[y] * (1.06 if x < 8 else 0.94)
+            px[y * 16 + x] = shade(food, k)
+    if bits:
+        for x, y, k in ((6, 7, 1.0), (9, 7, 0.9), (7, 8, 0.8), (8, 6, 1.15)):
+            px[y * 16 + x] = shade(bits, k)
+    return px
+
+def syringe_recolour(fluid):
+    """The owner's raw-vaccine syringe with its fluid swapped (the fluid = the pixels that differ from the foul one)."""
+    raw, foul = art("raw_vaccine"), art("foul_vaccine")
+    out = []
+    for a, b in zip(raw, foul):
+        if a != b and a[3]:
+            l = (a[0] + a[1] + a[2]) / 3 / 160.0
+            out.append(shade(fluid, max(0.6, min(1.4, l))))
+        else: out.append(a)
+    return out
+
+IRON = ((216, 216, 216), (170, 170, 170), (112, 112, 112))
+COPPER = ((231, 140, 98), (192, 106, 70), (132, 66, 44))
+
 # ---------------------------------------------------------------- items and recipes
 def item_json(ident, stack):
     return {
@@ -302,16 +371,19 @@ def main():
         import shutil
         shutil.copy(os.path.join(RP, "textures/items/serum_syringe.png"), base)
     icons = {
-        "raw_vaccine": syringe_icon((236, 188, 70)),   # amber: neutralised, safe
-        "live_culture": syringe_icon((120, 210, 70)),  # green: still alive
+        "raw_vaccine": art("raw_vaccine"),  # the owner's art
+        "foul_vaccine": art("foul_vaccine"),  # the owner's art
+        "live_culture": syringe_recolour((120, 200, 60)),  # green: still alive
         "large_egg": large_egg_icon(),
-        "foul_vaccine": syringe_icon((96, 98, 36)),  # overheated: murky brown-green
-        "culture_bottle": bottle_icon((140, 190, 60)),  # a distilled culture
-        "contagion_flask": bottle_icon((110, 160, 40), True),  # brewed, thrown
+        "culture_bottle": bottle((128, 176, 52)),
+        "contagion_flask": bottle((92, 140, 36), bubbles=True),
+        "vial": bottle(),
+        "vial_iron": bottle(band=IRON),
+        "vial_copper": bottle(band=COPPER),
+        "vaccine_vial": bottle(FLUID),
+        "vaccine_vial_iron": bottle(FLUID, band=IRON),
+        "vaccine_vial_copper": bottle(FLUID, band=COPPER),
     }
-    for kind, suffix in (("glass", ""), ("iron", "_iron"), ("copper", "_copper")):
-        icons["vial" + suffix] = vial_icon(kind, None)
-        icons["vaccine_vial" + suffix] = vial_icon(kind, FLUID)
     for k, px in icons.items():
         write_png(os.path.join(RP, "textures/items/%s.png" % k), 16, 16, px)
     write_png(os.path.join(RP, "textures/blocks/vc_incubator.png"), 16, 16, pal_texture(PAL))
