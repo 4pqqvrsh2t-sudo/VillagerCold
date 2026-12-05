@@ -1082,3 +1082,4 @@ export const ADJUVANTS = [
   { id: "minecraft:emerald", name: "Emerald", note: "villagers trust you more for it", trust: 0.08 },
   { id: "minecraft:coal", name: "Coal", note: "+2 doses, but diluted", doses: 2, pot: -0.05 },
 ];
+export const CRITTER_SUN_DAMAGE = 2; // per second a calm Cave Critter stands in daylight (it burns and heads for shade)
