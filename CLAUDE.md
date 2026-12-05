@@ -122,6 +122,15 @@ VillagerCold_RP/                 resource pack
 - **Spent Coal Ore** (`vc:spent_coal`): a placeholder. The owner will define what it is and does.
 - Possible: Critters guarding the tunnels and gathering at the chamber when there's noise.
 
+## Art rules (permanent: apply to every texture, in every session)
+
+- Everything new must look as if it had always been in vanilla Minecraft, and must be shaded: no flat fills, no smooth gradients, no stray palette colours.
+- Study the real vanilla textures first: https://mcasset.cloud/26.3/assets/minecraft/textures/item (and `.../block`); raw files at `assets.mcasset.cloud/26.3/assets/minecraft/textures/...`. A few are kept in `tools/art/vanilla/`.
+- Vanilla's style: a few hard tones per object (light, base, mid, dark), light from the upper left, a darker outline and darker lower-right edge, small glints, and real per-pixel pattern (never 2x2 colour cells).
+- Always start from the owner's bases in `tools/art/` (bottle, bowl, syringes); build bottle liquids with the potion-overlay method.
+- Blocks: 16x16 tiles in a tile atlas, one texel per model pixel (`cube()` in `gen_vaccine.py`); rocks use the vanilla rock texture tinted (`gen_rocks.py`).
+- Edit the generator scripts and re-run them rather than hand-editing PNGs.
+
 ## Art and sound (the owner makes these)
 
 - Sprites and animations for the Educated Villager and Scientist (placeholder skins are in).

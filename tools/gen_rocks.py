@@ -59,54 +59,41 @@ def clamp(v): return max(0, min(255, int(round(v))))
 def tone(c, k): return tuple(clamp(v * k) for v in c)
 
 # ---------------------------------------------------------------- textures
-def block_texture(base, shade, speck, seed):
-    """16x16 mottled stone: the pebbles' faces sample from this."""
-    b = tone(base, shade)
-    s = tone(speck, shade)
-    px = []
-    for y in range(16):
-        for x in range(16):
-            n = h2(x, y, seed)
-            m = h2(x // 2, y // 2, seed + 7)
-            k = 0.88 + 0.2 * m + 0.08 * (n - 0.5)
-            c = tone(b, k)
-            if n > 0.86:
-                c = s
-            elif n < 0.07:
-                c = tone(b, 1.12)
-            px.append(c + (255,))
-    return px
+import gen_vaccine as gv
+
+def vanilla(name):
+    """The real vanilla block texture of this rock (tools/art/vanilla, from the Minecraft assets)."""
+    return gv.read_png(os.path.join(ROOT, "tools/art/vanilla", ("basalt_side" if name == "basalt" else name) + ".png"))[2]
+
+def block_texture(name, shade):
+    """The pebbles' model texture: the vanilla rock's own pattern, a shade off."""
+    return [tone(c[:3], shade) + (255,) for c in vanilla(name)]
 
 # the icon: a little pile of pebbles (x, y, w, h), drawn back to front
 ICON_PEBBLES = [(2, 6, 5, 4), (9, 4, 5, 4), (6, 9, 6, 5), (1, 11, 4, 3), (11, 10, 4, 4)]
 
-def icon_texture(base, shade, speck, seed):
-    b = tone(base, shade)
+def icon_texture(name, shade):
+    """Pebbles in the vanilla item style (like flint or coal): a dark outline, three hard tones (lit upper left, mid, shaded lower right)
+    and the rock's own pixel pattern showing through."""
+    tex = block_texture(name, shade)
     px = [(0, 0, 0, 0)] * 256
-    for i, (x0, y0, w, h) in enumerate(ICON_PEBBLES):
+    inside = []
+    for (x0, y0, w, h) in ICON_PEBBLES:
         cx, cy = x0 + (w - 1) / 2, y0 + (h - 1) / 2
+        cells = set()
         for y in range(y0, y0 + h):
             for x in range(x0, x0 + w):
                 dx, dy = (x - cx) / (w / 2), (y - cy) / (h / 2)
-                if dx * dx + dy * dy > 1.05:
-                    continue  # round the corners
-                edge = dx * dx + dy * dy > 0.55
-                light = 1.18 - 0.32 * ((dy + 1) / 2) - 0.08 * dx  # lit from the top left
-                c = tone(b, light * (0.94 + 0.12 * h2(x, y, seed + i)))
-                if h2(x, y, seed + 31) > 0.85:
-                    c = tone(speck, shade * light)
-                if edge and dy > 0.2:
-                    c = tone(c, 0.72)  # shadowed underside
-                px[y * 16 + x] = c + (255,)
-        # outline so the pile reads on any slot background
-    out = list(px)
-    for y in range(16):
-        for x in range(16):
-            if px[y * 16 + x][3]:
-                continue
-            if any(0 <= x + a < 16 and 0 <= y + c < 16 and px[(y + c) * 16 + x + a][3] for a, c in ((1, 0), (-1, 0), (0, 1), (0, -1))):
-                out[y * 16 + x] = tone(b, 0.4) + (255,)
-    return out
+                if dx * dx + dy * dy <= 1.05: cells.add((x, y))
+        inside.append((cells, cx, cy, w, h))
+        for x, y in cells:
+            edge = any((x + a, y + b) not in cells for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+            l = -0.6 * (x - cx) / (w / 2) - 0.8 * (y - cy) / (h / 2)  # light from the upper left
+            k = 1.18 if l > 0.35 else 1.0 if l > -0.4 else 0.8
+            c = tuple(clamp(v * k) for v in tex[(y % 16) * 16 + x % 16][:3])
+            if edge: c = tuple(clamp(v * (0.42 if (x - cx) + (y - cy) > 0 else 0.55)) for v in c)  # darker on the shaded side
+            px[y * 16 + x] = c + (255,)
+    return px
 
 # ---------------------------------------------------------------- model
 # loose pebbles on the block floor: origin, size (pixels), y rotation, uv
@@ -242,8 +229,8 @@ def main():
         lang = [l for l in f.read().splitlines() if not l.startswith("tile.vc:rocks_")]
     for i, (t, name, base, shade, speck, spawn) in enumerate(ROCKS):
         seed = 101 + i * 13
-        write_png(os.path.join(RP, "textures/blocks/vc_rocks_%s.png" % t), 16, 16, block_texture(base, shade, speck, seed))
-        write_png(os.path.join(RP, "textures/items/rocks_%s.png" % t), 16, 16, icon_texture(base, shade, speck, seed))
+        write_png(os.path.join(RP, "textures/blocks/vc_rocks_%s.png" % t), 16, 16, block_texture(t, shade))
+        write_png(os.path.join(RP, "textures/items/rocks_%s.png" % t), 16, 16, icon_texture(t, shade))
         terrain["texture_data"]["vc_rocks_" + t] = {"textures": "textures/blocks/vc_rocks_" + t}
         items["texture_data"]["vc:rocks_" + t] = {"textures": "textures/items/rocks_" + t}
         blocks["vc:rocks_" + t] = {"sound": "gravel"}

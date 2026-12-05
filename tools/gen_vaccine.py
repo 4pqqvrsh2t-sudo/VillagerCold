@@ -35,7 +35,7 @@ def read_png(path):
         n = struct.unpack(">I", d[i:i + 4])[0]
         t, c = d[i + 4:i + 8], d[i + 8:i + 8 + n]
         if t == b"IHDR":
-            w, h, _, ct = struct.unpack(">IIBB", c[:10])
+            w, h, bd, ct = struct.unpack(">IIBB", c[:10])
         if t == b"IDAT":
             idat += c
         if t == b"PLTE":
@@ -44,14 +44,17 @@ def read_png(path):
             trns = c
         i += 12 + n
     raw, bpp = zlib.decompress(idat), {6: 4, 2: 3, 4: 2, 0: 1, 3: 1}[ct]
-    st, prev, o, px = w * bpp, bytearray(w * bpp), 0, []
+    bits = bd if ct in (0, 3) else 8
+    st, prev, o, px = (w * bits + 7) // 8 if ct in (0, 3) else w * bpp, None, 0, []
+    fb = 1 if ct in (0, 3) else bpp  # filter byte distance
+    prev = bytearray(st)
     for _ in range(h):
         f, line = raw[o], bytearray(raw[o + 1:o + 1 + st])
         o += 1 + st
         for x in range(st):
-            a = line[x - bpp] if x >= bpp else 0
+            a = line[x - fb] if x >= fb else 0
             b = prev[x]
-            c2 = prev[x - bpp] if x >= bpp else 0
+            c2 = prev[x - fb] if x >= fb else 0
             if f == 1: line[x] = (line[x] + a) & 255
             elif f == 2: line[x] = (line[x] + b) & 255
             elif f == 3: line[x] = (line[x] + (a + b) // 2) & 255
@@ -60,7 +63,12 @@ def read_png(path):
                 line[x] = (line[x] + (a if pa <= pb and pa <= pc else b if pb <= pc else c2)) & 255
         prev = line
         for x in range(w):
-            q = tuple(line[x * bpp:x * bpp + bpp])
+            if ct in (0, 3) and bits < 8:
+                per = 8 // bits
+                v = (line[x // per] >> (8 - bits * (x % per + 1))) & ((1 << bits) - 1)
+                q = (v if ct == 3 else v * 255 // ((1 << bits) - 1),)
+            else:
+                q = tuple(line[x * bpp:x * bpp + bpp])
             if ct == 3:
                 k = q[0]
                 px.append(tuple(plte[k * 3:k * 3 + 3]) + ((trns[k] if k < len(trns) else 255),))
@@ -177,32 +185,87 @@ def large_egg_icon():
     return px
 
 # ---------------------------------------------------------------- the incubator
-# palette: 8x8 cells of 2x2 px in a 16x16 texture; some cells are see-through (the block renders with blend)
-PAL = [
-    (104, 106, 112, 255),  # 0 iron
-    (62, 64, 70, 255),     # 1 dark iron
-    (205, 232, 240, 55),   # 2 glass
-    (84, 152, 226, 150),   # 3 water, clear
-    (98, 124, 44, 205),    # 4 water, foul
-    (232, 230, 220, 238),  # 5 water, boiled and opaque
-    (240, 228, 198, 255),  # 6 egg
-    (232, 204, 158, 255),  # 7 large egg
-    (96, 98, 108, 255),    # 8 critter egg
-    (190, 196, 202, 255),  # 9 critter egg spots
-    (150, 110, 70, 255),   # 10 cork
-]
-def pal_uv(i): return [(i % 8) * 2, (i // 8) * 2]
+# A tile atlas (16x16 tiles, 4 per row) in the vanilla block style: real textured pixels with hard tones, no flat colour.
+# Each face samples the top-left of its tile at 1 texel per model pixel. Some tiles are see-through (the block renders with blend).
+VAN = os.path.join(ROOT, "tools/art/vanilla")
+def vtile(name): return list(read_png(os.path.join(VAN, name + ".png"))[2])
+def hz(x, y, seed):
+    n = (x * 374761393 + y * 668265263 + seed * 1442695041) & 0xFFFFFFFF
+    n = ((n ^ (n >> 13)) * 1274126177) & 0xFFFFFFFF
+    return ((n ^ (n >> 16)) & 0xFFFF) / 65535.0
+def tint(t, k, a=None): return [(clamp(c[0] * k), clamp(c[1] * k), clamp(c[2] * k), c[3] if a is None else a) for c in t]
 
-def pal_texture(pal):
-    px = [(0, 0, 0, 0)] * 256
-    for i, c in enumerate(pal):
-        cx, cy = pal_uv(i)
-        for y in range(cy, cy + 2):
-            for x in range(cx, cx + 2): px[y * 16 + x] = c
+def tile_glass():
+    g = vtile("glass")  # vanilla's frame and glint; the inside gets a faint tint so the bottle reads
+    return [c if c[3] else (205, 232, 240, 36) for c in g]
+
+def tile_water(base, hi, lo, alpha, seed):
+    """Vanilla-water-like: horizontal streaks of three tones."""
+    t = []
+    for y in range(16):
+        for x in range(16):
+            n = hz(x // 3, y, seed)  # streaky: runs of 3 across
+            c = hi if n > 0.8 else lo if n < 0.22 else base
+            t.append(c + (alpha,))
+    return t
+
+def tile_egg(base, light, mid, dark, fleck, seed):
+    t = []
+    for y in range(16):
+        for x in range(16):
+            n = hz(x // 2, y // 2, seed)  # calm, like the vanilla egg: mostly one tone, a few soft patches and flecks
+            c = fleck if hz(x, y, seed + 5) > 0.975 else light if n > 0.8 else mid if n < 0.14 else base
+            t.append(c + (255,))
+    return t
+
+HEN = {"light": (240, 230, 198), "base": (223, 206, 155), "mid": (179, 165, 125), "dark": (142, 130, 91)}  # the vanilla egg's colours
+def tile_stone_egg(seed, spots):
+    """Critter egg shell: grey stone with pale calcite pits, in the style of the turtle egg's hard-toned speckle."""
+    t = []
+    for y in range(16):
+        for x in range(16):
+            n = hz(x // 2, y // 2, seed)
+            if spots and hz(x, y, seed + 9) > 0.9: c = (205, 207, 214)
+            elif n > 0.78: c = (138, 138, 150)
+            elif n < 0.12: c = (92, 92, 104)
+            else: c = (114, 114, 126)
+            t.append(c + (255,))
+    return t
+
+def tile_cork():
+    return tint(vtile("oak_planks"), 0.85)
+
+INC_TILES = [
+    tint(vtile("iron_block"), 0.9),   # 0 iron
+    tint(vtile("iron_block"), 0.58),  # 1 dark iron
+    tile_glass(),                     # 2 glass
+    tile_water((58, 112, 220), (104, 156, 244), (40, 86, 176), 150, 11),   # 3 water, clear
+    tile_water((94, 120, 42), (132, 160, 62), (66, 88, 28), 205, 17),      # 4 water, foul
+    tile_water((228, 226, 214), (244, 242, 232), (204, 202, 190), 238, 23),  # 5 water, boiled and opaque
+    tile_egg(HEN["base"], HEN["light"], HEN["mid"], HEN["dark"], (200, 170, 118), 31),   # 6 egg
+    tile_egg(HEN["base"], HEN["light"], HEN["mid"], HEN["dark"], (176, 140, 92), 37),    # 7 large egg (freckled)
+    tile_stone_egg(41, False),        # 8 critter egg
+    tile_stone_egg(43, True),         # 9 critter egg, pitted
+    tile_cork(),                      # 10 cork
+]
+EGG_TILES = [tile_stone_egg(41, False), tile_stone_egg(47, False), tile_stone_egg(43, True)]  # the nest block: shell, darker shell, pitted
+
+def atlas(tiles, size):
+    px = [(0, 0, 0, 0)] * (size * size)
+    per = size // 16
+    for i, t in enumerate(tiles):
+        ox, oy = (i % per) * 16, (i // per) * 16
+        for y in range(16):
+            for x in range(16): px[(oy + y) * size + ox + x] = t[y * 16 + x]
     return px
 
-def cube(o, s, col):
-    uv = {f: {"uv": pal_uv(col), "uv_size": [1, 1]} for f in ("north", "south", "east", "west", "up", "down")}
+def tile_uv(i, size): return [(i % (size // 16)) * 16, (i // (size // 16)) * 16]
+
+def cube(o, s, col, size=64):
+    sx, sy, sz = s
+    base = tile_uv(col, size)
+    dims = {"north": (sx, sy), "south": (sx, sy), "east": (sz, sy), "west": (sz, sy), "up": (sx, sz), "down": (sx, sz)}
+    uv = {f: {"uv": base, "uv_size": [min(16, d[0]) or 0.1, min(16, d[1]) or 0.1]} for f, d in dims.items()}
     return {"origin": o, "size": s, "uv": uv}
 
 def egg_cubes(kind):
@@ -226,7 +289,7 @@ def geometry():
         bones.append({"name": name, "pivot": [0, 0, 0], "cubes": [cube([-4, 2.2, -4], [8, 7, 8], col)]})
     for name, kind in (("egg_normal", 0), ("egg_large", 1), ("egg_critter", 2)):
         bones.append({"name": name, "pivot": [0, 0, 0], "cubes": egg_cubes(kind)})
-    return {"format_version": "1.12.0", "minecraft:geometry": [{"description": {"identifier": "geometry.vc_incubator", "texture_width": 16, "texture_height": 16}, "bones": bones}]}
+    return {"format_version": "1.12.0", "minecraft:geometry": [{"description": {"identifier": "geometry.vc_incubator", "texture_width": 64, "texture_height": 64}, "bones": bones}]}
 
 def block_json():
     st, eg = "q.block_state('vc:stage')", "q.block_state('vc:egg')"
@@ -255,13 +318,12 @@ def block_json():
     }
 
 # ---------------------------------------------------------------- the cave critter egg (a nest block)
-EGG_PAL = [(122, 122, 132, 255), (78, 78, 92, 255), (180, 182, 190, 255)]
 def egg_cluster():
     cubes = []
     for ox, oz in ((-4, -4), (1, -3), (-2, 1)):
-        def c(o, s, col): return cube([ox + o[0], o[1], oz + o[2]], s, col)
+        def c(o, s, col): return cube([ox + o[0], o[1], oz + o[2]], s, col, 32)
         cubes += [c([0, 0, 0], [3, 1, 3], 0), c([-0.5, 1, -0.5], [4, 3, 4], 0), c([0, 4, 0], [3, 1, 3], 0), c([-0.55, 2, 0.5], [0.1, 1, 1.5], 1), c([1, 3, 3.55], [1.5, 1, 0.1], 2)]
-    return {"format_version": "1.12.0", "minecraft:geometry": [{"description": {"identifier": "geometry.vc_critter_egg", "texture_width": 16, "texture_height": 16}, "bones": [{"name": "eggs", "pivot": [0, 0, 0], "cubes": cubes}]}]}
+    return {"format_version": "1.12.0", "minecraft:geometry": [{"description": {"identifier": "geometry.vc_critter_egg", "texture_width": 32, "texture_height": 32}, "bones": [{"name": "eggs", "pivot": [0, 0, 0], "cubes": cubes}]}]}
 
 def critter_egg_block():
     return {
@@ -412,8 +474,8 @@ def main():
     }
     for k, px in icons.items():
         write_png(os.path.join(RP, "textures/items/%s.png" % k), 16, 16, px)
-    write_png(os.path.join(RP, "textures/blocks/vc_incubator.png"), 16, 16, pal_texture(PAL))
-    write_png(os.path.join(RP, "textures/blocks/vc_critter_egg.png"), 16, 16, pal_texture(EGG_PAL))
+    write_png(os.path.join(RP, "textures/blocks/vc_incubator.png"), 64, 64, atlas(INC_TILES, 64))
+    write_png(os.path.join(RP, "textures/blocks/vc_critter_egg.png"), 32, 32, atlas(EGG_TILES, 32))
     dump(os.path.join(RP, "models/blocks/incubator.geo.json"), geometry())
     dump(os.path.join(RP, "models/blocks/critter_egg.geo.json"), egg_cluster())
     dump(os.path.join(BP, "blocks/incubator.json"), block_json())
