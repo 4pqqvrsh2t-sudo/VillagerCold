@@ -30,7 +30,7 @@ def write_png(path, w, h, px):
 
 def read_png(path):
     d = open(path, "rb").read()
-    i, idat = 8, b""
+    i, idat, plte, trns = 8, b"", b"", b""
     while i < len(d):
         n = struct.unpack(">I", d[i:i + 4])[0]
         t, c = d[i + 4:i + 8], d[i + 8:i + 8 + n]
@@ -38,8 +38,12 @@ def read_png(path):
             w, h, _, ct = struct.unpack(">IIBB", c[:10])
         if t == b"IDAT":
             idat += c
+        if t == b"PLTE":
+            plte = c
+        if t == b"tRNS":
+            trns = c
         i += 12 + n
-    raw, bpp = zlib.decompress(idat), {6: 4, 2: 3}[ct]
+    raw, bpp = zlib.decompress(idat), {6: 4, 2: 3, 4: 2, 0: 1, 3: 1}[ct]
     st, prev, o, px = w * bpp, bytearray(w * bpp), 0, []
     for _ in range(h):
         f, line = raw[o], bytearray(raw[o + 1:o + 1 + st])
@@ -57,7 +61,12 @@ def read_png(path):
         prev = line
         for x in range(w):
             q = tuple(line[x * bpp:x * bpp + bpp])
-            px.append(q if bpp == 4 else q + (255,))
+            if ct == 3:
+                k = q[0]
+                px.append(tuple(plte[k * 3:k * 3 + 3]) + ((trns[k] if k < len(trns) else 255),))
+            elif ct == 4: px.append((q[0], q[0], q[0], q[1]))
+            elif ct == 0: px.append((q[0], q[0], q[0], 255))
+            else: px.append(q if bpp == 4 else q + (255,))
     return w, h, px
 
 def clamp(v): return max(0, min(255, int(round(v))))
@@ -144,20 +153,27 @@ def food_item_json(ident, stack):
     c["minecraft:food"] = {"nutrition": 0, "saturation_modifier": "poor", "can_always_eat": True, "using_converts_to": "minecraft:glass_bottle"}
     return j
 
+HEN_EGG = {"o": (116, 107, 81), "O": (85, 78, 59), "h": (240, 230, 198), "b": (223, 206, 155), "s": (179, 165, 125), "S": (142, 130, 91)}  # the vanilla egg's colours
 def large_egg_icon():
-    px = [(0, 0, 0, 0)] * 256
-    cx, cy, rx, ry = 7.5, 8.2, 5.4, 6.8
+    """The vanilla egg drawn bigger: outline light on the upper left, dark on the lower right; a highlight up-left, shade down-right."""
+    import math
+    cx, cy, rx, ry = 7.5, 8.0, 6.3, 7.4
+    inside = set()
     for y in range(16):
         for x in range(16):
-            dx, dy = (x - cx) / rx, (y - cy) / ry
-            if dy < 0: dx *= 1.0 + 0.35 * -dy  # narrower at the top
-            d = dx * dx + dy * dy
-            if d > 1.0: continue
-            light = 1.12 - 0.3 * ((dy + 1) / 2) - 0.1 * dx
-            c = (clamp(238 * light), clamp(214 * light), clamp(172 * light), 255)
-            if d > 0.8: c = (clamp(150 * light), clamp(120 * light), clamp(86 * light), 255)
-            if (x * 7 + y * 13) % 17 == 0 and d < 0.6: c = (200, 164, 120, 255)  # speckle
-            px[y * 16 + x] = c
+            dx, dy = (x + 0.5 - (cx + 0.5)) / rx, (y + 0.5 - (cy + 0.5)) / ry
+            if dy < 0: dx *= 1.0 + 0.28 * -dy  # narrower at the top
+            if dx * dx + dy * dy <= 1.0: inside.add((x, y))
+    px = [(0, 0, 0, 0)] * 256
+    for x, y in inside:
+        edge = any((x + a, y + b) not in inside for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+        nx, ny = (x - cx) / rx, (y - cy) / ry
+        if edge:
+            k = "o" if nx + ny < 0.25 else "O"
+        else:
+            l = -0.7 * nx - 0.7 * ny  # light from the upper left
+            k = "h" if l > 0.62 else "b" if l > -0.25 else "s" if l > -0.62 else "S"
+        px[y * 16 + x] = HEN_EGG[k] + (255,)
     return px
 
 # ---------------------------------------------------------------- the incubator
@@ -285,43 +301,53 @@ def bottle_inside(px):
         seen.add((x, y)); todo += [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)]
     return seen
 
-def bottle(fluid=None, bubbles=False, band=None):
-    """The base empty bottle; fluid fills the body with vanilla-style shading (light left and top, dark right and bottom, a glint).
-    band = (light, mid, dark) paints a metal strip round the neck's rim."""
-    px = art("base_bottle")
+# Vanilla potions: the liquid is a grey 4-tone mask (full, light, mid, dark) multiplied by the colour, drawn under the glass.
+# It never fills the body flat: a bright streak down the left, darker toward the right and bottom, a dark rim, and glass showing through.
+LIQUID = {  # row: {x: tone}
+    8: {6: "m", 7: "f", 8: "l", 9: "l", 10: "d"},
+    9: {5: "d", 7: "f", 8: "l", 9: "l", 10: "m", 11: "d"},
+    10: {5: "m", 6: "l", 7: "f", 8: "l", 9: "l", 10: "m", 11: "d"},
+    11: {5: "m", 6: "l", 7: "l", 8: "m", 9: "l", 11: "m"},
+    12: {5: "d", 6: "m", 7: "l", 8: "l", 9: "m", 11: "d"},
+    13: {6: "d", 7: "m", 8: "m", 10: "d"},
+}
+TONE = {"f": 1.0, "l": 0.773, "m": 0.604, "d": 0.388}
+GLINT = ((10, 11), (10, 12), (9, 13))  # the glass's own reflection on the right, as in vanilla
+def bottle(fluid=None, band=None, **_):
+    """The owner's empty bottle, with vanilla-style liquid under it; band = (light, mid, dark) metal collar on the rim."""
+    glass = art("base_bottle")
+    px = [(0, 0, 0, 0)] * 256
     if fluid:
-        cells = bottle_inside(px)
-        xs = [x for x, _ in cells]; ys = [y for _, y in cells]
-        x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
-        for x, y in cells:
-            if y < y0 + 1: continue  # a sliver of air at the top
-            t = (x - x0) / max(1, x1 - x0)
-            k = 1.18 - 0.4 * t
-            if y == y0 + 1: k *= 1.15
-            if y == y1: k *= 0.8
-            px[y * 16 + x] = shade(fluid, k)
-        for gx, gy in ((x0 + 1, y0 + 2), (x0 + 1, y0 + 3)):
-            if (gx, gy) in cells: px[gy * 16 + gx] = shade(fluid, 1.6)
-        if bubbles:
-            for gx, gy in ((x0 + 3, y1 - 2), (x1 - 2, y0 + 3), (x0 + 5, y0 + 2)):
-                if (gx, gy) in cells: px[gy * 16 + gx] = shade(fluid, 1.9)
+        top = tuple(min(255, c * 1.2) for c in fluid)  # the mask's white is the colour, a touch brighter (dark liquids stay dark)
+        for y, row in LIQUID.items():
+            for x, t in row.items():
+                px[y * 16 + x] = shade(top, TONE[t])
+        for x, y in GLINT:
+            px[y * 16 + x] = (139, 173, 208, 255) if not px[y * 16 + x][3] else tuple(clamp(c * 0.55 + g * 0.45) for c, g in zip(px[y * 16 + x][:3], (190, 225, 240))) + (255,)
+    for i, c in enumerate(glass):
+        if c[3]: px[i] = c
     if band:
         l, m, d = band  # a collar one pixel wider than the neck, lit from the left
         for x, c in zip((6, 7, 8, 9, 10), (d, l, m, m, d)): px[5 * 16 + x] = c + (255,)
     return px
 
-# the inside of the bowl: (row, first x, last x)
-BOWL_FILL = ((6, 5, 10), (7, 4, 11), (8, 5, 10))
+# Vanilla stews (mushroom, beetroot): three tones in the bowl's mouth, a pale band across the middle row, darker at the back and the rims.
+STEW = {6: {5: "d", 6: "m", 7: "m", 8: "d", 9: "d", 10: "d"},
+        7: {3: "m", 4: "l", 5: "l", 6: "l", 7: "l", 8: "l", 9: "m", 10: "m", 11: "m", 12: "d"},
+        8: {5: "d", 6: "m", 7: "m", 8: "m", 9: "m", 10: "d"}}
+STEW_TONE = {"l": (1.0, 1.08), "m": (0.93, 1.0), "d": (0.8, 0.95)}  # brightness, saturation (lighter = paler)
+CHUNKS = ((5, 7), (8, 7), (10, 7), (7, 8))
 def bowl(food, bits=None):
-    """The base bowl filled like a vanilla stew: lighter on top, darker toward the front, with a few chunks."""
-    px = art("base_bowl")
-    for y, a, b in BOWL_FILL:
-        for x in range(a, b + 1):
-            k = {6: 1.2, 7: 1.0, 8: 0.82}[y] * (1.06 if x < 8 else 0.94)
-            px[y * 16 + x] = shade(food, k)
+    px = art("base_bowl")  # the owner's bowl (the vanilla bowl's palette)
+    def tone(c, k, sat):
+        g = sum(c) / 3
+        return (clamp((g + (c[0] - g) / sat) * k), clamp((g + (c[1] - g) / sat) * k), clamp((g + (c[2] - g) / sat) * k), 255)
+    for y, row in STEW.items():
+        for x, t in row.items():
+            px[y * 16 + x] = tone(food, *STEW_TONE[t])
     if bits:
-        for x, y, k in ((6, 7, 1.0), (9, 7, 0.9), (7, 8, 0.8), (8, 6, 1.15)):
-            px[y * 16 + x] = shade(bits, k)
+        for i, (x, y) in enumerate(CHUNKS):
+            px[y * 16 + x] = tone(bits, 1.0 if i % 2 == 0 else 0.82, 1.0)
     return px
 
 def syringe_recolour(fluid):
@@ -376,7 +402,7 @@ def main():
         "live_culture": syringe_recolour((120, 200, 60)),  # green: still alive
         "large_egg": large_egg_icon(),
         "culture_bottle": bottle((128, 176, 52)),
-        "contagion_flask": bottle((92, 140, 36), bubbles=True),
+        "contagion_flask": bottle((70, 110, 24)),
         "vial": bottle(),
         "vial_iron": bottle(band=IRON),
         "vial_copper": bottle(band=COPPER),
