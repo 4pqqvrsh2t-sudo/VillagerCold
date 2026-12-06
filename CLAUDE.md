@@ -22,7 +22,7 @@ VillagerCold_BP/                 behavior pack
     path.js                      A* pathfinding and the walking driver
     talk_data.js                 conversation data: names, regions, myths, lies
   entities/                      educated_villager, scientist, critter, cave_critter
-  items/                         30 items (syringes, water bottles, kits, notebook, ...)
+  items/                         syringes, water bottles, kits, notebook, rx_*, dx_* (one test syringe per disease), ...
   blocks/                        lab_bench, dung, spent_coal, rocks_<type> (x10)
   features/, feature_rules/      cave-floor scatter for the rocks
   recipes/                       shapeless recipes, plus one furnace recipe (tainted meat)
@@ -32,6 +32,7 @@ tools/
   gen_critters.py                generates the critter models and skins
   gen_vaccine.py                 generates the incubator block/model, vaccine items, vials, recipes
   gen_rocks.py                   generates every Rocks file (blocks, items, features, model, textures, lang)
+  gen_test_syringes.py           one test syringe per disease (items, TEST_SYRINGES in config.js, icons, lang)
 VillagerCold_RP/                 resource pack
   manifest.json
   pack_icon.png
@@ -179,6 +180,8 @@ VillagerCold_RP/                 resource pack
     - **Harm:** raw egg tonic, lily tea (poison).
     - Tap a sick villager with one to offer it (consent roll like the trial remedy; the report comes after `REMEDY_WAIT_DAYS`). A player who eats one gets a small perk, and it treats a culture-bottle sickness the same way (`vc:sick`). Only illnesses that already show symptoms respond; most have no cure at all. The scientists don't use these yet.
   - Numbers live in the item's lore (`§8vx|...`). A vaccinated villager gets `st.vax`; `infect()` and `startNoro()` call `vaxBlocks()`.
+
+- **Test syringes** (Dec 6, `tools/gen_test_syringes.py`, `TEST_SYRINGES` in config.js, `labInfect` in main.js): **every disease gets its own syringe, with no crafting recipe** (creative menu / `/give` only). Aim and use it to give the villager that disease; sneak jumps to the peak. They sit in five collapsed creative groups, one per circle (`itemGroup.name.vc_dx_<circle>`), ordered weak to severe (ids `vc:dx_<circle letter><nn>_<strain>`). They use the existing syringe icon until the owner supplies a new one. **When a new disease is added, re-run the generator** (it reads STRAINS, TAXONOMY and RETIRED from config.js). The old Used Tissue and Spoiled Food test items are gone.
 
 ### Animation hooks already in place
 - Tags: `vc_elder`, `vc_homeless`, `vc_washing` (hand scrub), `vc_slumber` (sleeping), `vc_educated`, `vc_scientist`, `vc_reading`, `vc_sleeping`, `vc_heckler`.

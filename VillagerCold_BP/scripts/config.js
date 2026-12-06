@@ -1085,3 +1085,42 @@ export const ADJUVANTS = [
   { id: "minecraft:coal", name: "Coal", note: "+2 doses, but diluted", doses: 2, pot: -0.05 },
 ];
 export const CRITTER_SUN_DAMAGE = 2; // per second a calm Cave Critter stands in daylight (it burns and heads for shade)
+
+// <test-syringes> written by tools/gen_test_syringes.py
+export const TEST_SYRINGES = {
+  "vc:dx_a01_rhino": "rhino",
+  "vc:dx_a02_influenza": "influenza",
+  "vc:dx_a03_coronavirus": "coronavirus",
+  "vc:dx_a04_adenovirus": "adenovirus",
+  "vc:dx_a05_rsv": "rsv",
+  "vc:dx_a06_pertussis": "pertussis",
+  "vc:dx_a07_sars": "sars",
+  "vc:dx_a08_measles": "measles",
+  "vc:dx_a09_tuberculosis": "tuberculosis",
+  "vc:dx_w01_lepto": "lepto",
+  "vc:dx_w02_giardia": "giardia",
+  "vc:dx_w03_hepa": "hepa",
+  "vc:dx_w04_crypto": "crypto",
+  "vc:dx_w05_cholera": "cholera",
+  "vc:dx_w06_typhoid": "typhoid",
+  "vc:dx_f01_foodpoison": "foodpoison",
+  "vc:dx_f02_staph": "staph",
+  "vc:dx_f03_tapeworm": "tapeworm",
+  "vc:dx_f04_listeria": "listeria",
+  "vc:dx_f05_ergotism": "ergotism",
+  "vc:dx_f06_botulism": "botulism",
+  "vc:dx_m01_cattlepox": "cattlepox",
+  "vc:dx_m02_ringworm": "ringworm",
+  "vc:dx_m03_catscratch": "catscratch",
+  "vc:dx_m04_psittacosis": "psittacosis",
+  "vc:dx_m05_toxoplasmosis": "toxoplasmosis",
+  "vc:dx_m06_brucellosis": "brucellosis",
+  "vc:dx_t01_duskfluke": "duskfluke",
+  "vc:dx_t02_sleepwillow": "sleepwillow",
+  "vc:dx_t03_wanderfever": "wanderfever",
+  "vc:dx_t04_ironlung": "ironlung",
+  "vc:dx_t05_wasting": "wasting",
+  "vc:dx_t06_cave": "cave",
+  "vc:dx_t07_rabies": "rabies",
+};
+// </test-syringes>

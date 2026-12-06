@@ -1,0 +1,19 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "vc:dx_f04_listeria",
+      "menu_category": {
+        "category": "items",
+        "group": "itemGroup.name.vc_dx_food"
+      }
+    },
+    "components": {
+      "minecraft:icon": "vc:dx_f04_listeria",
+      "minecraft:display_name": {
+        "value": "item.vc:dx_f04_listeria.name"
+      },
+      "minecraft:max_stack_size": 1
+    }
+  }
+}

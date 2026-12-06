@@ -1,0 +1,19 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "vc:dx_w03_hepa",
+      "menu_category": {
+        "category": "items",
+        "group": "itemGroup.name.vc_dx_water"
+      }
+    },
+    "components": {
+      "minecraft:icon": "vc:dx_w03_hepa",
+      "minecraft:display_name": {
+        "value": "item.vc:dx_w03_hepa.name"
+      },
+      "minecraft:max_stack_size": 1
+    }
+  }
+}

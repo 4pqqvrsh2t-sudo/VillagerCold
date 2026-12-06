@@ -2,15 +2,16 @@
   "format_version": "1.21.60",
   "minecraft:item": {
     "description": {
-      "identifier": "vc:used_tissue",
+      "identifier": "vc:dx_m02_ringworm",
       "menu_category": {
-        "category": "items"
+        "category": "items",
+        "group": "itemGroup.name.vc_dx_mobs"
       }
     },
     "components": {
-      "minecraft:icon": "vc:used_tissue",
+      "minecraft:icon": "vc:dx_m02_ringworm",
       "minecraft:display_name": {
-        "value": "item.vc:used_tissue.name"
+        "value": "item.vc:dx_m02_ringworm.name"
       },
       "minecraft:max_stack_size": 1
     }

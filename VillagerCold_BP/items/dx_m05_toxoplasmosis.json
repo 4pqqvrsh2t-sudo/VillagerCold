@@ -1,0 +1,19 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "vc:dx_m05_toxoplasmosis",
+      "menu_category": {
+        "category": "items",
+        "group": "itemGroup.name.vc_dx_mobs"
+      }
+    },
+    "components": {
+      "minecraft:icon": "vc:dx_m05_toxoplasmosis",
+      "minecraft:display_name": {
+        "value": "item.vc:dx_m05_toxoplasmosis.name"
+      },
+      "minecraft:max_stack_size": 1
+    }
+  }
+}
