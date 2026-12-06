@@ -5,7 +5,128 @@
       "initial_state": "idle",
       "states": {
         "idle": {
-          "animations": ["look", "idle", "walk"]
+          "animations": [
+            "look",
+            "idle",
+            "twitch",
+            {
+              "walk": "1 - math.clamp((q.modified_move_speed - 0.45) * 4, 0, 1)"
+            },
+            {
+              "run": "math.clamp((q.modified_move_speed - 0.45) * 4, 0, 1)"
+            },
+            "attack"
+          ],
+          "transitions": [
+            {
+              "gnaw": "q.property('vc:act') == 1"
+            },
+            {
+              "lay": "q.property('vc:act') == 2"
+            },
+            {
+              "pack": "q.property('vc:pack')"
+            }
+          ],
+          "blend_transition": 0.25
+        },
+        "pack": {
+          "animations": [
+            "look",
+            "pack",
+            {
+              "walk": "1 - math.clamp((q.modified_move_speed - 0.45) * 4, 0, 1)"
+            },
+            {
+              "run": "math.clamp((q.modified_move_speed - 0.45) * 4, 0, 1)"
+            },
+            "attack"
+          ],
+          "transitions": [
+            {
+              "gnaw": "q.property('vc:act') == 1"
+            },
+            {
+              "lay": "q.property('vc:act') == 2"
+            },
+            {
+              "idle": "!q.property('vc:pack')"
+            }
+          ],
+          "blend_transition": 0.3
+        },
+        "gnaw": {
+          "animations": [
+            "gnaw"
+          ],
+          "transitions": [
+            {
+              "idle": "q.property('vc:act') != 1"
+            }
+          ],
+          "blend_transition": 0.3
+        },
+        "lay": {
+          "animations": [
+            "lay"
+          ],
+          "transitions": [
+            {
+              "idle": "q.property('vc:act') != 2"
+            }
+          ],
+          "blend_transition": 0.4
+        }
+      }
+    },
+    "controller.animation.vc_critter.gesture": {
+      "initial_state": "none",
+      "states": {
+        "none": {
+          "transitions": [
+            {
+              "dead": "!q.is_alive"
+            },
+            {
+              "burn": "q.is_on_fire"
+            },
+            {
+              "leap": "!q.is_on_ground && !q.is_in_water"
+            }
+          ]
+        },
+        "burn": {
+          "animations": [
+            "burn"
+          ],
+          "transitions": [
+            {
+              "dead": "!q.is_alive"
+            },
+            {
+              "none": "!q.is_on_fire"
+            }
+          ],
+          "blend_transition": 0.2
+        },
+        "leap": {
+          "animations": [
+            "leap"
+          ],
+          "transitions": [
+            {
+              "dead": "!q.is_alive"
+            },
+            {
+              "none": "q.is_on_ground || q.is_in_water"
+            }
+          ],
+          "blend_transition": 0.15
+        },
+        "dead": {
+          "animations": [
+            "death"
+          ]
         }
       }
     }

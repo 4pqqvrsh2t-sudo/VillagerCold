@@ -5,7 +5,23 @@
       "identifier": "vc:critter",
       "is_spawnable": true,
       "is_summonable": true,
-      "is_experimental": false
+      "is_experimental": false,
+      "properties": {
+        "vc:pack": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        },
+        "vc:act": {
+          "type": "int",
+          "range": [
+            0,
+            2
+          ],
+          "default": 0,
+          "client_sync": true
+        }
+      }
     },
     "component_groups": {
       "vc:shy": {

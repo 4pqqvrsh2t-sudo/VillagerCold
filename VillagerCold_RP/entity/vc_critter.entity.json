@@ -15,20 +15,36 @@
       "animations": {
         "look": "animation.vc_critter.look",
         "idle": "animation.vc_critter.idle",
+        "twitch": "animation.vc_critter.twitch",
         "walk": "animation.vc_critter.walk",
-        "pose": "controller.animation.vc_critter.pose"
+        "run": "animation.vc_critter.run",
+        "pack": "animation.vc_critter.pack",
+        "attack": "animation.vc_critter.attack",
+        "leap": "animation.vc_critter.leap",
+        "hurt": "animation.vc_critter.hurt",
+        "gnaw": "animation.vc_critter.gnaw",
+        "lay": "animation.vc_critter.lay",
+        "burn": "animation.vc_critter.burn",
+        "death": "animation.vc_critter.death",
+        "pose": "controller.animation.vc_critter.pose",
+        "gesture": "controller.animation.vc_critter.gesture"
       },
       "scripts": {
+        "initialize": [
+          "v.seed = math.random(0, 10);"
+        ],
         "animate": [
-          "pose"
+          "pose",
+          "gesture",
+          "hurt"
         ]
       },
       "render_controllers": [
         "controller.render.vc_critter"
       ],
       "spawn_egg": {
-        "base_color": "#f0eee8",
-        "overlay_color": "#9a9894"
+        "base_color": "#bdbbb5",
+        "overlay_color": "#3a3a3e"
       }
     }
   }

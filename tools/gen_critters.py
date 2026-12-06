@@ -3,13 +3,12 @@
 
 Run from the repo root:  python3 tools/gen_critters.py
 Writes geometry (format 1.16.0, per-face UV) and PNG skins into VillagerCold_RP.
-The Critter skin is 2x resolution; the Cave Critter is vanilla 1x, built from tools/art/vanilla tiles.
+Both are vanilla 1x (one texel per model unit), built from the vanilla tiles in tools/art/vanilla.
 Also writes the Cave Critter render controller and its rock-eruption animation. Pure Python, no Pillow needed.
 """
 import json, math, os, struct, zlib, random
 
 RP = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "VillagerCold_RP")
-S = 2  # texture pixels per model unit
 
 # ---------------------------------------------------------------- png
 def write_png(path, w, h, px):
@@ -97,41 +96,6 @@ def mx(o, s):
     """Mirror a cube across x=0."""
     return [-(o[0] + s[0]), o[1], o[2]]
 
-def pack(model, atlas_w_units):
-    """Box-layout each cube's faces, shelf packed. Returns atlas height in units."""
-    items = []
-    for idx, (bone, c, kind) in enumerate(model.cubes):
-        w, h, d = c["size"]
-        fw, fh = 2 * d + 2 * w, d + h
-        items.append((fh, fw, idx))
-    items.sort(key=lambda t: (-t[0], -t[1]))
-    x = y = shelf = 0.0
-    for fh, fw, idx in items:
-        fw_r = math.ceil(fw * S) / S
-        fh_r = math.ceil(fh * S) / S
-        if x + fw_r > atlas_w_units:
-            x, y, shelf = 0.0, y + shelf, 0.0
-        model.cubes[idx][1]["_uv"] = (x, y)
-        x += fw_r
-        shelf = max(shelf, fh_r)
-    total = y + shelf
-    hgt = 16
-    while hgt < total: hgt *= 2
-    return hgt
-
-def faces_of(c):
-    """Yields (face, u, v, fw, fh) in units, Bedrock per-face convention."""
-    u, v = c["_uv"]
-    w, h, d = c["size"]
-    return [
-        ("east",  u,             v + d, d, h),
-        ("north", u + d,         v + d, w, h),
-        ("west",  u + d + w,     v + d, d, h),
-        ("south", u + 2 * d + w, v + d, w, h),
-        ("up",    u + d,         v,     w, d),
-        ("down",  u + d + w,     v,     w, d),
-    ]
-
 def texel_pos(c, face, a, b):
     """Approximate rest-pose 3D point for face-local fractions a (across), b (down)."""
     (x0, y0, z0), (w, h, d) = c["origin"], c["size"]
@@ -141,84 +105,6 @@ def texel_pos(c, face, a, b):
     if face == "west":  return (x0 + w, y0 + h * (1 - b), z0 + d * a)
     if face == "up":    return (x0 + w * (1 - a), y0 + h, z0 + d * b)
     return (x0 + w * (1 - a), y0, z0 + d * b)
-
-FACE_LIGHT = {"up": 1.08, "down": 0.68, "north": 1.0, "south": 0.9, "east": 0.94, "west": 0.94}
-
-def build_geo(model, tw, th, bounds):
-    bones = []
-    by_name = {}
-    for b in model.bones:
-        nb = {k: v for k, v in b.items() if k != "cubes"}
-        nb["cubes"] = []
-        by_name[b["name"]] = nb
-        bones.append(nb)
-    for bone, c, kind in model.cubes:
-        out = {k: v for k, v in c.items() if not k.startswith("_")}
-        uv = {}
-        for face, u, v, fw, fh in faces_of(c):
-            if face == "up":
-                uv[face] = {"uv": [u + fw, v + fh], "uv_size": [-fw, -fh]}
-            elif face == "down":
-                uv[face] = {"uv": [u + fw, v], "uv_size": [-fw, fh]}
-            else:
-                uv[face] = {"uv": [u, v], "uv_size": [fw, fh]}
-        out["uv"] = uv
-        by_name[bone]["cubes"].append(out)
-    for nb in bones:
-        if not nb["cubes"]: del nb["cubes"]
-    return {
-        "format_version": "1.16.0",
-        "minecraft:geometry": [{
-            "description": {
-                "identifier": "geometry." + model.ident,
-                "texture_width": tw, "texture_height": th,
-                "visible_bounds_width": bounds[0], "visible_bounds_height": bounds[1],
-                "visible_bounds_offset": [0, bounds[2], 0],
-            },
-            "bones": bones,
-        }],
-    }
-
-def paint(model, tw, th, shader):
-    W, H = tw * S, th * S
-    px = [(0, 0, 0, 0)] * (W * H)
-    for bone, c, kind in model.cubes:
-        for face, u, v, fw, fh in faces_of(c):
-            pw, ph = round(fw * S), round(fh * S)
-            for j in range(ph):
-                for i in range(pw):
-                    a, b = (i + 0.5) / pw, (j + 0.5) / ph
-                    p = texel_pos(c, face, a, b)
-                    col = shader(kind, face, p, a, b, i, j, pw, ph, c)
-                    col = mul(col, FACE_LIGHT[face])
-                    X, Y = round(u * S) + i, round(v * S) + j
-                    if 0 <= X < W and 0 <= Y < H:
-                        px[Y * W + X] = (clamp(col[0]), clamp(col[1]), clamp(col[2]), 255)
-    return W, H, px
-
-# ---------------------------------------------------------------- shared face features
-def eye_sockets(i, j, pw, ph, col, rows, dark, glint=None):
-    """Two small sunken eyes, symmetric. rows: (top_row_frac)."""
-    cy = int(ph * rows)
-    for ex in (pw // 2 - 3, pw // 2 + 1):
-        # shadowed brow area
-        if ex <= i <= ex + 1 and j == cy - 1:
-            col = mul(col, 0.7)
-        if ex <= i <= ex + 1 and j == cy + 1:
-            col = mul(col, 0.85)
-        if ex <= i <= ex + 1 and j == cy:
-            col = dark
-            if glint and i == ex + (1 if ex < pw // 2 else 0):
-                col = glint
-    return col
-
-def mouth_inside(i, j, pw, ph, gum, tooth):
-    edge = min(i, j, pw - 1 - i, ph - 1 - j)
-    if edge == 0 and (i + j) % 2 == 0:
-        return tooth
-    if edge == 0:
-        return mix(tooth, gum, 0.55)
-    return mul(gum, 0.75 + 0.25 * (1 - min(edge, 3) / 3))
 
 # ---------------------------------------------------------------- CAVE CRITTER
 # Vanilla-style: 1 texel per model unit, skins built from the real vanilla block textures in tools/art/vanilla
@@ -299,42 +185,23 @@ def cave_critter():
 
     # ---- erupted stone: real 3D shards, only while enraged (render controller part_visibility + scale animation)
     m.bone("stone_body", [0, 24, 0], "body")
-    back = [  # (base, size, lean back, lean side, delay): a ridge of shards bursting out of the back
-        ((0, 37.5, 3.5), (3, 8, 3), 38, 0, 0.0),
-        ((-2.5, 35.5, 3.5), (3, 7, 2), 48, -20, 0.08),
-        ((2.5, 36, 3.5), (2, 7, 3), 46, 22, 0.1),
-        ((0, 33.5, 3.5), (2, 6, 2), 58, 3, 0.14),
-        ((-4.5, 37.5, 3.5), (3, 5, 2), 32, -36, 0.18),
-        ((5, 37, 3.5), (2, 5, 3), 34, 38, 0.2),
-        ((-1.5, 31.5, 2.5), (2, 4, 2), 66, -12, 0.24),
-        ((1.5, 30.5, 2.5), (2, 3, 2), 72, 14, 0.28),
-        ((0, 39.5, 2), (2, 5, 2), 20, 0, 0.05),
-        ((-4, 33.5, 3.5), (2, 4, 2), 62, -30, 0.3),
-        ((4, 33, 3.5), (2, 4, 2), 58, 32, 0.32),
-        ((0, 28, 2), (1, 3, 1), 78, 0, 0.36),
+    back = [  # (base, size, lean back, lean side, delay): a few big jagged shards out of the back
+        ((0, 36.5, 3.5), (3, 9, 3), 40, 0, 0.0),
+        ((-3.5, 35, 3.5), (3, 7, 2), 52, -26, 0.1),
+        ((3.5, 34.5, 3.5), (2, 6, 3), 50, 28, 0.14),
+        ((-1, 31.5, 3), (2, 4, 2), 68, -10, 0.24),
+        ((5.5, 37.5, 3), (2, 5, 2), 30, 44, 0.2),
     ]
     for base, size, bk, sd, dl in back:
         rock(m, "stone_body", base, size, bk, sd, dl)
-    rock(m, "stone_body", (-3, 34.5, -3.5), (2, 2, 2), -75, -10, 0.4)       # one breaking through the chest
     m.bone("stone_head", [0, 42.5, -0.5], "head")
-    for base, size, bk, sd, dl in [((0, 51, 0.5), (2, 4, 2), 28, 0, 0.3),
-                                    ((-2, 50.5, 0.5), (2, 3, 2), 16, -26, 0.34),
-                                    ((2, 50.5, 1), (2, 3, 2), 32, 28, 0.36),
-                                    ((0, 48, 2.5), (2, 3, 2), 70, 0, 0.32)]:
-        rock(m, "stone_head", base, size, bk, sd, dl)
+    rock(m, "stone_head", (0.5, 50.5, 1), (2, 4, 2), 34, 10, 0.3)
+    rock(m, "stone_head", (-1.5, 48, 2.5), (2, 3, 1), 70, -15, 0.34)
     for n, sx in ((0, -1), (1, 1)):
         m.bone(f"stone_arm{n}", [8 * sx, 37.5, 0], f"arm{n}")
-        for base, size, bk, sd, dl in [((9 * sx, 38.5, 0.5), (3, 5, 2), 18, 26 * sx, 0.12),
-                                        ((9.5 * sx, 37.5, 1.5), (2, 4, 2), 46, 38 * sx, 0.16)]:
-            rock(m, f"stone_arm{n}", base, size, bk, sd, dl)
+        rock(m, f"stone_arm{n}", (9 * sx, 38.5, 1), (3, 5, 2), 30, 30 * sx, 0.14)
         m.bone(f"stone_fore{n}", [8 * sx, 25, 0], f"forearm{n}")
         rock(m, f"stone_fore{n}", (8 * sx, 24, 1), (2, 4, 2), 72, 0, 0.36)   # elbow spike
-        rock(m, f"stone_fore{n}", (8.5 * sx, 19, 1), (1, 3, 1), 60, 25 * sx, 0.42)
-        lx = 2 * sx
-        m.bone(f"stone_leg{n}", [lx, 24, 0], f"leg{n}")
-        rock(m, f"stone_leg{n}", (lx, 20, 1.5), (2, 3, 2), 62, 12 * sx, 0.5)
-        m.bone(f"stone_shin{n}", [lx, 12, 0], f"shin{n}")
-        rock(m, f"stone_shin{n}", (lx, 9, 1), (1, 2, 1), 66, 0, 0.58)
     return m
 
 # ---- texel-aligned layout: every face gets whole texels, so the sub-unit fingers still get a clean pixel
@@ -455,24 +322,26 @@ COB_L = [181, 166, 136, 110, 97, 82]
 CRACK, CRACK_DEEP, LIP = (52, 49, 54), (30, 27, 31), (247, 247, 242)
 CC_GUM, CC_TOOTH = (58, 26, 30), (222, 216, 196)
 
-def cc_faces(enraged):
-    """Paints one face: returns a ph x pw grid of colours."""
+def cc_faces(enraged, dark=0.0, style="cave"):
+    """Paints one face: returns a ph x pw grid of colours. dark: how much darker the skin is (the Critter's 0.14);
+    style picks the face: "cave" (near-faceless, tiny eyes) or "critter" (hollow eyes, nostrils, a grin of teeth)."""
+    sk = 1 - dark
     def paint_face(kind, face, c, u, v, pw, ph, ci):
         rnd = random.Random(ci * 31 + "neswud".index(face[0]) * 7 + (99 if enraged else 0))
         g = [[None] * pw for _ in range(ph)]
         pos = lambda i, j: texel_pos(c, face, (i + 0.5) / pw, (j + 0.5) / ph)
-        if kind in ("rock", "rock_tip"):
+        if kind in ("rock", "rock_tip", "knob"):
             for j in range(ph):
                 for i in range(pw):
                     X, Y = u + i, v + j
-                    col = tile("cobblestone" if kind == "rock" else "deepslate", X, Y)
+                    col = tile("cobblestone" if kind in ("rock", "knob") else "deepslate", X, Y)
                     if kind == "rock": col = mul(col, 0.82)
                     if face == "up": col = mul(col, 1.12)
                     if j == ph - 1 and face not in ("up", "down"): col = mul(col, 0.8)
                     if i == pw - 1 and pw > 1 and face not in ("up", "down"): col = mul(col, 0.88)
                     g[j][i] = col
             return g
-        if kind == "nail":
+        if kind in ("nail", "claw"):
             for j in range(ph):
                 for i in range(pw):
                     g[j][i] = (58, 55, 58) if j > ph * 0.5 else (96, 93, 94)
@@ -482,11 +351,13 @@ def cc_faces(enraged):
             for i in range(pw):
                 X, Y = u + i, v + j
                 x, y, z = pos(i, j)
-                col = tile("calcite", X, Y)
-                # grey stone showing through in broad mottles
-                if fbm(x * 0.18, y * 0.18, z * 0.18, 7) > 0.56:
-                    col = remap(tile("stone", X + 5, Y + 3), STONE_L, SKIN_GREY)
-                if y < 3: col = mul(col, 0.86)                      # grime on the feet
+                col = mul(tile("calcite", X, Y), sk)
+                # grey stone showing through in broad mottles (more of it on the darker Critter)
+                if fbm(x * 0.18, y * 0.18, z * 0.18, 7 if style == "cave" else 8) > (0.56 if style == "cave" else 0.5):
+                    col = mul(remap(tile("stone", X + 5, Y + 3), STONE_L, SKIN_GREY), sk)
+                if y < (3 if style == "cave" else 1): col = mul(col, 0.86)   # grime on the feet
+                if kind == "belly": col = mul(tile("calcite", X + 7, Y + 2), sk * 1.04)
+                if kind == "brow": col = mul(col, 0.9)
                 if kind == "waist" and face != "up": col = mul(col, 0.93)
                 if kind == "finger": col = mul(col, 0.95)
                 if kind == "bone": col = tile("calcite", X + 3, Y)
@@ -522,7 +393,19 @@ def cc_faces(enraged):
                 else: i += di
                 if rnd.random() < 0.15: di = -di
         # faces
-        if kind == "face" and face == "north":
+        if kind == "face" and face == "north" and style == "critter":
+            # hollow 2x2 eyes with a pinprick of light, two nostril slits, and a grin of teeth along the bottom
+            for ex in (0, pw - 2):
+                for dx in (0, 1):
+                    g[0][ex + dx] = mul(g[0][ex + dx], 0.7)
+                    g[1][ex + dx] = (14, 12, 14)
+                    g[2][ex + dx] = (22, 19, 22)
+                g[1][ex + (1 if ex == 0 else 0)] = (196, 186, 150)
+            g[3][pw // 2 - 1] = g[3][pw // 2] = mul(g[3][pw // 2], 0.45)
+            g[ph - 1] = [CC_TOOTH if i % 2 == 0 else (40, 18, 22) for i in range(pw)]
+        if kind == "jaw" and face == "north" and style == "critter":
+            g[0] = [mul(CC_TOOTH, 0.92) if i % 2 == 1 else (40, 18, 22) for i in range(pw)]
+        if kind == "face" and face == "north" and style == "cave":
             cx = pw // 2
             ey = 3
             for ex in (cx - 2, cx + 1):
@@ -535,10 +418,10 @@ def cc_faces(enraged):
                 for i in range(pw):
                     edge = min(i, j, pw - 1 - i, ph - 1 - j)
                     g[j][i] = (CC_TOOTH if (i + j) % 2 == 0 else mul(CC_TOOTH, 0.8)) if edge == 0 else mul(CC_GUM, 0.8 if edge > 1 else 1)
-        if kind == "jaw" and face == "north":
+        if kind == "jaw" and face == "north" and style == "cave":
             g[0] = [mul(col, 0.6) for col in g[0]]
         # vanilla edge shading: a darker bottom row and right column on side faces, a lit top row
-        if face not in ("up", "down") and kind not in ("finger",):
+        if face not in ("up", "down") and kind not in ("finger",) and not (kind == "face" and face == "north" and style == "critter"):
             if ph > 2: g[ph - 1] = [mul(col, 0.88) for col in g[ph - 1]]
             if ph > 3: g[0] = [mul(col, 1.05) if col not in (CRACK, CRACK_DEEP) else col for col in g[0]]
         if face == "down": g = [[mul(col, 0.9) for col in row] for row in g]
@@ -560,50 +443,53 @@ def cpaint(model, tw, th, painter):
     return W, H, px
 
 # ---------------------------------------------------------------- CRITTER
+# A squat, heavy little cave beast on four thick jointed legs: hunched shoulders, stubby stone tail, broad flat head.
+# Same stone skin as the Cave Critter (a shade darker: it can stay out in the light longer), its own face.
+CR_DARK = 0.14
+
 def critter():
     m = Model("vc_critter")
-    m.bone("body", [0, 6, 0])
-    m.cube("body", [-2, 5, -3.5], [4, 3, 4], "chest")
-    m.cube("body", [-1.5, 5.25, 0.5], [3, 2.5, 3.5])
-    m.cube("body", [-0.5, 7.5, -3.25], [1, 1, 7], "bone")
-    m.bone("head", [0, 7, -3.5], "body")
-    m.cube("head", [-1.75, 6, -7], [3.5, 3, 3.5], "face")
-    m.bone("jaw", [0, 6, -4], "head")
-    m.cube("jaw", [-1.5, 5, -6.75], [3, 1, 3], "jaw")
-    # four spindly limbs, upper part splayed out and up, lower part bent down to the ground
-    # hip{n} only yaws the limb outward/forward so leg and shin bend in one plane
-    legs = [(0, -1, -2.25, -40), (1, 1, -2.25, 40), (2, -1, 2.25, 40), (3, 1, 2.25, -40)]
-    for n, sx, z, yaw in legs:
-        px = 1.75 * sx
-        m.bone(f"hip{n}", [px, 6.5, z], "body", [0, yaw, 0])
-        m.bone(f"leg{n}", [px, 6.5, z], f"hip{n}", [0, 0, -40 * sx])
-        o = [px - 6, 6, z - 0.5] if sx < 0 else [px, 6, z - 0.5]
-        m.cube(f"leg{n}", o, [6, 1, 1])
-        ex = px - 6 if sx < 0 else px + 6
-        m.bone(f"shin{n}", [ex, 6.5, z], f"leg{n}", [0, 0, 120 * sx])
-        o = [ex - 10.5, 6.125, z - 0.375] if sx < 0 else [ex, 6.125, z - 0.375]
-        m.cube(f"shin{n}", o, [10.5, 0.75, 0.75])
+    m.bone("root", [0, 0, 0])
+    m.bone("body", [0, 7, 1], "root")
+    m.cube("body", [-2.5, 5, 1.5], [5, 4.5, 4.5])                  # haunches
+    m.cube("body", [-3, 5.5, -2.5], [6, 5, 4.5], "belly")          # belly
+    m.cube("body", [-3.5, 6, -6.5], [7, 6, 4.5], "chest")          # heavy front
+    m.cube("body", [-2.5, 12, -6], [5, 1.5, 5], "chest")           # hunched shoulders
+    for o in ([-0.5, 13.5, -4.5], [-0.5, 13, -2], [-0.5, 10.5, 0.5], [-0.5, 9.5, 3]):
+        m.cube("body", o, [1, 1, 1], "knob")                        # stone knuckles down the spine
+    m.bone("tail", [0, 8, 6], "body", [-25, 0, 0])
+    m.cube("tail", [-1, 7, 5.5], [2, 2, 4])
+    m.bone("tail2", [0, 8, 9.5], "tail", [20, 0, 0])
+    m.cube("tail2", [-0.5, 7.5, 9.5], [1, 1, 3])
+    m.cube("tail2", [-0.5, 8.5, 10.5], [1, 1, 1], "knob")
+    m.bone("head", [0, 10, -6.5], "body")
+    m.cube("head", [-3, 8, -11], [6, 4.5, 5], "face")
+    m.cube("head", [-3, 11.5, -11.5], [6, 1, 1.5], "brow")
+    m.cube("head", [-4, 10.5, -8.5], [1, 2, 1.5])                   # ear nubs
+    m.cube("head", [3, 10.5, -8.5], [1, 2, 1.5])
+    m.bone("jaw", [0, 8.5, -7], "head")
+    m.cube("jaw", [-2.75, 6.5, -10.75], [5.5, 1.5, 4.5], "jaw")
+    for n, sx in ((0, -1), (1, 1)):
+        px = 3.75 * sx
+        # front legs: shoulder, forearm, a broad paw with three claws
+        m.bone(f"arm{n}", [px, 10, -5], "body", [0, 0, -12 * sx])
+        m.cube(f"arm{n}", [px - 1.25, 4.5, -6.25], [2.5, 6, 2.5])
+        m.bone(f"forearm{n}", [px, 5, -5], f"arm{n}", [0, 0, 12 * sx])
+        m.cube(f"forearm{n}", [px - 1, 1, -6], [2, 4.5, 2])
+        m.cube(f"forearm{n}", [px - 1.5, 0, -7], [3, 1, 3.5], "paw")
+        for k in range(3):
+            m.cube(f"forearm{n}", [px - 1.25 + k, 0, -8], [0.5, 0.75, 1], "claw")
+        # hind legs: a thick haunch, a shin bent back, a long foot
+        hx = 2.75 * sx
+        m.bone(f"thigh{n}", [hx, 8, 3.5], "body", [-30, 0, -8 * sx])
+        m.cube(f"thigh{n}", [hx - 1.5, 3.5, 1.75], [3, 5.5, 3.5])
+        m.bone(f"shin{n}", [hx, 4, 3.5], f"thigh{n}", [55, 0, 8 * sx])
+        m.cube(f"shin{n}", [hx - 1, 0.5, 2.5], [2, 4, 2])
+        m.bone(f"foot{n}", [hx, 1, 3.5], f"shin{n}", [-25, 0, 0])
+        m.cube(f"foot{n}", [hx - 1.25, 0, 0.5], [2.5, 1, 4], "paw")
+        for k in range(2):
+            m.cube(f"foot{n}", [hx - 1 + k * 1.5, 0, -0.5], [0.5, 0.75, 1], "claw")
     return m
-
-GUM, TOOTH = (46, 22, 24), (214, 206, 186)
-CR_HI, CR_LO = (242, 240, 235), (214, 212, 206)
-
-def cr_shader(kind, face, p, a, b, i, j, pw, ph, c):
-    x, y, z = p
-    n = fbm(x * 0.6, y * 0.6, z * 0.6, 51)
-    col = mix(CR_LO, CR_HI, n)
-    col = mix(col, (200, 204, 212), 0.18 * fbm(x * 2, y * 2, z * 2, 9))   # cold bluish shade
-    r = abs(fbm(x * 0.45, y * 0.45, z * 0.45, 61, 2) - 0.5)
-    if r < 0.016: col = mix(col, (128, 126, 124), 0.85)
-    elif r < 0.03: col = mul(col, 0.93)
-    if kind == "bone": col = mix(col, (236, 230, 214), 0.4)
-    if kind == "chest" and face in ("east", "west", "down") and int(z * S) % 3 == 0: col = mul(col, 0.88)
-    if kind == "face" and face == "north":
-        col = eye_sockets(i, j, pw, ph, col, 0.45, (10, 10, 12))
-    if kind == "face" and face == "down": return mouth_inside(i, j, pw, ph, GUM, TOOTH)
-    if kind == "jaw" and face == "up": return mouth_inside(i, j, pw, ph, GUM, TOOTH)
-    if kind == "jaw" and face == "north" and j == 0: col = mul(col, 0.6)
-    return col
 
 def write_rocks(cc):
     """Render controller (rocks only show while enraged) and the eruption animation: every rock bone grows
@@ -641,11 +527,11 @@ def main():
         write_png(os.path.join(out_tex, name + ".png"), W, H, px)
     write_rocks(cc)
     cr = critter()
-    th2 = pack(cr, 32)
-    json.dump(build_geo(cr, 32, th2, (3, 1.5, 0.5)), open(os.path.join(out_geo, "vc_critter.geo.json"), "w"), indent=2)
-    W, H, px = paint(cr, 32, th2, cr_shader)
+    th2 = cpack(cr, 64)
+    json.dump(cbuild_geo(cr, 64, th2, (2, 1.5, 0.5)), open(os.path.join(out_geo, "vc_critter.geo.json"), "w"), indent=2)
+    W, H, px = cpaint(cr, 64, th2, cc_faces(False, CR_DARK, "critter"))
     write_png(os.path.join(out_tex, "vc_critter.png"), W, H, px)
-    print("cave critter atlas 64x%d units, critter atlas 32x%d units" % (th, th2))
+    print("cave critter atlas 128x%d, critter atlas 64x%d" % (th, th2))
 
 if __name__ == "__main__":
     main()

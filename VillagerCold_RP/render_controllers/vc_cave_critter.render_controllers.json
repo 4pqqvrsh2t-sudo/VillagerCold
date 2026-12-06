@@ -36,22 +36,10 @@
           "stone_fore0": "query.property('vc:hostile')"
         },
         {
-          "stone_leg0": "query.property('vc:hostile')"
-        },
-        {
-          "stone_shin0": "query.property('vc:hostile')"
-        },
-        {
           "stone_arm1": "query.property('vc:hostile')"
         },
         {
           "stone_fore1": "query.property('vc:hostile')"
-        },
-        {
-          "stone_leg1": "query.property('vc:hostile')"
-        },
-        {
-          "stone_shin1": "query.property('vc:hostile')"
         },
         {
           "rock0": "query.property('vc:hostile')"
@@ -85,60 +73,6 @@
         },
         {
           "rock10": "query.property('vc:hostile')"
-        },
-        {
-          "rock11": "query.property('vc:hostile')"
-        },
-        {
-          "rock12": "query.property('vc:hostile')"
-        },
-        {
-          "rock13": "query.property('vc:hostile')"
-        },
-        {
-          "rock14": "query.property('vc:hostile')"
-        },
-        {
-          "rock15": "query.property('vc:hostile')"
-        },
-        {
-          "rock16": "query.property('vc:hostile')"
-        },
-        {
-          "rock17": "query.property('vc:hostile')"
-        },
-        {
-          "rock18": "query.property('vc:hostile')"
-        },
-        {
-          "rock19": "query.property('vc:hostile')"
-        },
-        {
-          "rock20": "query.property('vc:hostile')"
-        },
-        {
-          "rock21": "query.property('vc:hostile')"
-        },
-        {
-          "rock22": "query.property('vc:hostile')"
-        },
-        {
-          "rock23": "query.property('vc:hostile')"
-        },
-        {
-          "rock24": "query.property('vc:hostile')"
-        },
-        {
-          "rock25": "query.property('vc:hostile')"
-        },
-        {
-          "rock26": "query.property('vc:hostile')"
-        },
-        {
-          "rock27": "query.property('vc:hostile')"
-        },
-        {
-          "rock28": "query.property('vc:hostile')"
         }
       ],
       "overlay_color": {
