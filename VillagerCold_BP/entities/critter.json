@@ -43,7 +43,7 @@
                   }
                 ]
               },
-              "max_dist": 8,
+              "max_dist": 4,
               "walk_speed_multiplier": 1.1,
               "sprint_speed_multiplier": 1.4
             }

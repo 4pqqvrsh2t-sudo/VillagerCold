@@ -394,17 +394,18 @@ def cc_faces(enraged, dark=0.0, style="cave"):
                 if rnd.random() < 0.15: di = -di
         # faces
         if kind == "face" and face == "north" and style == "critter":
-            # hollow 2x2 eyes with a pinprick of light, two nostril slits, and a grin of teeth along the bottom
+            # big round dark eyes with a glint (a little cute), two tiny spider eyes between them
             for ex in (0, pw - 2):
                 for dx in (0, 1):
-                    g[0][ex + dx] = mul(g[0][ex + dx], 0.7)
-                    g[1][ex + dx] = (14, 12, 14)
-                    g[2][ex + dx] = (22, 19, 22)
-                g[1][ex + (1 if ex == 0 else 0)] = (196, 186, 150)
-            g[3][pw // 2 - 1] = g[3][pw // 2] = mul(g[3][pw // 2], 0.45)
-            g[ph - 1] = [CC_TOOTH if i % 2 == 0 else (40, 18, 22) for i in range(pw)]
+                    g[1][ex + dx] = (16, 14, 18)
+                    g[2][ex + dx] = (26, 23, 30)
+                g[1][ex + (1 if ex == 0 else 0)] = (236, 236, 240)
+                g[3][ex] = g[3][ex + 1] = mul(g[3][ex], 0.85)
+            g[1][pw // 2] = (30, 27, 32)
+            g[0][pw // 2] = mul(g[0][pw // 2], 0.8)
         if kind == "jaw" and face == "north" and style == "critter":
-            g[0] = [mul(CC_TOOTH, 0.92) if i % 2 == 1 else (40, 18, 22) for i in range(pw)]
+            g[0] = [mul(col, 0.75) for col in g[0]]
+            g[0][pw // 2] = (60, 34, 38)
         if kind == "face" and face == "north" and style == "cave":
             cx = pw // 2
             ey = 3
@@ -417,7 +418,8 @@ def cc_faces(enraged, dark=0.0, style="cave"):
             for j in range(ph):
                 for i in range(pw):
                     edge = min(i, j, pw - 1 - i, ph - 1 - j)
-                    g[j][i] = (CC_TOOTH if (i + j) % 2 == 0 else mul(CC_TOOTH, 0.8)) if edge == 0 else mul(CC_GUM, 0.8 if edge > 1 else 1)
+                    if style == "critter": g[j][i] = mul(CC_GUM, 1.15 if edge == 0 else 0.85)
+                    else: g[j][i] = (CC_TOOTH if (i + j) % 2 == 0 else mul(CC_TOOTH, 0.8)) if edge == 0 else mul(CC_GUM, 0.8 if edge > 1 else 1)
         if kind == "jaw" and face == "north" and style == "cave":
             g[0] = [mul(col, 0.6) for col in g[0]]
         # vanilla edge shading: a darker bottom row and right column on side faces, a lit top row
@@ -450,45 +452,30 @@ CR_DARK = 0.14
 def critter():
     m = Model("vc_critter")
     m.bone("root", [0, 0, 0])
-    m.bone("body", [0, 7, 1], "root")
-    m.cube("body", [-2.5, 5, 1.5], [5, 4.5, 4.5])                  # haunches
-    m.cube("body", [-3, 5.5, -2.5], [6, 5, 4.5], "belly")          # belly
-    m.cube("body", [-3.5, 6, -6.5], [7, 6, 4.5], "chest")          # heavy front
-    m.cube("body", [-2.5, 12, -6], [5, 1.5, 5], "chest")           # hunched shoulders
-    for o in ([-0.5, 13.5, -4.5], [-0.5, 13, -2], [-0.5, 10.5, 0.5], [-0.5, 9.5, 3]):
-        m.cube("body", o, [1, 1, 1], "knob")                        # stone knuckles down the spine
-    m.bone("tail", [0, 8, 6], "body", [-25, 0, 0])
-    m.cube("tail", [-1, 7, 5.5], [2, 2, 4])
-    m.bone("tail2", [0, 8, 9.5], "tail", [20, 0, 0])
-    m.cube("tail2", [-0.5, 7.5, 9.5], [1, 1, 3])
-    m.cube("tail2", [-0.5, 8.5, 10.5], [1, 1, 1], "knob")
-    m.bone("head", [0, 10, -6.5], "body")
-    m.cube("head", [-3, 8, -11], [6, 4.5, 5], "face")
-    m.cube("head", [-3, 11.5, -11.5], [6, 1, 1.5], "brow")
-    m.cube("head", [-4, 10.5, -8.5], [1, 2, 1.5])                   # ear nubs
-    m.cube("head", [3, 10.5, -8.5], [1, 2, 1.5])
-    m.bone("jaw", [0, 8.5, -7], "head")
-    m.cube("jaw", [-2.75, 6.5, -10.75], [5.5, 1.5, 4.5], "jaw")
-    for n, sx in ((0, -1), (1, 1)):
-        px = 3.75 * sx
-        # front legs: shoulder, forearm, a broad paw with three claws
-        m.bone(f"arm{n}", [px, 10, -5], "body", [0, 0, -12 * sx])
-        m.cube(f"arm{n}", [px - 1.25, 4.5, -6.25], [2.5, 6, 2.5])
-        m.bone(f"forearm{n}", [px, 5, -5], f"arm{n}", [0, 0, 12 * sx])
-        m.cube(f"forearm{n}", [px - 1, 1, -6], [2, 4.5, 2])
-        m.cube(f"forearm{n}", [px - 1.5, 0, -7], [3, 1, 3.5], "paw")
-        for k in range(3):
-            m.cube(f"forearm{n}", [px - 1.25 + k, 0, -8], [0.5, 0.75, 1], "claw")
-        # hind legs: a thick haunch, a shin bent back, a long foot
-        hx = 2.75 * sx
-        m.bone(f"thigh{n}", [hx, 8, 3.5], "body", [-30, 0, -8 * sx])
-        m.cube(f"thigh{n}", [hx - 1.5, 3.5, 1.75], [3, 5.5, 3.5])
-        m.bone(f"shin{n}", [hx, 4, 3.5], f"thigh{n}", [55, 0, 8 * sx])
-        m.cube(f"shin{n}", [hx - 1, 0.5, 2.5], [2, 4, 2])
-        m.bone(f"foot{n}", [hx, 1, 3.5], f"shin{n}", [-25, 0, 0])
-        m.cube(f"foot{n}", [hx - 1.25, 0, 0.5], [2.5, 1, 4], "paw")
-        for k in range(2):
-            m.cube(f"foot{n}", [hx - 1 + k * 1.5, 0, -0.5], [0.5, 0.75, 1], "claw")
+    m.bone("body", [0, 6, 0], "root")
+    m.cube("body", [-2, 4.5, -2.5], [4, 3, 5], "chest")                 # thorax
+    m.bone("abdomen", [0, 7, 2.5], "body", [12, 0, 0])
+    m.cube("abdomen", [-2.75, 5, 2.25], [5.5, 4.5, 6], "belly")         # swollen stone abdomen
+    for o in ([-0.5, 9.5, 3.5], [-0.5, 9.25, 5.5], [-1.75, 8.75, 4.5], [0.75, 8.75, 4.5]):
+        m.cube("abdomen", o, [1, 1, 1], "knob")
+    m.bone("head", [0, 6.5, -2.5], "body")
+    m.cube("head", [-2.5, 4.5, -6.5], [5, 3.5, 4], "face")
+    m.bone("jaw", [0, 4.75, -3], "head")
+    m.cube("jaw", [-1.75, 3.75, -6.25], [3.5, 1, 3.5], "jaw")
+    # six legs: hip{n} only yaws, leg{n} lifts the thigh up and out, shin{n} bends the shank down to the ground
+    legs = [(0, -1, -2, 1), (1, 1, -2, 1), (2, -1, 0, 0), (3, 1, 0, 0), (4, -1, 2, -1), (5, 1, 2, -1)]
+    for n, sx, z, fwd in legs:
+        px = 1.75 * sx
+        m.bone(f"hip{n}", [px, 6, z], "body", [0, 35 * fwd * sx, 0])
+        m.bone(f"leg{n}", [px, 6, z], f"hip{n}", [0, 0, -38 * sx])
+        o = [px - 5.5, 5.25, z - 0.75] if sx < 0 else [px, 5.25, z - 0.75]
+        m.cube(f"leg{n}", o, [5.5, 1.5, 1.5])
+        ex = px - 5.5 if sx < 0 else px + 5.5
+        m.bone(f"shin{n}", [ex, 6, z], f"leg{n}", [0, 0, 112 * sx])
+        o = [ex - 8, 5.375, z - 0.625] if sx < 0 else [ex, 5.375, z - 0.625]
+        m.cube(f"shin{n}", o, [8, 1.25, 1.25])
+        o = [ex - 9, 5.625, z - 0.375] if sx < 0 else [ex + 8, 5.625, z - 0.375]
+        m.cube(f"shin{n}", o, [1, 0.75, 0.75], "claw")
     return m
 
 def write_rocks(cc):
@@ -528,7 +515,7 @@ def main():
     write_rocks(cc)
     cr = critter()
     th2 = cpack(cr, 64)
-    json.dump(cbuild_geo(cr, 64, th2, (2, 1.5, 0.5)), open(os.path.join(out_geo, "vc_critter.geo.json"), "w"), indent=2)
+    json.dump(cbuild_geo(cr, 64, th2, (3, 1.5, 0.5)), open(os.path.join(out_geo, "vc_critter.geo.json"), "w"), indent=2)
     W, H, px = cpaint(cr, 64, th2, cc_faces(False, CR_DARK, "critter"))
     write_png(os.path.join(out_tex, "vc_critter.png"), W, H, px)
     print("cave critter atlas 128x%d, critter atlas 64x%d" % (th, th2))
