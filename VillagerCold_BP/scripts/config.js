@@ -1144,3 +1144,10 @@ export const CLOTH_DIRT_CHANCE = 0.34; // washing limewash off: chance the clean
 export const BED_MAX = 300; // bare beds remembered
 export const SHEET_COLORS = ["white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray", "light_gray", "cyan", "purple", "blue", "brown", "green", "red", "black"];
 export const PLATED_BLOCKS = ["oak_planks", "stone", "cobblestone"]; // vc:plated_<name>, made from 4 plates around the plain block
+// quarantine flag (yellow, as on a quarantined ship): a placed block
+export const FLAG_DAYS = 7; // how long a raised flag counts
+export const FLAG_HOME_R = 8; // blocks: sick villagers this close to the flag stay in
+export const FLAG_AVOID_MIN = 4; // blocks: healthy villagers between this and FLAG_AVOID_MAX turn back
+export const FLAG_AVOID_MAX = 9;
+export const FLAG_EVERY_TICKS = 100;
+export const FLAG_CAP = 40;

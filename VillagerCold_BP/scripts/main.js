@@ -732,6 +732,12 @@ const hyg = createHygiene({
   markDirty: () => {
     surfDirty = true;
   },
+  villagers: () => lastAll,
+  isSick: (st) => isSymptomatic(st),
+  avoidPoint: (L, x, z, lvl) => startAvoidPoint(L, x, z, lvl),
+  quarantine: (L, until) => {
+    if (!L.st.quar || L.st.quar < until) L.st.quar = until;
+  },
   wipeHands: (e) => {
     const st = getState(e);
     setHands(st, 0, nowTicks(), "rhino");

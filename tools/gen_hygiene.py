@@ -149,6 +149,52 @@ def plated_tile(name):
     for (x, y) in ((6, 2), (9, 2), (6, 13), (9, 13), (2, 6), (2, 9), (13, 6), (13, 9)): t[y * 16 + x] = CD + (255,)
     return t
 
+# ---------------------------------------------------------------- quarantine flag (a yellow flag on a pole, as flown on a quarantined ship)
+def flag_cloth_tile():
+    """Vanilla-wool style yellow: three tones, soft vertical folds, a darker hem along the bottom."""
+    L, B, D, O = (252, 222, 76), (240, 196, 36), (206, 158, 20), (150, 108, 14)
+    t = []
+    for y in range(16):
+        for x in range(16):
+            fold = (x // 3) % 2
+            c = B
+            if h(x, y, 61) > 0.86: c = L
+            elif h(x, y, 62) < 0.14 or (fold and h(x, y, 63) < 0.3): c = D
+            if y >= 14: c = D if h(x, y, 64) > 0.3 else O
+            if y == 0: c = L if h(x, y, 65) > 0.3 else B
+            t.append(c + (255,))
+    return t
+
+def flag_pole_tile():
+    base = list(gv.vtile("oak_planks"))
+    return [(clamp(c[0] * 0.62), clamp(c[1] * 0.58), clamp(c[2] * 0.5), c[3]) for c in base]
+
+FLAG_NAMES = ["pole", "cloth"]
+def flag_geometry():
+    pole = gv.cube([-7, 0, -1], [2, 16, 2], 0, FLAG_NAMES)
+    knob = gv.cube([-7.5, 16, -1.5], [3, 1, 3], 0, FLAG_NAMES)
+    cloth = gv.cube([-5, 9, -0.5], [11, 6, 1], 1, FLAG_NAMES)
+    return {"format_version": "1.12.0", "minecraft:geometry": [{"description": {"identifier": "geometry.vc_quarantine_flag", "texture_width": 16, "texture_height": 16},
+            "bones": [{"name": "flag", "pivot": [0, 0, 0], "cubes": [pole, knob, cloth]}]}]}
+
+def flag_block_json():
+    return {"format_version": "1.21.60", "minecraft:block": {
+        "description": {"identifier": "vc:quarantine_flag", "menu_category": {"category": "items"},
+                        "traits": {"minecraft:placement_direction": {"enabled_states": ["minecraft:cardinal_direction"]}}},
+        "components": {
+            "minecraft:geometry": "geometry.vc_quarantine_flag",
+            "minecraft:material_instances": {"*": {"texture": "vc_flag_pole", "render_method": "alpha_test"},
+                                             "pole": {"texture": "vc_flag_pole", "render_method": "alpha_test"},
+                                             "cloth": {"texture": "vc_flag_cloth", "render_method": "alpha_test"}},
+            "minecraft:collision_box": {"origin": [-7, 0, -1], "size": [2, 16, 2]},
+            "minecraft:selection_box": {"origin": [-7, 0, -2], "size": [14, 16, 4]},
+            "minecraft:destructible_by_mining": {"seconds_to_destroy": 0.5},
+            "minecraft:light_dampening": 0,
+            "minecraft:map_color": "#f0c424",
+            "minecraft:display_name": "tile.vc:quarantine_flag.name"},
+        "permutations": [{"condition": "q.block_state('minecraft:cardinal_direction') == '%s'" % d, "components": {"minecraft:transformation": {"rotation": [0, a, 0]}}}
+                         for d, a in (("north", 0), ("east", 90), ("south", 180), ("west", 270))]}}
+
 # ---------------------------------------------------------------- json
 def item_json(ident, stack, durability=None):
     comp = {"minecraft:icon": "vc:" + ident, "minecraft:display_name": {"value": "item.vc:%s.name" % ident}, "minecraft:max_stack_size": stack}
@@ -212,6 +258,15 @@ def main():
         lang.append("tile.vc:plated_%s.name=Copper-Plated %s" % (name, label))
         dump(os.path.join(BP, "recipes", "plated_" + name + ".json"),
              recipe("shaped", "plated_" + name, {"pattern": [" P ", "PXP", " P "], "key": {"P": {"item": "vc:copper_plate"}, "X": {"item": "minecraft:" + name}}}, "vc:plated_" + name))
+    dump(os.path.join(BP, "blocks", "quarantine_flag.json"), flag_block_json())
+    dump(os.path.join(RP, "models/blocks", "quarantine_flag.geo.json"), flag_geometry())
+    gv.write_png(os.path.join(RP, "textures/blocks", "vc_flag_cloth.png"), 16, 16, flag_cloth_tile())
+    gv.write_png(os.path.join(RP, "textures/blocks", "vc_flag_pole.png"), 16, 16, flag_pole_tile())
+    terrain["vc_flag_cloth"] = {"textures": "textures/blocks/vc_flag_cloth"}
+    terrain["vc_flag_pole"] = {"textures": "textures/blocks/vc_flag_pole"}
+    lang.append("tile.vc:quarantine_flag.name=Quarantine Flag")
+    dump(os.path.join(BP, "recipes", "quarantine_flag.json"),
+         recipe("shaped", "quarantine_flag", {"pattern": ["WW", "S ", "S "], "key": {"W": {"item": "minecraft:yellow_wool"}, "S": {"item": "minecraft:stick"}}}, "vc:quarantine_flag"))
     ensure_json_keys(os.path.join(RP, "textures/terrain_texture.json"), "texture_data", terrain)
     ensure_lang(lang)
 

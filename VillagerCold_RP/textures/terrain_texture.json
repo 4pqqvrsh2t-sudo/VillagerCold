@@ -99,6 +99,12 @@
     },
     "vc_plated_cobblestone": {
       "textures": "textures/blocks/vc_plated_cobblestone"
+    },
+    "vc_flag_cloth": {
+      "textures": "textures/blocks/vc_flag_cloth"
+    },
+    "vc_flag_pole": {
+      "textures": "textures/blocks/vc_flag_pole"
     }
   }
 }

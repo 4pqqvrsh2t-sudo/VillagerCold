@@ -5,6 +5,7 @@ import { world, system, ItemStack } from "@minecraft/server";
 import {
   DAY, TYPES, PLATE_FACTOR, PLATE_CAP, LIME_FACTOR, LIME_USES, LIME_LIFE_DAYS, LIME_SMELL_DAYS, LIME_GONE_DAYS, LIME_CAP,
   SMELL_RADIUS, SMELL_EVERY_TICKS, SMELL_NAUSEA_TICKS, SPRAY_SOAKS, SOAKED_WIPES, CLOTH_DIRT_CHANCE, BED_MAX, SHEET_COLORS, PLATED_BLOCKS,
+  FLAG_DAYS, FLAG_HOME_R, FLAG_AVOID_MIN, FLAG_AVOID_MAX, FLAG_EVERY_TICKS, FLAG_CAP,
 } from "./config.js";
 
 const DIMS = { "minecraft:overworld": "o", "minecraft:nether": "n", "minecraft:the_end": "e" };
@@ -18,6 +19,7 @@ const isBed = (id) => id === "minecraft:bed" || (typeof id === "string" && id.en
 export function createHygiene(ctx) {
   const plates = new Map(); // "o,x,y,z" -> bit mask of plated faces (bit f)
   const lime = new Map(); // "o,x,y,z,f" -> tick it was applied
+  const flags = new Map(); // "o,x,y,z" -> tick the quarantine flag was raised
   const bare = new Set(); // "o,x,y,z" of beds with their sheets stripped (the lower corner of the pair)
   let dirty = false;
   let warnedColor = false;
@@ -367,6 +369,35 @@ export function createHygiene(ctx) {
     ctx.bar(p, s.germ > 0.05 ? "§cBed made with soiled sheets" : "§aBed made");
   }
 
+  // ---------- quarantine flag: sick villagers near it stay in, healthy ones keep away from the door
+  function flagStep() {
+    if (!flags.size) return;
+    const now = nowTick();
+    const all = ctx.villagers();
+    for (const [k, t0] of flags) {
+      const [d, x, y, z] = k.split(",");
+      const dimId = DIM_BY[d];
+      const b = blockAt(dimId, +x, +y, +z);
+      if (b && b.typeId !== "vc:quarantine_flag") {
+        flags.delete(k); // the flag was taken down
+        dirty = true;
+        continue;
+      }
+      const until = t0 + FLAG_DAYS * DAY;
+      if (now >= until) continue; // an old flag does nothing
+      for (const L of all) {
+        try {
+          if (L.e.dimension.id !== dimId || L.e.isSleeping === true) continue;
+          const dd = Math.hypot(L.e.location.x - (+x + 0.5), L.e.location.z - (+z + 0.5));
+          if (Math.abs(L.e.location.y - +y) > 6) continue;
+          if (ctx.isSick(L.st)) {
+            if (dd <= FLAG_HOME_R) ctx.quarantine(L, until);
+          } else if (dd >= FLAG_AVOID_MIN && dd <= FLAG_AVOID_MAX && !L.st.quar) ctx.avoidPoint(L, +x + 0.5, +z + 0.5, "retreat");
+        } catch (err) {}
+      }
+    }
+  }
+
   // ---------- the smell of old limewash
   function smellStep() {
     const now = nowTick();
@@ -400,6 +431,8 @@ export function createHygiene(ctx) {
       if (typeof a === "string") for (const [d, x, y, z, m] of JSON.parse(a)) plates.set(bkey(d, x, y, z), m);
       const l = world.getDynamicProperty("vc:lime");
       if (typeof l === "string") for (const [d, x, y, z, f, t] of JSON.parse(l)) lime.set(bkey(d, x, y, z) + "," + f, t);
+      const fl = world.getDynamicProperty("vc:flags");
+      if (typeof fl === "string") for (const [d, x, y, z, t] of JSON.parse(fl)) flags.set(bkey(d, x, y, z), t);
       const s = world.getDynamicProperty("vc:bare");
       if (typeof s === "string") for (const [d, x, y, z] of JSON.parse(s)) bare.add(bkey(d, x, y, z));
     } catch (err) {}
@@ -411,6 +444,7 @@ export function createHygiene(ctx) {
       const sp = (k) => k.split(",");
       world.setDynamicProperty("vc:plates", JSON.stringify([...plates].map(([k, m]) => { const q = sp(k); return [q[0], +q[1], +q[2], +q[3], m]; })));
       world.setDynamicProperty("vc:lime", JSON.stringify([...lime].map(([k, t]) => { const q = sp(k); return [q[0], +q[1], +q[2], +q[3], +q[4], t]; })));
+      world.setDynamicProperty("vc:flags", JSON.stringify([...flags].map(([k, t]) => { const q = sp(k); return [q[0], +q[1], +q[2], +q[3], t]; })));
       world.setDynamicProperty("vc:bare", JSON.stringify([...bare].map((k) => { const q = sp(k); return [q[0], +q[1], +q[2], +q[3]]; })));
     } catch (err) {}
   }
@@ -482,6 +516,7 @@ export function createHygiene(ctx) {
           const b = ev.block;
           const d = code(ev.dimension.id);
           const bk = bkey(d, b.x, b.y, b.z);
+          if (flags.delete(bk)) dirty = true;
           const m = plates.get(bk);
           if (m) {
             let n = 0;
@@ -494,6 +529,19 @@ export function createHygiene(ctx) {
         } catch (err) {}
       });
     } catch (err) {}
+    try {
+      world.afterEvents.playerPlaceBlock.subscribe((ev) => {
+        try {
+          const b = ev.block;
+          if (b.typeId !== "vc:quarantine_flag") return;
+          if (flags.size >= FLAG_CAP) return ctx.bar(ev.player, "§7Too many quarantine flags in this world");
+          flags.set(bkey(code(b.dimension.id), b.x, b.y, b.z), nowTick());
+          dirty = true;
+          ctx.bar(ev.player, "§eQuarantine flag raised: the sick nearby stay in and others keep away for about a week");
+        } catch (err) {}
+      });
+    } catch (err) {}
+    system.runInterval(flagStep, FLAG_EVERY_TICKS);
     system.runInterval(smellStep, SMELL_EVERY_TICKS);
     system.runInterval(save, 600);
   }
