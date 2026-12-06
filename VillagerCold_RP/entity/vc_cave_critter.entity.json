@@ -21,15 +21,32 @@
         "hostile": "animation.vc_cave_critter.hostile",
         "scream": "animation.vc_cave_critter.scream",
         "pose": "controller.animation.vc_cave_critter.pose",
-        "stare": "animation.vc_cave_critter.stare"
+        "stare": "animation.vc_cave_critter.stare",
+        "twitch": "animation.vc_cave_critter.twitch",
+        "run": "animation.vc_cave_critter.run",
+        "attack": "animation.vc_cave_critter.attack",
+        "hurt": "animation.vc_cave_critter.hurt",
+        "wake": "animation.vc_cave_critter.wake",
+        "burn": "animation.vc_cave_critter.burn",
+        "fall": "animation.vc_cave_critter.fall",
+        "death": "animation.vc_cave_critter.death",
+        "rocks": "animation.vc_cave_critter.rocks",
+        "gesture": "controller.animation.vc_cave_critter.gesture"
       },
       "scripts": {
         "pre_animation": [
           "v.stare = math.lerp(v.stare, q.property('vc:staring') ? q.property('vc:stare_yaw') : 0, 0.035);",
-          "v.stare_p = math.lerp(v.stare_p, q.property('vc:staring') ? q.property('vc:stare_pitch') : 0, 0.05);"
+          "v.stare_p = math.lerp(v.stare_p, q.property('vc:staring') ? q.property('vc:stare_pitch') : 0, 0.05);",
+          "v.rage_t = q.property('vc:hostile') ? (v.rage_t ?? 0) + q.delta_time : 0;"
         ],
         "animate": [
-          "pose"
+          "pose",
+          "gesture",
+          "hurt",
+          "rocks"
+        ],
+        "initialize": [
+          "v.seed = math.random(0, 12);"
         ]
       },
       "render_controllers": [

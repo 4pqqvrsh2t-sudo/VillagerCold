@@ -8,7 +8,9 @@
           "animations": [
             "look",
             "idle",
-            "walk"
+            "twitch",
+            "walk",
+            "attack"
           ],
           "transitions": [
             {
@@ -38,7 +40,7 @@
               "stare": "q.property('vc:staring')"
             },
             {
-              "idle": "!query.property('vc:sleeping')"
+              "wake": "!query.property('vc:sleeping')"
             }
           ],
           "blend_transition": 0.6
@@ -46,8 +48,14 @@
         "hostile": {
           "animations": [
             "look",
-            "walk",
-            "hostile"
+            {
+              "walk": "1 - math.clamp(q.modified_move_speed * 2, 0, 1)"
+            },
+            {
+              "run": "math.clamp(q.modified_move_speed * 2, 0, 1)"
+            },
+            "hostile",
+            "attack"
           ],
           "transitions": [
             {
@@ -95,6 +103,80 @@
             }
           ],
           "blend_transition": 0.4
+        },
+        "wake": {
+          "animations": [
+            "wake"
+          ],
+          "transitions": [
+            {
+              "scream": "q.property('vc:screaming')"
+            },
+            {
+              "stare": "q.property('vc:staring')"
+            },
+            {
+              "sleep": "q.property('vc:sleeping')"
+            },
+            {
+              "hostile": "q.all_animations_finished && q.property('vc:hostile')"
+            },
+            {
+              "idle": "q.all_animations_finished"
+            }
+          ],
+          "blend_transition": 0.3
+        }
+      }
+    },
+    "controller.animation.vc_cave_critter.gesture": {
+      "initial_state": "none",
+      "states": {
+        "none": {
+          "transitions": [
+            {
+              "dead": "!q.is_alive"
+            },
+            {
+              "burn": "q.is_on_fire && !q.property('vc:hostile') && !q.property('vc:sleeping')"
+            },
+            {
+              "fall": "!q.is_on_ground && !q.is_in_water && q.vertical_speed < -0.4"
+            }
+          ]
+        },
+        "burn": {
+          "animations": [
+            "burn"
+          ],
+          "transitions": [
+            {
+              "dead": "!q.is_alive"
+            },
+            {
+              "none": "!q.is_on_fire || q.property('vc:hostile')"
+            }
+          ],
+          "blend_transition": 0.3
+        },
+        "fall": {
+          "animations": [
+            "fall"
+          ],
+          "transitions": [
+            {
+              "dead": "!q.is_alive"
+            },
+            {
+              "none": "q.is_on_ground || q.is_in_water"
+            }
+          ],
+          "blend_transition": 0.25
+        },
+        "dead": {
+          "animations": [
+            "death"
+          ]
         }
       }
     }

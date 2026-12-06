@@ -138,6 +138,8 @@ VillagerCold_RP/                 resource pack
   - **Cave Critter:** Slenderman/SCP-096 look. Tall and starved, with very long arms, knee and elbow joints, and long fingers. Pale stony skin with hairline cracks, a near-faceless head with tiny eyes, and a jaw that drops open.
   - **Enraged** (`vc:hostile`): the skin swaps to `vc_cave_critter_enraged.png`, with stone plates erupting and deeper cracks. The `stone_*` bones (rock lumps on the skull, shoulders, back and limbs) become visible. Hardened keeps the dark overlay.
   - **Critter:** small, whiter, and crawling on four spindly bent limbs (`hip`/`leg`/`shin` bones), with a chattering jaw.
+  - **Redo** (Dec 6): the Cave Critter is now vanilla 1x (one texel per unit, 128x128 atlas, square so Blockbench doesn't read it as an animated texture). Both skins are built from the real vanilla tiles in `tools/art/vanilla` (calcite skin with grey stone mottles; enraged adds cobblestone-cut plates) with pixel-walk cracks. The torso is a stepped **V** (15-wide shoulder yoke tapering to a 4-wide waist, like a carved statue); arms hang from x ±8. Enraged rocks are real 3D shards (`rock0..N` bones under the `stone_*` groups): a dense ridge out of the back and shoulders, crown shards on the skull, elbow spikes. Each rock bone pivots at its base, and `vc_cave_critter_rocks.animation.json` (generated) grows them out of the skin when `vc:hostile` turns on (staggered from the spine, overshoot, then a grinding shiver; bigger while hardened). The generator also writes the render controller.
+  - **Animations** (Dec 6): look, idle, twitch (neck cracks, head sweeps, finger drumming on a per-critter clock `v.seed`), walk (stooped stalk), run (hostile sprint, blended by speed), attack (overhead rake on `v.attack_time`), hurt (flinch on `q.hurt_time`), sleep (now a weeping crouch, hands at its face, sobbing shudders), wake (rises, arches, cracks its neck), stare, scream, burn (writhing in daylight, `q.is_on_fire`), fall, death (knees buckle, slumps), rocks. A second controller `gesture` runs burn/fall/death.
   - **Body update** (Dec 4): bulkier, with a broad chest wider than the waist. Four jointed, hooked fingers and a thumb per hand. The skin is pale calcite over grey stone, with near-black cracks that keep a pale lip so they never blend in.
 - **The hush** (Dec 4, `hushStep`/`caveNoise` in main.js, `HUSH_*` in config.js):
   - Sleeping critters whimper.
@@ -179,7 +181,7 @@ VillagerCold_RP/                 resource pack
 ### Animation hooks already in place
 - Tags: `vc_elder`, `vc_homeless`, `vc_washing` (hand scrub), `vc_slumber` (sleeping), `vc_educated`, `vc_scientist`, `vc_reading`, `vc_sleeping`, `vc_heckler`.
 - Entity properties: `vc:reading`, `vc:sleeping`, `vc:hostile`, `vc:screaming`, `vc:hardened`.
-- Cave Critter bones: `root, body, neck, head, jaw, leg0/1, shin0/1, arm0/1, forearm0/1, hand0/1, stone_*`. Critter bones: `body, head, jaw, hip0-3, leg0-3, shin0-3`.
+- Cave Critter bones: `root, body, neck, head, jaw, leg0/1, shin0/1, arm0/1, forearm0/1, hand0/1, finger*/tip*/thumb*, stone_*` groups holding `rock*` shards. Critter bones: `body, head, jaw, hip0-3, leg0-3, shin0-3`.
 
 ## Still to check on a real device
 
@@ -194,7 +196,8 @@ VillagerCold_RP/                 resource pack
   - the rage chase speed (the lab caps it near 2 blocks a second; it's meant to be about 4);
   - block breaking;
   - shade-finding;
-  - the light hunt.
+  - the light hunt;
+  - the new animations: `v.attack_time` driving the attack rake, the rocks growing out (scale from 0), the weep/wake/death poses, the walk/run blend.
 - **Vaccines:** that `bone_visibility` swaps the water and egg models (and the `blend` material looks right), the campfire check (`extinguished` state), water bottles being recognised (the potion component's effect id), the lab bench form, a thrown egg being cancelled at the incubator, the chicken laying a large egg, the chest's `cardinal_direction` state (front/back), the double-chest inventory, Critters laying eggs, distilling at the lab bench (water kinds are read from the potion's effect id), drinking a Culture Bottle (`itemCompleteUse`), the brewing-stand interaction being cancelled, the thrown snowball carrying its tag and firing `projectileHit*`, the glass and fizz sound names, and the vial recipes loading (all button ids).
 - **Rocks:** that the feature rules place pebbles in caves (and aren't too many/few); that the snowball trick sets off sculk sensors and wardens without hitting the player; the model's cube rotations render.
 
