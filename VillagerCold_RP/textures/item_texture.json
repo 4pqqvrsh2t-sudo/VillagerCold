@@ -304,6 +304,72 @@
     },
     "vc:dx_t07_rabies": {
       "textures": "textures/items/syringe"
+    },
+    "vc:copper_plate": {
+      "textures": "textures/items/copper_plate"
+    },
+    "vc:cloth": {
+      "textures": "textures/items/cloth"
+    },
+    "vc:soaked_cloth": {
+      "textures": "textures/items/soaked_cloth"
+    },
+    "vc:dirty_cloth": {
+      "textures": "textures/items/dirty_cloth"
+    },
+    "vc:antiseptic_bottle": {
+      "textures": "textures/items/antiseptic_bottle"
+    },
+    "vc:limewash_bucket": {
+      "textures": "textures/items/limewash_bucket"
+    },
+    "vc:bed_sheet_white": {
+      "textures": "textures/items/bed_sheet_white"
+    },
+    "vc:bed_sheet_orange": {
+      "textures": "textures/items/bed_sheet_orange"
+    },
+    "vc:bed_sheet_magenta": {
+      "textures": "textures/items/bed_sheet_magenta"
+    },
+    "vc:bed_sheet_light_blue": {
+      "textures": "textures/items/bed_sheet_light_blue"
+    },
+    "vc:bed_sheet_yellow": {
+      "textures": "textures/items/bed_sheet_yellow"
+    },
+    "vc:bed_sheet_lime": {
+      "textures": "textures/items/bed_sheet_lime"
+    },
+    "vc:bed_sheet_pink": {
+      "textures": "textures/items/bed_sheet_pink"
+    },
+    "vc:bed_sheet_gray": {
+      "textures": "textures/items/bed_sheet_gray"
+    },
+    "vc:bed_sheet_light_gray": {
+      "textures": "textures/items/bed_sheet_light_gray"
+    },
+    "vc:bed_sheet_cyan": {
+      "textures": "textures/items/bed_sheet_cyan"
+    },
+    "vc:bed_sheet_purple": {
+      "textures": "textures/items/bed_sheet_purple"
+    },
+    "vc:bed_sheet_blue": {
+      "textures": "textures/items/bed_sheet_blue"
+    },
+    "vc:bed_sheet_brown": {
+      "textures": "textures/items/bed_sheet_brown"
+    },
+    "vc:bed_sheet_green": {
+      "textures": "textures/items/bed_sheet_green"
+    },
+    "vc:bed_sheet_red": {
+      "textures": "textures/items/bed_sheet_red"
+    },
+    "vc:bed_sheet_black": {
+      "textures": "textures/items/bed_sheet_black"
     }
   }
 }

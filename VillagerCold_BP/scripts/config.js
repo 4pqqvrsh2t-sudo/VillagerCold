@@ -1124,3 +1124,23 @@ export const TEST_SYRINGES = {
   "vc:dx_t07_rabies": "rabies",
 };
 // </test-syringes>
+
+// ---- v0.49: hygiene tools (copper plates, cloths, antiseptic, limewash, bed sheets, the boiling pot). Logic lives in hygiene.js.
+export const PLATE_FACTOR = 0.04; // germs that still settle on a copper-plated face (4%)
+export const PLATE_CAP = 800; // plated blocks remembered
+export const LIME_FACTOR = 0.25; // germs that still settle on a fresh limewashed face
+export const LIME_USES = 25; // faces one bucket of limewash does
+export const LIME_LIFE_DAYS = 6; // days the limewash protects before it needs doing again
+export const LIME_SMELL_DAYS = 3; // days before it starts to smell (nausea within SMELL_RADIUS)
+export const LIME_GONE_DAYS = 12; // days before an unwashed coat crumbles away (smell with it)
+export const LIME_CAP = 600; // limewashed faces remembered
+export const SMELL_RADIUS = 4; // blocks
+export const SMELL_EVERY_TICKS = 100;
+export const SMELL_NAUSEA_TICKS = 160;
+export const SPRAY_SOAKS = 6; // cloths one antiseptic bottle soaks
+export const SOAKED_WIPES = 8; // surfaces (or pairs of hands) one soaked cloth wipes before it is dirty
+export const CLOTHS_PER_WOOL = 9;
+export const CLOTH_DIRT_CHANCE = 0.34; // washing limewash off: chance the clean cloth comes away dirty
+export const BED_MAX = 300; // bare beds remembered
+export const SHEET_COLORS = ["white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray", "light_gray", "cyan", "purple", "blue", "brown", "green", "red", "black"];
+export const PLATED_BLOCKS = ["oak_planks", "stone", "cobblestone"]; // vc:plated_<name>, made from 4 plates around the plain block

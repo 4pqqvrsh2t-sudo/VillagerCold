@@ -1,0 +1,28 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "vc:plated_stone"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      " P ",
+      "PXP",
+      " P "
+    ],
+    "key": {
+      "P": {
+        "item": "vc:copper_plate"
+      },
+      "X": {
+        "item": "minecraft:stone"
+      }
+    },
+    "result": {
+      "item": "vc:plated_stone",
+      "count": 1
+    }
+  }
+}

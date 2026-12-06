@@ -2,7 +2,7 @@
 
 A Minecraft Bedrock add-on for mobile, built on the Script API. Villagers catch realistic illnesses that spread through village life. Players can't catch anything yet.
 
-*Current version: v0.48.0 (December 4, 2026).*
+*Current version: v0.49.0 (December 6, 2026).*
 
 ## Git workflow (permanent rules)
 
@@ -20,6 +20,7 @@ VillagerCold_BP/                 behavior pack
     main.js                      all game logic (~12k lines)
     config.js                    tuning constants and data tables only, no logic
     path.js                      A* pathfinding and the walking driver
+    hygiene.js                   copper plates, limewash, cloths, bed sheets, boiling pot (createHygiene, called from main.js addSurface)
     talk_data.js                 conversation data: names, regions, myths, lies
   entities/                      educated_villager, scientist, critter, cave_critter
   items/                         syringes, water bottles, kits, notebook, rx_*, dx_* (one test syringe per disease), ...
@@ -122,6 +123,18 @@ VillagerCold_RP/                 resource pack
 - More custom mobs (the Educated Villager was "the first of a few").
 - **Spent Coal Ore** (`vc:spent_coal`): a placeholder. The owner will define what it is and does.
 - Possible: Critters guarding the tunnels and gathering at the chamber when there's noise.
+
+## Hygiene tools (v0.49, Dec 6: the owner's design for the Uncommon tier; built from `hygiene.js`, `PLATE_*`/`LIME_*`/`SPRAY_*` in config.js, art and recipes from `tools/gen_hygiene.py`)
+
+The uncommon tier teaches advanced prevention: copper's antimicrobial surface, sterilizing, and bed sheets that carry germs. The player learns by trial and error. Every disease still uses the existing spread mechanics (no new routes, no crossover between circles).
+
+- **Copper plate** (the owner's idea; 1 copper ingot = 2 plates): use on a block face to fasten it. Faces with a plate take 4% of the germs (`PLATE_FACTOR`); breaking the block drops the plates. **Plated blocks** (4 plates around the plain block: oak planks, stone, cobblestone; `PLATED_BLOCKS`) protect every face. No oxidation or wax mechanic for now.
+- **Antiseptic bottle** (glass bottle + honey bottle + copper ingot; 6 soaks): use it with a clean cloth in the pack to make an **Antiseptic Cloth** (8 wipes, then a Dirty Cloth). The cloth wipes a surface face or a villager's hands. The bottle is never used directly on a surface or villager.
+- **Limewash bucket** (water bucket + calcite + 2 bone meal; 25 faces): right-click block faces to disinfect them and cut germs to 25% for 6 days. After 3 days it smells (nausea for villagers and the player within 4 blocks); reapply or wash it off with a clean cloth, which may come away dirty. An unwashed coat crumbles after 12 days.
+- **Cloth** (any wool block = 9 cloths), **Dirty Cloth**: boil dirty cloths in the pot to clean them.
+- **Bed sheets** (16 colours): crouch + interact with a bed (empty hand) strips the sheets (the bed goes white) and the sheets carry the bed's germs; crouch + interact holding sheets makes the bed again. Boil sheets to clean them. Sleeping with or without sheets is allowed. Only two ways to get sheets so far (stripping a bed); the owner asked for two more.
+- **Boiling pot** is not an item: a cauldron with water over a lit campfire or magma block. Use dirty cloths or sheets on it to sterilize them, or a stained water bottle for one step cleaner.
+- **Unverified on a device**: the bed colour lives in block data the Script API may not reach, so repainting the bed white may not work (the sheets still strip and carry germs); the crouch + interact on beds depends on `beforeEvents.playerInteractWithBlock`.
 
 ## Art rules (permanent: apply to every texture, in every session)
 

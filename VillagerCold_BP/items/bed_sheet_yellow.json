@@ -1,0 +1,18 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "vc:bed_sheet_yellow",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "vc:bed_sheet_yellow",
+      "minecraft:display_name": {
+        "value": "item.vc:bed_sheet_yellow.name"
+      },
+      "minecraft:max_stack_size": 1
+    }
+  }
+}

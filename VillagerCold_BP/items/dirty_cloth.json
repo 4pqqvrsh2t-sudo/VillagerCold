@@ -1,0 +1,18 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "vc:dirty_cloth",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "vc:dirty_cloth",
+      "minecraft:display_name": {
+        "value": "item.vc:dirty_cloth.name"
+      },
+      "minecraft:max_stack_size": 16
+    }
+  }
+}

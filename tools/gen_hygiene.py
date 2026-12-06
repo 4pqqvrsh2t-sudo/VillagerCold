@@ -1,0 +1,228 @@
+#!/usr/bin/env python3
+"""Generates the hygiene kit (v0.49): Copper Plate, the plated blocks, Cloth / Soaked Cloth / Dirty Cloth, Antiseptic Bottle,
+Limewash Bucket and the sixteen Bed Sheets: item and block JSON, recipes, 16x16 icons and tiles, item_texture/terrain_texture
+entries and en_US.lang lines. Pure Python, no Pillow. Run from the repo root:  python3 tools/gen_hygiene.py
+Plated block tiles are the real vanilla tiles in tools/art/vanilla with four copper plates riveted on. Bottle art is the owner's base bottle.
+"""
+import json, os, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import gen_vaccine as gv  # noqa: E402  (its helpers: png io, the owner's bottle base, shading)
+
+ROOT, BP, RP = gv.ROOT, gv.BP, gv.RP
+clamp = gv.clamp
+SHEETS = {"white": (233, 236, 236), "orange": (240, 118, 19), "magenta": (189, 68, 179), "light_blue": (58, 175, 217), "yellow": (248, 197, 39),
+          "lime": (112, 185, 25), "pink": (237, 141, 172), "gray": (62, 68, 71), "light_gray": (142, 142, 134), "cyan": (21, 137, 145),
+          "purple": (121, 42, 172), "blue": (53, 57, 157), "brown": (114, 71, 40), "green": (84, 109, 27), "red": (160, 39, 34), "black": (20, 21, 25)}
+PLATED = {"oak_planks": ("Oak Planks", 2.0), "stone": ("Stone", 3.0), "cobblestone": ("Cobblestone", 3.0)}
+NAMES = {
+    "copper_plate": "Copper Plate", "cloth": "Cloth", "soaked_cloth": "Antiseptic Cloth", "dirty_cloth": "Dirty Cloth",
+    "antiseptic_bottle": "Antiseptic Bottle", "limewash_bucket": "Limewash Bucket",
+}
+
+def h(x, y, seed=0):
+    n = (x * 73856093) ^ (y * 19349663) ^ (seed * 83492791)
+    n = (n ^ (n >> 13)) * 1274126177
+    return ((n ^ (n >> 16)) & 0xFFFF) / 65535.0
+
+def blank(): return [(0, 0, 0, 0)] * 256
+def put(px, x, y, c):
+    if 0 <= x < 16 and 0 <= y < 16: px[y * 16 + x] = tuple(c) if len(c) == 4 else tuple(c) + (255,)
+def tone(c, k): return (clamp(c[0] * k), clamp(c[1] * k), clamp(c[2] * k), 255)
+
+# ---------------------------------------------------------------- copper
+CL, CB, CM, CD, CO = (234, 152, 110), (200, 114, 72), (170, 92, 58), (122, 64, 42), (84, 44, 32)
+PATINA = (84, 176, 144)
+
+def plate_pixels(px, x0, y0, w, hgt, seed, rivets=True):
+    """A riveted copper plate: lit top-left, dark outline and lower-right edge, real per-pixel mottling."""
+    for y in range(y0, y0 + hgt):
+        for x in range(x0, x0 + w):
+            edge = x in (x0, x0 + w - 1) or y in (y0, y0 + hgt - 1)
+            if edge:
+                c = CO
+            elif x == x0 + 1 or y == y0 + 1:
+                c = CL
+            elif x == x0 + w - 2 or y == y0 + hgt - 2:
+                c = CM if h(x, y, seed) > 0.4 else CD
+            else:
+                r = h(x, y, seed)
+                c = CL if r > 0.9 else CM if r < 0.16 else CB
+            put(px, x, y, c)
+    if rivets and w >= 6 and hgt >= 5:
+        for rx, ry in ((x0 + 2, y0 + 2), (x0 + w - 3, y0 + hgt - 3)):
+            put(px, rx, ry, CD)
+            put(px, rx - 1, ry - 1, CL)
+    if w >= 8 and h(x0, y0, seed + 5) > 0.3:
+        put(px, x0 + w - 4, y0 + hgt - 3, PATINA)
+
+def copper_plate_icon():
+    px = blank()
+    plate_pixels(px, 2, 4, 12, 9, 3)
+    return px
+
+# ---------------------------------------------------------------- cloth
+def cloth_icon(kind):
+    px = blank()
+    if kind == "clean": base = ((238, 234, 224), (214, 208, 196), (184, 177, 164), (104, 98, 90))
+    elif kind == "soaked": base = ((206, 236, 228), (168, 214, 206), (124, 176, 170), (62, 96, 96))
+    else: base = ((212, 200, 176), (186, 172, 146), (150, 134, 108), (82, 70, 54))
+    L, M, D, O = base
+    x0, y0, w, hh = 2, 4, 12, 9
+    for y in range(y0, y0 + hh):
+        for x in range(x0, x0 + w):
+            edge = x in (x0, x0 + w - 1) or y in (y0, y0 + hh - 1)
+            if edge: c = O
+            elif y == y0 + hh - 2 or x == x0 + w - 2: c = D
+            elif y == y0 + 1 or x == x0 + 1: c = L
+            else: c = L if h(x, y, 9) > 0.55 else M
+            put(px, x, y, c + (255,) if len(c) == 3 else c)
+    for x in range(x0 + 2, x0 + w - 2):  # the fold
+        put(px, x, y0 + 4, D + (255,))
+        if x % 2 == 0: put(px, x, y0 + 5, L + (255,))
+    if kind == "soaked":
+        for (x, y) in ((11, 6), (12, 9)): put(px, x, y, (92, 180, 200, 255))  # drips
+        put(px, 11, 7, (190, 232, 240, 255))
+    if kind == "dirty":
+        for (x, y, c) in ((5, 6, (126, 98, 66)), (6, 6, (126, 98, 66)), (6, 7, (102, 78, 52)), (10, 9, (126, 98, 66)), (11, 9, (102, 78, 52)), (9, 7, (140, 112, 78)), (4, 10, (102, 78, 52))):
+            put(px, x, y, c)
+    return px
+
+def sheet_icon(col):
+    px = blank()
+    base = SHEETS[col]
+    L, B, D = tone(base, 1.18), tone(base, 1.0), tone(base, 0.74)
+    O = tone(base, 0.42)
+    x0, y0, w, hh = 2, 3, 12, 11
+    for y in range(y0, y0 + hh):
+        for x in range(x0, x0 + w):
+            edge = x in (x0, x0 + w - 1) or y in (y0, y0 + hh - 1)
+            if edge: c = O
+            elif y == y0 + 1 or x == x0 + 1: c = L
+            elif y == y0 + hh - 2 or x == x0 + w - 2: c = D
+            else: c = L if h(x, y, 21) > 0.82 else D if h(x, y, 22) < 0.1 else B
+            put(px, x, y, c)
+    for x in range(x0 + 1, x0 + w - 1): put(px, x, y0 + 3, L if x % 2 else B)  # the hem
+    for x in range(x0 + 1, x0 + w - 1): put(px, x, y0 + 4, D)
+    for i in range(5): put(px, x0 + 3 + i, y0 + 6 + i // 2, D)  # a fold
+    return px
+
+# ---------------------------------------------------------------- limewash bucket
+def bucket_icon():
+    px = blank()
+    M1, M2, M3, MO = (216, 216, 216), (170, 170, 170), (112, 112, 112), (52, 52, 56)
+    LW, LS = (246, 245, 238), (218, 216, 205)
+    for y in range(4, 14):  # body tapers
+        inset = (y - 4) // 5
+        x0, x1 = 3 + inset, 12 - inset
+        for x in range(x0, x1 + 1):
+            c = MO if x in (x0, x1) or y == 13 else M1 if x == x0 + 1 else M3 if x >= x1 - 1 else M2
+            if y == 13 and x not in (x0, x1): c = MO
+            put(px, x, y, c)
+    for x in range(3, 13): put(px, x, 3, MO)  # rim
+    for x in range(4, 12): put(px, x, 3, M1 if x < 8 else M2)
+    put(px, 3, 3, MO); put(px, 12, 3, MO)
+    for x in range(4, 12): put(px, x, 4, LW if h(x, 4, 5) > 0.3 else LS)  # the limewash filling it
+    for x in range(5, 11): put(px, x, 5, LS if h(x, 5, 6) > 0.4 else LW)
+    for x in range(3, 13):
+        put(px, x, 2, MO if x in (3, 12) else (M2 if x > 7 else M1))
+    put(px, 2, 3, MO); put(px, 13, 3, MO)  # ear rings
+    return px
+
+# ---------------------------------------------------------------- plated block tiles
+def plated_tile(name):
+    t = list(gv.vtile(name))
+    def plate(x0, y0, w, hh, seed):
+        for y in range(y0, y0 + hh):
+            for x in range(x0, x0 + w):
+                edge = x in (x0, x0 + w - 1) or y in (y0, y0 + hh - 1)
+                if edge: c = CO
+                elif x == x0 + 1 or y == y0 + 1: c = CL
+                elif x == x0 + w - 2 or y == y0 + hh - 2: c = CD
+                else: c = CL if h(x, y, seed) > 0.88 else CM if h(x, y, seed) < 0.18 else CB
+                t[y * 16 + x] = c + (255,)
+    plate(5, 1, 6, 3, 41)    # top
+    plate(5, 12, 6, 3, 42)   # bottom
+    plate(1, 5, 3, 6, 43)    # left
+    plate(12, 5, 3, 6, 44)   # right
+    for (x, y) in ((6, 2), (9, 2), (6, 13), (9, 13), (2, 6), (2, 9), (13, 6), (13, 9)): t[y * 16 + x] = CD + (255,)
+    return t
+
+# ---------------------------------------------------------------- json
+def item_json(ident, stack, durability=None):
+    comp = {"minecraft:icon": "vc:" + ident, "minecraft:display_name": {"value": "item.vc:%s.name" % ident}, "minecraft:max_stack_size": stack}
+    if durability: comp["minecraft:durability"] = {"max_durability": durability}
+    return {"format_version": "1.21.60", "minecraft:item": {"description": {"identifier": "vc:" + ident, "menu_category": {"category": "items"}}, "components": comp}}
+
+def block_json(name, secs):
+    return {"format_version": "1.21.60", "minecraft:block": {
+        "description": {"identifier": "vc:plated_" + name, "menu_category": {"category": "construction"}},
+        "components": {
+            "minecraft:geometry": "minecraft:geometry.full_block",
+            "minecraft:material_instances": {"*": {"texture": "vc_plated_" + name, "render_method": "opaque"}},
+            "minecraft:destructible_by_mining": {"seconds_to_destroy": secs},
+            "minecraft:destructible_by_explosion": {"explosion_resistance": 6},
+            "minecraft:map_color": "#b8704a",
+            "minecraft:display_name": "tile.vc:plated_%s.name" % name}}}
+
+def recipe(kind, ident, body, result, count=1):
+    return {"format_version": "1.20.10", "minecraft:recipe_" + kind: dict({"description": {"identifier": "vc:" + ident}, "tags": ["crafting_table"]}, **body, result={"item": result, "count": count})}
+
+def dump(path, obj):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w") as f:
+        json.dump(obj, f, indent=2); f.write("\n")
+
+def ensure_json_keys(path, section, entries):
+    d = json.load(open(path))
+    for k, v in entries.items(): d[section][k] = v
+    dump(path, d)
+
+def ensure_lang(lines):
+    path = os.path.join(RP, "texts/en_US.lang")
+    txt = open(path, encoding="utf-8").read()
+    have = {l.split("=", 1)[0] for l in txt.split("\n") if "=" in l}
+    add = [l for l in lines if l.split("=", 1)[0] not in have]
+    if add:
+        if not txt.endswith("\n"): txt += "\n"
+        open(path, "w", encoding="utf-8").write(txt + "\n".join(add) + "\n")
+
+def main():
+    icons = {"copper_plate": copper_plate_icon(), "cloth": cloth_icon("clean"), "soaked_cloth": cloth_icon("soaked"), "dirty_cloth": cloth_icon("dirty"),
+             "antiseptic_bottle": gv.bottle((214, 176, 64), band=gv.COPPER), "limewash_bucket": bucket_icon()}
+    items = {"copper_plate": item_json("copper_plate", 64), "cloth": item_json("cloth", 16), "soaked_cloth": item_json("soaked_cloth", 1, 8),
+             "dirty_cloth": item_json("dirty_cloth", 16), "antiseptic_bottle": item_json("antiseptic_bottle", 1, 6), "limewash_bucket": item_json("limewash_bucket", 1, 25)}
+    names = dict(NAMES)
+    for col in SHEETS:
+        ident = "bed_sheet_" + col
+        icons[ident] = sheet_icon(col)
+        items[ident] = item_json(ident, 1)
+        names[ident] = col.replace("_", " ").title() + " Bed Sheets"
+    for ident, obj in items.items(): dump(os.path.join(BP, "items", ident + ".json"), obj)
+    for ident, px in icons.items(): gv.write_png(os.path.join(RP, "textures/items", ident + ".png"), 16, 16, px)
+    ensure_json_keys(os.path.join(RP, "textures/item_texture.json"), "texture_data", {"vc:" + i: {"textures": "textures/items/" + i} for i in icons})
+    lang = ["item.vc:%s.name=%s" % (i, n) for i, n in names.items()]
+
+    terrain = {}
+    for name, (label, secs) in PLATED.items():
+        dump(os.path.join(BP, "blocks", "plated_" + name + ".json"), block_json(name, secs))
+        gv.write_png(os.path.join(RP, "textures/blocks", "vc_plated_" + name + ".png"), 16, 16, plated_tile(name))
+        terrain["vc_plated_" + name] = {"textures": "textures/blocks/vc_plated_" + name}
+        lang.append("tile.vc:plated_%s.name=Copper-Plated %s" % (name, label))
+        dump(os.path.join(BP, "recipes", "plated_" + name + ".json"),
+             recipe("shaped", "plated_" + name, {"pattern": [" P ", "PXP", " P "], "key": {"P": {"item": "vc:copper_plate"}, "X": {"item": "minecraft:" + name}}}, "vc:plated_" + name))
+    ensure_json_keys(os.path.join(RP, "textures/terrain_texture.json"), "texture_data", terrain)
+    ensure_lang(lang)
+
+    R = {
+        "copper_plate": recipe("shapeless", "copper_plate", {"ingredients": [{"item": "minecraft:copper_ingot"}]}, "vc:copper_plate", 2),
+        "cloth": recipe("shapeless", "cloth", {"ingredients": [{"tag": "minecraft:wool"}]}, "vc:cloth", 9),
+        "antiseptic_bottle": recipe("shapeless", "antiseptic_bottle", {"ingredients": [{"item": "minecraft:glass_bottle"}, {"item": "minecraft:honey_bottle"}, {"item": "minecraft:copper_ingot"}]}, "vc:antiseptic_bottle"),
+        "limewash_bucket": recipe("shapeless", "limewash_bucket", {"ingredients": [{"item": "minecraft:water_bucket"}, {"item": "minecraft:calcite"}, {"item": "minecraft:bone_meal", "count": 2}]}, "vc:limewash_bucket"),
+    }
+    for ident, obj in R.items(): dump(os.path.join(BP, "recipes", ident + ".json"), obj)
+    print("wrote", len(items), "items,", len(PLATED), "plated blocks,", len(R) + len(PLATED), "recipes")
+
+if __name__ == "__main__":
+    main()

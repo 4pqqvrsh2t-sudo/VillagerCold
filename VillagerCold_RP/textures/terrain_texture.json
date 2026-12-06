@@ -90,6 +90,15 @@
     },
     "vc_egg_pits": {
       "textures": "textures/blocks/vc_egg_pits"
+    },
+    "vc_plated_oak_planks": {
+      "textures": "textures/blocks/vc_plated_oak_planks"
+    },
+    "vc_plated_stone": {
+      "textures": "textures/blocks/vc_plated_stone"
+    },
+    "vc_plated_cobblestone": {
+      "textures": "textures/blocks/vc_plated_cobblestone"
     }
   }
 }
