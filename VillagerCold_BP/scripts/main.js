@@ -13372,11 +13372,9 @@ function smallStep(list, sites, now, real) {
         e.setOnFire(2, true);
       } catch (err) {}
     }
-    // harmless scuttlers by day. At night three or more together find their nerve, and any time a Cave Critter
+    // harmless scuttlers by day; every one of them hunts at night, alone or not, and any time a Cave Critter
     // nearby starts its rage they join the attack
-    let n = 0;
-    for (const o of list) if (o !== e && dist(o.location, p) < 10) n++;
-    const pack = (night && n + 1 >= CRITTER_PACK) || ragersNear(e, p, ragers);
+    const pack = night || ragersNear(e, p, ragers);
     if (pack !== !!c.pack) {
       c.pack = pack;
       try {

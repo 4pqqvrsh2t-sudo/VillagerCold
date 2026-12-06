@@ -394,18 +394,16 @@ def cc_faces(enraged, dark=0.0, style="cave"):
                 if rnd.random() < 0.15: di = -di
         # faces
         if kind == "face" and face == "north" and style == "critter":
-            # big round dark eyes with a glint (a little cute), two tiny spider eyes between them
-            for ex in (0, pw - 2):
-                for dx in (0, 1):
-                    g[1][ex + dx] = (16, 14, 18)
-                    g[2][ex + dx] = (26, 23, 30)
-                g[1][ex + (1 if ex == 0 else 0)] = (236, 236, 240)
-                g[3][ex] = g[3][ex + 1] = mul(g[3][ex], 0.85)
-            g[1][pw // 2] = (30, 27, 32)
-            g[0][pw // 2] = mul(g[0][pw // 2], 0.8)
+            # not cute: a cluster of small black spider eyes, sunken under a heavy brow, no glints
+            g[0] = [mul(col, 0.72) for col in g[0]]
+            for ex in (1, pw - 2):                     # the main pair: tall, black, a dull red pinprick
+                g[1][ex] = (70, 14, 16)
+                g[2][ex] = (12, 10, 13)
+            for (ex, ey) in ((0, 2), (pw - 1, 2), (pw // 2, 1)):   # smaller ones crowding round them
+                g[ey][ex] = (20, 17, 21)
+            g[3] = [mul(col, 0.8) for col in g[3]]
         if kind == "jaw" and face == "north" and style == "critter":
-            g[0] = [mul(col, 0.75) for col in g[0]]
-            g[0][pw // 2] = (60, 34, 38)
+            g[0] = [(44, 22, 26) if i % 2 else mul(col, 0.6) for i, col in enumerate(g[0])]   # a ragged dark mouth
         if kind == "face" and face == "north" and style == "cave":
             cx = pw // 2
             ey = 3
