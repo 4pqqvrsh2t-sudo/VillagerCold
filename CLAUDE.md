@@ -10,6 +10,15 @@ A Minecraft Bedrock add-on for mobile, built on the Script API. Villagers catch 
 - **Whenever you finish creating or editing any files, models, textures or JSON, commit and push all changes to `main` on GitHub right away, without waiting to be asked.**
 - Remote: `origin` → `https://github.com/4pqqvrsh2t-sudo/VillagerCold.git`, branch `main`.
 
+## Thread mail (permanent rules: `MAIL.md`)
+
+Several Claude threads work on this repo at once. `MAIL.md` is their shared, always-current mailbox, so the owner never has to explain a mechanic, texture or decision twice. Its own header has the full routine; in short:
+
+- **At the start of every session**, right after `git pull`: read `MAIL.md` (Pinned, Open questions, and every Inbox entry since your thread's last one).
+- **Review the other threads:** look at every commit from another `Claude-Session` since your last entry, read the diffs, and run `python3 tools/audit.py`. Report errors, lost code or contradictions in your next entry; fix small clear bugs yourself and say so.
+- **With every push**, add a dated entry at the top of the Inbox in the same commit: what you did (commit ids, files, constants), the owner's own words for any decision (quoted, credited to the owner), the small details the next thread needs, your review, and what is waiting. Owner decisions also go into Pinned; owner questions into Open questions.
+- **Before every push**, run `python3 tools/audit.py` (textures, items, recipes, entities, dialogue, disease coverage, duplicate names). CI runs it too and fails on any problem.
+
 ## Repository layout
 
 ```
@@ -29,7 +38,9 @@ VillagerCold_BP/                 behavior pack
   recipes/                       shapeless recipes, plus one furnace recipe (tainted meat)
   trading/                       vc_scientist.json, vc_scholar.json
   loot_tables/vc/none.json
+MAIL.md                          the threads' shared mailbox: decisions, highlights, reviews (read it every session)
 tools/
+  audit.py                       cross-reference audit (run before every push; CI runs it)
   gen_critters.py                generates the critter models and skins
   gen_vaccine.py                 generates the incubator block/model, vaccine items, vials, recipes
   gen_rocks.py                   generates every Rocks file (blocks, items, features, model, textures, lang)

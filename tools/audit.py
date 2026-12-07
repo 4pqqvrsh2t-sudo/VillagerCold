@@ -9,7 +9,7 @@ P=[];W=[]
 def bad(m):P.append(m)
 def warn(m):W.append(m)
 def lj(f):
-    s=open(f,encoding='utf-8').read()
+    s=open(f,encoding="utf-8-sig").read()
     try:return json.loads(s)
     except Exception:
         s2=re.sub(r'(?m)^\s*//.*$','',s)
@@ -200,7 +200,7 @@ for dpn in mb.get('dependencies',[]):
 for m in (mb,mr):
     if '.'.join(map(str,vb)) not in m['header']['name']:warn(f'pack name "{m["header"]["name"]}" not at {vb}')
 # scripts
-S={os.path.basename(f):open(f,encoding='utf-8').read() for f in glob.glob(B+'scripts/*.js')}
+S={os.path.basename(f):open(f,encoding="utf-8-sig").read() for f in glob.glob(B+'scripts/*.js')}
 exports={}
 for n,s in S.items():
     exports[n]=set(re.findall(r'^export\s+(?:const|let|function\*?|class)\s+([A-Za-z_$][\w$]*)',s,re.M))

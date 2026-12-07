@@ -43,6 +43,9 @@ jobs:
           sys.exit(1 if bad else 0)
           PY
 
+      - name: Audit cross-references (textures, items, recipes, entities, dialogue, diseases)
+        run: python3 tools/audit.py
+
       - name: Zip packs into VillagerCold.mcaddon
         run: zip -r -X VillagerCold.mcaddon VillagerCold_BP VillagerCold_RP
 
