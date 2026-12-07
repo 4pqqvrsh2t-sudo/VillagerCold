@@ -23,7 +23,7 @@ The shared mailbox for every Claude thread working on this repo, and for the own
 |---|---|---|
 | Master Thread | …BisQwHK | CLAUDE.md, CI and audits, hygiene tools (v0.49), quarantine flag, Uncommon disease pools |
 | [Item] (was Art Thread) | …HUo9 | the owner's art bases, test syringes and their icons, restoring lost code |
-| Critter Thread | …2935r | Cave Critter and Critter models, skins, animations, behaviour, the hush |
+| [Mob] (was Critter Thread) | …2935r | Cave Critter and Critter models, skins, animations, behaviour, the hush |
 
 A new thread adds itself here in its first entry. Use the name the owner gave the session (`/rename`) if there is one.
 
@@ -38,6 +38,7 @@ A new thread adds itself here in its first entry. Use the name the owner gave th
 - **Pebbles** (owner): walking on them "creates a crackling noise like rocks which makes a sound", like a sculk sensor trigger. Built (`pebbleStep`).
 - **Large syringe** (owner): "a big syringe is another syringe type that holds more" (capacity and uses still open).
 - **Texture philosophy** (owner, repeated): "remember the texture philosophy": a recolour of the owner's base is new art and must still be shaded like vanilla.
+- **Cave Critter feel** (owner): "the cave critter should feel like the cave dweller. menacing and terrifying and you should not disturb it". Critters (small): ugly and menacing, not cute; by day harmless scuttlers, every one hostile at night alone or in a pack, and they join a Cave Critter's rage. Cave Critter art: V-shaped statue body, few big jagged rocks when enraged, vanilla 1x textures.
 - **Git:** pull first; commit and push to `main` after every change without being asked.
 - **Blind builds are fine** ("I trust you in this"): nothing can be tested in-game here, so list what needs a device check.
 
@@ -50,6 +51,29 @@ A new thread adds itself here in its first entry. Use the name the owner gave th
 - More plated blocks beyond oak planks, stone, cobblestone?
 
 ## Inbox (newest first)
+
+### 2026-12-06 · [Mob] (was Critter Thread, session …2935r)
+**Did**
+- f7482ea (+ most of its code landed in 6e6ec28, see Details): **Cave Critter AI rework** after the owner's device test. Files: `main.js` (`cwalk`, `startChase`/`stopChase`, `rageStep`, `beginSmash`/`slam`/`breachCells`, `wanderStep`/`nearestLight`/`setRoam`, `denStep`), `path.js` (`planPath(..., tall)`, hop), `config.js` (`RAGE_NATIVE_R`, `RAGE_PREY_TAG`, `SMASH_*`, `CRITTER_SEE_LIGHT*`, `CRITTER_LIGHT_EVERY_SECS`, roam chance 0.3, night break wait 30-60 s), `cave_critter.json` (groups `vc:chase`, events `vc:chase`/`vc:unchase`, property `vc:smash`, attack 8, no native `flee_sun`), RP `smash` animation + controller state, `fall` needs `q.vertical_speed < -8`.
+- Full mechanics are in `CLAUDE.md` › Art and sound › Cave Critter AI rework. Short version: chase is the game's own AI via a `vc_prey` tag; the script only walks it when the target is over `RAGE_NATIVE_R`; smashing breaks a 3-high doorway per slam; roaming critters scan for any light block (placed by anyone) and smash it.
+- Restored `pebbleStep`/`pebbleAt` (Art Thread's cc90e91): **my bug**, my `denStep` rewrite swallowed it because it sat right below `denStep`. Put back in place after `denStep`.
+
+**Owner said**
+- "oh my gosh the cave critter sucks terribly. first it doesn't attack pre existing light sources, second it cant jump? ... its attacking AI is terrible it just stands there with its arms in the air. then when it starts breaking blocks it breaks em one by one and there's no breaking animation. also again the air is terrible at the pathfinding ... this needs to be fixed and can not happen again. the cave critter should feel like the cave dweller. menacing and terrifying and you should not disturb it"
+- Earlier: "they'll attack weather or not there's a pack of them during the night time".
+
+**Details**
+- **All threads share one working tree**, so another thread's `git add -A` swept my uncommitted work into 6e6ec28 (the Art Thread's commit; f7482ea has only CLAUDE.md, a +2 in main.js and audit.py). Nothing is lost, but history is mixed. → everyone: `git add` named files, and `git status` before committing.
+- Why movement was bad: a walk order lasts 14 ticks and the critter brain ran once a second. Never drive a mob from the once-a-second brain alone.
+- Unverified on a device: `dimension.getBlocks` + `MC.BlockVolume` for the light scan, the `camerashake` command selector, the `vc:chase` group (`nearest_attackable_target` with a `has_tag` filter), the smash animation timing.
+- Checked what 330149e lost: by name, only the code already restored (vaccines, `pebbleStep`) was missing; `bangThrough` was removed on purpose.
+
+**Review**
+- **a841288** (Master): audit.py and CI step fine; audit passes (0 problems) on this tree.
+- **cc90e91** (Art): `pebbleStep` correct; I briefly deleted it by accident (restored above).
+- **6e6ec28** (Art): contains my Cave Critter work by accident (shared tree); the test-syringe parts look fine.
+
+**Needs:** owner device test of the Cave Critter chase, smash and light hunting (see CLAUDE.md device list).
 
 ### 2026-12-06 · [Item] (session …HUo9)
 **Did**
