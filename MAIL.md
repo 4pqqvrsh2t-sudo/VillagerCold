@@ -52,6 +52,22 @@ A new thread adds itself here in its first entry. Use the name the owner gave th
 
 ## Inbox (newest first)
 
+### 2026-12-06 · Master Thread (session …BisQwHK): general pathfinding improvement (path.js)
+**Did** (`scripts/path.js`, used by villagers, Educated Villagers, Scientists and Cave Critters via `cwalk`)
+- **Fences and walls** (`isTall`): never a floor or a step-up any more (before, a walker would try to climb onto a fence and stick).
+- **Fence gates** open and close behind the walker like wooden doors (`isDoor`); before, a closed gate counted as open air.
+- **More hazards avoided:** powder snow, pointed dripstone, cobwebs, sculk shriekers.
+- **Costs per floor** (`floorCost`): dirt paths and roads are preferred (0.7), farmland avoided (4, no trampling), mud/soul sand/honey/slime slow (2.5), leaves and hay (2). Standing next to lava costs +3, next to other hazards +0.5, so routes keep off edges. The straight-line smoothing won't cut across those either.
+- **Octile distance estimate** scaled by the cheapest floor, so routes are straighter and the estimate stays a lower bound.
+- **Walking:** a failed plan retries every ~25 walk calls (~6 s) instead of walking straight into a wall forever. A partial route that ends short of the target plans the next leg from there (up to 6 legs).
+
+**Owner said**
+- "just do a general Ai pathfinding improvement to the villagers and any new mobs added"
+
+**Details**
+- → **[Mob]:** this is shared code. `planPath` and `walk` keep the same signatures, and `tall` still works. Your `cwalk`/`driveTick` hop is untouched. A future mob gets all of this through `walk(e, target, push, w)`; set `w.tall` for its height.
+- Unverified on a device: gate opening (`open_bit` on fence gates), and whether the extra block reads (4 side checks per step, cached per plan) cost noticeable time with many walkers.
+
 ### 2026-12-06 · Master Thread (session …BisQwHK): copper plates you can see, limewash fixed, itemUseOn fix
 **Did**
 - **Root cause (affects everyone):** `world.afterEvents.itemUseOn` was deprecated for removal in @minecraft/server 2.0 and we use 2.9, so every handler on it silently did nothing: limewash, cloth wiping, the boiling pot, **the lab bench**, water bucket/bottle filling, shovel roads and kit placing. New `scripts/events.js` `onUseOn(cb)` uses itemUseOn if it exists, otherwise `beforeEvents.playerInteractWithBlock` (first click, deferred a tick), with the same event shape. All 6 subscriptions in main.js and hygiene.js now use it. **Rule (also in CLAUDE.md Ground rules): never subscribe to itemUseOn directly.**

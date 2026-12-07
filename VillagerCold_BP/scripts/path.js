@@ -1,9 +1,22 @@
-// Villager Cold: pathfinding for villagers. A* over the block grid (walk, step up 1, drop up to 3, open wooden doors),
+// Villager Cold: pathfinding for villagers and the custom mobs (Cave Critters use tall = 3). A* over the block grid (walk, step up 1, drop up to 3,
+// open wooden doors and fence gates; never stand on fences or walls; prefer paths, keep off farmland, edges of lava and hazards),
 // planned in small time slices so it never stalls the game. Used for every "walk to X" errand.
 import { system } from "@minecraft/server";
 
 const OPEN_WORDS = ["air", "carpet", "door", "gate", "plate", "torch", "sign", "button", "lever", "tallgrass", "tall_grass", "short_grass", "fern", "flower", "tulip", "orchid", "dandelion", "poppy", "sapling", "vine", "snow_layer", "rail", "banner"];
-const BLOCKED_WORDS = ["trapdoor", "iron_door", "lava", "fire", "cactus", "magma", "campfire", "berry_bush", "wither_rose"];
+const BLOCKED_WORDS = ["trapdoor", "iron_door", "lava", "fire", "cactus", "magma", "campfire", "berry_bush", "wither_rose", "powder_snow", "pointed_dripstone", "web", "sculk_shrieker"];
+// 1.5 blocks tall: nothing can stand on top of them, and they are never a step up
+const TALL_WORDS = ["fence", "_wall", "cobblestone_wall"];
+const isTall = (id) => TALL_WORDS.some((w) => id.includes(w)) && !id.includes("fence_gate") && !id.includes("wall_") && !id.endsWith("_wall_sign");
+// what walking on a floor costs: roads and paths are preferred, crops and farmland avoided (no trampling), soft and wet ground is slower
+function floorCost(id) {
+  if (id.includes("dirt_path") || id.includes("grass_path")) return 0.7;
+  if (id.includes("farmland")) return 4;
+  if (id.includes("soul_sand") || id.includes("mud") || id.includes("honey_block") || id.includes("slime")) return 2.5;
+  if (id.includes("leaves") || id.includes("hay_block")) return 2;
+  return 1;
+}
+const MIN_FLOOR = 0.7; // cheapest floor, to keep the distance estimate a lower bound
 const MAX_NODES = 6000; // expansion limit per plan
 const SLICE = 70; // expansions per time slice
 
@@ -16,7 +29,7 @@ export function isOpen(id) {
   for (const w of OPEN_WORDS) if (id.includes(w)) return true;
   return false;
 }
-const isDoor = (id) => id.includes("door") && !id.includes("trapdoor") && !id.includes("iron");
+const isDoor = (id) => (id.includes("door") && !id.includes("trapdoor") && !id.includes("iron")) || id.includes("fence_gate"); // things they open as they pass
 
 // binary min-heap on f
 class Heap {
@@ -79,7 +92,17 @@ export function planPath(dim, start, goal, done, tall = 2) {
   const open = (x, y, z) => isOpen(typeAt(x, y, z));
   const floorOk = (x, y, z) => {
     const t = typeAt(x, y - 1, z);
-    return t !== "?" && !isOpen(t) && !isLiquid(t) && !BLOCKED_WORDS.some((w) => t.includes(w));
+    return t !== "?" && !isOpen(t) && !isLiquid(t) && !isTall(t) && !BLOCKED_WORDS.some((w) => t.includes(w));
+  };
+  // cost of standing at (x,y,z): its floor, plus a little for hugging a drop or a hazard so routes keep off edges and fires
+  const cellCost = (x, y, z) => {
+    let c = floorCost(typeAt(x, y - 1, z));
+    for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const side = typeAt(x + dx, y - 1, z + dz);
+      if (isLiquid(side) && side.includes("lava")) c += 3;
+      else if (BLOCKED_WORDS.some((w) => side.includes(w) && w !== "trapdoor" && w !== "iron_door")) c += 0.5;
+    }
+    return c;
   };
   // `tall` is how many blocks of headroom the walker needs (2 for a villager, 3 for a Cave Critter)
   const clear = (x, y, z) => {
@@ -94,7 +117,12 @@ export function planPath(dim, start, goal, done, tall = 2) {
   const gx = Math.floor(goal.x);
   const gz = Math.floor(goal.z);
   const gy = Math.round(goal.y);
-  const h = (x, y, z) => Math.abs(x - gx) + Math.abs(z - gz) + 0.5 * Math.abs(y - gy);
+  // octile distance (diagonal steps allowed), scaled by the cheapest floor so it never overestimates
+  const h = (x, y, z) => {
+    const ax = Math.abs(x - gx);
+    const az = Math.abs(z - gz);
+    return MIN_FLOOR * (Math.max(ax, az) + 0.414 * Math.min(ax, az)) + 0.5 * Math.abs(y - gy);
+  };
   const isGoal = (x, y, z) => Math.hypot(x + 0.5 - goal.x, z + 0.5 - goal.z) <= 1.3 && Math.abs(y - gy) <= 2;
 
   function* run() {
@@ -148,7 +176,7 @@ export function planPath(dim, start, goal, done, tall = 2) {
       }
       function push(nx, ny, nz, cost) {
         {
-          const g = c.g + cost;
+          const g = c.g + cost * cellCost(nx, ny, nz);
           const nk = key(nx, ny, nz);
           if (g < (best.get(nk) ?? Infinity)) {
             best.set(nk, g);
@@ -174,13 +202,17 @@ export function planPath(dim, start, goal, done, tall = 2) {
   }
   // drop waypoints on a straight, clear stretch so the walk is a line, not a staircase
   function clearLine(a, b) {
-    if (a.y !== b.y || a.door || b.door) return false;
+    if (a.y !== b.y || a.door || b.door) return false; // a straight line may not cut across crops or hazards the route went round
     const L = Math.hypot(b.x - a.x, b.z - a.z);
     const n = Math.ceil(L / 0.4);
     for (let i = 1; i < n; i++) {
       const x = a.x + ((b.x - a.x) * i) / n;
       const z = a.z + ((b.z - a.z) * i) / n;
-      for (const [ox, oz] of [[0, 0], [0.3, 0.3], [-0.3, 0.3], [0.3, -0.3], [-0.3, -0.3]]) if (!standable(Math.floor(x + ox), a.y, Math.floor(z + oz))) return false;
+      for (const [ox, oz] of [[0, 0], [0.3, 0.3], [-0.3, 0.3], [0.3, -0.3], [-0.3, -0.3]]) {
+        const cx = Math.floor(x + ox);
+        const cz = Math.floor(z + oz);
+        if (!standable(cx, a.y, cz) || cellCost(cx, a.y, cz) > 1.5) return false;
+      }
     }
     return true;
   }
@@ -391,6 +423,7 @@ export function walk(e, target, push, w) {
   if (w.key !== key) {
     // a small change of target (someone they follow moved) keeps the route it has while the new one is planned
     w.key = key;
+    w.legs = 0;
     w.stuck = 0;
     w.replans = 0;
     w.lx = p.x;
@@ -405,10 +438,24 @@ export function walk(e, target, push, w) {
     return "wait";
   }
   if (w.state === "fail" || !w.path) {
+    // no route: walk straight for now, but try planning again every ~6 s (a door may have opened, a block been broken)
+    w.failN = (w.failN || 0) + 1;
+    if (w.failN % 25 === 0) {
+      w.replans = 0;
+      plan();
+    }
     setDrive(e, target.x - p.x, target.z - p.z, speed, false);
     return "direct";
   }
+  w.failN = 0;
   const i = followPath(e, w.path, target, speed);
+  // a partial route (the goal was out of reach of one plan) ran out short of the target: plan the next leg from here
+  const last = w.path[w.path.length - 1];
+  if (i >= w.path.length - 1 && Math.hypot(last.x - p.x, last.z - p.z) < 1.5 && Math.hypot(target.x - p.x, target.z - p.z) > 2.5 && (w.legs = (w.legs || 0) + 1) <= 6) {
+    w.path = null;
+    plan();
+    return "wait";
+  }
   // stuck? hop, then re-plan; a villager nobody is watching is helped past the snag; only then walk straight
   const moved = Math.hypot(p.x - w.lx, p.z - w.lz);
   w.lx = p.x;

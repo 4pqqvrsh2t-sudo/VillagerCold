@@ -29,7 +29,7 @@ VillagerCold_BP/                 behavior pack
   scripts/
     main.js                      all game logic (~12k lines)
     config.js                    tuning constants and data tables only, no logic
-    path.js                      A* pathfinding and the walking driver
+    path.js                      A* pathfinding and the walking driver for villagers and custom mobs (fences/walls never a floor, gates opened, roads preferred, farmland and hazards avoided, partial routes continued)
     hygiene.js                   copper plates, limewash, cloths, bed sheets, boiling pot (createHygiene, called from main.js addSurface)
     tester.js                    Tester's Clipboard (vc:tester): button menu for in-game testing; addTestSection() for each part
     talk_data.js                 conversation data: names, regions, myths, lies
@@ -233,7 +233,7 @@ The uncommon tier teaches advanced prevention: copper's antimicrobial surface, s
 
 - **Tester's Clipboard** (`vc:tester`, creative menu, no recipe): tap it to open the menu. Check the forms open on the phone and the buttons work (`time add` and `time set` run as the player, so they need cheats on).
 
-- **Walking:** the walking driver (the strong Slowness trick is an untested assumption).
+- **Walking:** fence gates opening and closing, walkers keeping off farmland and fences, and the walking driver (the strong Slowness trick is an untested assumption).
 - **From v0.38–v0.42:** conversation menus, kids approaching, gossip text above heads, road docks, `entity_born` spawns.
 - **Performance:** whether the 96-block range stays smooth on the phone (drop it to 80 if not).
 - **Custom mobs:** models, poses, trading, doors; the walk to bed at night; climbing.
