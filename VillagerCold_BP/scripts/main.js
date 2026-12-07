@@ -8,6 +8,7 @@ import { DAY, TYPES, STAGE_DAYS, NEXT, CONTAG, RATES, SEVERITY, SNEEZE, COUGH, B
 import { REGION_BY_MARK, REGIONS, PERSONALITIES, PERSONALITY_BITS, ELDER_BITS, BABBLE, SYMPTOMS, FOOD_WORDS, MYTHS, GOAL_MYTH, LIES, TRUST_WORDS, TALES, STORIES, CONF_TAILS, PERSON_DESC, REGION_TALK, PASTIMES } from "./talk_data.js";
 import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
 import { createHygiene } from "./hygiene.js";
+import { createTester, addTestSection } from "./tester.js";
 import { walk, setDrive, stopDrive, driveTick, WALK_SPEED, noDrive, holdStill, isOpen } from "./path.js";
 
 // ---------- Settings (saved in the world) ----------
@@ -4215,7 +4216,7 @@ const HELP = [
   "\u00a7e/scriptevent vc:vday\u00a7r - run the daily village check at the next minute mark",
 ];
 
-system.afterEvents.scriptEventReceive.subscribe((ev) => {
+function vcScriptEvent(ev) {
   if (!ev.id || !ev.id.startsWith("vc:")) return;
   const cmd = ev.id.slice(3);
   const args = (ev.message || "").trim().split(/\s+/).filter((x) => x.length);
@@ -4385,6 +4386,36 @@ system.afterEvents.scriptEventReceive.subscribe((ev) => {
   } catch (err) {
     say("\u00a7c[Cold] command error: " + err);
   }
+}
+system.afterEvents.scriptEventReceive.subscribe(vcScriptEvent);
+
+// ---------- Tester's Clipboard (tester.js): every test action as a button; other parts add sections with addTestSection ----------
+const tester = createTester({
+  command: (player, id, message) => vcScriptEvent({ id: "vc:" + id, message, sourceEntity: player }),
+  inspect: (player) => vcScriptEvent({ id: "vc:inspect", message: "", sourceEntity: player }),
+  diseases: () =>
+    Object.keys(TEST_SYRINGES)
+      .sort()
+      .map((k) => {
+        const sid = TEST_SYRINGES[k];
+        const d = STRAINS[sid] || NORO[sid] || {};
+        return [sid, d.label || d.name || sid];
+      }),
+  infect: (player, sid, peak) => {
+    const e = nearestVillager(player);
+    if (!e) return player.sendMessage("[Test] No villager within 32 blocks.");
+    labInfect(player, e, sid, nowTicks(), peak);
+  },
+  germAt: (dimId, x, y, z, f) => {
+    const rec = surfaces.get(faceKey(dimId, x, y, z, f));
+    if (!rec) return null;
+    const lvl = surfLevel(rec, nowTicks());
+    return lvl > 0.005 ? [lvl, rec[7] || "rhino"] : null;
+  },
+  faceInfo: (dimId, x, y, z, f) => {
+    const k = hyg.factor(dimId, x, y, z, f, nowTicks());
+    return k < 1 ? "protected (lets in " + Math.round(k * 100) + "% of germs)" : "";
+  },
 });
 
 // ---------- Test items (use instead of commands) ----------

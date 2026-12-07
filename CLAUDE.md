@@ -31,6 +31,7 @@ VillagerCold_BP/                 behavior pack
     config.js                    tuning constants and data tables only, no logic
     path.js                      A* pathfinding and the walking driver
     hygiene.js                   copper plates, limewash, cloths, bed sheets, boiling pot (createHygiene, called from main.js addSurface)
+    tester.js                    Tester's Clipboard (vc:tester): button menu for in-game testing; addTestSection() for each part
     talk_data.js                 conversation data: names, regions, myths, lies
   entities/                      educated_villager, scientist, critter, cave_critter
   items/                         syringes, water bottles, kits, notebook, rx_*, dx_* (one test syringe per disease), ...
@@ -224,6 +225,8 @@ The uncommon tier teaches advanced prevention: copper's antimicrobial surface, s
 - Cave Critter bones: `root, body, neck, head, jaw, leg0/1, shin0/1, arm0/1, forearm0/1, hand0/1, finger*/tip*/thumb*, stone_*` groups holding `rock*` shards. Critter bones: `root, body, abdomen, head, jaw, hip0-5, leg0-5, shin0-5`.
 
 ## Still to check on a real device
+
+- **Tester's Clipboard** (`vc:tester`, creative menu, no recipe): tap it to open the menu. Check the forms open on the phone and the buttons work (`time add` and `time set` run as the player, so they need cheats on).
 
 - **Walking:** the walking driver (the strong Slowness trick is an untested assumption).
 - **From v0.38–v0.42:** conversation menus, kids approaching, gossip text above heads, road docks, `entity_born` spawns.

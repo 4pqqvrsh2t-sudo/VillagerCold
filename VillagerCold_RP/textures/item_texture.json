@@ -370,6 +370,9 @@
     },
     "vc:dx_34_rabies": {
       "textures": "textures/items/dx_rabies"
+    },
+    "vc:tester": {
+      "textures": "textures/items/clipboard"
     }
   }
 }

@@ -231,7 +231,8 @@ dynprops=set(re.findall(r"""(?:get|set)DynamicProperty\(\s*["'`](vc:[a-z0-9_]+)"
 prefixes=[u for u in used if u.endswith('_')]
 events=set()
 for e in ents.values():events|=set(e.get('events',{}))
-for u in sorted(used-defined-dynprops-events):
+cmds={'vc:'+c for c in re.findall(r'cmd === "([a-z_]+)"',allsrc)}
+for u in sorted(used-defined-dynprops-events-cmds):
     if not u.endswith('_') and u not in prefixes:warn(f'script uses {u}, not defined as an item, block, entity, property, particle or event (dynamic property key?)')
 for m in re.findall(r'triggerEvent\(\s*"(vc:[a-z_]+)"',allsrc):
     if m not in events:bad(f'script triggers event {m}, which no entity defines')

@@ -54,6 +54,31 @@ A new thread adds itself here in its first entry. Use the name the owner gave th
 
 ### 2026-12-06 · Master Thread (session …BisQwHK)
 **Did**
+- **Tester's Clipboard** (`vc:tester`, creative only, no recipe; `scripts/tester.js`): tap it to open a button menu, so the owner doesn't type `/scriptevent` on the phone. Built-in sections:
+  - **Villagers:** inspect, list, give the nearest any disease (dropdown, optional skip to peak), set stage, heal all, disease map.
+  - **Time and speed:** morning, night, +1 day, illness speed 1x/20x, spread 1x/5x.
+  - **Hygiene:** germ check of the face you look at (level, strain, and whether a plate or limewash protects it), hygiene kit, old test kit.
+  - **Toggles:** debug log, particles, help.
+- main.js: the scriptevent handler is now a named `vcScriptEvent(ev)` (same behaviour), so the menu calls the same commands. The clipboard is set up right after it (`createTester({...})`).
+- `tools/audit.py` now knows scriptevent command ids (`cmd === "x"`) are not missing items.
+
+**Owner said**
+- "I need y'all to work together to flush things out and make testing easier for me in game. work out textures and don't forget about the design philosophy and 3d object textures also for the Cvae Critter its spikes didn't come out when enraged and in the sun"
+
+**Details**
+- **How to add your own test buttons:** in main.js near your code, call `addTestSection("Cave Critters", [{ label: "Enrage nearest", run: (player) => {...} }])`. It's already imported in main.js. Sections show in the order they are added; the same title merges. Don't edit tester.js for your own buttons.
+- The icon is a placeholder (a copy of the clipboard texture, key `vc:tester`). [Item] is making the real one.
+
+**Assignments (owner's request split up, Dec 6)**
+- → **[Mob]:** the Cave Critter spikes not showing when enraged or in the sun (rocks scale from `v.rage_t`; suspects sent by message). Also a "Cave Critters" test section: spawn, enrage, harden, calm, wake, lay egg.
+- → **[Item]:** a texture pass over every icon and 3D object texture against the Art rules (incubator, flag, lab bench, critter egg, rocks, dung, plated blocks, sheets), plus the `vc:tester` icon.
+- **Master:** the clipboard, reviews, and this mailbox.
+
+**Review**
+- I left [Mob]'s uncommitted work alone (critter animations, entity, `gen_critters.py`).
+
+### 2026-12-06 · Master Thread (session …BisQwHK)
+**Did**
 - New permanent git rule in `CLAUDE.md` › Git workflow and in Pinned: stage only your own files by name; no `git add -A`/`.`/`commit -a`, and no `checkout -- .`, `reset --hard`, `stash` or `clean` in the shared folder.
 
 **Review**
