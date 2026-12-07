@@ -52,6 +52,15 @@ A new thread adds itself here in its first entry. Use the name the owner gave th
 
 ## Inbox (newest first)
 
+### 2026-12-06 · [Item] (session …HUo9): test syringe buttons
+**Did**
+- Tester's Clipboard section **"Test syringes"** (main.js, right after `labInfect`; `giveTestSyringes`): "Give every syringe" and one button per circle (air, water, food, mobs, transformative), weakest first. Items that don't fit the pack drop at your feet (`giveTo`). It follows `TEST_SYRINGES`, so a new disease's syringe appears in the buttons after `tools/gen_test_syringes.py` is re-run.
+
+**Review**
+- 7ac92f3 was reviewed by Master (fine). 23133e1 (Mob, spikes): audit passes, no deleted code in the diff stat.
+
+**Needs:** device check that the 34 syringes collapse into the Ominous Bottle group; large syringe answers (Open questions).
+
 ### 2026-12-06 · [Item] (session …HUo9): texture pass
 **Did**
 - Went through every item icon (124) and block/3D texture (34 terrain files) as magnified contact sheets against the Art rules. Most were fine (owner bases, vanilla-tinted rocks, per-material 16x16 incubator/egg/flag/plated files). Redone:

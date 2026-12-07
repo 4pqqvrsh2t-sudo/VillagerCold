@@ -4507,6 +4507,22 @@ function labInfect(player, target, sid, now, sneaking) {
   }
   return bar(player, who(st2) + " infected with " + sd.short);
 }
+// Tester's Clipboard section: give the test syringes (34 and growing) all at once or one circle at a time (weakest first)
+function giveTestSyringes(p, route) {
+  let n = 0;
+  for (const [id, sid] of Object.entries(TEST_SYRINGES)) {
+    if (route && !(TAXONOMY[sid] && TAXONOMY[sid].routes[0] === route)) continue;
+    giveTo(p, new ItemStack(id, 1));
+    n++;
+  }
+  try {
+    p.sendMessage("\u00a7a[Test] gave " + n + " test syringes" + (route ? " (" + route + ")" : "") + ". Aim at a villager and use one (sneak = straight to the peak).");
+  } catch (err) {}
+}
+addTestSection("Test syringes", [
+  { label: "Give every syringe", run: (p) => giveTestSyringes(p, null) },
+  ...["air", "water", "food", "mobs", "transformative"].map((r) => ({ label: "Give the " + r + " syringes", run: (p) => giveTestSyringes(p, r) })),
+]);
 
 function useItem(player, typeId, target) {
   const tNow = system.currentTick;
