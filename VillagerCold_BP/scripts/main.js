@@ -13090,6 +13090,42 @@ function denStep(e, c, now) {
   freeze(e);
   setProp(e, "vc:sleeping", true);
 }
+// ---- Rocks: walking onto a pebble pile makes a crackling rock noise that is a real sound.
+// The crackle is audible; a pebble drops beside your feet and lands, so sculk sensors and wardens hear it (sneaking or not), and the cave critters hear it too.
+const pebbleAt = new Map(); // player id -> "x,y,z" of the pebble pile they're on
+function pebbleStep() {
+  for (const p of world.getPlayers()) {
+    try {
+      const l = p.location;
+      const b = p.dimension.getBlock({ x: Math.floor(l.x), y: Math.floor(l.y), z: Math.floor(l.z) });
+      if (!b || !b.typeId.startsWith("vc:rocks_") || p.isOnGround === false) {
+        pebbleAt.delete(p.id);
+        continue;
+      }
+      const key = b.x + "," + b.y + "," + b.z;
+      if (pebbleAt.get(p.id) === key) continue; // only on stepping onto a new pile
+      pebbleAt.set(p.id, key);
+      const sneak = p.isSneaking === true;
+      const dim = p.dimension;
+      const vol = sneak ? 0.6 : 1;
+      dim.playSound("step.gravel", l, { pitch: 1.15 + Math.random() * 0.25, volume: vol });
+      dim.playSound("dig.stone", l, { pitch: 1.6 + Math.random() * 0.3, volume: vol * 0.45 }); // the sharp crack of small rocks
+      system.runTimeout(() => {
+        try {
+          dim.playSound("step.gravel", l, { pitch: 1.5 + Math.random() * 0.3, volume: vol * 0.7 }); // the second crunch
+        } catch (err) {}
+      }, 3);
+      if (ROCKS_SNEAK_VIBRATION || !sneak) {
+        // dropped beside the feet, never inside the player, and falling straight onto the floor under the pebbles
+        const a = Math.random() * Math.PI * 2;
+        const ball = dim.spawnEntity("minecraft:snowball", { x: l.x + Math.cos(a) * 0.45, y: b.y + 0.4, z: l.z + Math.sin(a) * 0.45 });
+        ball.applyImpulse({ x: 0, y: -0.6, z: 0 });
+      }
+      if (dim.id === "minecraft:overworld") caveNoise(p, l, "pebbles");
+    } catch (err) {}
+  }
+}
+system.runInterval(pebbleStep, 4);
 // each second: footsteps on rock, the whimpering, keeping the music stopped
 function hushStep(list, real) {
   for (const p of world.getPlayers()) {
