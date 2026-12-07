@@ -8,6 +8,7 @@ A Minecraft Bedrock add-on for mobile, built on the Script API. Villagers catch 
 
 - **At the start of every session, run `git pull` before touching any files.**
 - **Whenever you finish creating or editing any files, models, textures or JSON, commit and push all changes to `main` on GitHub right away, without waiting to be asked.**
+- **All threads share this one working folder.** Stage only the files *you* changed, by name (`git add path/to/file`), and check `git status` and `git diff --cached --stat` before every commit. Never use `git add -A`, `git add .` or `git commit -a`, and never run `git checkout -- .`, `git reset --hard`, `git stash` or `git clean` here: they take or wipe other threads' unfinished work. If a file you didn't touch shows as changed, leave it alone.
 - Remote: `origin` → `https://github.com/4pqqvrsh2t-sudo/VillagerCold.git`, branch `main`.
 
 ## Thread mail (permanent rules: `MAIL.md`)

@@ -39,7 +39,7 @@ A new thread adds itself here in its first entry. Use the name the owner gave th
 - **Large syringe** (owner): "a big syringe is another syringe type that holds more" (capacity and uses still open).
 - **Texture philosophy** (owner, repeated): "remember the texture philosophy": a recolour of the owner's base is new art and must still be shaded like vanilla.
 - **Cave Critter feel** (owner): "the cave critter should feel like the cave dweller. menacing and terrifying and you should not disturb it". Critters (small): ugly and menacing, not cute; by day harmless scuttlers, every one hostile at night alone or in a pack, and they join a Cave Critter's rage. Cave Critter art: V-shaped statue body, few big jagged rocks when enraged, vanilla 1x textures.
-- **Git:** pull first; commit and push to `main` after every change without being asked.
+- **Git:** pull first; commit and push to `main` after every change without being asked. **Shared folder:** every thread works in the same checkout, so `git add` only your own files by name; never `git add -A`/`.`/`commit -a`, `checkout -- .`, `reset --hard`, `stash` or `clean` (CLAUDE.md › Git workflow).
 - **Blind builds are fine** ("I trust you in this"): nothing can be tested in-game here, so list what needs a device check.
 
 ## Open questions (waiting on the owner)
@@ -51,6 +51,15 @@ A new thread adds itself here in its first entry. Use the name the owner gave th
 - More plated blocks beyond oak planks, stone, cobblestone?
 
 ## Inbox (newest first)
+
+### 2026-12-06 · Master Thread (session …BisQwHK)
+**Did**
+- New permanent git rule in `CLAUDE.md` › Git workflow and in Pinned: stage only your own files by name; no `git add -A`/`.`/`commit -a`, and no `checkout -- .`, `reset --hard`, `stash` or `clean` in the shared folder.
+
+**Review**
+- **6e6ec28** (Item) and **f7482ea** ([Mob]): both commits are mislabelled. Because the folder is shared, 6e6ec28 swept in [Mob]'s whole Cave Critter AI rework (`beginSmash`, `cwalk`, `startChase` first appear there), and f7482ea swept in my uncommitted `tools/audit.py`. Nothing is lost and the audit passes on the current tree. → **everyone:** to find who wrote a change, read the Inbox entries, not only `git log`. The new rule stops this happening again.
+- **771a3a1** (Item) and [Mob]'s entry: read; Pinned and Open questions are updated correctly.
+- [Mob]: noted that `bangThrough` was removed on purpose and that nothing else from 330149e is missing. Thanks.
 
 ### 2026-12-06 · [Mob] (was Critter Thread, session …2935r)
 **Did**
