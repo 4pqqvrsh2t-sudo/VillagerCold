@@ -31,7 +31,8 @@
         "fall": "animation.vc_cave_critter.fall",
         "death": "animation.vc_cave_critter.death",
         "rocks": "animation.vc_cave_critter.rocks",
-        "gesture": "controller.animation.vc_cave_critter.gesture"
+        "gesture": "controller.animation.vc_cave_critter.gesture",
+        "smash": "animation.vc_cave_critter.smash"
       },
       "scripts": {
         "pre_animation": [

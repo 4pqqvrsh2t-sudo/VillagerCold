@@ -960,23 +960,30 @@ export const CHAMBER_R = [6, 8]; // chamber half-width; height is about 4 each w
 export const CRITTERS_PER_CHAMBER = [2, 4];
 export const CRITTER_WAKE_R = 10; // walking this close to a chamber's centre wakes the nest
 export const CRITTER_CALM_SECS = 120; // hostile this long after the last intruder leaves
-export const CRITTER_ROAM_CHANCE = 0.06; // per minute at night, per sleeping critter
-export const CRITTER_ROAM_R = [20, 50]; // how far from the pit they wander
-export const CRITTER_SEE_LIGHT = 40; // a roaming critter notices an outdoor light this close
+export const CRITTER_ROAM_CHANCE = 0.3; // per minute at night, per sleeping critter (a nest sends one out every few minutes)
+export const CRITTER_ROAM_R = [20, 60]; // how far from the pit (or the den) they wander
+export const CRITTER_SEE_LIGHT = 28; // a roaming critter notices any light this close (placed by anyone, whenever)
+export const CRITTER_SEE_LIGHT_ROOFED = 12; // ...and one under a roof (a house, a cave) only this close
+export const CRITTER_LIGHT_EVERY_SECS = 4; // how often a roaming critter looks around for one
 export const CRITTER_LIGHT_SITE_R = 96; // lights placed this close to a site are ones its critters can find
 export const LIGHT_BLOCKS = ["minecraft:torch", "minecraft:wall_torch", "minecraft:soul_torch", "minecraft:soul_wall_torch", "minecraft:lantern", "minecraft:soul_lantern", "minecraft:campfire", "minecraft:soul_campfire", "minecraft:glowstone", "minecraft:sea_lantern", "minecraft:shroomlight", "minecraft:jack_o_lantern", "minecraft:lit_pumpkin", "minecraft:redstone_lamp", "minecraft:lit_redstone_lamp", "minecraft:end_rod", "minecraft:froglight", "minecraft:ochre_froglight", "minecraft:verdant_froglight", "minecraft:pearlescent_froglight", "minecraft:copper_torch", "minecraft:copper_lantern"];
 
 // ---- The Cave Critter's rage (v0.47): it wakes, crouches screaming, then hunts down whoever disturbed it
 export const RAGE_WINDUP_SECS = 4; // crouched, screaming: your warning to run
 export const RAGE_PUSH = 0.38; // chase speed (0.12 is a villager's walk)
-export const RAGE_DAMAGE = 8;
+export const RAGE_DAMAGE = 8; // (the real hit is `minecraft:attack` in cave_critter.json: keep them the same)
 export const RAGE_GIVE_UP = 320; // the target got this far away (or died): it goes home
 export const RAGE_HARD_SECS = 300; // hardened skin: this long in the sun
 export const RAGE_AGONY_SECS = 3; // first touch of the sun: it stops and screams in agony
 export const RAGE_SPRINT_SECS = 30; // a stalker's dash across open ground
 export const RAGE_STALK_HEALTH = 0.5; // softened skin: at or above this share of health it stalks; below, it hides
-export const RAGE_BREAK_NIGHT_SECS = [180, 300]; // at night it starts breaking blocks after this; by day at once
-export const RAGE_STUCK_SECS = 3; // no closer for this long: it bangs on what's in the way
+export const RAGE_BREAK_NIGHT_SECS = [30, 60]; // at night it starts breaking blocks after this; by day at once
+export const RAGE_STUCK_SECS = 3; // it hasn't moved for this long and the target is out of reach: it smashes what's in the way
+export const RAGE_NATIVE_R = 34; // closer than this, the game's own pathfinding runs it down (jumps, climbs, goes round); further, the script walks it
+export const RAGE_PREY_TAG = "vc_prey"; // whoever a critter hunts carries this, and the critter's targeting looks for it
+export const SMASH_SWING_TICKS = 16; // one slam of the smash animation
+export const SMASH_DEPTH = 2; // blocks deep it breaches in one go (a doorway three high)
+export const SMASH_SHAKE = 0.15; // camera shake for players nearby with every slam
 export const RAGE_SWIPE_KNOCK = 2.6; // someone else hitting it is swatted away
 export const RAGE_STIR = 0.3; // others in the chamber also wake for the same intruder
 export const GRAB_R = 2.2; // a villager this close in the chamber is seized
@@ -1088,40 +1095,40 @@ export const CRITTER_SUN_DAMAGE = 2; // per second a calm Cave Critter stands in
 
 // <test-syringes> written by tools/gen_test_syringes.py
 export const TEST_SYRINGES = {
-  "vc:dx_a01_rhino": "rhino",
-  "vc:dx_a02_influenza": "influenza",
-  "vc:dx_a03_coronavirus": "coronavirus",
-  "vc:dx_a04_adenovirus": "adenovirus",
-  "vc:dx_a05_rsv": "rsv",
-  "vc:dx_a06_pertussis": "pertussis",
-  "vc:dx_a07_sars": "sars",
-  "vc:dx_a08_measles": "measles",
-  "vc:dx_a09_tuberculosis": "tuberculosis",
-  "vc:dx_w01_lepto": "lepto",
-  "vc:dx_w02_giardia": "giardia",
-  "vc:dx_w03_hepa": "hepa",
-  "vc:dx_w04_crypto": "crypto",
-  "vc:dx_w05_cholera": "cholera",
-  "vc:dx_w06_typhoid": "typhoid",
-  "vc:dx_f01_foodpoison": "foodpoison",
-  "vc:dx_f02_staph": "staph",
-  "vc:dx_f03_tapeworm": "tapeworm",
-  "vc:dx_f04_listeria": "listeria",
-  "vc:dx_f05_ergotism": "ergotism",
-  "vc:dx_f06_botulism": "botulism",
-  "vc:dx_m01_cattlepox": "cattlepox",
-  "vc:dx_m02_ringworm": "ringworm",
-  "vc:dx_m03_catscratch": "catscratch",
-  "vc:dx_m04_psittacosis": "psittacosis",
-  "vc:dx_m05_toxoplasmosis": "toxoplasmosis",
-  "vc:dx_m06_brucellosis": "brucellosis",
-  "vc:dx_t01_duskfluke": "duskfluke",
-  "vc:dx_t02_sleepwillow": "sleepwillow",
-  "vc:dx_t03_wanderfever": "wanderfever",
-  "vc:dx_t04_ironlung": "ironlung",
-  "vc:dx_t05_wasting": "wasting",
-  "vc:dx_t06_cave": "cave",
-  "vc:dx_t07_rabies": "rabies",
+  "vc:dx_01_foodpoison": "foodpoison",
+  "vc:dx_02_staph": "staph",
+  "vc:dx_03_tapeworm": "tapeworm",
+  "vc:dx_04_lepto": "lepto",
+  "vc:dx_05_giardia": "giardia",
+  "vc:dx_06_hepa": "hepa",
+  "vc:dx_07_cattlepox": "cattlepox",
+  "vc:dx_08_ringworm": "ringworm",
+  "vc:dx_09_catscratch": "catscratch",
+  "vc:dx_10_crypto": "crypto",
+  "vc:dx_11_listeria": "listeria",
+  "vc:dx_12_ergotism": "ergotism",
+  "vc:dx_13_psittacosis": "psittacosis",
+  "vc:dx_14_toxoplasmosis": "toxoplasmosis",
+  "vc:dx_15_duskfluke": "duskfluke",
+  "vc:dx_16_sleepwillow": "sleepwillow",
+  "vc:dx_17_wanderfever": "wanderfever",
+  "vc:dx_18_ironlung": "ironlung",
+  "vc:dx_19_rhino": "rhino",
+  "vc:dx_20_influenza": "influenza",
+  "vc:dx_21_coronavirus": "coronavirus",
+  "vc:dx_22_adenovirus": "adenovirus",
+  "vc:dx_23_rsv": "rsv",
+  "vc:dx_24_pertussis": "pertussis",
+  "vc:dx_25_brucellosis": "brucellosis",
+  "vc:dx_26_cholera": "cholera",
+  "vc:dx_27_wasting": "wasting",
+  "vc:dx_28_sars": "sars",
+  "vc:dx_29_cave": "cave",
+  "vc:dx_30_measles": "measles",
+  "vc:dx_31_tuberculosis": "tuberculosis",
+  "vc:dx_32_typhoid": "typhoid",
+  "vc:dx_33_botulism": "botulism",
+  "vc:dx_34_rabies": "rabies",
 };
 // </test-syringes>
 

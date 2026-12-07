@@ -14,6 +14,9 @@
           ],
           "transitions": [
             {
+              "smash": "q.property('vc:smash')"
+            },
+            {
               "scream": "query.property('vc:screaming')"
             },
             {
@@ -58,6 +61,9 @@
             "attack"
           ],
           "transitions": [
+            {
+              "smash": "q.property('vc:smash')"
+            },
             {
               "scream": "query.property('vc:screaming')"
             },
@@ -126,6 +132,23 @@
             }
           ],
           "blend_transition": 0.3
+        },
+        "smash": {
+          "animations": [
+            "smash"
+          ],
+          "transitions": [
+            {
+              "scream": "query.property('vc:screaming')"
+            },
+            {
+              "hostile": "!q.property('vc:smash') && q.property('vc:hostile')"
+            },
+            {
+              "idle": "!q.property('vc:smash')"
+            }
+          ],
+          "blend_transition": 0.1
         }
       }
     },
@@ -141,7 +164,7 @@
               "burn": "q.is_on_fire && !q.property('vc:hostile') && !q.property('vc:sleeping')"
             },
             {
-              "fall": "!q.is_on_ground && !q.is_in_water && q.vertical_speed < -0.4"
+              "fall": "!q.is_on_ground && !q.is_in_water && q.vertical_speed < -8"
             }
           ]
         },

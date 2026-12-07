@@ -1,0 +1,19 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:item": {
+    "description": {
+      "identifier": "vc:dx_24_pertussis",
+      "menu_category": {
+        "category": "equipment",
+        "group": "minecraft:itemGroup.name.ominousBottle"
+      }
+    },
+    "components": {
+      "minecraft:icon": "vc:dx_24_pertussis",
+      "minecraft:display_name": {
+        "value": "item.vc:dx_24_pertussis.name"
+      },
+      "minecraft:max_stack_size": 1
+    }
+  }
+}

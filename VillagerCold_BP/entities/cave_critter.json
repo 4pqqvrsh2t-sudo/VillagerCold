@@ -49,6 +49,11 @@
           ],
           "default": 0,
           "client_sync": true
+        },
+        "vc:smash": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
         }
       }
     },
@@ -68,10 +73,32 @@
       },
       "vc:rage": {
         "minecraft:movement": {
-          "value": 0.4
+          "value": 0.3
         },
         "minecraft:knockback_resistance": {
           "value": 1.0
+        }
+      },
+      "vc:chase": {
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 1,
+          "must_see": false,
+          "reselect_targets": true,
+          "entity_types": [
+            {
+              "filters": {
+                "test": "has_tag",
+                "subject": "other",
+                "value": "vc_prey"
+              },
+              "max_dist": 40
+            }
+          ]
+        },
+        "minecraft:behavior.melee_attack": {
+          "priority": 2,
+          "speed_multiplier": 1.0,
+          "track_target": true
         }
       }
     },
@@ -98,12 +125,27 @@
       "vc:calm": {
         "remove": {
           "component_groups": [
-            "vc:rage"
+            "vc:rage",
+            "vc:chase"
           ]
         },
         "add": {
           "component_groups": [
             "vc:calm"
+          ]
+        }
+      },
+      "vc:chase": {
+        "add": {
+          "component_groups": [
+            "vc:chase"
+          ]
+        }
+      },
+      "vc:unchase": {
+        "remove": {
+          "component_groups": [
+            "vc:chase"
           ]
         }
       }
@@ -121,7 +163,7 @@
         "max": 40
       },
       "minecraft:attack": {
-        "damage": 6
+        "damage": 8
       },
       "minecraft:collision_box": {
         "width": 0.6,
@@ -147,23 +189,20 @@
       "minecraft:navigation.walk": {
         "can_path_over_water": false,
         "avoid_water": true,
-        "avoid_sun": true,
+        "avoid_sun": false,
         "can_open_doors": false,
-        "can_walk": true
+        "can_walk": true,
+        "can_jump": true
       },
       "minecraft:follow_range": {
-        "value": 24,
-        "max": 32
+        "value": 48,
+        "max": 64
       },
       "minecraft:knockback_resistance": {
         "value": 0.4
       },
       "minecraft:behavior.float": {
         "priority": 0
-      },
-      "minecraft:behavior.flee_sun": {
-        "priority": 2,
-        "speed_multiplier": 1.2
       },
       "minecraft:behavior.random_look_around": {
         "priority": 10

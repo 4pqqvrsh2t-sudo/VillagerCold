@@ -5,9 +5,11 @@ Using one on a villager gives them that disease (sneak = straight to its peak).
 Every disease in config.js (STRAINS + TAXONOMY, minus RETIRED) gets one, so
 re-run this after adding a disease and the new syringe appears by itself.
 
-Creative menu: one collapsed group per circle (Air, Water, Food, Mobs,
-Transformative), like the tool groups, ordered weak -> severe.
-The icon is the owner's base_empty_virus_syringe (tools/art), its grey fluid recoloured per circle so the groups are easy to tell apart.
+Creative menu: ONE collapsed group, ordered weak -> severe across all diseases (ids vc:dx_<rank>_<strain>).
+Bedrock only collapses its own (vanilla) groups: a custom group string just places items side by side. So the
+syringes borrow the vanilla Ominous Bottle group (equipment tab), which is nearly empty.
+Every disease has its OWN icon: the owner's base_empty_virus_syringe (tools/art) with the grey fluid tinted in that disease's colour
+(DISEASE_COLOUR below; a disease not listed gets a stable colour made from its name).
 
 Writes: BP/items/dx_*.json, the TEST_SYRINGES block in BP/scripts/config.js,
 RP item_texture.json entries and en_US.lang names.
@@ -25,15 +27,33 @@ CFG = os.path.join(BP, "scripts", "config.js")
 CIRCLES = [("air", "Air"), ("water", "Water"), ("food", "Food"), ("mobs", "Mobs"), ("transformative", "Transformative")]
 
 
-# fluid colour per circle
-FLUID = {"air": (140, 205, 235), "water": (50, 90, 215), "food": (230, 150, 50), "mobs": (96, 168, 64), "transformative": (152, 64, 196)}
+GROUP = "minecraft:itemGroup.name.ominousBottle"
+CATEGORY = "equipment"
+
+# fluid colour per disease
+DISEASE_COLOUR = {
+    "rhino": (200, 225, 150), "influenza": (232, 120, 80), "coronavirus": (150, 160, 230), "adenovirus": (235, 130, 160), "rsv": (130, 200, 210),
+    "pertussis": (210, 190, 120), "sars": (200, 60, 70), "measles": (240, 150, 130), "tuberculosis": (110, 120, 130),
+    "lepto": (150, 190, 90), "giardia": (190, 160, 90), "hepa": (225, 200, 50), "crypto": (90, 150, 130), "cholera": (70, 120, 70), "typhoid": (170, 110, 60),
+    "foodpoison": (150, 200, 60), "staph": (230, 190, 60), "tapeworm": (240, 225, 200), "listeria": (80, 130, 60), "ergotism": (150, 60, 80), "botulism": (60, 90, 50),
+    "cattlepox": (240, 170, 170), "ringworm": (190, 90, 50), "catscratch": (220, 120, 60), "psittacosis": (60, 180, 200), "toxoplasmosis": (170, 90, 170), "brucellosis": (170, 140, 90),
+    "duskfluke": (90, 70, 170), "sleepwillow": (70, 150, 110), "wanderfever": (120, 200, 230), "ironlung": (150, 150, 160), "wasting": (120, 100, 80), "cave": (130, 60, 120), "rabies": (200, 200, 210),
+}
 
 
-def syringe_icon(circle):
+def colour_of(sid):
+    if sid in DISEASE_COLOUR:
+        return DISEASE_COLOUR[sid]
+    import colorsys, zlib
+    r, g, b = colorsys.hls_to_rgb((zlib.crc32(sid.encode()) % 360) / 360.0, 0.55, 0.6)
+    return (int(r * 255), int(g * 255), int(b * 255))
+
+
+def syringe_icon(sid):
     """The owner's base syringe with its grey fluid tinted in vanilla-potion tones: light on the upper-left edge,
     base in the middle, darker on the lower-right edge, a pale glint beside it; the specks get a light top-left arm."""
     w, h, px = gv.read_png(os.path.join(os.path.dirname(os.path.abspath(__file__)), "art", "base_empty_virus_syringe.png"))
-    col = FLUID[circle]
+    col = colour_of(sid)
     tone = lambda k: tuple(max(0, min(255, int(c * k))) for c in col) + (255,)
     light = tuple(int(c + (255 - c) * 0.38) for c in col) + (255,)
     dark, mid = tone(0.62), tone(0.82)
@@ -95,13 +115,10 @@ def pretty(label):
 def main():
     info, tax, retired, order = parse_config()
     ids = [s for s in tax if s in info and s not in retired]
-    groups = {c: [] for c, _ in CIRCLES}
-    for sid in ids:
-        groups[tax[sid]["routes"][0]].append(sid)
-    entries = []  # (item id, strain, circle, display name)
-    for circle, _ in CIRCLES:
-        for n, sid in enumerate(sorted(groups[circle], key=lambda s: severity(s, info, tax, order)), 1):
-            entries.append(("vc:dx_%s%02d_%s" % (circle[0], n, sid), sid, circle, "Syringe: " + pretty(info[sid]["label"])))
+    ranked = sorted(ids, key=lambda sid: severity(sid, info, tax, order))
+    entries = []  # (item id, strain, circle, display name), weakest first
+    for n, sid in enumerate(ranked, 1):
+        entries.append(("vc:dx_%02d_%s" % (n, sid), sid, tax[sid]["routes"][0], "Syringe: " + pretty(info[sid]["label"])))
 
     # items
     for f in glob.glob(os.path.join(BP, "items", "dx_*.json")):
@@ -111,7 +128,7 @@ def main():
         item = {
             "format_version": "1.21.60",
             "minecraft:item": {
-                "description": {"identifier": iid, "menu_category": {"category": "items", "group": "itemGroup.name.vc_dx_" + circle}},
+                "description": {"identifier": iid, "menu_category": {"category": CATEGORY, "group": GROUP}},
                 "components": {"minecraft:icon": iid, "minecraft:display_name": {"value": "item.%s.name" % iid}, "minecraft:max_stack_size": 1},
             },
         }
@@ -131,17 +148,16 @@ def main():
     d = json.load(open(p))
     for k in [k for k in d["texture_data"] if k.startswith("vc:dx_")]:
         del d["texture_data"][k]
-    for circle, _ in CIRCLES:
-        gv.write_png(os.path.join(RP, "textures", "items", "dx_%s.png" % circle), 16, 16, syringe_icon(circle))
-    for iid, _, circle, _ in entries:
-        d["texture_data"][iid] = {"textures": "textures/items/dx_" + circle}
+    for f in glob.glob(os.path.join(RP, "textures", "items", "dx_*.png")):
+        os.remove(f)
+    for iid, sid, _, _ in entries:
+        gv.write_png(os.path.join(RP, "textures", "items", "dx_%s.png" % sid), 16, 16, syringe_icon(sid))
+        d["texture_data"][iid] = {"textures": "textures/items/dx_" + sid}
     json.dump(d, open(p, "w"), indent=2)
 
     # lang
     p = os.path.join(RP, "texts", "en_US.lang")
     lines = [l for l in open(p).read().split("\n") if l and not re.match(r"(item|tile)\.vc:dx_", l) and not l.startswith("itemGroup.name.vc_dx_")]
-    for circle, cname in CIRCLES:
-        lines.append("itemGroup.name.vc_dx_%s=Test Syringes: %s" % (circle, cname))
     for iid, _, _, name in entries:
         lines.append("item.%s.name=%s" % (iid, name))
         lines.append("tile.%s.name=%s" % (iid, name))

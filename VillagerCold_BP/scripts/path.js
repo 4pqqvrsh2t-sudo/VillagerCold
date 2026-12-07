@@ -60,7 +60,7 @@ class Heap {
 }
 
 // plan a path from the entity's feet to near the goal; done(path | null) is called when finished
-export function planPath(dim, start, goal, done) {
+export function planPath(dim, start, goal, done, tall = 2) {
   const cache = new Map();
   const typeAt = (x, y, z) => {
     const k = x + "," + y + "," + z;
@@ -81,7 +81,12 @@ export function planPath(dim, start, goal, done) {
     const t = typeAt(x, y - 1, z);
     return t !== "?" && !isOpen(t) && !isLiquid(t) && !BLOCKED_WORDS.some((w) => t.includes(w));
   };
-  const standable = (x, y, z) => open(x, y, z) && open(x, y + 1, z) && floorOk(x, y, z);
+  // `tall` is how many blocks of headroom the walker needs (2 for a villager, 3 for a Cave Critter)
+  const clear = (x, y, z) => {
+    for (let k = 0; k < tall; k++) if (!open(x, y + k, z)) return false;
+    return true;
+  };
+  const standable = (x, y, z) => clear(x, y, z) && floorOk(x, y, z);
   const key = (x, y, z) => x + "," + y + "," + z;
   const sx = Math.floor(start.x);
   const sy = Math.floor(start.y + 0.05);
@@ -124,8 +129,8 @@ export function planPath(dim, start, goal, done) {
         const cand = [];
         if (standable(nx, c.y, nz)) cand.push([c.y, 1]);
         else {
-          if (open(c.x, c.y + 2, c.z) && standable(nx, c.y + 1, nz)) cand.push([c.y + 1, 1.6]); // step up
-          else if (open(nx, c.y, nz) && open(nx, c.y + 1, nz)) {
+          if (open(c.x, c.y + tall, c.z) && standable(nx, c.y + 1, nz)) cand.push([c.y + 1, 1.6]); // step up
+          else if (clear(nx, c.y, nz)) {
             for (let k = 1; k <= 3; k++) {
               if (!open(nx, c.y - k, nz)) break;
               if (standable(nx, c.y - k, nz)) {
@@ -227,7 +232,7 @@ export const WALK_SPEED = 0.065; // blocks per tick (about 1.3 blocks a second, 
 export const drives = new Map(); // entity id -> { e, mode: dir|path|hold, ... , until }
 export const noDrive = new Set(); // ids that must not be driven (in danger: the game's own panic takes over)
 const HOLD_AMP = 6; // slowness strong enough to stop vanilla walking (7 levels x 15% = no speed)
-const LIFE = 14; // ticks a drive lasts without being renewed (callers renew it every 5)
+const LIFE = 14; // ticks a drive lasts without being renewed (callers renew it every 4-5)
 function pauseVanilla(e, t) {
   if (t % 5 === 0) e.addEffect("slowness", 16, { amplifier: HOLD_AMP, showParticles: false });
 }
@@ -340,7 +345,7 @@ export function driveTick() {
             hz = hz * (1 - k) + (nx.z - p.z) * k;
           }
           want = d.speed;
-          if (wp.y > p.y + 0.5 && dd < 1.4) up = 1;
+          if (wp.y > p.y + 0.5 && dd < 1.8) up = 1;
         }
         if (d.up) up = 1;
       }
@@ -355,10 +360,13 @@ export function driveTick() {
       d.sp = (d.sp || 0) + (want * facing - (d.sp || 0)) * 0.2;
       let vy = 0;
       if (up && e.isOnGround !== false && v.y <= 0.01) {
-        vy = 0.42; // a hop, like stepping up onto a block
+        vy = 0.5; // a hop, like stepping up onto a block (a little more than a vanilla jump, so a 1-block rise is cleared)
         d.up = false;
+        d.hop = t + 7;
       }
-      e.applyImpulse({ x: hx * d.sp - v.x, y: vy, z: hz * d.sp - v.z });
+      // while it is rising, creep forward: running at the block's face would stop the climb against it
+      const k = d.hop && t < d.hop ? 0.3 : 1;
+      e.applyImpulse({ x: hx * d.sp * k - v.x, y: vy, z: hz * d.sp * k - v.z });
     } catch (err) {
       drives.delete(id);
     }
@@ -378,7 +386,7 @@ export function walk(e, target, push, w) {
       if (w.stamp !== stamp) return; // a newer plan replaced this one
       w.path = path && path.length ? path : null;
       w.state = w.path ? "go" : "fail";
-    });
+    }, w.tall || 2);
   };
   if (w.key !== key) {
     // a small change of target (someone they follow moved) keeps the route it has while the new one is planned
