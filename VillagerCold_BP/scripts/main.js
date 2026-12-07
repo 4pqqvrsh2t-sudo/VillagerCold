@@ -11678,6 +11678,8 @@ function startRage(e, c, target, real, now) {
   c.hits = {};
   c.nat = false;
   c.smash = null;
+  c.swing = 0;
+  setProp(e, "vc:smash", false);
   c.stuck = 0;
   c.px = undefined;
   c.w = {};
