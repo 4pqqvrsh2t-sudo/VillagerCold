@@ -492,7 +492,7 @@ def write_rocks(cc):
     json.dump(rc, open(os.path.join(RP, "render_controllers", "vc_cave_critter.render_controllers.json"), "w"), indent=2)
     bones = {}
     for r, d in ROCKS:
-        t = "(v.rage_t - %.2f)" % d
+        t = "(q.anim_time - %.2f)" % d  # time since the rocks controller entered its "on" state (enraged)
         grow = "math.clamp(%s * 4, 0, 1) + math.clamp(1 - math.abs(%s - 0.35) * 5, 0, 1) * 0.3" % (t, t)
         # once grown: a slow grinding shiver, bigger while hardened
         e = "(%s) * (q.property('vc:hardened') ? 1.25 : 1) + math.sin(q.life_time * 300 + %d) * 0.03" % (grow, int(d * 900))

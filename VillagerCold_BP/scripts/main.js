@@ -13579,6 +13579,172 @@ function setRoam(e, c, ox, oy, oz) {
   setProp(e, "vc:sleeping", false);
 }
 
+// ---- Tester's Clipboard section (tester.js): Cave Critter and Critter buttons for testing on a phone
+function nearestOf(p, type) {
+  try {
+    return p.dimension.getEntities({ type, location: p.location, maxDistance: 48 }).sort((a, b) => dist(a.location, p.location) - dist(b.location, p.location))[0] || null;
+  } catch (err) {
+    return null;
+  }
+}
+const testSay = (p, t) => {
+  try {
+    p.sendMessage("\u00a77[Test] " + t);
+  } catch (err) {}
+};
+const testAhead = (p, n) => {
+  const a = (p.getRotation().y * Math.PI) / 180;
+  return { x: p.location.x - Math.sin(a) * n, y: p.location.y, z: p.location.z + Math.cos(a) * n };
+};
+// the nearest Cave Critter, with its memory; says so when there is none
+function testCave(p) {
+  const e = nearestOf(p, CRITTER_TYPE);
+  if (!e) {
+    testSay(p, "No Cave Critter within 48 blocks: spawn one first.");
+    return null;
+  }
+  let c = critters.get(e.id);
+  if (!c) critters.set(e.id, (c = { m: "sleep", w: {} }));
+  return { e, c };
+}
+const testEnrage = (p, skip) => {
+  const t = testCave(p);
+  if (!t) return;
+  if (RAGING.includes(t.c.m)) return testSay(p, "It is already raging (" + t.c.m + ").");
+  startRage(t.e, t.c, p, system.currentTick, nowTicks());
+  if (skip) t.c.until = system.currentTick;
+  testSay(p, skip ? "Enraged: straight to the chase." : "Enraged: " + RAGE_WINDUP_SECS + " s wind-up, then it hunts you.");
+};
+addTestSection("Cave Critters", [
+  {
+    label: "Spawn a Cave Critter (asleep)",
+    run: (p) => {
+      try {
+        const e = p.dimension.spawnEntity(CRITTER_TYPE, testAhead(p, 6));
+        setProp(e, "vc:sleeping", true);
+        testSay(p, "Spawned. It is asleep: a sound near it (placing a block) makes it stare; a light wakes it.");
+      } catch (err) {
+        testSay(p, "Could not spawn: " + err);
+      }
+    },
+  },
+  {
+    label: "Spawn a Critter (small)",
+    run: (p) => {
+      try {
+        p.dimension.spawnEntity(SMALL_TYPE, testAhead(p, 4));
+        testSay(p, "Spawned. Harmless by day, hostile at night.");
+      } catch (err) {
+        testSay(p, "Could not spawn: " + err);
+      }
+    },
+  },
+  { label: "Enrage nearest Cave Critter", run: (p) => testEnrage(p, false) },
+  { label: "Enrage nearest, skip the wind-up", run: (p) => testEnrage(p, true) },
+  {
+    label: "Sun test: enraged + hardened skin",
+    run: (p) => {
+      const t = testCave(p);
+      if (!t) return;
+      if (!RAGING.includes(t.c.m)) startRage(t.e, t.c, p, system.currentTick, nowTicks());
+      t.c.m = "rage";
+      t.c.hardUsed = true;
+      t.c.hard = system.currentTick + RAGE_HARD_SECS * 20;
+      t.c.hardOn = true;
+      setProp(t.e, "vc:hardened", true);
+      testSay(p, "Enraged and hardened (spikes out, dark skin) for " + RAGE_HARD_SECS + " s.");
+    },
+  },
+  {
+    label: "Sun test: make it scream in agony",
+    run: (p) => {
+      const t = testCave(p);
+      if (!t) return;
+      if (!RAGING.includes(t.c.m)) startRage(t.e, t.c, p, system.currentTick, nowTicks());
+      t.c.hardUsed = true;
+      t.c.m = "agony";
+      t.c.until = system.currentTick + RAGE_AGONY_SECS * 20;
+      scream(t.e);
+      testSay(p, "Agony, then it hardens and carries on.");
+    },
+  },
+  {
+    label: "Calm nearest Cave Critter",
+    run: (p) => {
+      const t = testCave(p);
+      if (!t) return;
+      if (RAGING.includes(t.c.m)) endRage(t.e, t.c);
+      t.c.m = "home";
+      setProp(t.e, "vc:staring", false);
+      testSay(p, "Calmed: it goes home.");
+    },
+  },
+  {
+    label: "Wake the nest (a light)",
+    run: (p) => {
+      caveNoise(p, p.location, "light");
+      testSay(p, "A light at your feet: every Cave Critter within " + HUSH_HEAR_R + " blocks wakes and hunts you.");
+    },
+  },
+  {
+    label: "Hush the nest (a sound)",
+    run: (p) => {
+      caveNoise(p, p.location, "block");
+      testSay(p, "A sound: they freeze and stare. " + HUSH_TRIES + " more and they chase.");
+    },
+  },
+  {
+    label: "Send nearest out roaming (night only)",
+    run: (p) => {
+      const t = testCave(p);
+      if (!t) return;
+      if (RAGING.includes(t.c.m)) endRage(t.e, t.c);
+      setRoam(t.e, t.c, t.e.location.x, t.e.location.y, t.e.location.z);
+      testSay(p, "Roaming. It hunts any light within " + CRITTER_SEE_LIGHT + " blocks. By day it just goes home: set the time to night first.");
+    },
+  },
+  {
+    label: "Place a torch 12 blocks ahead (bait)",
+    run: (p) => {
+      try {
+        const q = testAhead(p, 12);
+        const top = p.dimension.getTopmostBlock({ x: Math.floor(q.x), z: Math.floor(q.z) });
+        const at = top && top.above();
+        if (!at) return testSay(p, "No ground there.");
+        at.setType("minecraft:torch");
+        testSay(p, "Torch placed at " + at.location.x + " " + at.location.y + " " + at.location.z + ". A roaming Cave Critter finds it.");
+      } catch (err) {
+        testSay(p, "Could not place it: " + err);
+      }
+    },
+  },
+  {
+    label: "Lay a Critter egg here",
+    run: (p) => {
+      try {
+        const l = p.location;
+        const b = p.dimension.getBlock({ x: Math.floor(l.x), y: Math.floor(l.y), z: Math.floor(l.z) });
+        b.setPermutation(BlockPermutation.resolve("vc:critter_egg", { "minecraft:cardinal_direction": "north" }));
+        testSay(p, "Egg laid (breaking it is a hush sound near a nest).");
+      } catch (err) {
+        testSay(p, "Could not place it: " + err);
+      }
+    },
+  },
+  {
+    label: "What is the nearest Cave Critter doing?",
+    run: (p) => {
+      const t = testCave(p);
+      if (!t) return;
+      const e = t.e;
+      let hostile = false;
+      try {
+        hostile = e.getProperty("vc:hostile") === true;
+      } catch (err) {}
+      testSay(p, "mode " + t.c.m + ", hostile " + hostile + ", chase " + !!t.c.nat + ", smashing " + !!t.c.smash + ", " + Math.round(dist(e.location, p.location)) + " blocks away, health " + Math.round(healthShare(e) * 100) + "%");
+    },
+  },
+]);
 // ---- Critters: small, four-legged, the original carriers of the cave disease
 const smallSun = new Map(); // id -> sun meter 0..1
 function smallSiteOf(e) {

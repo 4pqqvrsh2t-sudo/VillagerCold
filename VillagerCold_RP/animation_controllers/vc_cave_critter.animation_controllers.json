@@ -202,6 +202,28 @@
           ]
         }
       }
+    },
+    "controller.animation.vc_cave_critter.rocks": {
+      "initial_state": "off",
+      "states": {
+        "off": {
+          "transitions": [
+            {
+              "on": "q.property('vc:hostile')"
+            }
+          ]
+        },
+        "on": {
+          "animations": [
+            "rocks"
+          ],
+          "transitions": [
+            {
+              "off": "!q.property('vc:hostile')"
+            }
+          ]
+        }
+      }
     }
   }
 }

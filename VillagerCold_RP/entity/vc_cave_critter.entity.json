@@ -32,19 +32,19 @@
         "death": "animation.vc_cave_critter.death",
         "rocks": "animation.vc_cave_critter.rocks",
         "gesture": "controller.animation.vc_cave_critter.gesture",
-        "smash": "animation.vc_cave_critter.smash"
+        "smash": "animation.vc_cave_critter.smash",
+        "growth": "controller.animation.vc_cave_critter.rocks"
       },
       "scripts": {
         "pre_animation": [
           "v.stare = math.lerp(v.stare, q.property('vc:staring') ? q.property('vc:stare_yaw') : 0, 0.035);",
-          "v.stare_p = math.lerp(v.stare_p, q.property('vc:staring') ? q.property('vc:stare_pitch') : 0, 0.05);",
-          "v.rage_t = q.property('vc:hostile') ? (v.rage_t ?? 0) + q.delta_time : 0;"
+          "v.stare_p = math.lerp(v.stare_p, q.property('vc:staring') ? q.property('vc:stare_pitch') : 0, 0.05);"
         ],
         "animate": [
           "pose",
           "gesture",
           "hurt",
-          "rocks"
+          "growth"
         ],
         "initialize": [
           "v.seed = math.random(0, 12);"

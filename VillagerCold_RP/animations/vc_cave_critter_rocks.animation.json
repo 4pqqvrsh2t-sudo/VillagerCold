@@ -6,79 +6,79 @@
       "bones": {
         "rock0": {
           "scale": [
-            "(math.clamp((v.rage_t - 0.00) * 4, 0, 1) + math.clamp(1 - math.abs((v.rage_t - 0.00) - 0.35) * 5, 0, 1) * 0.3) * (q.property('vc:hardened') ? 1.25 : 1) + math.sin(q.life_time * 300 + 0) * 0.03",
-            "(math.clamp((v.rage_t - 0.00) * 4, 0, 1) + math.clamp(1 - math.abs((v.rage_t - 0.00) - 0.35) * 5, 0, 1) * 0.3) * (q.property('vc:hardened') ? 1.25 : 1) + math.sin(q.life_time * 300 + 0) * 0.03",
-            "(math.clamp((v.rage_t - 0.00) * 4, 0, 1) + math.clamp(1 - math.abs((v.rage_t - 0.00) - 0.35) * 5, 0, 1) * 0.3) * (q.property('vc:hardened') ? 1.25 : 1) + math.sin(q.life_time * 300 + 0) * 0.03"
+            "(math.clamp((q.anim_time - 0.00) * 4, 0, 1) + math.clamp(1 - math.abs((q.anim_time - 0.00) - 0.35) * 5, 0, 1) * 0.3) * (q.property('vc:hardened') ? 1.25 : 1) + math.sin(q.life_time * 300 + 0) * 0.03",
+            "(math.clamp((q.anim_time - 0.00) * 4, 0, 1) + math.clamp(1 - math.abs((q.anim_time - 0.00) - 0.35) * 5, 0, 1) * 0.3) * (q.property('vc:hardened') ? 1.25 : 1) + math.sin(q.life_time * 300 + 0) * 0.03",
+            "(math.clamp((q.anim_time - 0.00) * 4, 0, 1) + math.clamp(1 - math.abs((q.anim_time - 0.00) - 0.35) * 5, 0, 1) * 0.3) * (q.property('vc:hardened') ? 1.25 : 1) + math.sin(q.life_time * 300 + 0) * 0.03"
           ]
         },
         "rock1": {
           "scale": [
-            "(math.clamp((v.rage_t - 0.10) * 4, 0, 1) + math.clamp(1 - math.abs((v.rage_t - 0.10) - 0.35) * 5, 0, 1) * 0.3) * (q.property('vc:hardened') ? 1.25 : 1) + math.sin(q.life_time * 300 + 90) * 0.03",
-            "(math.clamp((v.rage_t - 0.10) * 4, 0, 1) + math.clamp(1 - math.abs((v.rage_t - 0.10) - 0.35) * 5, 0, 1) * 0.3) * (q.property('vc:hardened') ? 1.25 : 1) + math.sin(q.life_time * 300 + 90) * 0.03",
-            "(math.clamp((v.rage_t - 0.10) * 4, 0, 1) + math.clamp(1 - math.abs((v.rage_t - 0.10) - 0.35) * 5, 0, 1) * 0.3) * (q.property('vc:hardened') ? 1.25 : 1) + math.sin(q.life_time * 300 + 90) * 0.03"
+            "(math.clamp((q.anim_time - 0.10) * 4, 0, 1) + math.clamp(1 - math.abs((q.anim_time - 0.10) - 0.35) * 5, 0, 1) * 0.3) * (q.property('vc:hardened') ? 1.25 : 1) + math.sin(q.life_time * 300 + 90) * 0.03",
+            "(math.clamp((q.anim_time - 0.10) * 4, 0, 1) + math.clamp(1 - math.abs((q.anim_time - 0.10) - 0.35) * 5, 0, 1) * 0.3) * (q.property('vc:hardened') ? 1.25 : 1) + math.sin(q.life_time * 300 + 90) * 0.03",
+            "(math.clamp((q.anim_time - 0.10) * 4, 0, 1) + math.clamp(1 - math.abs((q.anim_time - 0.10) - 0.35) * 5, 0, 1) * 0.3) * (q.property('vc:hardened') ? 1.25 : 1) + math.sin(q.life_time * 300 + 90) * 0.03"
           ]
         },
         "rock2": {
           "scale": [
-            "(math.clamp((v.rage_t - 0.14) * 4, 0, 1) + math.clamp(1 - math.abs((v.rage_t - 0.14) - 0.35) * 5, 0, 1) * 0.3) * (q.property('vc:hardened') ? 1.25 : 1) + math.sin(q.life_time * 300 + 126) * 0.03",
-            "(math.clamp((v.rage_t - 0.14) * 4, 0, 1) + math.clamp(1 - math.abs((v.rage_t - 0.14) - 0.35) * 5, 0, 1) * 0.3) * (q.property('vc:hardened') ? 1.25 : 1) + math.sin(q.life_time * 300 + 126) * 0.03",
-            "(math.clamp((v.rage_t - 0.14) * 4, 0, 1) + math.clamp(1 - math.abs((v.rage_t - 0.14) - 0.35) * 5, 0, 1) * 0.3) * (q.property('vc:hardened') ? 1.25 : 1) + math.sin(q.life_time * 300 + 126) * 0.03"
+            "(math.clamp((q.anim_time - 0.14) * 4, 0, 1) + math.clamp(1 - math.abs((q.anim_time - 0.14) - 0.35) * 5, 0, 1) * 0.3) * (q.property('vc:hardened') ? 1.25 : 1) + math.sin(q.life_time * 300 + 126) * 0.03",
+            "(math.clamp((q.anim_time - 0.14) * 4, 0, 1) + math.clamp(1 - math.abs((q.anim_time - 0.14) - 0.35) * 5, 0, 1) * 0.3) * (q.property('vc:hardened') ? 1.25 : 1) + math.sin(q.life_time * 300 + 126) * 0.03",
+            "(math.clamp((q.anim_time - 0.14) * 4, 0, 1) + math.clamp(1 - math.abs((q.anim_time - 0.14) - 0.35) * 5, 0, 1) * 0.3) * (q.property('vc:hardened') ? 1.25 : 1) + math.sin(q.life_time * 300 + 126) * 0.03"
           ]
         },
         "rock3": {
           "scale": [
-            "(math.clamp((v.rage_t - 0.24) * 4, 0, 1) + math.clamp(1 - math.abs((v.rage_t - 0.24) - 0.35) * 5, 0, 1) * 0.3) * (q.property('vc:hardened') ? 1.25 : 1) + math.sin(q.life_time * 300 + 216) * 0.03",
-            "(math.clamp((v.rage_t - 0.24) * 4, 0, 1) + math.clamp(1 - math.abs((v.rage_t - 0.24) - 0.35) * 5, 0, 1) * 0.3) * (q.property('vc:hardened') ? 1.25 : 1) + math.sin(q.life_time * 300 + 216) * 0.03",
-            "(math.clamp((v.rage_t - 0.24) * 4, 0, 1) + math.clamp(1 - math.abs((v.rage_t - 0.24) - 0.35) * 5, 0, 1) * 0.3) * (q.property('vc:hardened') ? 1.25 : 1) + math.sin(q.life_time * 300 + 216) * 0.03"
+            "(math.clamp((q.anim_time - 0.24) * 4, 0, 1) + math.clamp(1 - math.abs((q.anim_time - 0.24) - 0.35) * 5, 0, 1) * 0.3) * (q.property('vc:hardened') ? 1.25 : 1) + math.sin(q.life_time * 300 + 216) * 0.03",
+            "(math.clamp((q.anim_time - 0.24) * 4, 0, 1) + math.clamp(1 - math.abs((q.anim_time - 0.24) - 0.35) * 5, 0, 1) * 0.3) * (q.property('vc:hardened') ? 1.25 : 1) + math.sin(q.life_time * 300 + 216) * 0.03",
+            "(math.clamp((q.anim_time - 0.24) * 4, 0, 1) + math.clamp(1 - math.abs((q.anim_time - 0.24) - 0.35) * 5, 0, 1) * 0.3) * (q.property('vc:hardened') ? 1.25 : 1) + math.sin(q.life_time * 300 + 216) * 0.03"
           ]
         },
         "rock4": {
           "scale": [
-            "(math.clamp((v.rage_t - 0.20) * 4, 0, 1) + math.clamp(1 - math.abs((v.rage_t - 0.20) - 0.35) * 5, 0, 1) * 0.3) * (q.property('vc:hardened') ? 1.25 : 1) + math.sin(q.life_time * 300 + 180) * 0.03",
-            "(math.clamp((v.rage_t - 0.20) * 4, 0, 1) + math.clamp(1 - math.abs((v.rage_t - 0.20) - 0.35) * 5, 0, 1) * 0.3) * (q.property('vc:hardened') ? 1.25 : 1) + math.sin(q.life_time * 300 + 180) * 0.03",
-            "(math.clamp((v.rage_t - 0.20) * 4, 0, 1) + math.clamp(1 - math.abs((v.rage_t - 0.20) - 0.35) * 5, 0, 1) * 0.3) * (q.property('vc:hardened') ? 1.25 : 1) + math.sin(q.life_time * 300 + 180) * 0.03"
+            "(math.clamp((q.anim_time - 0.20) * 4, 0, 1) + math.clamp(1 - math.abs((q.anim_time - 0.20) - 0.35) * 5, 0, 1) * 0.3) * (q.property('vc:hardened') ? 1.25 : 1) + math.sin(q.life_time * 300 + 180) * 0.03",
+            "(math.clamp((q.anim_time - 0.20) * 4, 0, 1) + math.clamp(1 - math.abs((q.anim_time - 0.20) - 0.35) * 5, 0, 1) * 0.3) * (q.property('vc:hardened') ? 1.25 : 1) + math.sin(q.life_time * 300 + 180) * 0.03",
+            "(math.clamp((q.anim_time - 0.20) * 4, 0, 1) + math.clamp(1 - math.abs((q.anim_time - 0.20) - 0.35) * 5, 0, 1) * 0.3) * (q.property('vc:hardened') ? 1.25 : 1) + math.sin(q.life_time * 300 + 180) * 0.03"
           ]
         },
         "rock5": {
           "scale": [
-            "(math.clamp((v.rage_t - 0.30) * 4, 0, 1) + math.clamp(1 - math.abs((v.rage_t - 0.30) - 0.35) * 5, 0, 1) * 0.3) * (q.property('vc:hardened') ? 1.25 : 1) + math.sin(q.life_time * 300 + 270) * 0.03",
-            "(math.clamp((v.rage_t - 0.30) * 4, 0, 1) + math.clamp(1 - math.abs((v.rage_t - 0.30) - 0.35) * 5, 0, 1) * 0.3) * (q.property('vc:hardened') ? 1.25 : 1) + math.sin(q.life_time * 300 + 270) * 0.03",
-            "(math.clamp((v.rage_t - 0.30) * 4, 0, 1) + math.clamp(1 - math.abs((v.rage_t - 0.30) - 0.35) * 5, 0, 1) * 0.3) * (q.property('vc:hardened') ? 1.25 : 1) + math.sin(q.life_time * 300 + 270) * 0.03"
+            "(math.clamp((q.anim_time - 0.30) * 4, 0, 1) + math.clamp(1 - math.abs((q.anim_time - 0.30) - 0.35) * 5, 0, 1) * 0.3) * (q.property('vc:hardened') ? 1.25 : 1) + math.sin(q.life_time * 300 + 270) * 0.03",
+            "(math.clamp((q.anim_time - 0.30) * 4, 0, 1) + math.clamp(1 - math.abs((q.anim_time - 0.30) - 0.35) * 5, 0, 1) * 0.3) * (q.property('vc:hardened') ? 1.25 : 1) + math.sin(q.life_time * 300 + 270) * 0.03",
+            "(math.clamp((q.anim_time - 0.30) * 4, 0, 1) + math.clamp(1 - math.abs((q.anim_time - 0.30) - 0.35) * 5, 0, 1) * 0.3) * (q.property('vc:hardened') ? 1.25 : 1) + math.sin(q.life_time * 300 + 270) * 0.03"
           ]
         },
         "rock6": {
           "scale": [
-            "(math.clamp((v.rage_t - 0.34) * 4, 0, 1) + math.clamp(1 - math.abs((v.rage_t - 0.34) - 0.35) * 5, 0, 1) * 0.3) * (q.property('vc:hardened') ? 1.25 : 1) + math.sin(q.life_time * 300 + 306) * 0.03",
-            "(math.clamp((v.rage_t - 0.34) * 4, 0, 1) + math.clamp(1 - math.abs((v.rage_t - 0.34) - 0.35) * 5, 0, 1) * 0.3) * (q.property('vc:hardened') ? 1.25 : 1) + math.sin(q.life_time * 300 + 306) * 0.03",
-            "(math.clamp((v.rage_t - 0.34) * 4, 0, 1) + math.clamp(1 - math.abs((v.rage_t - 0.34) - 0.35) * 5, 0, 1) * 0.3) * (q.property('vc:hardened') ? 1.25 : 1) + math.sin(q.life_time * 300 + 306) * 0.03"
+            "(math.clamp((q.anim_time - 0.34) * 4, 0, 1) + math.clamp(1 - math.abs((q.anim_time - 0.34) - 0.35) * 5, 0, 1) * 0.3) * (q.property('vc:hardened') ? 1.25 : 1) + math.sin(q.life_time * 300 + 306) * 0.03",
+            "(math.clamp((q.anim_time - 0.34) * 4, 0, 1) + math.clamp(1 - math.abs((q.anim_time - 0.34) - 0.35) * 5, 0, 1) * 0.3) * (q.property('vc:hardened') ? 1.25 : 1) + math.sin(q.life_time * 300 + 306) * 0.03",
+            "(math.clamp((q.anim_time - 0.34) * 4, 0, 1) + math.clamp(1 - math.abs((q.anim_time - 0.34) - 0.35) * 5, 0, 1) * 0.3) * (q.property('vc:hardened') ? 1.25 : 1) + math.sin(q.life_time * 300 + 306) * 0.03"
           ]
         },
         "rock7": {
           "scale": [
-            "(math.clamp((v.rage_t - 0.14) * 4, 0, 1) + math.clamp(1 - math.abs((v.rage_t - 0.14) - 0.35) * 5, 0, 1) * 0.3) * (q.property('vc:hardened') ? 1.25 : 1) + math.sin(q.life_time * 300 + 126) * 0.03",
-            "(math.clamp((v.rage_t - 0.14) * 4, 0, 1) + math.clamp(1 - math.abs((v.rage_t - 0.14) - 0.35) * 5, 0, 1) * 0.3) * (q.property('vc:hardened') ? 1.25 : 1) + math.sin(q.life_time * 300 + 126) * 0.03",
-            "(math.clamp((v.rage_t - 0.14) * 4, 0, 1) + math.clamp(1 - math.abs((v.rage_t - 0.14) - 0.35) * 5, 0, 1) * 0.3) * (q.property('vc:hardened') ? 1.25 : 1) + math.sin(q.life_time * 300 + 126) * 0.03"
+            "(math.clamp((q.anim_time - 0.14) * 4, 0, 1) + math.clamp(1 - math.abs((q.anim_time - 0.14) - 0.35) * 5, 0, 1) * 0.3) * (q.property('vc:hardened') ? 1.25 : 1) + math.sin(q.life_time * 300 + 126) * 0.03",
+            "(math.clamp((q.anim_time - 0.14) * 4, 0, 1) + math.clamp(1 - math.abs((q.anim_time - 0.14) - 0.35) * 5, 0, 1) * 0.3) * (q.property('vc:hardened') ? 1.25 : 1) + math.sin(q.life_time * 300 + 126) * 0.03",
+            "(math.clamp((q.anim_time - 0.14) * 4, 0, 1) + math.clamp(1 - math.abs((q.anim_time - 0.14) - 0.35) * 5, 0, 1) * 0.3) * (q.property('vc:hardened') ? 1.25 : 1) + math.sin(q.life_time * 300 + 126) * 0.03"
           ]
         },
         "rock8": {
           "scale": [
-            "(math.clamp((v.rage_t - 0.36) * 4, 0, 1) + math.clamp(1 - math.abs((v.rage_t - 0.36) - 0.35) * 5, 0, 1) * 0.3) * (q.property('vc:hardened') ? 1.25 : 1) + math.sin(q.life_time * 300 + 324) * 0.03",
-            "(math.clamp((v.rage_t - 0.36) * 4, 0, 1) + math.clamp(1 - math.abs((v.rage_t - 0.36) - 0.35) * 5, 0, 1) * 0.3) * (q.property('vc:hardened') ? 1.25 : 1) + math.sin(q.life_time * 300 + 324) * 0.03",
-            "(math.clamp((v.rage_t - 0.36) * 4, 0, 1) + math.clamp(1 - math.abs((v.rage_t - 0.36) - 0.35) * 5, 0, 1) * 0.3) * (q.property('vc:hardened') ? 1.25 : 1) + math.sin(q.life_time * 300 + 324) * 0.03"
+            "(math.clamp((q.anim_time - 0.36) * 4, 0, 1) + math.clamp(1 - math.abs((q.anim_time - 0.36) - 0.35) * 5, 0, 1) * 0.3) * (q.property('vc:hardened') ? 1.25 : 1) + math.sin(q.life_time * 300 + 324) * 0.03",
+            "(math.clamp((q.anim_time - 0.36) * 4, 0, 1) + math.clamp(1 - math.abs((q.anim_time - 0.36) - 0.35) * 5, 0, 1) * 0.3) * (q.property('vc:hardened') ? 1.25 : 1) + math.sin(q.life_time * 300 + 324) * 0.03",
+            "(math.clamp((q.anim_time - 0.36) * 4, 0, 1) + math.clamp(1 - math.abs((q.anim_time - 0.36) - 0.35) * 5, 0, 1) * 0.3) * (q.property('vc:hardened') ? 1.25 : 1) + math.sin(q.life_time * 300 + 324) * 0.03"
           ]
         },
         "rock9": {
           "scale": [
-            "(math.clamp((v.rage_t - 0.14) * 4, 0, 1) + math.clamp(1 - math.abs((v.rage_t - 0.14) - 0.35) * 5, 0, 1) * 0.3) * (q.property('vc:hardened') ? 1.25 : 1) + math.sin(q.life_time * 300 + 126) * 0.03",
-            "(math.clamp((v.rage_t - 0.14) * 4, 0, 1) + math.clamp(1 - math.abs((v.rage_t - 0.14) - 0.35) * 5, 0, 1) * 0.3) * (q.property('vc:hardened') ? 1.25 : 1) + math.sin(q.life_time * 300 + 126) * 0.03",
-            "(math.clamp((v.rage_t - 0.14) * 4, 0, 1) + math.clamp(1 - math.abs((v.rage_t - 0.14) - 0.35) * 5, 0, 1) * 0.3) * (q.property('vc:hardened') ? 1.25 : 1) + math.sin(q.life_time * 300 + 126) * 0.03"
+            "(math.clamp((q.anim_time - 0.14) * 4, 0, 1) + math.clamp(1 - math.abs((q.anim_time - 0.14) - 0.35) * 5, 0, 1) * 0.3) * (q.property('vc:hardened') ? 1.25 : 1) + math.sin(q.life_time * 300 + 126) * 0.03",
+            "(math.clamp((q.anim_time - 0.14) * 4, 0, 1) + math.clamp(1 - math.abs((q.anim_time - 0.14) - 0.35) * 5, 0, 1) * 0.3) * (q.property('vc:hardened') ? 1.25 : 1) + math.sin(q.life_time * 300 + 126) * 0.03",
+            "(math.clamp((q.anim_time - 0.14) * 4, 0, 1) + math.clamp(1 - math.abs((q.anim_time - 0.14) - 0.35) * 5, 0, 1) * 0.3) * (q.property('vc:hardened') ? 1.25 : 1) + math.sin(q.life_time * 300 + 126) * 0.03"
           ]
         },
         "rock10": {
           "scale": [
-            "(math.clamp((v.rage_t - 0.36) * 4, 0, 1) + math.clamp(1 - math.abs((v.rage_t - 0.36) - 0.35) * 5, 0, 1) * 0.3) * (q.property('vc:hardened') ? 1.25 : 1) + math.sin(q.life_time * 300 + 324) * 0.03",
-            "(math.clamp((v.rage_t - 0.36) * 4, 0, 1) + math.clamp(1 - math.abs((v.rage_t - 0.36) - 0.35) * 5, 0, 1) * 0.3) * (q.property('vc:hardened') ? 1.25 : 1) + math.sin(q.life_time * 300 + 324) * 0.03",
-            "(math.clamp((v.rage_t - 0.36) * 4, 0, 1) + math.clamp(1 - math.abs((v.rage_t - 0.36) - 0.35) * 5, 0, 1) * 0.3) * (q.property('vc:hardened') ? 1.25 : 1) + math.sin(q.life_time * 300 + 324) * 0.03"
+            "(math.clamp((q.anim_time - 0.36) * 4, 0, 1) + math.clamp(1 - math.abs((q.anim_time - 0.36) - 0.35) * 5, 0, 1) * 0.3) * (q.property('vc:hardened') ? 1.25 : 1) + math.sin(q.life_time * 300 + 324) * 0.03",
+            "(math.clamp((q.anim_time - 0.36) * 4, 0, 1) + math.clamp(1 - math.abs((q.anim_time - 0.36) - 0.35) * 5, 0, 1) * 0.3) * (q.property('vc:hardened') ? 1.25 : 1) + math.sin(q.life_time * 300 + 324) * 0.03",
+            "(math.clamp((q.anim_time - 0.36) * 4, 0, 1) + math.clamp(1 - math.abs((q.anim_time - 0.36) - 0.35) * 5, 0, 1) * 0.3) * (q.property('vc:hardened') ? 1.25 : 1) + math.sin(q.life_time * 300 + 324) * 0.03"
           ]
         }
       }

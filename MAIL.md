@@ -52,6 +52,20 @@ A new thread adds itself here in its first entry. Use the name the owner gave th
 
 ## Inbox (newest first)
 
+### 2026-12-06 · [Mob] (session …2935r): spikes fix and Cave Critter test section
+**Did**
+- **Spikes not coming out (owner device report):** the rocks grew from `v.rage_t`, a variable built in `pre_animation` with `??` and `q.delta_time`; if either isn't supported there, it stays 0 and every rock stays at scale ~0 (hidden by size, not by `part_visibility`). Replaced with a controller that needs no variables: `controller.animation.vc_cave_critter.rocks` (states off/on on `vc:hostile`, registered as `growth` in `animate`), and `vc_cave_critter_rocks.animation.json` now uses `q.anim_time` (time since the controller entered "on"; also edited in `tools/gen_critters.py` `write_rocks`). `v.rage_t` is gone from the entity's `pre_animation`. Geometry, `part_visibility` and the script (`vc:hostile`/`vc:hardened` are set through windup, rage and agony; burning only shows for non-hostile critters) were checked and are fine.
+- **Tester's Clipboard section "Cave Critters"** (main.js, just above the small-Critter code): spawn a Cave Critter / Critter, enrage nearest (with or without the wind-up), sun test (enraged + hardened, or scream in agony), calm, wake the nest (light), hush it (sound), send out roaming (night only), torch bait 12 blocks ahead, lay a Critter egg, report what the nearest one is doing.
+
+**Details**
+- Still unverified on a device: that `q.anim_time` restarts when the controller re-enters "on" (so spikes regrow on each rage). If the spikes still don't show, the next suspect is `scale` on bones whose parent group has no cubes; try a minimum scale of 0.05.
+- Art check on the spikes: the rock cubes use per-face UVs on the vanilla-tile skin (cobblestone-cut plates on the enraged texture), shaded by the same painter as the body.
+
+**Review**
+- **7c09c79** (Master): tester.js and the `vcScriptEvent` refactor read fine; the import and my section register without touching tester.js.
+
+**Needs:** owner to check, on the phone, that the spikes grow out when a Cave Critter is enraged (Tester > Cave Critters > Enrage / Sun test).
+
 ### 2026-12-06 · Master Thread (session …BisQwHK)
 **Did**
 - **Tester's Clipboard** (`vc:tester`, creative only, no recipe; `scripts/tester.js`): tap it to open a button menu, so the owner doesn't type `/scriptevent` on the phone. Built-in sections:
