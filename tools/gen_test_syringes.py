@@ -7,12 +7,15 @@ re-run this after adding a disease and the new syringe appears by itself.
 
 Creative menu: one collapsed group per circle (Air, Water, Food, Mobs,
 Transformative), like the tool groups, ordered weak -> severe.
-The icon is the existing syringe (textures/items/syringe) until a new one is made.
+The icon is the owner's base_empty_virus_syringe (tools/art), its grey fluid recoloured per circle so the groups are easy to tell apart.
 
 Writes: BP/items/dx_*.json, the TEST_SYRINGES block in BP/scripts/config.js,
 RP item_texture.json entries and en_US.lang names.
 """
-import json, os, re, glob
+import json, os, re, glob, sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gen_vaccine as gv
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BP = os.path.join(ROOT, "VillagerCold_BP")
@@ -20,6 +23,28 @@ RP = os.path.join(ROOT, "VillagerCold_RP")
 CFG = os.path.join(BP, "scripts", "config.js")
 
 CIRCLES = [("air", "Air"), ("water", "Water"), ("food", "Food"), ("mobs", "Mobs"), ("transformative", "Transformative")]
+
+
+# fluid colour per circle
+FLUID = {"air": (140, 205, 235), "water": (50, 90, 215), "food": (230, 150, 50), "mobs": (96, 168, 64), "transformative": (152, 64, 196)}
+
+
+def syringe_icon(circle):
+    """The base syringe with its grey fluid (and virus specks) tinted: base tone, darker edge on the shaded side."""
+    w, h, px = gv.read_png(os.path.join(os.path.dirname(os.path.abspath(__file__)), "art", "base_empty_virus_syringe.png"))
+    col = FLUID[circle]
+    fluid = lambda p: p[3] and p[:3] == (105, 106, 106)
+    out = list(px)
+    for y in range(h):
+        for x in range(w):
+            p = px[y * w + x]
+            if fluid(p):
+                out[y * w + x] = col + (255,)
+            elif p[3] and p[:3] == (119, 119, 119) and any(0 <= x + dx < w and 0 <= y + dy < h and fluid(px[(y + dy) * w + x + dx]) for dx in (-1, 0, 1) for dy in (-1, 0, 1)):
+                out[y * w + x] = tuple(int(c * 0.68) for c in col) + (255,)
+            elif p[3] and p[:3] == (204, 204, 204) and any(0 <= x + dx < w and 0 <= y + dy < h and fluid(px[(y + dy) * w + x + dx]) for dx in (0, 1) for dy in (0, 1)):
+                out[y * w + x] = tuple(min(255, int(c * 1.0 + (255 - c) * 0.45)) for c in col) + (255,)  # glint beside the fluid
+    return out
 
 
 def parse_config():
@@ -91,8 +116,10 @@ def main():
     d = json.load(open(p))
     for k in [k for k in d["texture_data"] if k.startswith("vc:dx_")]:
         del d["texture_data"][k]
-    for iid, _, _, _ in entries:
-        d["texture_data"][iid] = {"textures": "textures/items/syringe"}
+    for circle, _ in CIRCLES:
+        gv.write_png(os.path.join(RP, "textures", "items", "dx_%s.png" % circle), 16, 16, syringe_icon(circle))
+    for iid, _, circle, _ in entries:
+        d["texture_data"][iid] = {"textures": "textures/items/dx_" + circle}
     json.dump(d, open(p, "w"), indent=2)
 
     # lang

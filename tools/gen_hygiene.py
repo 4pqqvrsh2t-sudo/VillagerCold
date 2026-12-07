@@ -32,7 +32,8 @@ def put(px, x, y, c):
 def tone(c, k): return (clamp(c[0] * k), clamp(c[1] * k), clamp(c[2] * k), 255)
 
 # ---------------------------------------------------------------- copper
-CL, CB, CM, CD, CO = (234, 152, 110), (200, 114, 72), (170, 92, 58), (122, 64, 42), (84, 44, 32)
+# the owner's copper plate palette (tools/art/copper_plate_face.png)
+CL, CB, CM, CD, CO = (227, 130, 108), (194, 107, 76), (167, 90, 64), (144, 73, 49), (84, 44, 32)
 PATINA = (84, 176, 144)
 
 def plate_pixels(px, x0, y0, w, hgt, seed, rivets=True):
@@ -57,37 +58,35 @@ def plate_pixels(px, x0, y0, w, hgt, seed, rivets=True):
     if w >= 8 and h(x0, y0, seed + 5) > 0.3:
         put(px, x0 + w - 4, y0 + hgt - 3, PATINA)
 
+def art(name):
+    return list(gv.read_png(os.path.join(HERE, "art", name + ".png"))[2])
+
 def copper_plate_icon():
-    px = blank()
-    plate_pixels(px, 2, 4, 12, 9, 3)
-    return px
+    return art("copper_plate_face")  # the owner's plate texture
 
 # ---------------------------------------------------------------- cloth
 def cloth_icon(kind):
-    px = blank()
-    if kind == "clean": base = ((238, 234, 224), (214, 208, 196), (184, 177, 164), (104, 98, 90))
-    elif kind == "soaked": base = ((206, 236, 228), (168, 214, 206), (124, 176, 170), (62, 96, 96))
-    else: base = ((212, 200, 176), (186, 172, 146), (150, 134, 108), (82, 70, 54))
-    L, M, D, O = base
-    x0, y0, w, hh = 2, 4, 12, 9
-    for y in range(y0, y0 + hh):
-        for x in range(x0, x0 + w):
-            edge = x in (x0, x0 + w - 1) or y in (y0, y0 + hh - 1)
-            if edge: c = O
-            elif y == y0 + hh - 2 or x == x0 + w - 2: c = D
-            elif y == y0 + 1 or x == x0 + 1: c = L
-            else: c = L if h(x, y, 9) > 0.55 else M
-            put(px, x, y, c + (255,) if len(c) == 3 else c)
-    for x in range(x0 + 2, x0 + w - 2):  # the fold
-        put(px, x, y0 + 4, D + (255,))
-        if x % 2 == 0: put(px, x, y0 + 5, L + (255,))
+    """The owner's clean cloth (tools/art/clean_cloth.png); soaked and dirty are the same cloth recoloured, with drips or stains."""
+    px = art("clean_cloth")
+    if kind == "clean":
+        return px
+    tint, line = ((150, 215, 225), (46, 86, 98)) if kind == "soaked" else ((222, 206, 176), (82, 66, 50))
+    out = []
+    for p in px:
+        if p[3] == 0:
+            out.append(p)
+        elif p[0] < 120:  # the cloth's dark lower-right edge
+            out.append(line + (255,))
+        else:
+            k = p[0] / 247.0
+            out.append(tone(tint, 0.62 + 0.38 * k))
     if kind == "soaked":
-        for (x, y) in ((11, 6), (12, 9)): put(px, x, y, (92, 180, 200, 255))  # drips
-        put(px, 11, 7, (190, 232, 240, 255))
-    if kind == "dirty":
-        for (x, y, c) in ((5, 6, (126, 98, 66)), (6, 6, (126, 98, 66)), (6, 7, (102, 78, 52)), (10, 9, (126, 98, 66)), (11, 9, (102, 78, 52)), (9, 7, (140, 112, 78)), (4, 10, (102, 78, 52))):
-            put(px, x, y, c)
-    return px
+        for (x, y, c) in ((10, 11, (92, 180, 200)), (10, 12, (60, 140, 170)), (9, 11, (190, 232, 240))):
+            put(out, x, y, c)
+    else:
+        for (x, y, c) in ((5, 6, (126, 98, 66)), (6, 6, (126, 98, 66)), (6, 7, (102, 78, 52)), (9, 7, (140, 112, 78)), (10, 8, (126, 98, 66)), (11, 8, (102, 78, 52)), (4, 9, (102, 78, 52)), (8, 9, (126, 98, 66))):
+            put(out, x, y, c)
+    return out
 
 def sheet_icon(col):
     px = blank()

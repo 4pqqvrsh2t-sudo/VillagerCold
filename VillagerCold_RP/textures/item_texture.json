@@ -203,108 +203,6 @@
     "vc:rx_carrot_mash": {
       "textures": "textures/items/rx_carrot_mash"
     },
-    "vc:dx_a01_rhino": {
-      "textures": "textures/items/syringe"
-    },
-    "vc:dx_a02_influenza": {
-      "textures": "textures/items/syringe"
-    },
-    "vc:dx_a03_coronavirus": {
-      "textures": "textures/items/syringe"
-    },
-    "vc:dx_a04_adenovirus": {
-      "textures": "textures/items/syringe"
-    },
-    "vc:dx_a05_rsv": {
-      "textures": "textures/items/syringe"
-    },
-    "vc:dx_a06_pertussis": {
-      "textures": "textures/items/syringe"
-    },
-    "vc:dx_a07_sars": {
-      "textures": "textures/items/syringe"
-    },
-    "vc:dx_a08_measles": {
-      "textures": "textures/items/syringe"
-    },
-    "vc:dx_a09_tuberculosis": {
-      "textures": "textures/items/syringe"
-    },
-    "vc:dx_w01_lepto": {
-      "textures": "textures/items/syringe"
-    },
-    "vc:dx_w02_giardia": {
-      "textures": "textures/items/syringe"
-    },
-    "vc:dx_w03_hepa": {
-      "textures": "textures/items/syringe"
-    },
-    "vc:dx_w04_crypto": {
-      "textures": "textures/items/syringe"
-    },
-    "vc:dx_w05_cholera": {
-      "textures": "textures/items/syringe"
-    },
-    "vc:dx_w06_typhoid": {
-      "textures": "textures/items/syringe"
-    },
-    "vc:dx_f01_foodpoison": {
-      "textures": "textures/items/syringe"
-    },
-    "vc:dx_f02_staph": {
-      "textures": "textures/items/syringe"
-    },
-    "vc:dx_f03_tapeworm": {
-      "textures": "textures/items/syringe"
-    },
-    "vc:dx_f04_listeria": {
-      "textures": "textures/items/syringe"
-    },
-    "vc:dx_f05_ergotism": {
-      "textures": "textures/items/syringe"
-    },
-    "vc:dx_f06_botulism": {
-      "textures": "textures/items/syringe"
-    },
-    "vc:dx_m01_cattlepox": {
-      "textures": "textures/items/syringe"
-    },
-    "vc:dx_m02_ringworm": {
-      "textures": "textures/items/syringe"
-    },
-    "vc:dx_m03_catscratch": {
-      "textures": "textures/items/syringe"
-    },
-    "vc:dx_m04_psittacosis": {
-      "textures": "textures/items/syringe"
-    },
-    "vc:dx_m05_toxoplasmosis": {
-      "textures": "textures/items/syringe"
-    },
-    "vc:dx_m06_brucellosis": {
-      "textures": "textures/items/syringe"
-    },
-    "vc:dx_t01_duskfluke": {
-      "textures": "textures/items/syringe"
-    },
-    "vc:dx_t02_sleepwillow": {
-      "textures": "textures/items/syringe"
-    },
-    "vc:dx_t03_wanderfever": {
-      "textures": "textures/items/syringe"
-    },
-    "vc:dx_t04_ironlung": {
-      "textures": "textures/items/syringe"
-    },
-    "vc:dx_t05_wasting": {
-      "textures": "textures/items/syringe"
-    },
-    "vc:dx_t06_cave": {
-      "textures": "textures/items/syringe"
-    },
-    "vc:dx_t07_rabies": {
-      "textures": "textures/items/syringe"
-    },
     "vc:copper_plate": {
       "textures": "textures/items/copper_plate"
     },
@@ -370,6 +268,108 @@
     },
     "vc:bed_sheet_black": {
       "textures": "textures/items/bed_sheet_black"
+    },
+    "vc:dx_a01_rhino": {
+      "textures": "textures/items/dx_air"
+    },
+    "vc:dx_a02_influenza": {
+      "textures": "textures/items/dx_air"
+    },
+    "vc:dx_a03_coronavirus": {
+      "textures": "textures/items/dx_air"
+    },
+    "vc:dx_a04_adenovirus": {
+      "textures": "textures/items/dx_air"
+    },
+    "vc:dx_a05_rsv": {
+      "textures": "textures/items/dx_air"
+    },
+    "vc:dx_a06_pertussis": {
+      "textures": "textures/items/dx_air"
+    },
+    "vc:dx_a07_sars": {
+      "textures": "textures/items/dx_air"
+    },
+    "vc:dx_a08_measles": {
+      "textures": "textures/items/dx_air"
+    },
+    "vc:dx_a09_tuberculosis": {
+      "textures": "textures/items/dx_air"
+    },
+    "vc:dx_w01_lepto": {
+      "textures": "textures/items/dx_water"
+    },
+    "vc:dx_w02_giardia": {
+      "textures": "textures/items/dx_water"
+    },
+    "vc:dx_w03_hepa": {
+      "textures": "textures/items/dx_water"
+    },
+    "vc:dx_w04_crypto": {
+      "textures": "textures/items/dx_water"
+    },
+    "vc:dx_w05_cholera": {
+      "textures": "textures/items/dx_water"
+    },
+    "vc:dx_w06_typhoid": {
+      "textures": "textures/items/dx_water"
+    },
+    "vc:dx_f01_foodpoison": {
+      "textures": "textures/items/dx_food"
+    },
+    "vc:dx_f02_staph": {
+      "textures": "textures/items/dx_food"
+    },
+    "vc:dx_f03_tapeworm": {
+      "textures": "textures/items/dx_food"
+    },
+    "vc:dx_f04_listeria": {
+      "textures": "textures/items/dx_food"
+    },
+    "vc:dx_f05_ergotism": {
+      "textures": "textures/items/dx_food"
+    },
+    "vc:dx_f06_botulism": {
+      "textures": "textures/items/dx_food"
+    },
+    "vc:dx_m01_cattlepox": {
+      "textures": "textures/items/dx_mobs"
+    },
+    "vc:dx_m02_ringworm": {
+      "textures": "textures/items/dx_mobs"
+    },
+    "vc:dx_m03_catscratch": {
+      "textures": "textures/items/dx_mobs"
+    },
+    "vc:dx_m04_psittacosis": {
+      "textures": "textures/items/dx_mobs"
+    },
+    "vc:dx_m05_toxoplasmosis": {
+      "textures": "textures/items/dx_mobs"
+    },
+    "vc:dx_m06_brucellosis": {
+      "textures": "textures/items/dx_mobs"
+    },
+    "vc:dx_t01_duskfluke": {
+      "textures": "textures/items/dx_transformative"
+    },
+    "vc:dx_t02_sleepwillow": {
+      "textures": "textures/items/dx_transformative"
+    },
+    "vc:dx_t03_wanderfever": {
+      "textures": "textures/items/dx_transformative"
+    },
+    "vc:dx_t04_ironlung": {
+      "textures": "textures/items/dx_transformative"
+    },
+    "vc:dx_t05_wasting": {
+      "textures": "textures/items/dx_transformative"
+    },
+    "vc:dx_t06_cave": {
+      "textures": "textures/items/dx_transformative"
+    },
+    "vc:dx_t07_rabies": {
+      "textures": "textures/items/dx_transformative"
     }
   }
 }
