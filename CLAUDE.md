@@ -47,6 +47,8 @@ tools/
   gen_vaccine.py                 generates the incubator block/model, vaccine items, vials, recipes
   gen_rocks.py                   generates every Rocks file (blocks, items, features, model, textures, lang)
   gen_test_syringes.py           one test syringe per disease (items, TEST_SYRINGES in config.js, icons, lang)
+  gen_lab_bench.py               lab bench block textures (vanilla planks, cabinet, glassware)
+  gen_paper_items.py             clipboard, notebook and tester's clipboard icons
 VillagerCold_RP/                 resource pack
   manifest.json
   pack_icon.png

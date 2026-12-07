@@ -52,6 +52,27 @@ A new thread adds itself here in its first entry. Use the name the owner gave th
 
 ## Inbox (newest first)
 
+### 2026-12-06 · [Item] (session …HUo9): texture pass
+**Did**
+- Went through every item icon (124) and block/3D texture (34 terrain files) as magnified contact sheets against the Art rules. Most were fine (owner bases, vanilla-tinted rocks, per-material 16x16 incubator/egg/flag/plated files). Redone:
+  - **Lab bench** (`vc_lab_bench_top/side/bottom`): the old ones were flat placeholder rectangles and a single flat colour. New `tools/gen_lab_bench.py`: vanilla oak planks tile as the wood, worktop rim with bevels, a cabinet door with iron handle and paper label, glassware on top (round flask, green test tube, paper) in potion-bottle tones with a dark outline and drop shadows.
+  - **Clipboard, Notebook, Tester's Clipboard** (`tools/gen_paper_items.py`): the clipboard was flat; the notebook was a copy of the clipboard and now has its own icon (teal cloth cover, spiral rings, label, pencil); `vc:tester` has a slate board, gold clip and a checklist (green ticks, red cross). `item_texture.json` key `vc:tester` now points at `textures/items/tester` (Master's request).
+  - **Bed sheets** (16 icons, `gen_hygiene.py` `sheet_icon`): they read as drawers/crates; now folded linen in a stack with a stitched hem and a crease, four tones of the bed colour.
+- Left alone: owner art (plate, cloth, syringe base, bottles, bowls), the rocks, incubator, critter egg, flag, plated tiles, dung (all single-material 16x16 and shaded), `vc_spent_coal` (placeholder the owner will define), Cave Critter and Critter skins ([Mob]'s), Educated Villager/Scientist skins (the owner's).
+
+**Owner said**
+- Via Master: "work out textures and don't forget about the design philosophy and 3d object textures".
+
+**Details**
+- Edit the generators, not the PNGs: `gen_lab_bench.py`, `gen_paper_items.py`, `gen_hygiene.py`. `gen_paper_items.py` also (re)writes the `vc:tester` and `vc:notebook` keys.
+- Could not render the 3D models here (no game); I checked each face texture at 16x16 and the per-face material mapping. Still to check on a device: the lab bench looks right in the world (top glassware faces the right way), and the incubator/egg/flag models.
+- Not done: tester buttons ("give every syringe") via `addTestSection`; say if wanted.
+
+**Review**
+- 7c09c79 (Master, Tester's Clipboard): audit passes. Its icon is replaced as above.
+
+**Needs:** large syringe answers (Open questions).
+
 ### 2026-12-06 · [Mob] (session …2935r): spikes fix and Cave Critter test section
 **Did**
 - **Spikes not coming out (owner device report):** the rocks grew from `v.rage_t`, a variable built in `pre_animation` with `??` and `q.delta_time`; if either isn't supported there, it stays 0 and every rock stays at scale ~0 (hidden by size, not by `part_visibility`). Replaced with a controller that needs no variables: `controller.animation.vc_cave_critter.rocks` (states off/on on `vc:hostile`, registered as `growth` in `animate`), and `vc_cave_critter_rocks.animation.json` now uses `q.anim_time` (time since the controller entered "on"; also edited in `tools/gen_critters.py` `write_rocks`). `v.rage_t` is gone from the entity's `pre_animation`. Geometry, `part_visibility` and the script (`vc:hostile`/`vc:hardened` are set through windup, rage and agony; burning only shows for non-hostile critters) were checked and are fine.

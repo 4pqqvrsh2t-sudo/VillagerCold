@@ -89,22 +89,32 @@ def cloth_icon(kind):
     return out
 
 def sheet_icon(col):
+    """Folded bed linen: two sheets in a stack, a stitched hem across the middle, a crease down the right third.
+    Four tones of the bed's colour (light upper left, base, mid, dark lower right) and a dark outline."""
     px = blank()
     base = SHEETS[col]
-    L, B, D = tone(base, 1.18), tone(base, 1.0), tone(base, 0.74)
-    O = tone(base, 0.42)
-    x0, y0, w, hh = 2, 3, 12, 11
-    for y in range(y0, y0 + hh):
-        for x in range(x0, x0 + w):
-            edge = x in (x0, x0 + w - 1) or y in (y0, y0 + hh - 1)
+    L, B, M, D = tone(base, 1.22), tone(base, 1.0), tone(base, 0.8), tone(base, 0.6)
+    O = tone(base, 0.34)
+    for x in range(3, 14):  # the sheet underneath, peeking out below
+        put(px, x, 13, O)
+        put(px, x, 12, M if x % 3 else D)
+    x0, y0, x1, y1 = 2, 4, 13, 11
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            edge = x in (x0, x1) or y in (y0, y1)
             if edge: c = O
             elif y == y0 + 1 or x == x0 + 1: c = L
-            elif y == y0 + hh - 2 or x == x0 + w - 2: c = D
-            else: c = L if h(x, y, 21) > 0.82 else D if h(x, y, 22) < 0.1 else B
+            elif y == y1 - 1 or x == x1 - 1: c = M
+            else: c = L if h(x, y, 21) > 0.9 else D if h(x, y, 22) < 0.07 else B
             put(px, x, y, c)
-    for x in range(x0 + 1, x0 + w - 1): put(px, x, y0 + 3, L if x % 2 else B)  # the hem
-    for x in range(x0 + 1, x0 + w - 1): put(px, x, y0 + 4, D)
-    for i in range(5): put(px, x0 + 3 + i, y0 + 6 + i // 2, D)  # a fold
+    for x in range(x0 + 2, x1 - 1):  # the hem: a light band with stitches under it
+        put(px, x, 7, L)
+        put(px, x, 8, M if x % 2 else B)
+    for y in range(y0 + 2, y1 - 1):  # the fold
+        if y not in (7, 8):
+            put(px, 9, y, M)
+            put(px, 10, y, L if y % 2 else B)
+    put(px, x0 + 1, y0 + 1, tone(base, 1.4))  # glint on the corner
     return px
 
 # ---------------------------------------------------------------- limewash bucket

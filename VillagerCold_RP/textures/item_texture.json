@@ -372,7 +372,7 @@
       "textures": "textures/items/dx_rabies"
     },
     "vc:tester": {
-      "textures": "textures/items/clipboard"
+      "textures": "textures/items/tester"
     }
   }
 }
