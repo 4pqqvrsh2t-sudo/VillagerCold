@@ -143,9 +143,9 @@ VillagerCold_RP/                 resource pack
 
 The uncommon tier teaches advanced prevention: copper's antimicrobial surface, sterilizing, and bed sheets that carry germs. The player learns by trial and error. Every disease still uses the existing spread mechanics (no new routes, no crossover between circles).
 
-- **Copper plate** (the owner's idea; 1 copper ingot = 2 plates): use on a block face to fasten it. Faces with a plate take 4% of the germs (`PLATE_FACTOR`); breaking the block drops the plates. **Plated blocks** (4 plates around the plain block: oak planks, stone, cobblestone; `PLATED_BLOCKS`) protect every face. No oxidation or wax mechanic for now.
+- **Copper plate** (the owner's idea; 1 copper ingot = 2 plates; icon is the owner's `tools/art/copper_sheet.png`): a real thin block (`vc:copper_plate_block`, placed by the item with `block_placer`, state `minecraft:block_face`) on the face you click, drawn with the owner's `copper_plate_face` (its black pixels are see-through holes). That face takes 4% of the germs (`PLATE_FACTOR`; `factor()` checks the cell in front of the face). Not on soil, sand, gravel, plants, liquids, snow/ice or small fittings (`PLATE_DENY*` in config.js; the plate pops back off with a message). Breaking the block drops its plates. **Plated blocks** (4 plates around oak planks, stone, cobblestone; `PLATED_BLOCKS`): the vanilla block under the owner's plate face, protecting every face.
 - **Antiseptic bottle** (glass bottle + honey bottle + copper ingot; 6 soaks): use it with a clean cloth in the pack to make an **Antiseptic Cloth** (8 wipes, then a Dirty Cloth). The cloth wipes a surface face or a villager's hands. The bottle is never used directly on a surface or villager.
-- **Limewash bucket** (water bucket + calcite + 2 bone meal; 25 faces): right-click block faces to disinfect them and cut germs to 25% for 6 days. After 3 days it smells (nausea for villagers and the player within 4 blocks); reapply or wash it off with a clean cloth, which may come away dirty. An unwashed coat crumbles after 12 days.
+- **Limewash bucket** (water bucket + calcite + 2 bone meal; 25 faces): right-click block faces to disinfect them and cut germs to 25% for 6 days. After 3 days it smells (nausea for villagers and the player within 4 blocks); reapply or wash it off with a clean cloth, which may come away dirty. An unwashed coat crumbles after 12 days. The coat is visible: a thin chalky panel (`vc:limewash_coat`) in front of the face, removed when washed off, crumbled or the block breaks. Same allowed blocks as the copper plate.
 - **Cloth** (any wool block = 9 cloths), **Dirty Cloth**: boil dirty cloths in the pot to clean them.
 - **Bed sheets** (16 colours): crouch + interact with a bed (empty hand) strips the sheets (the bed goes white) and the sheets carry the bed's germs; crouch + interact holding sheets makes the bed again. Boil sheets to clean them. Sleeping with or without sheets is allowed. Only two ways to get sheets so far (stripping a bed); the owner asked for two more.
 - **Quarantine flag** (yellow flag on a pole, the colour flown on a quarantined ship; 2 yellow wool + 2 sticks; the owner picked this idea): a placed block. For 7 days (`FLAG_DAYS`) sick villagers within 8 blocks stay in (`st.quar`) and healthy ones between 4 and 9 blocks turn back (`startAvoidPoint`, "retreat"). Taking the flag down ends it. The owner **rejected** the wash basin, the sickroom screen and the beeswax salve; two more prevention ideas are still wanted.
@@ -228,6 +228,9 @@ The uncommon tier teaches advanced prevention: copper's antimicrobial surface, s
 
 ## Still to check on a real device
 
+- **Copper plate and limewash coat blocks:** placing on each of the 6 faces puts the panel against the clicked face (if east/west plates float on the far side, the panel x boxes in `gen_hygiene.py` `panel_box` need swapping); `bone_visibility` with block-state Molang; `block_placer` `replace_block_item` (breaking a plate drops the Copper Plate item); the `blend` limewash looks right.
+- **Use-on fix (`events.js`):** lab bench, water bucket/bottle filling, shovel roads, kit placing, limewash and cloths now go through `onUseOn`.
+
 - **Tester's Clipboard** (`vc:tester`, creative menu, no recipe): tap it to open the menu. Check the forms open on the phone and the buttons work (`time add` and `time set` run as the player, so they need cheats on).
 
 - **Walking:** the walking driver (the strong Slowness trick is an untested assumption).
@@ -248,6 +251,8 @@ The uncommon tier teaches advanced prevention: copper's antimicrobial surface, s
 - **Rocks:** that the feature rules place pebbles in caves (and aren't too many/few); that the snowball trick sets off sculk sensors and wardens without hitting the player; the model's cube rotations render.
 
 ## Ground rules
+
+- **Never subscribe to `world.afterEvents.itemUseOn`**: it was deprecated for removal in @minecraft/server 2.0 (we use 2.9), so it silently does nothing. Use `onUseOn(cb)` from `scripts/events.js` (falls back to `beforeEvents.playerInteractWithBlock`).
 
 - **Never declare the same top-level name twice in a script module** (functions included): in an ES module that is a SyntaxError and the whole add-on stops working. Before every push, check `main.js` for duplicate top-level `function`/`const` names and for imports that clash with local names (there is no JS runtime here).
 

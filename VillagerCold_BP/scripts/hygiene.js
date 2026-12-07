@@ -1,10 +1,12 @@
 // Villager Cold: hygiene tools. Copper plates and plated blocks, limewash, cloths and the antiseptic bottle, bed sheets
 // (which carry germs) and the boiling pot (a cauldron over a campfire or magma block).
 // main.js hands in what it owns (the surface map, hand-wiping, the sneeze/touch model) and calls factor() from addSurface.
-import { world, system, ItemStack } from "@minecraft/server";
+import { world, system, ItemStack, BlockPermutation } from "@minecraft/server";
+import { onUseOn } from "./events.js";
 import {
   DAY, TYPES, PLATE_FACTOR, PLATE_CAP, LIME_FACTOR, LIME_USES, LIME_LIFE_DAYS, LIME_SMELL_DAYS, LIME_GONE_DAYS, LIME_CAP,
   SMELL_RADIUS, SMELL_EVERY_TICKS, SMELL_NAUSEA_TICKS, SPRAY_SOAKS, SOAKED_WIPES, CLOTH_DIRT_CHANCE, BED_MAX, SHEET_COLORS, PLATED_BLOCKS,
+  PLATE_DENY, PLATE_DENY_ENDS, PLATE_DENY_HAS,
   FLAG_DAYS, FLAG_HOME_R, FLAG_AVOID_MIN, FLAG_AVOID_MAX, FLAG_EVERY_TICKS, FLAG_CAP,
 } from "./config.js";
 
@@ -14,6 +16,20 @@ const FACE_BY_NAME = { Down: 0, Up: 1, North: 2, South: 3, West: 4, East: 5 };
 const PLATED_IDS = new Set(PLATED_BLOCKS.map((n) => "vc:plated_" + n));
 const SHEET_IDS = new Set(SHEET_COLORS.map((c) => "vc:bed_sheet_" + c));
 const BOTTLE_STEP = { "vc:water_bottle_red": "vc:water_bottle_brown", "vc:water_bottle_brown": "vc:water_bottle_murky", "vc:water_bottle_murky": "vc:water_bottle" };
+// a copper plate (vc:copper_plate_block) or a limewash coat (vc:limewash_coat) is a thin real block in the cell in front of the face it
+// covers; its minecraft:block_face state is the face of the covered block it was put on
+const PLATE_BLOCK = "vc:copper_plate_block";
+const COAT_BLOCK = "vc:limewash_coat";
+const FACE_STATE = ["down", "up", "north", "south", "west", "east"]; // by face index
+const FACE_OFF = [[0, -1, 0], [0, 1, 0], [0, 0, -1], [0, 0, 1], [-1, 0, 0], [1, 0, 0]];
+const DENY = new Set(PLATE_DENY.map((n) => "minecraft:" + n));
+// blocks a plate or limewash can't go on: soil, sand, plants, liquids, snow and ice, small fittings
+export function coverable(id) {
+  if (!id || id === PLATE_BLOCK || id === COAT_BLOCK || DENY.has(id)) return false;
+  const n = id.replace(/^minecraft:/, "");
+  if (PLATE_DENY_ENDS.some((e) => n.endsWith(e))) return false;
+  return !PLATE_DENY_HAS.some((h) => n.includes(h));
+}
 const isBed = (id) => id === "minecraft:bed" || (typeof id === "string" && id.endsWith("_bed"));
 
 export function createHygiene(ctx) {
@@ -125,6 +141,11 @@ export function createHygiene(ctx) {
         dirty = true;
       } else k = PLATE_FACTOR;
     }
+    if (k > PLATE_FACTOR) {
+      const o = FACE_OFF[f];
+      const nb = blockAt(dimId, x + o[0], y + o[1], z + o[2]);
+      if (nb && nb.typeId === PLATE_BLOCK && faceOf(nb) === f) k = PLATE_FACTOR;
+    }
     if (k > PLATE_FACTOR && PLATED_IDS.size) {
       const b = blockAt(dimId, x, y, z);
       if (b && PLATED_IDS.has(b.typeId)) k = PLATE_FACTOR;
@@ -133,42 +154,57 @@ export function createHygiene(ctx) {
     if (t !== undefined && (now - t) / DAY < LIME_LIFE_DAYS) k = Math.min(k, LIME_FACTOR);
     return k;
   }
+  function faceOf(b) {
+    try {
+      return FACE_STATE.indexOf(b.permutation.getState("minecraft:block_face"));
+    } catch (err) {
+      return -1;
+    }
+  }
+  // the thin block in front of face f of (x,y,z), if it is a plate/coat put on that face
+  function coverAt(dim, x, y, z, f, typeId) {
+    const o = FACE_OFF[f];
+    try {
+      const nb = dim.getBlock({ x: x + o[0], y: y + o[1], z: z + o[2] });
+      return nb && nb.typeId === typeId && faceOf(nb) === f ? nb : null;
+    } catch (err) {
+      return null;
+    }
+  }
+  function putCoat(dim, x, y, z, f) {
+    const o = FACE_OFF[f];
+    try {
+      const nb = dim.getBlock({ x: x + o[0], y: y + o[1], z: z + o[2] });
+      if (nb && nb.isAir) nb.setPermutation(BlockPermutation.resolve(COAT_BLOCK, { "minecraft:block_face": FACE_STATE[f] }));
+    } catch (err) {}
+  }
+  function dropCoat(dimId, x, y, z, f) {
+    try {
+      const c = coverAt(world.getDimension(dimId), x, y, z, f, COAT_BLOCK);
+      if (c) c.setType("minecraft:air");
+    } catch (err) {}
+  }
   function wipeFace(dimId, x, y, z, f) {
     const key = ctx.faceKey(dimId, x, y, z, f);
     if (ctx.surfaces.delete(key)) ctx.markDirty();
   }
 
-  // ---------- copper plate: fasten to the clicked face
-  function fastenPlate(p, ev) {
-    const f = FACE_BY_NAME[ev.blockFace];
-    const b = ev.block;
-    if (f === undefined || !b || b.isAir || b.isLiquid) return;
-    const d = code(b.dimension.id);
-    const bk = bkey(d, b.x, b.y, b.z);
-    const m = plates.get(bk) || 0;
-    if ((m >> f) & 1) return ctx.bar(p, "§7Already plated");
-    if (!m && plates.size >= PLATE_CAP) return ctx.bar(p, "§7Too many plated blocks in this world");
-    plates.set(bk, m | (1 << f));
-    dirty = true;
-    wipeFace(b.dimension.id, b.x, b.y, b.z, f);
-    useOne(p);
-    try {
-      b.dimension.playSound("random.anvil_land", { x: b.x + 0.5, y: b.y + 0.5, z: b.z + 0.5 }, { volume: 0.4, pitch: 1.6 });
-    } catch (err) {}
-    ctx.bar(p, "§6Copper plate fastened");
-  }
+  // ---------- copper plate: a real block (vc:copper_plate_block) placed by the item; checked and fastened in playerPlaceBlock below.
+  // Old saves: faces fastened by the first version are still in "plates" and still count in factor().
 
   // ---------- limewash bucket and the cloths
   function applyLime(p, ev, it) {
     const f = FACE_BY_NAME[ev.blockFace];
     const b = ev.block;
     if (f === undefined || !b || b.isAir || b.isLiquid) return;
+    if (!coverable(b.typeId)) return ctx.bar(p, "§7Limewash won't take on " + b.typeId.replace("minecraft:", "").replace(/_/g, " "));
     const d = code(b.dimension.id);
     const key = bkey(d, b.x, b.y, b.z) + "," + f;
     if (!lime.has(key) && lime.size >= LIME_CAP) return ctx.bar(p, "§7Too much limewash in this world");
     lime.set(key, nowTick());
     dirty = true;
     wipeFace(b.dimension.id, b.x, b.y, b.z, f);
+    putCoat(b.dimension, b.x, b.y, b.z, f);
     const left = Math.max(0, (it.getComponent("durability") ? it.getComponent("durability").maxDurability : LIME_USES) - ((it.getComponent("durability") || { damage: 0 }).damage + 1));
     const done = wear(p, it, "minecraft:bucket");
     try {
@@ -177,13 +213,21 @@ export function createHygiene(ctx) {
     ctx.bar(p, done ? "§fLimewash used up: fill the bucket and mix it again" : "§fLimewashed §7(" + left + " faces left)");
   }
   function washOff(p, ev, it) {
-    const f = FACE_BY_NAME[ev.blockFace];
-    const b = ev.block;
+    let f = FACE_BY_NAME[ev.blockFace];
+    let b = ev.block;
     if (f === undefined || !b) return;
+    if (b.typeId === COAT_BLOCK) {
+      // tapped the coat: wash the face it covers
+      f = faceOf(b);
+      const o = FACE_OFF[f];
+      b = b.dimension.getBlock({ x: b.x - o[0], y: b.y - o[1], z: b.z - o[2] });
+      if (!b) return;
+    }
     const key = bkey(code(b.dimension.id), b.x, b.y, b.z) + "," + f;
     if (!lime.has(key)) return ctx.bar(p, "§7Nothing to wash off here");
     lime.delete(key);
     dirty = true;
+    dropCoat(b.dimension.id, b.x, b.y, b.z, f);
     if (!creative(p) && Math.random() < CLOTH_DIRT_CHANCE) {
       useOne(p);
       give(p, new ItemStack("vc:dirty_cloth", 1));
@@ -407,6 +451,8 @@ export function createHygiene(ctx) {
       if (age >= LIME_GONE_DAYS) {
         lime.delete(k);
         dirty = true;
+        const [gd, gx, gy, gz, gf] = k.split(",");
+        dropCoat(DIM_BY[gd], +gx, +gy, +gz, +gf);
         continue;
       }
       if (age < LIME_SMELL_DAYS) continue;
@@ -452,14 +498,13 @@ export function createHygiene(ctx) {
   // ---------- events
   function start() {
     try {
-      world.afterEvents.itemUseOn.subscribe((ev) => {
+      onUseOn((ev) => {
         try {
           const p = ev.source;
           if (!p || p.typeId !== "minecraft:player" || !ev.itemStack) return;
           const id = ev.itemStack.typeId;
           const it = held(p);
-          if (id === "vc:copper_plate") fastenPlate(p, ev);
-          else if (id === "vc:limewash_bucket" && it) applyLime(p, ev, it);
+          if (id === "vc:limewash_bucket" && it) applyLime(p, ev, it);
           else if (id === "vc:cloth") washOff(p, ev, it);
           else if (id === "vc:soaked_cloth" && it) wipeWith(p, ev, it);
           else if (ev.block && ev.block.typeId === "minecraft:cauldron" && it && (id === "vc:dirty_cloth" || SHEET_IDS.has(id) || BOTTLE_STEP[id])) boil(p, ev.block, it);
@@ -525,7 +570,16 @@ export function createHygiene(ctx) {
             dirty = true;
             ev.dimension.spawnItem(new ItemStack("vc:copper_plate", n), { x: b.x + 0.5, y: b.y + 0.5, z: b.z + 0.5 });
           }
-          for (let f = 0; f < 6; f++) if (lime.delete(bk + "," + f)) dirty = true;
+          for (let f = 0; f < 6; f++) {
+            if (lime.delete(bk + "," + f)) dirty = true;
+            const pl = coverAt(ev.dimension, b.x, b.y, b.z, f, PLATE_BLOCK);
+            if (pl) {
+              pl.setType("minecraft:air");
+              ev.dimension.spawnItem(new ItemStack("vc:copper_plate", 1), { x: pl.x + 0.5, y: pl.y + 0.5, z: pl.z + 0.5 });
+            }
+            const ct = coverAt(ev.dimension, b.x, b.y, b.z, f, COAT_BLOCK);
+            if (ct) ct.setType("minecraft:air");
+          }
         } catch (err) {}
       });
     } catch (err) {}
@@ -533,6 +587,21 @@ export function createHygiene(ctx) {
       world.afterEvents.playerPlaceBlock.subscribe((ev) => {
         try {
           const b = ev.block;
+          if (b.typeId === PLATE_BLOCK) {
+            const f = faceOf(b);
+            const o = FACE_OFF[f] || [0, 0, 0];
+            const host = b.dimension.getBlock({ x: b.x - o[0], y: b.y - o[1], z: b.z - o[2] });
+            if (!host || !coverable(host.typeId)) {
+              b.setType("minecraft:air");
+              if (!creative(ev.player)) give(ev.player, new ItemStack("vc:copper_plate", 1));
+              return ctx.bar(ev.player, "§7A copper plate won't hold on " + (host ? host.typeId.replace("minecraft:", "").replace(/_/g, " ") : "that"));
+            }
+            wipeFace(b.dimension.id, host.x, host.y, host.z, f);
+            try {
+              b.dimension.playSound("random.anvil_land", { x: b.x + 0.5, y: b.y + 0.5, z: b.z + 0.5 }, { volume: 0.4, pitch: 1.6 });
+            } catch (err) {}
+            return ctx.bar(ev.player, "§6Copper plate fastened");
+          }
           if (b.typeId !== "vc:quarantine_flag") return;
           if (flags.size >= FLAG_CAP) return ctx.bar(ev.player, "§7Too many quarantine flags in this world");
           flags.set(bkey(code(b.dimension.id), b.x, b.y, b.z), nowTick());

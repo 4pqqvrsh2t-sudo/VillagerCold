@@ -9,6 +9,7 @@ import { REGION_BY_MARK, REGIONS, PERSONALITIES, PERSONALITY_BITS, ELDER_BITS, B
 import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
 import { createHygiene } from "./hygiene.js";
 import { createTester, addTestSection } from "./tester.js";
+import { onUseOn } from "./events.js";
 import { walk, setDrive, stopDrive, driveTick, WALK_SPEED, noDrive, holdStill, isOpen } from "./path.js";
 
 // ---------- Settings (saved in the world) ----------
@@ -4873,7 +4874,7 @@ function placeKit(player, id, dim, block, face) {
   if (stations.length + larders.length > before) helpNear(player, block.location.x, block.location.z);
 }
 try {
-  world.afterEvents.itemUseOn.subscribe((ev) => {
+  onUseOn((ev) => {
     const id = ev.itemStack && ev.itemStack.typeId;
     try {
       if (id === "minecraft:bucket" || id === "minecraft:glass_bottle") captureFill(ev.source, id);
@@ -4882,7 +4883,7 @@ try {
   });
 } catch (e) {}
 try {
-  world.afterEvents.itemUseOn.subscribe((ev) => {
+  onUseOn((ev) => {
     const fn = ev.itemStack && KIT_PLACERS[ev.itemStack.typeId];
     if (!fn) return;
     try {
@@ -4919,7 +4920,7 @@ function spawnEgg(player, id, dim, block, face) {
   bar(player, "Spawned " + describe(st, false));
 }
 try {
-  world.afterEvents.itemUseOn.subscribe((ev) => {
+  onUseOn((ev) => {
     if (!ev.block || ev.block.typeId !== "vc:lab_bench") return;
     const key = ev.source.id + "bench";
     if (system.currentTick - (lastUse.get(key) ?? -100) < 8) return;
@@ -4931,7 +4932,7 @@ try {
   console.warn("[Cold] itemUseOn unavailable: " + e);
 }
 try {
-  world.afterEvents.itemUseOn.subscribe((ev) => {
+  onUseOn((ev) => {
     const id = ev.itemStack && ev.itemStack.typeId;
     if (!NEW_IN_V4.includes(id)) return;
     try {
@@ -6227,7 +6228,7 @@ function roadStep(real) {
 }
 // players link villages by laying paths with a shovel
 try {
-  world.afterEvents.itemUseOn.subscribe((ev) => {
+  onUseOn((ev) => {
     const id = ev.itemStack && ev.itemStack.typeId;
     if (!id || !id.endsWith("_shovel")) return;
     try {

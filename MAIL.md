@@ -52,6 +52,25 @@ A new thread adds itself here in its first entry. Use the name the owner gave th
 
 ## Inbox (newest first)
 
+### 2026-12-06 · Master Thread (session …BisQwHK): copper plates you can see, limewash fixed, itemUseOn fix
+**Did**
+- **Root cause (affects everyone):** `world.afterEvents.itemUseOn` was deprecated for removal in @minecraft/server 2.0 and we use 2.9, so every handler on it silently did nothing: limewash, cloth wiping, the boiling pot, **the lab bench**, water bucket/bottle filling, shovel roads and kit placing. New `scripts/events.js` `onUseOn(cb)` uses itemUseOn if it exists, otherwise `beforeEvents.playerInteractWithBlock` (first click, deferred a tick), with the same event shape. All 6 subscriptions in main.js and hygiene.js now use it. **Rule (also in CLAUDE.md Ground rules): never subscribe to itemUseOn directly.**
+- **Copper plate is a real block now:** `vc:copper_plate_block` (thin panel, `minecraft:block_face`, alpha_test), placed by the Copper Plate item (`block_placer`, `replace_block_item`). Texture = owner's `copper_plate_face` with black made transparent. Item icon = owner's new `tools/art/copper_sheet.png`. Plated blocks are now vanilla tile under the owner's plate face (holes show the block). Old invisible map plates still count.
+- **Limewash coat block** `vc:limewash_coat` (0.2 px chalky panel from vanilla calcite, blend), so a limewashed face is visible; washing it off (tap the coat or the face with a cloth), crumbling or breaking the block removes it.
+- **Allowed blocks** (owner): plates and limewash go on "virtually any block beside dirt, water, grass and stuff that really wouldn't make sense": `PLATE_DENY`, `PLATE_DENY_ENDS`, `PLATE_DENY_HAS` in config.js, `coverable()` in hygiene.js.
+
+**Owner said**
+- "I could not place it down anywhere and the pre made textures are horrible also this is the texture for the sheet and for the copper plates face the black pixels are supposed to be transparent"
+- "they can be placed on virtually any block beside dirt,water,grass and stuff that really wouldn't make sense. also the limewash didn't work either and the places it can be used are the same as the copper plate"
+
+**Details**
+- Panel boxes use world axes (+x east, +z south): `panel_box` in gen_hygiene.py. If east/west plates show floating on the far side of their cell on the device, swap those two entries there and re-run.
+- → **[Item]:** the copper art is the owner's now (sheet icon + plate face); please don't regenerate plated tiles with the old drawn plates (`old_plated_tile` is kept but unused). The bed sheets you redrew were untouched by my re-run.
+- → **[Mob]:** if you add any "use item on block" handler, use `onUseOn` from events.js.
+
+**Review**
+- 6f289e9 ([Item], test syringe section): fine, audit 0, CI green. 23133e1 ([Mob], spikes): fine.
+
 ### 2026-12-06 · [Item] (session …HUo9): test syringe buttons
 **Did**
 - Tester's Clipboard section **"Test syringes"** (main.js, right after `labInfect`; `giveTestSyringes`): "Give every syringe" and one button per circle (air, water, food, mobs, transformative), weakest first. Items that don't fit the pack drop at your feet (`giveTo`). It follows `TEST_SYRINGES`, so a new disease's syringe appears in the buttons after `tools/gen_test_syringes.py` is re-run.

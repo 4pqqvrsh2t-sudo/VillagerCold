@@ -105,6 +105,12 @@
     },
     "vc_flag_pole": {
       "textures": "textures/blocks/vc_flag_pole"
+    },
+    "vc_copper_plate_face": {
+      "textures": "textures/blocks/vc_copper_plate_face"
+    },
+    "vc_limewash_coat": {
+      "textures": "textures/blocks/vc_limewash_coat"
     }
   }
 }

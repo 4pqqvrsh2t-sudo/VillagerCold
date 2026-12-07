@@ -62,7 +62,28 @@ def art(name):
     return list(gv.read_png(os.path.join(HERE, "art", name + ".png"))[2])
 
 def copper_plate_icon():
-    return art("copper_plate_face")  # the owner's plate texture
+    return art("copper_sheet")  # the owner's copper sheet: the plate's item icon
+
+def plate_face():
+    """The owner's plate face (tools/art/copper_plate_face.png); its black pixels are the holes (transparent)."""
+    return [(0, 0, 0, 0) if p[3] and p[:3] == (0, 0, 0) else p for p in art("copper_plate_face")]
+
+def coat_tile():
+    """Limewash coat: a thin, uneven chalky white over the face, vanilla calcite grain, partly see-through at the brush gaps."""
+    cal = list(gv.vtile("calcite"))
+    out = []
+    for y in range(16):
+        for x in range(16):
+            c = cal[y * 16 + x]
+            lum = (c[0] + c[1] + c[2]) / 3.0
+            k = 0.94 + (lum - 200) / 600.0
+            col = (clamp(246 * k), clamp(244 * k), clamp(236 * k))
+            r = h(x, y, 77)
+            if r > 0.94: a = 0  # a few brush gaps
+            elif r < 0.25: a = 190
+            else: a = 225
+            out.append(col + (a,))
+    return out
 
 # ---------------------------------------------------------------- cloth
 def cloth_icon(kind):
@@ -141,6 +162,13 @@ def bucket_icon():
 
 # ---------------------------------------------------------------- plated block tiles
 def plated_tile(name):
+    """The vanilla block under the owner's plate face: the plate's holes show the block."""
+    t = list(gv.vtile(name))
+    for i, p in enumerate(plate_face()):
+        if p[3]: t[i] = p[:3] + (255,)
+    return t
+
+def old_plated_tile(name):
     t = list(gv.vtile(name))
     def plate(x0, y0, w, hh, seed):
         for y in range(y0, y0 + hh):
@@ -204,6 +232,38 @@ def flag_block_json():
         "permutations": [{"condition": "q.block_state('minecraft:cardinal_direction') == '%s'" % d, "components": {"minecraft:transformation": {"rotation": [0, a, 0]}}}
                          for d, a in (("north", 0), ("east", 90), ("south", 180), ("west", 270))]}}
 
+# ---------------------------------------------------------------- copper plate and limewash coat blocks
+# A thin panel in the cell in front of the face it covers. minecraft:block_face = the face of the covered block that was clicked,
+# so the panel sits on the side of its cell that touches that block. Geometry and boxes use world axes (+x east, +z south).
+def panel_box(face, t):
+    return {"up": ([-8, 0, -8], [16, t, 16]), "down": ([-8, 16 - t, -8], [16, t, 16]),
+            "north": ([-8, 0, 8 - t], [16, 16, t]), "south": ([-8, 0, -8], [16, 16, t]),
+            "east": ([-8, 0, -8], [t, 16, 16]), "west": ([8 - t, 0, -8], [t, 16, 16])}[face]
+
+FACES6 = ["down", "up", "north", "south", "west", "east"]
+
+def panel_geometry(ident, t):
+    bones = []
+    for f in FACES6:
+        o, sz = panel_box(f, t)
+        bones.append({"name": f, "pivot": [0, 0, 0], "cubes": [{"origin": o, "size": sz, "uv": {k: {"uv": [0, 0], "uv_size": [16, 16]} for k in ("north", "south", "east", "west", "up", "down")}}]})
+    return {"format_version": "1.12.0", "minecraft:geometry": [{"description": {"identifier": ident, "texture_width": 16, "texture_height": 16}, "bones": bones}]}
+
+def panel_block_json(ident, geo, tex, render, secs, t, name_key, color):
+    return {"format_version": "1.21.60", "minecraft:block": {
+        "description": {"identifier": ident, "menu_category": {"category": "none"},
+                        "traits": {"minecraft:placement_position": {"enabled_states": ["minecraft:block_face"]}}},
+        "components": {
+            "minecraft:geometry": {"identifier": geo, "bone_visibility": {f: "q.block_state('minecraft:block_face') == '%s'" % f for f in FACES6}},
+            "minecraft:material_instances": {"*": {"texture": tex, "render_method": render}},
+            "minecraft:collision_box": False,
+            "minecraft:destructible_by_mining": {"seconds_to_destroy": secs},
+            "minecraft:light_dampening": 0,
+            "minecraft:map_color": color,
+            "minecraft:display_name": name_key},
+        "permutations": [{"condition": "q.block_state('minecraft:block_face') == '%s'" % f,
+                          "components": {"minecraft:selection_box": dict(zip(("origin", "size"), panel_box(f, max(t, 1))))}} for f in FACES6]}}
+
 # ---------------------------------------------------------------- json
 def item_json(ident, stack, durability=None):
     comp = {"minecraft:icon": "vc:" + ident, "minecraft:display_name": {"value": "item.vc:%s.name" % ident}, "minecraft:max_stack_size": stack}
@@ -254,6 +314,7 @@ def main():
         icons[ident] = sheet_icon(col)
         items[ident] = item_json(ident, 1)
         names[ident] = col.replace("_", " ").title() + " Bed Sheets"
+    items["copper_plate"]["minecraft:item"]["components"]["minecraft:block_placer"] = {"block": "vc:copper_plate_block", "replace_block_item": True}
     for ident, obj in items.items(): dump(os.path.join(BP, "items", ident + ".json"), obj)
     for ident, px in icons.items(): gv.write_png(os.path.join(RP, "textures/items", ident + ".png"), 16, 16, px)
     ensure_json_keys(os.path.join(RP, "textures/item_texture.json"), "texture_data", {"vc:" + i: {"textures": "textures/items/" + i} for i in icons})
@@ -269,6 +330,16 @@ def main():
              recipe("shaped", "plated_" + name, {"pattern": [" P ", "PXP", " P "], "key": {"P": {"item": "vc:copper_plate"}, "X": {"item": "minecraft:" + name}}}, "vc:plated_" + name))
     dump(os.path.join(BP, "blocks", "quarantine_flag.json"), flag_block_json())
     dump(os.path.join(RP, "models/blocks", "quarantine_flag.geo.json"), flag_geometry())
+    gv.write_png(os.path.join(RP, "textures/blocks", "vc_copper_plate_face.png"), 16, 16, plate_face())
+    gv.write_png(os.path.join(RP, "textures/blocks", "vc_limewash_coat.png"), 16, 16, coat_tile())
+    terrain["vc_copper_plate_face"] = {"textures": "textures/blocks/vc_copper_plate_face"}
+    terrain["vc_limewash_coat"] = {"textures": "textures/blocks/vc_limewash_coat"}
+    dump(os.path.join(RP, "models/blocks", "copper_plate.geo.json"), panel_geometry("geometry.vc_copper_plate", 1))
+    dump(os.path.join(RP, "models/blocks", "limewash_coat.geo.json"), panel_geometry("geometry.vc_limewash_coat", 0.2))
+    dump(os.path.join(BP, "blocks", "copper_plate_block.json"), panel_block_json("vc:copper_plate_block", "geometry.vc_copper_plate", "vc_copper_plate_face", "alpha_test", 0.4, 1, "item.vc:copper_plate.name", "#c26b4c"))
+    dump(os.path.join(BP, "blocks", "limewash_coat.json"), panel_block_json("vc:limewash_coat", "geometry.vc_limewash_coat", "vc_limewash_coat", "blend", 0.2, 0.2, "tile.vc:limewash_coat.name", "#f4f2ea"))
+    lang.append("tile.vc:copper_plate_block.name=Copper Plate")
+    lang.append("tile.vc:limewash_coat.name=Limewash")
     gv.write_png(os.path.join(RP, "textures/blocks", "vc_flag_cloth.png"), 16, 16, flag_cloth_tile())
     gv.write_png(os.path.join(RP, "textures/blocks", "vc_flag_pole.png"), 16, 16, flag_pole_tile())
     terrain["vc_flag_cloth"] = {"textures": "textures/blocks/vc_flag_cloth"}
