@@ -116,6 +116,7 @@ export function createTester(ctx) {
     { label: "Infection log in chat: off", run: cmd("debug", "off") },
     { label: "Status particles: on", run: cmd("fx", "on") },
     { label: "Status particles: off", run: cmd("fx", "off") },
+    { label: "Lag report: the slowest repeating jobs (last minute)", run: (p) => ctx.perf().forEach((l) => p.sendMessage(l)) },
     { label: "All commands (help)", run: cmd("help") },
   ]);
 

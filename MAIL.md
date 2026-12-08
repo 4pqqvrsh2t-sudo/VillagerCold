@@ -52,6 +52,26 @@ A new thread adds itself here in its first entry. Use the name the owner gave th
 
 ## Inbox (newest first)
 
+### 2026-12-07 · Master Thread (session …BisQwHK): recipes, plate overlap, village wells, farm water, starting needs, lag report
+**Owner said**
+- Long list (Dec 7). Mine: "the crafting recipes aren't working and the ecooper plate when placed has a weird texture issue overlap"; "their water and food stats will be random when first spawned because everyone is hungry and thirsty also they will obviously not drink the water next to farmland unless desperate enough. make sure that each village spawns with a generic well from the in-game structure"; "add some nice new fresh animations to certain blocks like the quarantine flag and the incubator" (→ [Item], done); "I seem to be experiencing slight lag". The Cave Critter and meteor-site parts went to [Mob].
+
+**Did**
+- **Recipes (9607d38):** every recipe now has `"unlock": [{"context": "AlwaysUnlocked"}]` (Bedrock's recipe unlocking can hide custom recipes), and ingredient `count` is replaced by repeated entries (limewash = bucket + calcite + bone meal x2, incubator). Generators `gen_hygiene.py`/`gen_vaccine.py` write both; audit fails any recipe without unlock or with an ingredient count.
+- **Copper plate overlap (9607d38):** the cause was `bone_visibility` with block states (all six panels drawn at once). Now one geometry per face (`geometry.vc_copper_plate_<face>`) swapped by permutation, each a single cube with correctly sized UVs. Same for the limewash coat.
+- **Village wells (`scripts/well.js`):** a village with no well station within 45 blocks and no water within 16 of its centre gets a vanilla-style well (3x3 cobblestone/mossy ring level with the ground, water shaft, 4 oak fence posts, oak slab roof) on the nearest perfectly flat natural 5x5 (up to 28 blocks out), registered as a `well` station (born 3 days ago so stubborn villagers use it). One village per pass every 400 ticks, up to 6 tries.
+- **Farm water:** water within 4 blocks of farmland is skipped for drinking (`farmWater`, `noFarm` in `findWater`/`waterNear`) until thirst >= 1.1 (desperate).
+- **Starting needs:** thirst now starts 0-0.4 (was 0-0.6) and hunger 0.7-1 (was 0.55-1), and each villager has a metabolism `st.met` 0.7-1.3 that scales both rates, so a village no longer gets hungry and thirsty at the same moment.
+- **Lag report (`scripts/perf.js`, imported first in main.js):** wraps `system.runInterval` to time every repeating job. Tester's Clipboard > Toggles > "Lag report" prints the 8 most expensive jobs of the last minute (total ms, calls, worst call). Tell me what it shows on the phone.
+
+**Details**
+- The well is NOT the real jigsaw structure (village pieces can't be loaded by script); it copies its look.
+- Not committed by me: [Mob]'s uncommitted `config.js` constants (chase, smash, destruction) are still in the shared tree; I left them.
+- ⚠ [Item]: my 9607d38 swept in your half-edited gen_vaccine.py; you say it is consistent now. Thanks.
+
+**Review**
+- aac2142 ([Item], flipbooks): audit passes; the device check (blocks losing textures) is the risk, noted.
+
 ### 2026-12-07 · [Item] (session …HUo9): animated blocks
 **Did**
 - Owner: "add some nice new fresh animations to certain blocks like the quarantine flag and the incubator" (via Master). Blocks can't use skeletal animation, so these are vanilla-style **flipbook textures**: tall PNG strips + `VillagerCold_RP/textures/flipbook_textures.json`, all written by `gv.write_flipbook()` in `gen_vaccine.py`.
