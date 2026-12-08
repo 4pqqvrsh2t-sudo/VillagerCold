@@ -243,18 +243,25 @@ def panel_box(face, t):
 FACES6 = ["down", "up", "north", "south", "west", "east"]
 
 def panel_geometry(ident, t):
-    bones = []
+    """One geometry per face (geometry.<ident>_<face>); the block swaps between them by block state (bone_visibility with block
+    states is not reliable, and showing all six panels at once overlapped). Each is a single thin cube with UVs that match its size."""
+    geos = []
     for f in FACES6:
         o, sz = panel_box(f, t)
-        bones.append({"name": f, "pivot": [0, 0, 0], "cubes": [{"origin": o, "size": sz, "uv": {k: {"uv": [0, 0], "uv_size": [16, 16]} for k in ("north", "south", "east", "west", "up", "down")}}]})
-    return {"format_version": "1.12.0", "minecraft:geometry": [{"description": {"identifier": ident, "texture_width": 16, "texture_height": 16}, "bones": bones}]}
+        big = [i for i in range(3) if sz[i] > 4]  # the two long axes
+        def face(d):
+            w, h = {"up": (sz[0], sz[2]), "down": (sz[0], sz[2]), "north": (sz[0], sz[1]), "south": (sz[0], sz[1]), "east": (sz[2], sz[1]), "west": (sz[2], sz[1])}[d]
+            return {"uv": [0, 0], "uv_size": [w, h]}
+        geos.append({"description": {"identifier": "%s_%s" % (ident, f), "texture_width": 16, "texture_height": 16},
+                     "bones": [{"name": "panel", "pivot": [0, 0, 0], "cubes": [{"origin": o, "size": sz, "uv": {d: face(d) for d in ("north", "south", "east", "west", "up", "down")}}]}]})
+    return {"format_version": "1.12.0", "minecraft:geometry": geos}
 
 def panel_block_json(ident, geo, tex, render, secs, t, name_key, color):
     return {"format_version": "1.21.60", "minecraft:block": {
         "description": {"identifier": ident, "menu_category": {"category": "none"},
                         "traits": {"minecraft:placement_position": {"enabled_states": ["minecraft:block_face"]}}},
         "components": {
-            "minecraft:geometry": {"identifier": geo, "bone_visibility": {f: "q.block_state('minecraft:block_face') == '%s'" % f for f in FACES6}},
+            "minecraft:geometry": geo + "_up",
             "minecraft:material_instances": {"*": {"texture": tex, "render_method": render}},
             "minecraft:collision_box": False,
             "minecraft:destructible_by_mining": {"seconds_to_destroy": secs},
@@ -262,7 +269,8 @@ def panel_block_json(ident, geo, tex, render, secs, t, name_key, color):
             "minecraft:map_color": color,
             "minecraft:display_name": name_key},
         "permutations": [{"condition": "q.block_state('minecraft:block_face') == '%s'" % f,
-                          "components": {"minecraft:selection_box": dict(zip(("origin", "size"), panel_box(f, max(t, 1))))}} for f in FACES6]}}
+                          "components": {"minecraft:geometry": "%s_%s" % (geo, f),
+                                         "minecraft:selection_box": dict(zip(("origin", "size"), panel_box(f, max(t, 1))))}} for f in FACES6]}}
 
 # ---------------------------------------------------------------- json
 def item_json(ident, stack, durability=None):
@@ -282,7 +290,7 @@ def block_json(name, secs):
             "minecraft:display_name": "tile.vc:plated_%s.name" % name}}}
 
 def recipe(kind, ident, body, result, count=1):
-    return {"format_version": "1.20.10", "minecraft:recipe_" + kind: dict({"description": {"identifier": "vc:" + ident}, "tags": ["crafting_table"]}, **body, result={"item": result, "count": count})}
+    return {"format_version": "1.20.10", "minecraft:recipe_" + kind: dict({"description": {"identifier": "vc:" + ident}, "tags": ["crafting_table"]}, **body, result={"item": result, "count": count}, unlock=[{"context": "AlwaysUnlocked"}])}
 
 def dump(path, obj):
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -354,7 +362,7 @@ def main():
         "copper_plate": recipe("shapeless", "copper_plate", {"ingredients": [{"item": "minecraft:copper_ingot"}]}, "vc:copper_plate", 2),
         "cloth": recipe("shapeless", "cloth", {"ingredients": [{"tag": "minecraft:wool"}]}, "vc:cloth", 9),
         "antiseptic_bottle": recipe("shapeless", "antiseptic_bottle", {"ingredients": [{"item": "minecraft:glass_bottle"}, {"item": "minecraft:honey_bottle"}, {"item": "minecraft:copper_ingot"}]}, "vc:antiseptic_bottle"),
-        "limewash_bucket": recipe("shapeless", "limewash_bucket", {"ingredients": [{"item": "minecraft:water_bucket"}, {"item": "minecraft:calcite"}, {"item": "minecraft:bone_meal", "count": 2}]}, "vc:limewash_bucket"),
+        "limewash_bucket": recipe("shapeless", "limewash_bucket", {"ingredients": [{"item": "minecraft:water_bucket"}, {"item": "minecraft:calcite"}, {"item": "minecraft:bone_meal"}, {"item": "minecraft:bone_meal"}]}, "vc:limewash_bucket"),
     }
     for ident, obj in R.items(): dump(os.path.join(BP, "recipes", ident + ".json"), obj)
     print("wrote", len(items), "items,", len(PLATED), "plated blocks,", len(R) + len(PLATED), "recipes")

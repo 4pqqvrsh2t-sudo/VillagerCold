@@ -21,6 +21,11 @@
     "result": {
       "item": "vc:syringe_mild",
       "count": 1
-    }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
   }
 }

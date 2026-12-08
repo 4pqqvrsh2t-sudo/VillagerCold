@@ -21,6 +21,11 @@
     "result": {
       "item": "vc:rx_charcoal_slurry",
       "count": 1
-    }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
   }
 }

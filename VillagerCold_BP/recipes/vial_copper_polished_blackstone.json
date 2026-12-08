@@ -29,6 +29,11 @@
     "result": {
       "item": "vc:vial_copper",
       "count": 1
-    }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
   }
 }

@@ -18,6 +18,11 @@
     "result": {
       "item": "vc:cold_remedy",
       "count": 1
-    }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
   }
 }

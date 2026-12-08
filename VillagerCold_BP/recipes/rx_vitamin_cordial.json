@@ -12,8 +12,10 @@
         "item": "minecraft:glass_bottle"
       },
       {
-        "item": "minecraft:glow_berries",
-        "count": 2
+        "item": "minecraft:glow_berries"
+      },
+      {
+        "item": "minecraft:glow_berries"
       },
       {
         "item": "minecraft:sugar"
@@ -22,6 +24,11 @@
     "result": {
       "item": "vc:rx_vitamin_cordial",
       "count": 1
-    }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
   }
 }

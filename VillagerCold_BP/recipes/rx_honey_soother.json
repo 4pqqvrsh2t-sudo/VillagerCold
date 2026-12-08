@@ -18,6 +18,11 @@
     "result": {
       "item": "vc:rx_honey_soother",
       "count": 1
-    }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
   }
 }

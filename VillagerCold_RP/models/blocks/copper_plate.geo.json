@@ -3,13 +3,13 @@
   "minecraft:geometry": [
     {
       "description": {
-        "identifier": "geometry.vc_copper_plate",
+        "identifier": "geometry.vc_copper_plate_down",
         "texture_width": 16,
         "texture_height": 16
       },
       "bones": [
         {
-          "name": "down",
+          "name": "panel",
           "pivot": [
             0,
             0,
@@ -35,7 +35,7 @@
                   ],
                   "uv_size": [
                     16,
-                    16
+                    1
                   ]
                 },
                 "south": {
@@ -45,7 +45,7 @@
                   ],
                   "uv_size": [
                     16,
-                    16
+                    1
                   ]
                 },
                 "east": {
@@ -55,7 +55,7 @@
                   ],
                   "uv_size": [
                     16,
-                    16
+                    1
                   ]
                 },
                 "west": {
@@ -65,7 +65,7 @@
                   ],
                   "uv_size": [
                     16,
-                    16
+                    1
                   ]
                 },
                 "up": {
@@ -91,9 +91,18 @@
               }
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.vc_copper_plate_up",
+        "texture_width": 16,
+        "texture_height": 16
+      },
+      "bones": [
         {
-          "name": "up",
+          "name": "panel",
           "pivot": [
             0,
             0,
@@ -119,7 +128,7 @@
                   ],
                   "uv_size": [
                     16,
-                    16
+                    1
                   ]
                 },
                 "south": {
@@ -129,7 +138,7 @@
                   ],
                   "uv_size": [
                     16,
-                    16
+                    1
                   ]
                 },
                 "east": {
@@ -139,7 +148,7 @@
                   ],
                   "uv_size": [
                     16,
-                    16
+                    1
                   ]
                 },
                 "west": {
@@ -149,7 +158,7 @@
                   ],
                   "uv_size": [
                     16,
-                    16
+                    1
                   ]
                 },
                 "up": {
@@ -175,9 +184,18 @@
               }
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.vc_copper_plate_north",
+        "texture_width": 16,
+        "texture_height": 16
+      },
+      "bones": [
         {
-          "name": "north",
+          "name": "panel",
           "pivot": [
             0,
             0,
@@ -222,7 +240,7 @@
                     0
                   ],
                   "uv_size": [
-                    16,
+                    1,
                     16
                   ]
                 },
@@ -232,7 +250,7 @@
                     0
                   ],
                   "uv_size": [
-                    16,
+                    1,
                     16
                   ]
                 },
@@ -243,7 +261,7 @@
                   ],
                   "uv_size": [
                     16,
-                    16
+                    1
                   ]
                 },
                 "down": {
@@ -253,15 +271,24 @@
                   ],
                   "uv_size": [
                     16,
-                    16
+                    1
                   ]
                 }
               }
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.vc_copper_plate_south",
+        "texture_width": 16,
+        "texture_height": 16
+      },
+      "bones": [
         {
-          "name": "south",
+          "name": "panel",
           "pivot": [
             0,
             0,
@@ -306,7 +333,7 @@
                     0
                   ],
                   "uv_size": [
-                    16,
+                    1,
                     16
                   ]
                 },
@@ -316,7 +343,7 @@
                     0
                   ],
                   "uv_size": [
-                    16,
+                    1,
                     16
                   ]
                 },
@@ -327,7 +354,7 @@
                   ],
                   "uv_size": [
                     16,
-                    16
+                    1
                   ]
                 },
                 "down": {
@@ -337,15 +364,24 @@
                   ],
                   "uv_size": [
                     16,
-                    16
+                    1
                   ]
                 }
               }
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.vc_copper_plate_west",
+        "texture_width": 16,
+        "texture_height": 16
+      },
+      "bones": [
         {
-          "name": "west",
+          "name": "panel",
           "pivot": [
             0,
             0,
@@ -370,7 +406,7 @@
                     0
                   ],
                   "uv_size": [
-                    16,
+                    1,
                     16
                   ]
                 },
@@ -380,7 +416,7 @@
                     0
                   ],
                   "uv_size": [
-                    16,
+                    1,
                     16
                   ]
                 },
@@ -410,7 +446,7 @@
                     0
                   ],
                   "uv_size": [
-                    16,
+                    1,
                     16
                   ]
                 },
@@ -420,16 +456,25 @@
                     0
                   ],
                   "uv_size": [
-                    16,
+                    1,
                     16
                   ]
                 }
               }
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "description": {
+        "identifier": "geometry.vc_copper_plate_east",
+        "texture_width": 16,
+        "texture_height": 16
+      },
+      "bones": [
         {
-          "name": "east",
+          "name": "panel",
           "pivot": [
             0,
             0,
@@ -454,7 +499,7 @@
                     0
                   ],
                   "uv_size": [
-                    16,
+                    1,
                     16
                   ]
                 },
@@ -464,7 +509,7 @@
                     0
                   ],
                   "uv_size": [
-                    16,
+                    1,
                     16
                   ]
                 },
@@ -494,7 +539,7 @@
                     0
                   ],
                   "uv_size": [
-                    16,
+                    1,
                     16
                   ]
                 },
@@ -504,7 +549,7 @@
                     0
                   ],
                   "uv_size": [
-                    16,
+                    1,
                     16
                   ]
                 }

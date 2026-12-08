@@ -23,6 +23,11 @@
     "result": {
       "item": "vc:plated_oak_planks",
       "count": 1
-    }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
   }
 }

@@ -21,6 +21,11 @@
     "result": {
       "item": "vc:carrier_test",
       "count": 1
-    }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
   }
 }

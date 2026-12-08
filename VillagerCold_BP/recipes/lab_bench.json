@@ -21,6 +21,11 @@
     "result": {
       "item": "vc:lab_bench",
       "count": 1
-    }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
   }
 }

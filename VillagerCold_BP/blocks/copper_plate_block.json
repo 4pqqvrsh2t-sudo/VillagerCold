@@ -15,17 +15,7 @@
       }
     },
     "components": {
-      "minecraft:geometry": {
-        "identifier": "geometry.vc_copper_plate",
-        "bone_visibility": {
-          "down": "q.block_state('minecraft:block_face') == 'down'",
-          "up": "q.block_state('minecraft:block_face') == 'up'",
-          "north": "q.block_state('minecraft:block_face') == 'north'",
-          "south": "q.block_state('minecraft:block_face') == 'south'",
-          "west": "q.block_state('minecraft:block_face') == 'west'",
-          "east": "q.block_state('minecraft:block_face') == 'east'"
-        }
-      },
+      "minecraft:geometry": "geometry.vc_copper_plate_up",
       "minecraft:material_instances": {
         "*": {
           "texture": "vc_copper_plate_face",
@@ -44,6 +34,7 @@
       {
         "condition": "q.block_state('minecraft:block_face') == 'down'",
         "components": {
+          "minecraft:geometry": "geometry.vc_copper_plate_down",
           "minecraft:selection_box": {
             "origin": [
               -8,
@@ -61,6 +52,7 @@
       {
         "condition": "q.block_state('minecraft:block_face') == 'up'",
         "components": {
+          "minecraft:geometry": "geometry.vc_copper_plate_up",
           "minecraft:selection_box": {
             "origin": [
               -8,
@@ -78,6 +70,7 @@
       {
         "condition": "q.block_state('minecraft:block_face') == 'north'",
         "components": {
+          "minecraft:geometry": "geometry.vc_copper_plate_north",
           "minecraft:selection_box": {
             "origin": [
               -8,
@@ -95,6 +88,7 @@
       {
         "condition": "q.block_state('minecraft:block_face') == 'south'",
         "components": {
+          "minecraft:geometry": "geometry.vc_copper_plate_south",
           "minecraft:selection_box": {
             "origin": [
               -8,
@@ -112,6 +106,7 @@
       {
         "condition": "q.block_state('minecraft:block_face') == 'west'",
         "components": {
+          "minecraft:geometry": "geometry.vc_copper_plate_west",
           "minecraft:selection_box": {
             "origin": [
               7,
@@ -129,6 +124,7 @@
       {
         "condition": "q.block_state('minecraft:block_face') == 'east'",
         "components": {
+          "minecraft:geometry": "geometry.vc_copper_plate_east",
           "minecraft:selection_box": {
             "origin": [
               -8,

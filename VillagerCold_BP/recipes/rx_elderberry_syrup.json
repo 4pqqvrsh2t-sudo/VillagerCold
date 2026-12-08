@@ -12,13 +12,20 @@
         "item": "minecraft:honey_bottle"
       },
       {
-        "item": "minecraft:sweet_berries",
-        "count": 2
+        "item": "minecraft:sweet_berries"
+      },
+      {
+        "item": "minecraft:sweet_berries"
       }
     ],
     "result": {
       "item": "vc:rx_elderberry_syrup",
       "count": 1
-    }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
   }
 }

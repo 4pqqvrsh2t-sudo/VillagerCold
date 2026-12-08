@@ -24,6 +24,11 @@
     "result": {
       "item": "vc:serum_syringe",
       "count": 1
-    }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
   }
 }

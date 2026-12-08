@@ -15,13 +15,20 @@
         "item": "minecraft:calcite"
       },
       {
-        "item": "minecraft:bone_meal",
-        "count": 2
+        "item": "minecraft:bone_meal"
+      },
+      {
+        "item": "minecraft:bone_meal"
       }
     ],
     "result": {
       "item": "vc:limewash_bucket",
       "count": 1
-    }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
   }
 }

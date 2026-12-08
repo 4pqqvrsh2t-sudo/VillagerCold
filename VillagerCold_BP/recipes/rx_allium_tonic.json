@@ -18,6 +18,11 @@
     "result": {
       "item": "vc:rx_allium_tonic",
       "count": 1
-    }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
   }
 }

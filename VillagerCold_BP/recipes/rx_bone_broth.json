@@ -21,6 +21,11 @@
     "result": {
       "item": "vc:rx_bone_broth",
       "count": 1
-    }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
   }
 }

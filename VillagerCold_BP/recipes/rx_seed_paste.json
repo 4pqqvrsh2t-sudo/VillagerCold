@@ -12,8 +12,13 @@
         "item": "minecraft:bowl"
       },
       {
-        "item": "minecraft:pumpkin_seeds",
-        "count": 3
+        "item": "minecraft:pumpkin_seeds"
+      },
+      {
+        "item": "minecraft:pumpkin_seeds"
+      },
+      {
+        "item": "minecraft:pumpkin_seeds"
       },
       {
         "item": "minecraft:honey_bottle"
@@ -22,6 +27,11 @@
     "result": {
       "item": "vc:rx_seed_paste",
       "count": 1
-    }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
   }
 }

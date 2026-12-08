@@ -12,13 +12,23 @@
         "item": "minecraft:bowl"
       },
       {
-        "item": "minecraft:carrot",
-        "count": 3
+        "item": "minecraft:carrot"
+      },
+      {
+        "item": "minecraft:carrot"
+      },
+      {
+        "item": "minecraft:carrot"
       }
     ],
     "result": {
       "item": "vc:rx_carrot_mash",
       "count": 1
-    }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
   }
 }

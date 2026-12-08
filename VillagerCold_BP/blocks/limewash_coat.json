@@ -15,17 +15,7 @@
       }
     },
     "components": {
-      "minecraft:geometry": {
-        "identifier": "geometry.vc_limewash_coat",
-        "bone_visibility": {
-          "down": "q.block_state('minecraft:block_face') == 'down'",
-          "up": "q.block_state('minecraft:block_face') == 'up'",
-          "north": "q.block_state('minecraft:block_face') == 'north'",
-          "south": "q.block_state('minecraft:block_face') == 'south'",
-          "west": "q.block_state('minecraft:block_face') == 'west'",
-          "east": "q.block_state('minecraft:block_face') == 'east'"
-        }
-      },
+      "minecraft:geometry": "geometry.vc_limewash_coat_up",
       "minecraft:material_instances": {
         "*": {
           "texture": "vc_limewash_coat",
@@ -44,6 +34,7 @@
       {
         "condition": "q.block_state('minecraft:block_face') == 'down'",
         "components": {
+          "minecraft:geometry": "geometry.vc_limewash_coat_down",
           "minecraft:selection_box": {
             "origin": [
               -8,
@@ -61,6 +52,7 @@
       {
         "condition": "q.block_state('minecraft:block_face') == 'up'",
         "components": {
+          "minecraft:geometry": "geometry.vc_limewash_coat_up",
           "minecraft:selection_box": {
             "origin": [
               -8,
@@ -78,6 +70,7 @@
       {
         "condition": "q.block_state('minecraft:block_face') == 'north'",
         "components": {
+          "minecraft:geometry": "geometry.vc_limewash_coat_north",
           "minecraft:selection_box": {
             "origin": [
               -8,
@@ -95,6 +88,7 @@
       {
         "condition": "q.block_state('minecraft:block_face') == 'south'",
         "components": {
+          "minecraft:geometry": "geometry.vc_limewash_coat_south",
           "minecraft:selection_box": {
             "origin": [
               -8,
@@ -112,6 +106,7 @@
       {
         "condition": "q.block_state('minecraft:block_face') == 'west'",
         "components": {
+          "minecraft:geometry": "geometry.vc_limewash_coat_west",
           "minecraft:selection_box": {
             "origin": [
               7,
@@ -129,6 +124,7 @@
       {
         "condition": "q.block_state('minecraft:block_face') == 'east'",
         "components": {
+          "minecraft:geometry": "geometry.vc_limewash_coat_east",
           "minecraft:selection_box": {
             "origin": [
               -8,

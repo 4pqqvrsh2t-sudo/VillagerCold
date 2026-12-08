@@ -18,6 +18,11 @@
     "result": {
       "item": "vc:water_tester",
       "count": 1
-    }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
   }
 }

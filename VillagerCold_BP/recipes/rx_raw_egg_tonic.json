@@ -21,6 +21,11 @@
     "result": {
       "item": "vc:rx_raw_egg_tonic",
       "count": 1
-    }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
   }
 }

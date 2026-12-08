@@ -235,13 +235,80 @@ def tile_stone_egg(seed, spots):
 def tile_cork():
     return tint(vtile("oak_planks"), 0.85)
 
+# ---- animated tiles (vanilla-style flipbooks): a tall PNG of N 16x16 frames; flipbook_textures.json plays them.
+# The bottle's faces only show the top-left corner of each tile (8x7 for the water, 10x10 for the glass), so the motion lives there.
+def lighten(c, k): return (clamp(c[0] + (255 - c[0]) * k), clamp(c[1] + (255 - c[1]) * k), clamp(c[2] + (255 - c[2]) * k), c[3])
+
+def water_frames(base, hi, lo, alpha, seed, n, bubbles, speed, foul=False):
+    """The water tile drifting: even rows slide one way, odd rows the other (as the streaks of vanilla water do), with bubbles
+    rising through it: [(column, start, size)], `speed` rows per frame. A foul bubble is a dark blob with a pale rim that pops at the top."""
+    frames = []
+    for f in range(n):
+        t = []
+        for y in range(16):
+            sh = (f * (1 if y % 2 else -1)) % 16
+            for x in range(16):
+                m = hz(((x + sh) % 16) // 3, y, seed)
+                t.append((hi if m > 0.8 else lo if m < 0.22 else base) + (alpha,))
+        for (bx, start, size) in bubbles:
+            by = 7 - int((f * speed + start) % 9)  # rises from y=7 up through 0, then starts again at the bottom
+            if by < 0: continue
+            if foul:
+                for dx in range(size):
+                    for dy in range(size):
+                        if 0 <= by + dy < 16: t[(by + dy) * 16 + bx + dx] = lo + (min(255, alpha + 30),)
+                t[by * 16 + bx] = lighten(hi + (alpha,), 0.35)
+                if by <= 1: t[by * 16 + bx + size] = lighten(hi + (alpha,), 0.7)  # popping at the surface
+            else:
+                t[by * 16 + bx] = lighten(hi + (min(255, alpha + 60),), 0.55)
+                if by + 1 < 16 and size > 1: t[(by + 1) * 16 + bx] = lighten(hi + (alpha,), 0.2)
+        frames.append(t)
+    return frames
+
+def glass_frames():
+    """Still glass, then a glint sweeps diagonally across it now and then (a slow flicker, like light on a bottle)."""
+    base = tile_glass()
+    frames = [base]
+    for k in (3, 6, 9, 12, 15):
+        t = list(base)
+        for y in range(1, 15):
+            for x in range(1, 15):
+                if x + y in (k, k + 1) and t[y * 16 + x][3] < 200:
+                    t[y * 16 + x] = (236, 249, 252, 120 if x + y == k else 70)
+        frames.append(t)
+    return frames
+
+WATER_F = water_frames((58, 112, 220), (104, 156, 244), (40, 86, 176), 150, 11, 8, [(2, 0, 1), (5, 4, 1)], 1)
+FOUL_F = water_frames((94, 120, 42), (132, 160, 62), (66, 88, 28), 205, 17, 8, [(1, 0, 2), (5, 5, 2)], 1, foul=True)
+MILK_F = water_frames((228, 226, 214), (244, 242, 232), (204, 202, 190), 238, 23, 8, [(1, 0, 1), (3, 2, 1), (5, 5, 1), (6, 7, 1)], 2)  # boiling: faster, more bubbles
+GLASS_F = glass_frames()
+# name -> (frames, ticks per frame, play order)
+INC_FLIP = {
+    "glass": (GLASS_F, 3, [0] * 8 + [1, 2, 3, 4, 5]),
+    "water": (WATER_F, 5, list(range(8))),
+    "foul": (FOUL_F, 7, list(range(8))),
+    "milk": (MILK_F, 3, list(range(8))),
+}
+
+def write_flipbook(name, frames, ticks, order=None):
+    """Write textures/blocks/<name>.png as one tall strip and register it in flipbook_textures.json (atlas_tile = <name>)."""
+    n = len(frames)
+    px = [c for fr in frames for c in fr]
+    write_png(os.path.join(RP, "textures/blocks/%s.png" % name), 16, 16 * n, px)
+    p = os.path.join(RP, "textures/flipbook_textures.json")
+    d = json.load(open(p)) if os.path.exists(p) else []
+    d = [e for e in d if e.get("atlas_tile") != name]
+    d.append({"flipbook_texture": "textures/blocks/" + name, "atlas_tile": name, "ticks_per_frame": ticks, "frames": order if order is not None else list(range(n)), "blend_frames": False})
+    d.sort(key=lambda e: e["atlas_tile"])
+    json.dump(d, open(p, "w"), indent=2)
+
 INC_TILES = [
     tint(vtile("iron_block"), 0.9),   # 0 iron
     tint(vtile("iron_block"), 0.58),  # 1 dark iron
-    tile_glass(),                     # 2 glass
-    tile_water((58, 112, 220), (104, 156, 244), (40, 86, 176), 150, 11),   # 3 water, clear
-    tile_water((94, 120, 42), (132, 160, 62), (66, 88, 28), 205, 17),      # 4 water, foul
-    tile_water((228, 226, 214), (244, 242, 232), (204, 202, 190), 238, 23),  # 5 water, boiled and opaque
+    GLASS_F[0],                       # 2 glass (animated: INC_FLIP)
+    WATER_F[0],                       # 3 water, clear (animated)
+    FOUL_F[0],                        # 4 water, foul (animated)
+    MILK_F[0],                        # 5 water, boiled and opaque (animated)
     tile_egg(HEN["base"], HEN["light"], HEN["mid"], HEN["dark"], (200, 170, 118), 31),   # 6 egg
     tile_egg(HEN["base"], HEN["light"], HEN["mid"], HEN["dark"], (176, 140, 92), 37),    # 7 large egg (freckled)
     tile_stone_egg(41, False),        # 8 critter egg
@@ -435,11 +502,11 @@ BUTTONS = ["stone", "polished_blackstone", "wooden", "spruce", "birch", "jungle"
 
 def shaped(ident, pattern, key, result):
     return {"format_version": "1.20.10", "minecraft:recipe_shaped": {"description": {"identifier": "vc:" + ident}, "tags": ["crafting_table"], "pattern": pattern,
-            "key": {k: {"item": v} for k, v in key.items()}, "result": {"item": result, "count": 1}}}
+            "key": {k: {"item": v} for k, v in key.items()}, "result": {"item": result, "count": 1}, "unlock": [{"context": "AlwaysUnlocked"}]}}
 
 def shapeless(ident, ingredients, result):
     return {"format_version": "1.20.10", "minecraft:recipe_shapeless": {"description": {"identifier": "vc:" + ident}, "tags": ["crafting_table"],
-            "ingredients": [dict(item=i, **({"count": n} if n > 1 else {})) for i, n in ingredients], "result": {"item": result, "count": 1}}}
+            "ingredients": [dict(item=i) for i, n in ingredients for _ in range(n)], "result": {"item": result, "count": 1}, "unlock": [{"context": "AlwaysUnlocked"}]}}
 
 def dump(path, obj):
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -472,7 +539,9 @@ def main():
     for old in ("vc_incubator", "vc_critter_egg"):
         f = os.path.join(RP, "textures/blocks/%s.png" % old)
         if os.path.exists(f): os.remove(f)
-    for n, t in zip(INC_NAMES, INC_TILES): write_png(os.path.join(RP, "textures/blocks/vc_inc_%s.png" % n), 16, 16, t)
+    for n, t in zip(INC_NAMES, INC_TILES):
+        if n in INC_FLIP: write_flipbook("vc_inc_" + n, *INC_FLIP[n])
+        else: write_png(os.path.join(RP, "textures/blocks/vc_inc_%s.png" % n), 16, 16, t)
     for n, t in zip(EGG_NAMES, EGG_TILES): write_png(os.path.join(RP, "textures/blocks/vc_egg_%s.png" % n), 16, 16, t)
     dump(os.path.join(RP, "models/blocks/incubator.geo.json"), geometry())
     dump(os.path.join(RP, "models/blocks/critter_egg.geo.json"), egg_cluster())

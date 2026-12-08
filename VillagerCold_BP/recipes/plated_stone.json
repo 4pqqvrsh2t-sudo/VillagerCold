@@ -23,6 +23,11 @@
     "result": {
       "item": "vc:plated_stone",
       "count": 1
-    }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
   }
 }

@@ -18,6 +18,11 @@
     "result": {
       "item": "vc:larder_kit",
       "count": 1
-    }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
   }
 }

@@ -10,6 +10,11 @@
       "campfire"
     ],
     "input": "vc:tainted_meat",
-    "output": "minecraft:cooked_porkchop"
+    "output": "minecraft:cooked_porkchop",
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
   }
 }

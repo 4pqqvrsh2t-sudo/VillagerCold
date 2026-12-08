@@ -23,6 +23,11 @@
     "result": {
       "item": "vc:quarantine_flag",
       "count": 1
-    }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
   }
 }

@@ -21,6 +21,11 @@
     "result": {
       "item": "vc:egg_extreme",
       "count": 1
-    }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
   }
 }

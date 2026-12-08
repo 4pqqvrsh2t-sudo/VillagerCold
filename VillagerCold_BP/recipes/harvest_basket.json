@@ -18,6 +18,11 @@
     "result": {
       "item": "vc:harvest_basket",
       "count": 1
-    }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
   }
 }

@@ -29,6 +29,11 @@
     "result": {
       "item": "vc:vial_iron",
       "count": 1
-    }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
   }
 }

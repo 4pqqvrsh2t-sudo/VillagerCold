@@ -18,6 +18,11 @@
     "result": {
       "item": "vc:uv_lamp",
       "count": 1
-    }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
   }
 }

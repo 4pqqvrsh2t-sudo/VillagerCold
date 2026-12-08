@@ -24,6 +24,11 @@
     "result": {
       "item": "vc:rx_mould_broth",
       "count": 1
-    }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
   }
 }

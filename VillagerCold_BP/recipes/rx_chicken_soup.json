@@ -21,6 +21,11 @@
     "result": {
       "item": "vc:rx_chicken_soup",
       "count": 1
-    }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
   }
 }

@@ -24,6 +24,11 @@
     "result": {
       "item": "vc:rx_rehydration_drink",
       "count": 1
-    }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
   }
 }

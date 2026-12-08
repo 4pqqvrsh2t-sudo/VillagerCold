@@ -21,6 +21,11 @@
     "result": {
       "item": "vc:rx_dandelion_tea",
       "count": 1
-    }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
   }
 }

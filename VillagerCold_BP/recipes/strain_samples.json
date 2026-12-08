@@ -18,6 +18,11 @@
     "result": {
       "item": "vc:strain_samples",
       "count": 1
-    }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
   }
 }

@@ -21,6 +21,11 @@
     "result": {
       "item": "vc:egg_seeker",
       "count": 1
-    }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
   }
 }

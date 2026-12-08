@@ -18,6 +18,11 @@
     "result": {
       "item": "vc:notebook",
       "count": 1
-    }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
   }
 }

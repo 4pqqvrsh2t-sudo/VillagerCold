@@ -9,17 +9,32 @@
     ],
     "ingredients": [
       {
-        "item": "minecraft:glass_bottle",
-        "count": 3
+        "item": "minecraft:glass_bottle"
       },
       {
-        "item": "minecraft:iron_ingot",
-        "count": 3
+        "item": "minecraft:glass_bottle"
+      },
+      {
+        "item": "minecraft:glass_bottle"
+      },
+      {
+        "item": "minecraft:iron_ingot"
+      },
+      {
+        "item": "minecraft:iron_ingot"
+      },
+      {
+        "item": "minecraft:iron_ingot"
       }
     ],
     "result": {
       "item": "vc:incubator",
       "count": 1
-    }
+    },
+    "unlock": [
+      {
+        "context": "AlwaysUnlocked"
+      }
+    ]
   }
 }
