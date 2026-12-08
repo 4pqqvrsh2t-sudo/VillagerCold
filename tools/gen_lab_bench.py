@@ -97,12 +97,17 @@ def paper(px, x0, y0, w, h):
     put(px, x0 + w - 3, y0 + h - 3, (196, 52, 52))
 
 
-def top():
+def top(f=0):
+    """frame f of 6: a bubble climbs the green tube and a light flickers across the blue flask"""
     px = planks(0.9)
     frame(px)
     blob(px, 5, 6, 2.6, (60, 112, 224))      # a round flask of blue
     tube(px, 11, 3, 8, (84, 190, 96))
     paper(px, 3, 11, 5, 3)
+    by = 8 - f  # the bubble: from the foot of the tube up to its top
+    put(px, 11, by, (214, 250, 220))
+    put(px, 12, by, tone((84, 190, 96), 1.4))
+    put(px, 3 + f % 3, 7, (176, 208, 255))  # a shimmer on the flask's surface
     return px
 
 
@@ -153,7 +158,7 @@ def bottom():
 
 
 def main():
-    gv.write_png(os.path.join(RP, "vc_lab_bench_top.png"), 16, 16, top())
+    gv.write_flipbook("vc_lab_bench_top", [top(f) for f in range(6)], 8, [0, 1, 2, 3, 4, 5])
     gv.write_png(os.path.join(RP, "vc_lab_bench_side.png"), 16, 16, side())
     gv.write_png(os.path.join(RP, "vc_lab_bench_bottom.png"), 16, 16, bottom())
     print("lab bench textures written")

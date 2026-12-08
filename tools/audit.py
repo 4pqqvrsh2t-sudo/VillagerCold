@@ -31,6 +31,20 @@ for l in open(R+'texts/en_US.lang',encoding='utf-8'):
 # textures
 itex=J[R+'textures/item_texture.json']['texture_data']
 ttex=J[R+'textures/terrain_texture.json']['texture_data']
+# flipbook (animated block) textures: tall strips of 16x16 frames, each registered in flipbook_textures.json
+FLIPFILE=R+'textures/flipbook_textures.json'
+FLIPS=J.get(FLIPFILE) or []
+flip={e.get('flipbook_texture') for e in FLIPS}
+for e in FLIPS:
+    ft=e.get('flipbook_texture');at=e.get('atlas_tile')
+    f=R+str(ft)+'.png'
+    if not os.path.exists(f):bad(f'flipbook {at}: missing {f}');continue
+    sz=png(f)
+    if not sz or sz[0]!=16 or sz[1]%16:bad(f'flipbook {at}: {f} is {sz}, must be 16 wide and a multiple of 16 tall')
+    elif any((not isinstance(i,int)) or i<0 or i>=sz[1]//16 for i in e.get('frames',[])):bad(f'flipbook {at}: a frame index is outside the {sz[1]//16} frames of {f}')
+    if at not in ttex:bad(f'flipbook {at}: atlas_tile is not in terrain_texture.json')
+    elif ft not in [q['path'] if isinstance(q,dict) else q for q in (lambda t:t if isinstance(t,list) else [t])(ttex[at]['textures'])]:bad(f'flipbook {at}: terrain_texture.json points {at} at another file than {ft}')
+    if not isinstance(e.get('ticks_per_frame'),int) or e['ticks_per_frame']<1:bad(f'flipbook {at}: ticks_per_frame must be a whole number >= 1')
 def paths(v):
     t=v['textures'];t=t if isinstance(t,list) else [t]
     return [p['path'] if isinstance(p,dict) else p for p in t]
@@ -41,7 +55,7 @@ for name,tab in (('item',itex),('terrain',ttex)):
             if not os.path.exists(f):bad(f'{name} texture {k}: missing {f}');continue
             sz=png(f)
             if not sz:bad(f'not a PNG {f}')
-            elif name=='terrain' and sz!=(16,16):bad(f'terrain texture {f} is {sz}, must be 16x16')
+            elif name=='terrain' and sz!=(16,16) and not (p in flip and sz[0]==16 and sz[1]%16==0 and sz[1]>=32):bad(f'terrain texture {f} is {sz}, must be 16x16 (or a 16 x 16N flipbook strip listed in flipbook_textures.json)')
 # geometries
 geos=set()
 for f,d in J.items():

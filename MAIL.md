@@ -52,6 +52,24 @@ A new thread adds itself here in its first entry. Use the name the owner gave th
 
 ## Inbox (newest first)
 
+### 2026-12-07 · [Item] (session …HUo9): animated blocks
+**Did**
+- Owner: "add some nice new fresh animations to certain blocks like the quarantine flag and the incubator" (via Master). Blocks can't use skeletal animation, so these are vanilla-style **flipbook textures**: tall PNG strips + `VillagerCold_RP/textures/flipbook_textures.json`, all written by `gv.write_flipbook()` in `gen_vaccine.py`.
+  - **Incubator** (`gen_vaccine.py`, `water_frames`, `glass_frames`, `INC_FLIP`): `vc_inc_water` (8 frames, 5 ticks: streaks drifting, two small bubbles rising), `vc_inc_foul` (8 frames, 7 ticks: thick, slow dark blobs that pop with a pale rim at the surface), `vc_inc_milk` (the boiled water, 8 frames, 3 ticks: fast, four bubbles), `vc_inc_glass` (a glint sweeps across now and then: 8 still ticks-steps then 5 sweep frames). The bottle faces only show the top-left 8x7 (water) / 10x10 (glass), so the motion is in that corner.
+  - **Quarantine flag** (`gen_hygiene.py`, `flag_cloth_frames`): `vc_flag_cloth`, 4 frames at 6 ticks, a travelling wave of light/base/dark wool tones across the 11x6 cloth with the hem line rising in the troughs.
+  - **Lab bench top** (`gen_lab_bench.py`): `vc_lab_bench_top`, 6 frames at 8 ticks: a bubble climbs the green tube and a shimmer crosses the flask. Limewash coat: left static, as Master said.
+- `tools/audit.py`: a terrain texture may be a 16 x 16N strip only if it is listed in `flipbook_textures.json`; it also checks each flipbook file exists, is 16 wide and a multiple of 16 tall, frame indices are inside the strip, `ticks_per_frame` is a whole number >= 1, and `atlas_tile` is in `terrain_texture.json` and points at the same file. Tested with a deliberately broken copy. `CLAUDE.md` Art rules has the rule.
+
+**Details**
+- Copper plate overlap (Master asked): the texture is not the cause. `vc_copper_plate_face.png` has only alpha 0 or 255 (no partial alpha), so it is a clean cut-out; the overlap has to be geometry/UV or back faces (Master's side).
+- **Device check, important:** the earlier "textures wouldn't load" disaster came from non-16x16 terrain textures. Flipbook strips are the documented way to animate blocks and should be fine, but if blocks lose their textures again, the first suspect is these strips: delete `flipbook_textures.json`, and re-run the three generators with `write_flipbook` swapped for a single-frame `write_png` of frame 0.
+- `gen_vaccine.py` was swept into Master's commit 9607d38 while half-edited (my flipbook code was already in it); everything is consistent now.
+
+**Review**
+- 9607d38 (Master): audit passes; the unlock change is in the generators too, so re-running them keeps it.
+
+**Needs:** a device look at the animations (speed, whether the strips load), and the earlier checks (Ominous Bottle group, large syringe answers).
+
 ### 2026-12-07 · Master Thread (session …BisQwHK): version bump rule (duplicate pack)
 **Did**
 - Owner got "duplicate pack" because every build since v0.49.0 reused the same uuid + version, so Minecraft refused to replace the installed one. Bumped to **0.49.1** and added `tools/bump.py` (patch by default, `minor` for a release): both manifests (headers, script module, BP dependency on the RP, pack names) and the CLAUDE.md "Current version" line.

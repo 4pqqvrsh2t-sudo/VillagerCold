@@ -187,20 +187,28 @@ def old_plated_tile(name):
     return t
 
 # ---------------------------------------------------------------- quarantine flag (a yellow flag on a pole, as flown on a quarantined ship)
-def flag_cloth_tile():
-    """Vanilla-wool style yellow: three tones, soft vertical folds, a darker hem along the bottom."""
+def flag_cloth_frames(n=4):
+    """The flag cloth rippling in the wind: four frames of a travelling wave across the 11x6 cloth the model shows.
+    Wool tones (light crest, base, dark trough), the whole hem line rising and falling with the wave."""
+    import math
     L, B, D, O = (252, 222, 76), (240, 196, 36), (206, 158, 20), (150, 108, 14)
-    t = []
-    for y in range(16):
-        for x in range(16):
-            fold = (x // 3) % 2
-            c = B
-            if h(x, y, 61) > 0.86: c = L
-            elif h(x, y, 62) < 0.14 or (fold and h(x, y, 63) < 0.3): c = D
-            if y >= 14: c = D if h(x, y, 64) > 0.3 else O
-            if y == 0: c = L if h(x, y, 65) > 0.3 else B
-            t.append(c + (255,))
-    return t
+    frames = []
+    for f in range(n):
+        t = []
+        for y in range(16):
+            for x in range(16):
+                wave = math.sin(2 * math.pi * x / 8.0 - f * math.pi / 2)
+                c = B
+                if wave > 0.7 or h(x, y, 61) > 0.9: c = L
+                elif wave < -0.7 or h(x, y, 62) < 0.1: c = D
+                hem = 4 if wave > -0.25 else 3  # the hem line lifts in the troughs
+                if y == hem: c = D
+                elif y == 5: c = O if h(x, y, 64) > 0.3 else D
+                elif y > hem: c = D
+                if y == 0: c = L if h(x, y, 65) > 0.3 or wave > 0 else B
+                t.append(c + (255,))
+        frames.append(t)
+    return frames
 
 def flag_pole_tile():
     base = list(gv.vtile("oak_planks"))
@@ -348,7 +356,7 @@ def main():
     dump(os.path.join(BP, "blocks", "limewash_coat.json"), panel_block_json("vc:limewash_coat", "geometry.vc_limewash_coat", "vc_limewash_coat", "blend", 0.2, 0.2, "tile.vc:limewash_coat.name", "#f4f2ea"))
     lang.append("tile.vc:copper_plate_block.name=Copper Plate")
     lang.append("tile.vc:limewash_coat.name=Limewash")
-    gv.write_png(os.path.join(RP, "textures/blocks", "vc_flag_cloth.png"), 16, 16, flag_cloth_tile())
+    gv.write_flipbook("vc_flag_cloth", flag_cloth_frames(), 6, [0, 1, 2, 3])
     gv.write_png(os.path.join(RP, "textures/blocks", "vc_flag_pole.png"), 16, 16, flag_pole_tile())
     terrain["vc_flag_cloth"] = {"textures": "textures/blocks/vc_flag_cloth"}
     terrain["vc_flag_pole"] = {"textures": "textures/blocks/vc_flag_pole"}
