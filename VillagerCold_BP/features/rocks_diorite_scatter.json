@@ -1,11 +1,11 @@
 {
-  "format_version": "1.21.60",
+  "format_version": "1.13.0",
   "minecraft:scatter_feature": {
     "description": {
-      "identifier": "vc:rocks_tuff_scatter"
+      "identifier": "vc:rocks_diorite_scatter"
     },
-    "places_feature": "vc:rocks_tuff_place",
-    "iterations": 6,
+    "places_feature": "vc:rocks_diorite_place",
+    "iterations": 4,
     "x": {
       "distribution": "uniform",
       "extent": [
@@ -23,8 +23,8 @@
     "y": {
       "distribution": "uniform",
       "extent": [
-        -60,
-        16
+        0,
+        120
       ]
     }
   }

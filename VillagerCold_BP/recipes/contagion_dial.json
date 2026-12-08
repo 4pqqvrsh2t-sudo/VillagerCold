@@ -21,7 +21,7 @@
     },
     "unlock": [
       {
-        "context": "AlwaysUnlocked"
+        "item": "minecraft:fermented_spider_eye"
       }
     ]
   }

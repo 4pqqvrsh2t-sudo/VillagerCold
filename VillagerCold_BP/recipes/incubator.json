@@ -33,7 +33,7 @@
     },
     "unlock": [
       {
-        "context": "AlwaysUnlocked"
+        "item": "minecraft:glass_bottle"
       }
     ]
   }

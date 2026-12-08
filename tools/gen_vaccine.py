@@ -158,7 +158,7 @@ def food_item_json(ident, stack):
     c = j["minecraft:item"]["components"]
     c["minecraft:use_modifiers"] = {"use_duration": 1.6, "movement_modifier": 0.35}
     c["minecraft:use_animation"] = "drink"
-    c["minecraft:food"] = {"nutrition": 0, "saturation_modifier": "poor", "can_always_eat": True, "using_converts_to": "minecraft:glass_bottle"}
+    c["minecraft:food"] = {"nutrition": 0, "saturation_modifier": 0.1, "can_always_eat": True, "using_converts_to": "minecraft:glass_bottle"}
     return j
 
 HEN_EGG = {"o": (116, 107, 81), "O": (85, 78, 59), "h": (240, 230, 198), "b": (223, 206, 155), "s": (179, 165, 125), "S": (142, 130, 91)}  # the vanilla egg's colours
@@ -500,13 +500,18 @@ def item_json(ident, stack):
 
 BUTTONS = ["stone", "polished_blackstone", "wooden", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry", "bamboo", "pale_oak", "crimson", "warped"]
 
+from recipe_unlock import add_unlock
+def _unl(r):
+    k = [x for x in r if x != 'format_version'][0]
+    add_unlock(r[k]); return r
+
 def shaped(ident, pattern, key, result):
-    return {"format_version": "1.20.10", "minecraft:recipe_shaped": {"description": {"identifier": "vc:" + ident}, "tags": ["crafting_table"], "pattern": pattern,
-            "key": {k: {"item": v} for k, v in key.items()}, "result": {"item": result, "count": 1}, "unlock": [{"context": "AlwaysUnlocked"}]}}
+    return _unl({"format_version": "1.20.10", "minecraft:recipe_shaped": {"description": {"identifier": "vc:" + ident}, "tags": ["crafting_table"], "pattern": pattern,
+            "key": {k: {"item": v} for k, v in key.items()}, "result": {"item": result, "count": 1}}})
 
 def shapeless(ident, ingredients, result):
-    return {"format_version": "1.20.10", "minecraft:recipe_shapeless": {"description": {"identifier": "vc:" + ident}, "tags": ["crafting_table"],
-            "ingredients": [dict(item=i) for i, n in ingredients for _ in range(n)], "result": {"item": result, "count": 1}, "unlock": [{"context": "AlwaysUnlocked"}]}}
+    return _unl({"format_version": "1.20.10", "minecraft:recipe_shapeless": {"description": {"identifier": "vc:" + ident}, "tags": ["crafting_table"],
+            "ingredients": [dict(item=i) for i, n in ingredients for _ in range(n)], "result": {"item": result, "count": 1}}})
 
 def dump(path, obj):
     os.makedirs(os.path.dirname(path), exist_ok=True)

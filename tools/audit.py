@@ -123,7 +123,9 @@ for f in glob.glob(B+'recipes/*.json'):
         if rid in rids:bad(f'duplicate recipe id {rid}')
         rids.add(rid)
         if not v.get('tags'):bad(f'recipe {rid} has no tags (never shows up)')
-        if not v.get('unlock'):bad(f'recipe {rid} has no "unlock" (use [{{"context": "AlwaysUnlocked"}}] or recipe unlocking can hide it)')
+        if ('pattern' in v or 'ingredients' in v) and not v.get('unlock'):bad(f'recipe {rid} has no "unlock" (list one ingredient as {{"item": ...}})')
+        for u in v.get('unlock',[]):
+            if not ('item' in u or 'tag' in u):bad(f'recipe {rid}: unlock entry {u} must be an item or tag (context entries make the whole recipe fail to load)')
         if any('count' in i for i in v.get('ingredients',[]) if isinstance(i,dict)):bad(f'recipe {rid}: ingredient "count" is not reliable, list the item repeatedly')
         if 'pattern' in v:
             keys=set(''.join(v['pattern']))-{' '}

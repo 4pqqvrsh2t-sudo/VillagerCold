@@ -1,11 +1,11 @@
 {
-  "format_version": "1.21.60",
+  "format_version": "1.13.0",
   "minecraft:scatter_feature": {
     "description": {
-      "identifier": "vc:rocks_andesite_scatter"
+      "identifier": "vc:rocks_tuff_scatter"
     },
-    "places_feature": "vc:rocks_andesite_place",
-    "iterations": 4,
+    "places_feature": "vc:rocks_tuff_place",
+    "iterations": 6,
     "x": {
       "distribution": "uniform",
       "extent": [
@@ -23,8 +23,8 @@
     "y": {
       "distribution": "uniform",
       "extent": [
-        0,
-        120
+        -60,
+        16
       ]
     }
   }

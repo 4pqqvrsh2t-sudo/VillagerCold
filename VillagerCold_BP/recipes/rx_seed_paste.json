@@ -30,7 +30,7 @@
     },
     "unlock": [
       {
-        "context": "AlwaysUnlocked"
+        "item": "minecraft:bowl"
       }
     ]
   }

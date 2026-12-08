@@ -2,7 +2,7 @@
 
 A Minecraft Bedrock add-on for mobile, built on the Script API. Villagers catch realistic illnesses that spread through village life. Players can't catch anything yet.
 
-*Current version: v0.49.2 (December 7, 2026).*
+*Current version: v0.49.3 (December 7, 2026).*
 
 ## Git workflow (permanent rules)
 
@@ -19,6 +19,14 @@ Several Claude threads work on this repo at once. `MAIL.md` is their shared, alw
 - **Review the other threads:** look at every commit from another `Claude-Session` since your last entry, read the diffs, and run `python3 tools/audit.py`. Report errors, lost code or contradictions in your next entry; fix small clear bugs yourself and say so.
 - **With every push**, add a dated entry at the top of the Inbox in the same commit: what you did (commit ids, files, constants), the owner's own words for any decision (quoted, credited to the owner), the small details the next thread needs, your review, and what is waiting. Owner decisions also go into Pinned; owner questions into Open questions.
 - **Before every push**, run `python3 tools/audit.py` (textures, items, recipes, entities, dialogue, disease coverage, duplicate names). CI runs it too and fails on any problem.
+
+## Server boot check (permanent rule: the real game finds what static checks can't)
+
+A real Bedrock Dedicated Server (1.26.65) is installed in `~/bedrock-server` (started with `LD_LIBRARY_PATH=. ./bedrock_server`; it has no WebSocket or MCP bridge, commands go in through `screen -S mcserver -p 0 -X stuff "cmd^M"`). `tools/servertest.sh` copies both packs into it, registers them in the world with the manifests' own uuid/version, boots it for ~40 s and prints every content error (recipes, items, blocks, features, scripts).
+
+- **After editing any mod file, run `tools/servertest.sh` and fix everything it prints** (the only line allowed to remain is the incubator's mixed-render-method warning until [Item] resolves it) before pushing or building. `python3 tools/audit.py` still runs first. Use `tools/servertest.sh --keep` to leave the server running in screen, then send commands (`scriptevent vc:status`, `reload`, `say ...`) and read `/tmp/vc_boot.txt` and `~/bedrock-server/ContentLog*.txt`. Stop it with `screen -S mcserver -X stuff 'stop^M'`.
+- What it caught on its first run (so the audit couldn't): `unlock` entries must be items or tags (`{"context": ...}` made all 91 recipes fail); `saturation_modifier` must be a number (all 18 remedies and the culture bottle failed to load); scatter/feature rules need `format_version` 1.13.0 and their file names must match the identifier without the `vc:` prefix (the pebbles never generated); `block_placer.replace_block_item` needs the block id to match the item id.
+- The console does not echo script `sendMessage` output; script load errors do show (`[Scripting]`). There is no player, so use it for load/parse errors, not for gameplay.
 
 ## Repository layout
 

@@ -52,7 +52,7 @@ def item(rid, conv):
     c = j["minecraft:item"]["components"]
     c["minecraft:use_modifiers"] = {"use_duration": 1.6, "movement_modifier": 0.6}
     c["minecraft:use_animation"] = "drink" if conv == "bottle" else "eat"
-    c["minecraft:food"] = {"nutrition": 0, "saturation_modifier": "poor", "can_always_eat": True,
+    c["minecraft:food"] = {"nutrition": 0, "saturation_modifier": 0.1, "can_always_eat": True,
                            "using_converts_to": "minecraft:glass_bottle" if conv == "bottle" else "minecraft:bowl"}
     return j
 

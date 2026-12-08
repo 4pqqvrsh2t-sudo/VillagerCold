@@ -4,7 +4,7 @@
 Run from the repo root:  python3 tools/gen_rocks.py
 Writes, for every entry in ROCKS:
   BP  blocks/rocks_<t>.json, items/rocks_<t>.json,
-      features/vc_rocks_<t>_scatter.json + _place.json, feature_rules/vc_rocks_<t>.json (if it spawns in caves)
+      features/rocks_<t>_scatter.json + _place.json, feature_rules/rocks_<t>.json (file names must match the identifier without the vc: prefix) (if it spawns in caves)
   RP  textures/blocks/vc_rocks_<t>.png (model texture), textures/items/rocks_<t>.png (icon)
 and the shared model RP models/blocks/rocks.geo.json, plus the entries in
 terrain_texture.json, item_texture.json, blocks.json and en_US.lang.
@@ -172,7 +172,7 @@ def item_json(t):
 def feature_files(t, spawn):
     y0, y1, tries, floors = spawn
     place = {
-        "format_version": "1.21.60",
+        "format_version": "1.13.0",
         "minecraft:single_block_feature": {
             "description": {"identifier": "vc:rocks_%s_place" % t},
             "places_block": [{"block": {"name": "vc:rocks_" + t, "states": {"minecraft:cardinal_direction": d}}, "weight": 1} for d in ("north", "east", "south", "west")],
@@ -183,7 +183,7 @@ def feature_files(t, spawn):
         },
     }
     scatter = {
-        "format_version": "1.21.60",
+        "format_version": "1.13.0",
         "minecraft:scatter_feature": {
             "description": {"identifier": "vc:rocks_%s_scatter" % t},
             "places_feature": "vc:rocks_%s_place" % t,
@@ -194,7 +194,7 @@ def feature_files(t, spawn):
         },
     }
     rule = {
-        "format_version": "1.21.60",
+        "format_version": "1.13.0",
         "minecraft:feature_rules": {
             "description": {"identifier": "vc:rocks_" + t, "places_feature": "vc:rocks_%s_scatter" % t},
             "conditions": {
@@ -239,9 +239,9 @@ def main():
         dump(os.path.join(BP, "items/rocks_%s.json" % t), item_json(t))
         if spawn:
             place, scatter, rule = feature_files(t, spawn)
-            dump(os.path.join(BP, "features/vc_rocks_%s_place.json" % t), place)
-            dump(os.path.join(BP, "features/vc_rocks_%s_scatter.json" % t), scatter)
-            dump(os.path.join(BP, "feature_rules/vc_rocks_%s.json" % t), rule)
+            dump(os.path.join(BP, "features/rocks_%s_place.json" % t), place)
+            dump(os.path.join(BP, "features/rocks_%s_scatter.json" % t), scatter)
+            dump(os.path.join(BP, "feature_rules/rocks_%s.json" % t), rule)
     dump(os.path.join(RP, "textures/terrain_texture.json"), terrain)
     dump(os.path.join(RP, "textures/item_texture.json"), items)
     dump(os.path.join(RP, "blocks.json"), blocks)

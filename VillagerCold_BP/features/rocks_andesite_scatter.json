@@ -1,10 +1,10 @@
 {
-  "format_version": "1.21.60",
+  "format_version": "1.13.0",
   "minecraft:scatter_feature": {
     "description": {
-      "identifier": "vc:rocks_granite_scatter"
+      "identifier": "vc:rocks_andesite_scatter"
     },
-    "places_feature": "vc:rocks_granite_place",
+    "places_feature": "vc:rocks_andesite_place",
     "iterations": 4,
     "x": {
       "distribution": "uniform",

@@ -1,11 +1,11 @@
 {
-  "format_version": "1.21.60",
+  "format_version": "1.13.0",
   "minecraft:scatter_feature": {
     "description": {
-      "identifier": "vc:rocks_stone_scatter"
+      "identifier": "vc:rocks_cobblestone_scatter"
     },
-    "places_feature": "vc:rocks_stone_place",
-    "iterations": 10,
+    "places_feature": "vc:rocks_cobblestone_place",
+    "iterations": 3,
     "x": {
       "distribution": "uniform",
       "extent": [

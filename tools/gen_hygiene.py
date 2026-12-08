@@ -297,8 +297,13 @@ def block_json(name, secs):
             "minecraft:map_color": "#b8704a",
             "minecraft:display_name": "tile.vc:plated_%s.name" % name}}}
 
+from recipe_unlock import add_unlock
+def _unlocked(r):
+    k = [x for x in r if x != 'format_version'][0]
+    add_unlock(r[k]); return r
+
 def recipe(kind, ident, body, result, count=1):
-    return {"format_version": "1.20.10", "minecraft:recipe_" + kind: dict({"description": {"identifier": "vc:" + ident}, "tags": ["crafting_table"]}, **body, result={"item": result, "count": count}, unlock=[{"context": "AlwaysUnlocked"}])}
+    return _unlocked({"format_version": "1.20.10", "minecraft:recipe_" + kind: dict({"description": {"identifier": "vc:" + ident}, "tags": ["crafting_table"]}, **body, result={"item": result, "count": count})})
 
 def dump(path, obj):
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -330,7 +335,7 @@ def main():
         icons[ident] = sheet_icon(col)
         items[ident] = item_json(ident, 1)
         names[ident] = col.replace("_", " ").title() + " Bed Sheets"
-    items["copper_plate"]["minecraft:item"]["components"]["minecraft:block_placer"] = {"block": "vc:copper_plate_block", "replace_block_item": True}
+    items["copper_plate"]["minecraft:item"]["components"]["minecraft:block_placer"] = {"block": "vc:copper_plate_block", "replace_block_item": False}
     for ident, obj in items.items(): dump(os.path.join(BP, "items", ident + ".json"), obj)
     for ident, px in icons.items(): gv.write_png(os.path.join(RP, "textures/items", ident + ".png"), 16, 16, px)
     ensure_json_keys(os.path.join(RP, "textures/item_texture.json"), "texture_data", {"vc:" + i: {"textures": "textures/items/" + i} for i in icons})

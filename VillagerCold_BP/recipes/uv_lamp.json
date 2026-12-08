@@ -21,7 +21,7 @@
     },
     "unlock": [
       {
-        "context": "AlwaysUnlocked"
+        "item": "minecraft:glowstone_dust"
       }
     ]
   }

@@ -32,7 +32,7 @@
     },
     "unlock": [
       {
-        "context": "AlwaysUnlocked"
+        "item": "minecraft:warped_button"
       }
     ]
   }

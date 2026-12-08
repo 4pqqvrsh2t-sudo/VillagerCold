@@ -1,11 +1,11 @@
 {
-  "format_version": "1.21.60",
+  "format_version": "1.13.0",
   "minecraft:scatter_feature": {
     "description": {
-      "identifier": "vc:rocks_calcite_scatter"
+      "identifier": "vc:rocks_stone_scatter"
     },
-    "places_feature": "vc:rocks_calcite_place",
-    "iterations": 2,
+    "places_feature": "vc:rocks_stone_place",
+    "iterations": 10,
     "x": {
       "distribution": "uniform",
       "extent": [
@@ -23,8 +23,8 @@
     "y": {
       "distribution": "uniform",
       "extent": [
-        -50,
-        60
+        0,
+        120
       ]
     }
   }
