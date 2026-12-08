@@ -986,6 +986,20 @@ export const SMASH_DEPTH = 2; // blocks deep it breaches in one go (a doorway th
 export const SMASH_SHAKE = 0.15; // camera shake for players nearby with every slam
 export const RAGE_SWIPE_KNOCK = 2.6; // someone else hitting it is swatted away
 export const RAGE_STIR = 0.3; // others in the chamber also wake for the same intruder
+// the chase and the smash (Dec 7): tuned against the player's speeds
+export const CHASE_BPS = 6.35; // blocks per second: a sprinting player does about 5.6, a sprint-JUMPER about 7. Only constant sprint-jumping stays ahead.
+export const SMASH_MAX_SECS = 10; // one smash always ends after this
+export const SMASH_COOLDOWN_SECS = 6; // and it can't start another straight away
+export const SMASH_BREAKS_PER_SEC = 24; // block breaks per second, all critters together (the server's budget)
+export const LIGHT_SCAN_EVERY = 20; // ticks between light scans, all critters together (one scan per second at most)
+export const LIGHT_FAR_R = 140; // a light near a player this close to a nest draws a roaming critter to it
+export const HUNT_BPS = 5; // blocks per second when it goes for a light
+// destruction mode: a long night chase makes it lose its temper and wreck whatever has been built
+export const DESTROY_AFTER_SECS = 100; // chasing this long at night: it screams and goes into destruction mode
+export const DESTROY_MAX_SECS = 240; // and it never lasts longer than this
+export const DESTROY_BORED = 0.1; // chance per 10 s that it loses interest: it kills what is near and goes home
+export const DESTROY_FIND_R = 48; // how far it looks for a village or a built structure
+export const DESTROY_SWEEP = 3; // when it reaches a structure it flattens everything built within this many blocks
 export const GRAB_R = 2.2; // a villager this close in the chamber is seized
 // blocks it has to hit (by name pattern, first match wins; null = it can't). A plank takes 2-3, a block of iron 15.
 export const BREAK_HITS = [
