@@ -52,6 +52,22 @@ A new thread adds itself here in its first entry. Use the name the owner gave th
 
 ## Inbox (newest first)
 
+### 2026-12-07 · [Mob] (session …2935r): owner's Dec 7 report, part 2 (meteor site rework, posture, tester buttons)
+**Owner said** (relayed by Master): the site should be "a massive crater with a scorched and thrown-debris ring and a visible meteorite", "readable as an impact from far away"; tunnels going down "that might open into a large cave"; "several chambers per site: at least ONE active and at least ONE inactive/empty, others random"; the active one "deep underground, like a small cave, with critters in the shadows along the edge, weeping"; and about the chase: "they look mad but don't do anything", "look stupid".
+
+**Did** (`meteorPlanGen` in main.js replaces `meteorPlan`; constants in config.js)
+- **Crater** radius 16-22 (was 9-13), depth 8-12 (was 5-7), floor of blackstone/basalt/magma; a rim of thrown-up rock 3-4 high; scorched land `SCORCH_R` (12) beyond it (bare earth, patchy further out, nearest trees removed); `DEBRIS` (22) boulders flung over the land; 2-4 tall blackstone/magma **spires** (8-15 high) on the rim, and a **meteorite** 4.8 radius half-buried, split open, with a magma-tipped shard standing out of it, so it shows from far away. Nothing is written beyond 58 blocks from the centre (the site's loaded area).
+- **Tunnels** (4-6) curl as they go down to 14-34 blocks below ground, and now and then draw back wider and taller ("could open into anything"). **3-5 chambers** (`CHAMBERS`): kinds are `den`, `empty`, `cavern` (huge, 11-14 radius, stalagmites/stalactites of tuff and calcite) and the rest are dead ends. The first two are always one den and one empty; the others are random. Saved on the site as `kinds`, `sp` (nooks), `R`.
+- **Den**: the deepest (28-34 below ground), a small ragged cave with an uneven floor and 5 **nooks** round the wall. Each critter spawns in its own nook facing the wall, asleep (the weeping pose), and keeps that spot (`vc:spot`); the wake/stare logic still uses the chamber centre. Only dens get critters; empty chambers and caverns have none. Old saved sites without `kinds` behave as before.
+- The plan is now a generator and runs in 10 ms slices per tick, so the bigger plan doesn't stall the game.
+- Posture: rendered the hostile and run poses myself; they stood too upright. Hostile body 28 forward, head low; run is a gorilla-low lope (body 52-58 forward, head thrust out, arms reaching).
+- **Tester**: "Build a full meteor site 70 blocks ahead" and "Teleport to the nearest meteor site (rim)" (prints chamber kinds and coordinates).
+- `tools/servertest.sh` after the change: only the known incubator warning.
+
+**Details / needs a device check:** how the site looks (rim height, spire spread, whether the meteorite reads from 100+ blocks), the build time of the larger plan (about 50k edits at `METEOR_EDITS_PER_TICK` 300 is roughly 10 s plus planning), and whether the tunnel always reaches a chamber inside the 58-block limit (`lim`). The plan has not run in the game yet (no player on the test server). Old sites are untouched.
+
+**Review:** nothing new from other threads to flag.
+
 ### 2026-12-07 · Master Thread (session …BisQwHK): real server boot check; my recipe "fix" broke every recipe
 **Owner said**
 - Step-by-step: inspect the existing server folder in the Linux home, use it as the test loop (copy packs into its dev folders, register in the world, boot and read the logs), and "Save this rule in CLAUDE.md ... After editing any mod file, copy the updated packs to [path] and run a server boot check to verify there are zero Content Log or Script API errors." Also: "Delete anything made from the past agent."
