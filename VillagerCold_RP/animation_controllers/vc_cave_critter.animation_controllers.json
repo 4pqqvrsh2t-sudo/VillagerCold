@@ -9,10 +9,18 @@
             "look",
             "idle",
             "twitch",
-            "walk",
+            {
+              "walk": "1 - math.clamp((q.ground_speed - 2.4) / 2.2, 0, 1)"
+            },
+            {
+              "run": "math.clamp((q.ground_speed - 2.4) / 2.2, 0, 1)"
+            },
             "attack"
           ],
           "transitions": [
+            {
+              "strike": "q.property('vc:strike')"
+            },
             {
               "smash": "q.property('vc:smash')"
             },
@@ -52,15 +60,18 @@
           "animations": [
             "look",
             {
-              "walk": "1 - math.clamp(q.modified_move_speed * 2, 0, 1)"
+              "walk": "1 - math.clamp((q.ground_speed - 2.4) / 2.2, 0, 1)"
             },
             {
-              "run": "math.clamp(q.modified_move_speed * 2, 0, 1)"
+              "run": "math.clamp((q.ground_speed - 2.4) / 2.2, 0, 1)"
             },
             "hostile",
             "attack"
           ],
           "transitions": [
+            {
+              "strike": "q.property('vc:strike')"
+            },
             {
               "smash": "q.property('vc:smash')"
             },
@@ -149,6 +160,26 @@
             }
           ],
           "blend_transition": 0.1
+        },
+        "strike": {
+          "animations": [
+            "strike"
+          ],
+          "transitions": [
+            {
+              "smash": "q.property('vc:smash')"
+            },
+            {
+              "scream": "query.property('vc:screaming')"
+            },
+            {
+              "hostile": "!q.property('vc:strike') && q.property('vc:hostile')"
+            },
+            {
+              "idle": "!q.property('vc:strike')"
+            }
+          ],
+          "blend_transition": 0.08
         }
       }
     },

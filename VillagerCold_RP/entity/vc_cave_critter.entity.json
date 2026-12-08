@@ -33,7 +33,8 @@
         "rocks": "animation.vc_cave_critter.rocks",
         "gesture": "controller.animation.vc_cave_critter.gesture",
         "smash": "animation.vc_cave_critter.smash",
-        "growth": "controller.animation.vc_cave_critter.rocks"
+        "growth": "controller.animation.vc_cave_critter.rocks",
+        "strike": "animation.vc_cave_critter.strike"
       },
       "scripts": {
         "pre_animation": [

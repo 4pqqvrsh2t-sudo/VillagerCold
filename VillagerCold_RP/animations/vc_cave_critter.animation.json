@@ -128,70 +128,70 @@
       "bones": {
         "leg0": {
           "rotation": [
-            "math.cos(query.anim_time * 24) * 32 * query.modified_move_speed",
+            "math.cos((q.modified_distance_moved * 100)) * 34 * math.clamp(q.ground_speed / 1.6, 0, 1)",
             0,
             0
           ]
         },
         "leg1": {
           "rotation": [
-            "-math.cos(query.anim_time * 24) * 32 * query.modified_move_speed",
+            "-math.cos((q.modified_distance_moved * 100)) * 34 * math.clamp(q.ground_speed / 1.6, 0, 1)",
             0,
             0
           ]
         },
         "shin0": {
           "rotation": [
-            "math.max(0, -math.sin(query.anim_time * 24)) * 40 * query.modified_move_speed",
+            "math.max(0, -math.sin((q.modified_distance_moved * 100))) * 48 * math.clamp(q.ground_speed / 1.6, 0, 1)",
             0,
             0
           ]
         },
         "shin1": {
           "rotation": [
-            "math.max(0, math.sin(query.anim_time * 24)) * 40 * query.modified_move_speed",
+            "math.max(0, math.sin((q.modified_distance_moved * 100))) * 48 * math.clamp(q.ground_speed / 1.6, 0, 1)",
             0,
             0
           ]
         },
         "arm0": {
           "rotation": [
-            "-math.cos(query.anim_time * 24) * 14 * query.modified_move_speed",
+            "-math.cos((q.modified_distance_moved * 100)) * 18 * math.clamp(q.ground_speed / 1.6, 0, 1)",
             0,
-            "3 + math.sin(query.anim_time * 2) * 2"
+            "3"
           ]
         },
         "arm1": {
           "rotation": [
-            "math.cos(query.anim_time * 24) * 14 * query.modified_move_speed",
+            "math.cos((q.modified_distance_moved * 100)) * 18 * math.clamp(q.ground_speed / 1.6, 0, 1)",
             0,
-            "-3 - math.sin(query.anim_time * 2) * 2"
+            "-3"
           ]
         },
         "forearm0": {
           "rotation": [
-            "-math.max(0, math.cos(query.anim_time * 24)) * 12 * query.modified_move_speed",
+            "-math.max(0, math.cos((q.modified_distance_moved * 100))) * 14 * math.clamp(q.ground_speed / 1.6, 0, 1)",
             0,
             0
           ]
         },
         "forearm1": {
           "rotation": [
-            "-math.max(0, -math.cos(query.anim_time * 24)) * 12 * query.modified_move_speed",
+            "-math.max(0, -math.cos((q.modified_distance_moved * 100))) * 14 * math.clamp(q.ground_speed / 1.6, 0, 1)",
             0,
             0
           ]
         },
         "body": {
           "rotation": [
-            "8 * q.modified_move_speed",
-            "math.sin(q.anim_time * 12) * 4 * q.modified_move_speed",
+            "10 * math.clamp(q.ground_speed / 1.6, 0, 1)",
+            "math.sin((q.modified_distance_moved * 100)) * 5 * math.clamp(q.ground_speed / 1.6, 0, 1)",
             0
           ]
         },
         "neck": {
           "rotation": [
-            "math.abs(math.cos(q.anim_time * 24)) * 6 * q.modified_move_speed",
+            "math.abs(math.cos((q.modified_distance_moved * 100))) * 6 * math.clamp(q.ground_speed / 1.6, 0, 1)",
             0,
             0
           ]
@@ -238,7 +238,7 @@
         },
         "body": {
           "rotation": [
-            "45 + math.sin(q.anim_time * 40) * 1.5 + (math.mod(q.anim_time, 2.6) < 0.7 ? math.sin(q.anim_time * 900) * 1.6 : 0)",
+            "45 + math.sin(q.anim_time * 130) * 1.5 + (math.mod(q.anim_time, 2.6) < 0.7 ? math.sin(q.anim_time * 900) * 1.6 : 0)",
             0,
             0
           ]
@@ -254,7 +254,7 @@
           "rotation": [
             "30 + (math.mod(q.anim_time, 2.6) < 0.7 ? math.sin(q.anim_time * 900) * 1.6 : 0)",
             0,
-            "8 + math.sin(q.anim_time * 23) * 4"
+            "8 + math.sin(q.anim_time * 90) * 4"
           ]
         },
         "jaw": {
@@ -775,76 +775,83 @@
         "root": {
           "position": [
             0,
-            "math.abs(math.sin(q.anim_time * 38)) * 1.5",
+            "math.abs(math.sin((q.modified_distance_moved * 100))) * 1.4 * math.clamp(q.ground_speed / 1.6, 0, 1)",
             0
           ]
         },
         "body": {
           "rotation": [
-            "22 + math.abs(math.sin(q.anim_time * 38)) * 6",
-            "math.sin(q.anim_time * 19) * 8",
+            "(24 + math.abs(math.sin((q.modified_distance_moved * 100))) * 5) * math.clamp(q.ground_speed / 1.6, 0, 1)",
+            "math.sin((q.modified_distance_moved * 100)) * 8 * math.clamp(q.ground_speed / 1.6, 0, 1)",
             0
           ]
         },
         "head": {
           "rotation": [
-            -22,
-            "math.sin(q.anim_time * 500) * 6",
-            "math.sin(q.anim_time * 430) * 7"
+            "-22 * math.clamp(q.ground_speed / 1.6, 0, 1)",
+            "math.sin(q.anim_time * 500) * 4",
+            "math.sin(q.anim_time * 430) * 5"
           ]
         },
         "leg0": {
           "rotation": [
-            "math.cos(q.anim_time * 38) * 55",
+            "math.cos((q.modified_distance_moved * 100)) * 58 * math.clamp(q.ground_speed / 1.6, 0, 1)",
             0,
             0
           ]
         },
         "leg1": {
           "rotation": [
-            "-math.cos(q.anim_time * 38) * 55",
+            "-math.cos((q.modified_distance_moved * 100)) * 58 * math.clamp(q.ground_speed / 1.6, 0, 1)",
             0,
             0
           ]
         },
         "shin0": {
           "rotation": [
-            "math.max(0, -math.sin(q.anim_time * 38)) * 75",
+            "math.max(0, -math.sin((q.modified_distance_moved * 100))) * 82 * math.clamp(q.ground_speed / 1.6, 0, 1)",
             0,
             0
           ]
         },
         "shin1": {
           "rotation": [
-            "math.max(0, math.sin(q.anim_time * 38)) * 75",
+            "math.max(0, math.sin((q.modified_distance_moved * 100))) * 82 * math.clamp(q.ground_speed / 1.6, 0, 1)",
             0,
             0
           ]
         },
         "arm0": {
           "rotation": [
-            "math.cos(q.anim_time * 38) * 50",
+            "math.cos((q.modified_distance_moved * 100)) * 54 * math.clamp(q.ground_speed / 1.6, 0, 1)",
             0,
-            "-10 - math.abs(math.sin(q.anim_time * 38)) * 15"
+            "-10 - math.abs(math.sin((q.modified_distance_moved * 100))) * 15"
           ]
         },
         "arm1": {
           "rotation": [
-            "-math.cos(q.anim_time * 38) * 50",
+            "-math.cos((q.modified_distance_moved * 100)) * 54 * math.clamp(q.ground_speed / 1.6, 0, 1)",
             0,
-            "10 + math.abs(math.sin(q.anim_time * 38)) * 15"
+            "10 + math.abs(math.sin((q.modified_distance_moved * 100))) * 15"
           ]
         },
         "forearm0": {
           "rotation": [
-            "-20 - math.max(0, math.cos(q.anim_time * 38)) * 40",
+            "-20 - math.max(0, math.cos((q.modified_distance_moved * 100))) * 48",
             0,
             0
           ]
         },
         "forearm1": {
           "rotation": [
-            "-20 - math.max(0, -math.cos(q.anim_time * 38)) * 40",
+            "-20 - math.max(0, -math.cos((q.modified_distance_moved * 100))) * 48",
+            0,
+            0
+          ]
+        },
+        "jaw": {
+          "rotation": [
+            "22 + math.sin(q.anim_time * 300) * 6",
             0,
             0
           ]
@@ -1880,6 +1887,180 @@
             ],
             "0.8": [
               0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.vc_cave_critter.strike": {
+      "loop": true,
+      "animation_length": 0.5,
+      "bones": {
+        "body": {
+          "rotation": {
+            "0": [
+              10,
+              0,
+              0
+            ],
+            "0.12": [
+              -16,
+              0,
+              0
+            ],
+            "0.22": [
+              30,
+              0,
+              0
+            ],
+            "0.5": [
+              10,
+              0,
+              0
+            ]
+          }
+        },
+        "head": {
+          "rotation": {
+            "0": [
+              0,
+              0,
+              0
+            ],
+            "0.12": [
+              -24,
+              0,
+              0
+            ],
+            "0.22": [
+              24,
+              0,
+              0
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "jaw": {
+          "rotation": {
+            "0": [
+              10,
+              0,
+              0
+            ],
+            "0.12": [
+              50,
+              0,
+              0
+            ],
+            "0.22": [
+              4,
+              0,
+              0
+            ],
+            "0.5": [
+              10,
+              0,
+              0
+            ]
+          }
+        },
+        "arm0": {
+          "rotation": {
+            "0": [
+              -30,
+              0,
+              6
+            ],
+            "0.12": [
+              -160,
+              0,
+              12
+            ],
+            "0.22": [
+              36,
+              0,
+              -6
+            ],
+            "0.5": [
+              -30,
+              0,
+              6
+            ]
+          }
+        },
+        "arm1": {
+          "rotation": {
+            "0": [
+              -30,
+              0,
+              -6
+            ],
+            "0.16": [
+              -150,
+              0,
+              -12
+            ],
+            "0.26": [
+              40,
+              0,
+              6
+            ],
+            "0.5": [
+              -30,
+              0,
+              -6
+            ]
+          }
+        },
+        "forearm0": {
+          "rotation": {
+            "0": [
+              -30,
+              0,
+              0
+            ],
+            "0.12": [
+              -60,
+              0,
+              0
+            ],
+            "0.22": [
+              -4,
+              0,
+              0
+            ],
+            "0.5": [
+              -30,
+              0,
+              0
+            ]
+          }
+        },
+        "forearm1": {
+          "rotation": {
+            "0": [
+              -30,
+              0,
+              0
+            ],
+            "0.16": [
+              -60,
+              0,
+              0
+            ],
+            "0.26": [
+              -4,
+              0,
+              0
+            ],
+            "0.5": [
+              -30,
               0,
               0
             ]

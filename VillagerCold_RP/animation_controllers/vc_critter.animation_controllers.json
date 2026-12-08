@@ -10,10 +10,10 @@
             "idle",
             "twitch",
             {
-              "walk": "1 - math.clamp((q.modified_move_speed - 0.45) * 4, 0, 1)"
+              "walk": "1 - math.clamp((q.ground_speed - 2.2) / 1.6, 0, 1)"
             },
             {
-              "run": "math.clamp((q.modified_move_speed - 0.45) * 4, 0, 1)"
+              "run": "math.clamp((q.ground_speed - 2.2) / 1.6, 0, 1)"
             },
             "attack"
           ],
@@ -35,10 +35,10 @@
             "look",
             "pack",
             {
-              "walk": "1 - math.clamp((q.modified_move_speed - 0.45) * 4, 0, 1)"
+              "walk": "1 - math.clamp((q.ground_speed - 2.2) / 1.6, 0, 1)"
             },
             {
-              "run": "math.clamp((q.modified_move_speed - 0.45) * 4, 0, 1)"
+              "run": "math.clamp((q.ground_speed - 2.2) / 1.6, 0, 1)"
             },
             "attack"
           ],

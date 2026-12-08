@@ -11694,11 +11694,21 @@ function inChamber(s, l) {
 const RAGING = ["windup", "rage", "agony", "stalk", "hide"];
 // ---- keeping a critter walking. The one-second brain only picks where to go; this renews the walk four times a second.
 // (A walk order lasts 14 ticks: renewed once a second, the critter stopped and started and looked lost.)
-const cwalks = new Map(); // id -> { e, t, push, w, until, fresh }
+const cwalks = new Map(); // id -> { e, t, push, w, until, fresh, aimed }
+const CHASE_PUSH = ((CHASE_BPS / 20) / WALK_SPEED) * 0.12; // the walk driver's "push" that makes CHASE_BPS blocks a second
 function cwalk(e, target, push, w) {
   w.tall = e.typeId === CRITTER_TYPE ? 3 : 2; // a Cave Critter needs three blocks of headroom to path through
-  const t = { x: target.x, y: target.y, z: target.z };
-  cwalks.set(e.id, { e, t, push, w, until: system.currentTick + 40, fresh: true });
+  const now = system.currentTick;
+  const old = cwalks.get(e.id);
+  // a moving target (someone running) is only re-aimed when it has gone a few blocks, or now and then: re-planning
+  // at every step stalls the walker and the server
+  let t = old && old.t;
+  let aimed = old ? old.aimed : 0;
+  if (!t || Math.hypot(t.x - target.x, t.z - target.z) > 2.5 || Math.abs(t.y - target.y) > 2.5 || now - aimed > 40) {
+    t = { x: target.x, y: target.y, z: target.z };
+    aimed = now;
+  }
+  cwalks.set(e.id, { e, t, push, w, until: now + 40, fresh: true, aimed });
   return walk(e, t, push, w);
 }
 system.runInterval(() => {
@@ -11715,8 +11725,23 @@ system.runInterval(() => {
     }
   }
 }, 4);
-// ---- the chase. Close in, the game's own pathfinding runs it down: it jumps, climbs, goes round corners, and its swings
-// are real attacks that play the attack animation. Whoever it hunts carries a tag that the critter's targeting looks for.
+// a critter that is standing, not walking: no drive, just turned to face where it should
+function faceTo(e, x, z) {
+  try {
+    const dx = x - e.location.x;
+    const dz = z - e.location.z;
+    if (Math.hypot(dx, dz) > 0.01) e.setRotation({ x: 0, y: (Math.atan2(-dx, dz) * 180) / Math.PI });
+  } catch (err) {}
+}
+function stillCritter(e) {
+  cwalks.delete(e.id);
+  stopDrive(e.id);
+}
+// ---- the chase. Close in, the game's own pathfinding runs it down (it jumps, climbs, goes round corners, and its swings are
+// real attacks with the attack animation). Whoever it hunts carries a tag that the critter's targeting looks for.
+// Its speed is held to CHASE_BPS (a sprinter is caught, a sprint-jumper is not), and if the game's chase isn't getting it
+// anywhere (a creative player is never targeted; a tag that didn't take) the script walks it instead (`drv`).
+const chasers = new Map(); // id -> entity in a native chase
 function preyHeld(id) {
   for (const c of critters.values()) if (c.vic === id && c.nat) return true;
   return false;
@@ -11730,17 +11755,20 @@ function tagPrey(T, on) {
 function startChase(e, c, T) {
   if (c.nat) return;
   c.nat = true;
+  c.slow = 0;
   cwalks.delete(e.id);
   stopDrive(e.id);
   try {
     e.removeEffect("slowness"); // the hold from the wind-up
   } catch (err) {}
   tagPrey(T, true);
+  chasers.set(e.id, e);
   try {
     e.triggerEvent("vc:chase");
   } catch (err) {}
 }
 function stopChase(e, c) {
+  chasers.delete(e.id);
   if (!c.nat) return;
   c.nat = false;
   try {
@@ -11751,6 +11779,30 @@ function stopChase(e, c) {
     if (T) tagPrey(T, false);
   }
 }
+// every other tick, a native chase is held to CHASE_BPS: too slow is topped up, too fast is braked
+system.runInterval(() => {
+  const vt = CHASE_BPS / 20;
+  for (const [id, e] of chasers) {
+    try {
+      const c = critters.get(id);
+      if (!c || !c.nat || c.m !== "rage" || c.smash || !e || e.isValid === false) {
+        if (!c || !c.nat) chasers.delete(id);
+        continue;
+      }
+      const T = entityById(c.vic);
+      if (!T || Math.hypot(T.location.x - e.location.x, T.location.z - e.location.z) < 2.6) continue; // in reach: let it fight
+      const v = e.getVelocity();
+      const vh = Math.hypot(v.x, v.z);
+      if (vh < 0.04 || vh > 0.7 || e.isOnGround === false) continue;
+      const k = vt / vh;
+      if (Math.abs(k - 1) < 0.06) continue;
+      const f = Math.max(-0.5, Math.min(1.2, k - 1));
+      e.applyImpulse({ x: v.x * f, y: 0, z: v.z * f });
+    } catch (err) {
+      chasers.delete(id);
+    }
+  }
+}, 2);
 function startRage(e, c, target, real, now) {
   if (RAGING.includes(c.m)) return;
   c.m = "windup";
@@ -11766,6 +11818,14 @@ function startRage(e, c, target, real, now) {
   c.hits = {};
   c.nat = false;
   c.smash = null;
+  c.wreck = null;
+  c.wrecked = false;
+  c.drvUntil = 0;
+  c.alt = 0;
+  c.smashCool = 0;
+  c.noSmash = 0;
+  c.wide = 0;
+  c.chase0 = 0;
   c.swing = 0;
   setProp(e, "vc:smash", false);
   c.stuck = 0;
@@ -11784,7 +11844,8 @@ function startRage(e, c, target, real, now) {
   dbg("a cave critter wakes for " + (target.typeId === "minecraft:player" ? target.name : "a villager"));
 }
 function endRage(e, c) {
-  endSmash(e, c);
+  endWreck(e, c, false);
+  endSmash(e, c, 0);
   stopChase(e, c);
   cwalks.delete(e.id);
   stopDrive(e.id);
@@ -11832,29 +11893,52 @@ try {
     } catch (err) {}
   });
 } catch (e) {}
-// ---- smashing through. When the way to its prey is shut, it doesn't tap at one block: it rears up and slams, again and
-// again, and a doorway three high and SMASH_DEPTH deep gives way all at once. Camera shake for anyone near.
+// ---- smashing through. When a wall really is in the way, it doesn't tap at one block: it rears up and slams, again and
+// again, and a doorway three high and SMASH_DEPTH deep gives way. Camera shake for anyone near.
+// It only ever starts when there IS a wall to break (never with room to move), it ends when nothing is left to break,
+// and a hard timeout ends it whatever happens.
 const smashers = new Map(); // id -> entity
-function beginSmash(e, c) {
+const passable = (id) => isOpen(id) && !/door|gate/.test(id); // closed doors and gates are walls to it; glass and panes always were
+const unbreakable = (id) => {
+  for (const [re, n] of BREAK_HITS) if (re.test(id)) return n === null;
+  return false;
+};
+// all critters together may only break so many blocks a second
+let breakLeft = 0;
+let breakAt = 0;
+function breakOk(n) {
+  const t = system.currentTick;
+  if (t - breakAt >= 20) {
+    breakAt = t;
+    breakLeft = SMASH_BREAKS_PER_SEC;
+  }
+  if (breakLeft < n) return false;
+  breakLeft -= n;
+  return true;
+}
+function beginSmash(e, c, mode) {
   if (c.smash) return;
-  c.smash = { nx: system.currentTick + 10, wide: c.wide || 0 }; // the first slam lands as the arms come down
+  const t = system.currentTick;
+  c.smash = { nx: t + 10, t0: t, wide: c.wide || 0, mode: mode || "wall" }; // the first slam lands as the arms come down
   smashers.set(e.id, e);
   cwalks.delete(e.id);
   setProp(e, "vc:smash", true);
 }
-function endSmash(e, c) {
+function endSmash(e, c, cool) {
   smashers.delete(e.id);
   if (!c.smash) return;
   c.wide = c.smash.wide;
   c.smash = null;
   c.stuck = 0;
+  c.smashCool = system.currentTick + (cool === undefined ? SMASH_COOLDOWN_SECS : cool) * 20;
   setProp(e, "vc:smash", false);
   stopDrive(e.id);
   try {
     e.removeEffect("slowness");
   } catch (err) {}
 }
-// the blocks between it and its prey, in a straight doorway along the longer axis
+// the blocks between it and its prey, in a straight doorway along the longer axis. `core` ones are what actually blocks it
+// (a 1-block step it just jumps)
 function breachCells(e, T, wide) {
   const p = e.location;
   const dx = T.location.x - p.x;
@@ -11869,46 +11953,57 @@ function breachCells(e, T, wide) {
     for (let w = -wide; w <= wide; w++) {
       const x = px + ax.x * s + (ax.z ? w : 0);
       const z = pz + ax.z * s + (ax.x ? w : 0);
-      for (let oy = 0; oy < 3 + (s === 1 ? rise : 0); oy++) out.push({ x, y: py + oy, z });
-      if (T.location.y - p.y < -1.5 && s === 1) out.push({ x, y: py - 1, z }); // it's below: dig down
+      for (let oy = 0; oy < 3 + (s === 1 ? rise : 0); oy++) out.push({ x, y: py + oy, z, core: s === 1 && w === 0 && oy >= 1 });
+      if (T.location.y - p.y < -1.5 && s === 1 && w === 0) out.push({ x, y: py - 1, z, core: true }); // it's below: dig down
     }
   // whoever stands on a pillar right above it loses the pillar
-  if (Math.hypot(dx, dz) < 1.8 && T.location.y - p.y >= 2) out.push({ x: Math.floor(T.location.x), y: Math.floor(T.location.y - 0.1) - 1, z: Math.floor(T.location.z) });
+  if (Math.hypot(dx, dz) < 1.8 && T.location.y - p.y >= 2) out.push({ x: Math.floor(T.location.x), y: Math.floor(T.location.y - 0.1) - 1, z: Math.floor(T.location.z), core: true });
   return out;
 }
-function destroyBlock(dim, q) {
+// "demolish": everything built within DESTROY_SWEEP blocks of it
+function sweepCells(e) {
+  const p = e.location;
+  const out = [];
+  const R = DESTROY_SWEEP;
+  for (let dx = -R; dx <= R; dx++)
+    for (let dz = -R; dz <= R; dz++) for (let dy = 0; dy <= 3; dy++) out.push({ x: Math.floor(p.x) + dx, y: Math.floor(p.y + 0.05) + dy, z: Math.floor(p.z) + dz, core: false });
+  return out;
+}
+const blockAt = (dim, q) => {
   try {
-    dim.runCommand("setblock " + q.x + " " + q.y + " " + q.z + " air destroy");
-  } catch (err) {}
+    return dim.getBlock(q);
+  } catch (err) {
+    return null;
+  }
+};
+// is there a wall in its way? returns the breakable `core` blocks (the ones that stop it), or null when it has room
+function wallAhead(e, T, wide) {
+  const dim = e.dimension;
+  let core = 0;
+  let hard = 0;
+  for (const q of breachCells(e, T, wide || 0)) {
+    if (!q.core) continue;
+    const b = blockAt(dim, q);
+    if (!b || passable(b.typeId) || /water|lava/.test(b.typeId)) continue;
+    if (unbreakable(b.typeId)) hard++;
+    else core++;
+  }
+  return { core, hard };
+}
+function destroyBlock(dim, q, drop) {
+  if (drop) {
+    try {
+      dim.runCommand("setblock " + q.x + " " + q.y + " " + q.z + " air destroy");
+    } catch (err) {}
+  }
   try {
     const nb = dim.getBlock(q);
     if (nb && !isOpen(nb.typeId)) nb.setType("minecraft:air");
+    else if (nb && !passable(nb.typeId)) nb.setType("minecraft:air"); // a door or a gate
   } catch (err) {}
 }
-function slam(e, c, T) {
+function slamFx(e, stone) {
   const dim = e.dimension;
-  const cells = breachCells(e, T, c.smash.wide);
-  let solid = 0;
-  let broke = 0;
-  let stone = false;
-  for (const q of cells) {
-    let b;
-    try {
-      b = dim.getBlock(q);
-    } catch (err) {}
-    if (!b || isOpen(b.typeId) || /water|lava/.test(b.typeId)) continue;
-    const key = q.x + "," + q.y + "," + q.z;
-    const h = c.hits[key] || (c.hits[key] = { need: hitsFor(b.typeId), n: 0 });
-    if (h.need === null) continue; // it can't break this one
-    solid++;
-    h.n++;
-    if (!/planks|log|wood|door|fence|chest|barrel/.test(b.typeId)) stone = true;
-    if (h.n >= h.need) {
-      destroyBlock(dim, q);
-      delete c.hits[key];
-      broke++;
-    }
-  }
   const at = { x: e.location.x, y: e.location.y + 1.5, z: e.location.z };
   try {
     dim.playSound(stone ? "dig.stone" : "mob.zombie.wood", at, { pitch: 0.55, volume: 2 });
@@ -11917,11 +12012,42 @@ function slam(e, c, T) {
   try {
     dim.runCommand("camerashake add @a[x=" + Math.floor(at.x) + ",y=" + Math.floor(at.y) + ",z=" + Math.floor(at.z) + ",r=14] " + SMASH_SHAKE + " 0.3 positional");
   } catch (err) {}
+}
+// one slam: every block in the doorway takes a hit. Returns how many solid blocks are left to break
+const BUILT_RE = /planks|log$|wood|door|glass|brick|wool|carpet|fence|slab|stairs|bed$|chest|barrel|crafting|furnace|bookshelf|lectern|ladder|sign|lantern|torch|concrete|terracotta|copper|iron_bars|banner|hay|cobblestone|smooth|polished|cut_|smoker|loom|cauldron|composter|campfire|flower_pot|trapdoor|button|lever|pane|scaffolding|anvil|grindstone|stonecutter|fletching|cartography|brewing|jukebox|note_block|lamp|beacon|target|bell/;
+function slam(e, c, T) {
+  const dim = e.dimension;
+  const demolish = c.smash.mode === "demolish";
+  const cells = demolish ? sweepCells(e) : breachCells(e, T, c.smash.wide);
+  const boost = c.wreck ? 3 : 1; // a critter in a temper hits harder
+  let solid = 0;
+  let broke = 0;
+  let stone = false;
+  for (const q of cells) {
+    const b = blockAt(dim, q);
+    if (!b || passable(b.typeId) || /water|lava/.test(b.typeId)) continue;
+    if (demolish && !BUILT_RE.test(b.typeId)) continue; // flattening a structure, not digging up the hill it stands on
+    const key = q.x + "," + q.y + "," + q.z;
+    const h = c.hits[key] || (c.hits[key] = { need: hitsFor(b.typeId), n: 0 });
+    if (h.need === null) continue; // it can't break this one
+    solid++;
+    h.n += boost;
+    if (!/planks|log|wood|door|fence|chest|barrel|glass|pane|gate/.test(b.typeId)) stone = true;
+    if (h.n >= h.need && breakOk(1)) {
+      destroyBlock(dim, q, breakLeft > SMASH_BREAKS_PER_SEC / 2);
+      delete c.hits[key];
+      broke++;
+      solid--;
+    }
+  }
+  slamFx(e, stone);
+  if (solid && demolish && c.wreck) c.wreck.flat = 0;
   if (!solid) {
-    // nothing left to break in the doorway (or none of it can be broken): stand down, and cut a wider way next time
-    c.smash.wide = Math.min(2, c.smash.wide + 1);
-    endSmash(e, c);
-  } else if (broke) c.stuck = 0;
+    if (demolish && c.wreck) c.wreck.flat = (c.wreck.flat || 0) + 1;
+    endSmash(e, c, demolish ? 0 : SMASH_COOLDOWN_SECS); // nothing left to break: stop, and do something else
+  }
+  else if (broke) c.stuck = 0;
+  return solid;
 }
 system.runInterval(() => {
   const t = system.currentTick;
@@ -11930,9 +12056,18 @@ system.runInterval(() => {
     if (!c || !c.smash || !e || e.isValid === false || c.m !== "rage") {
       smashers.delete(id);
       if (c && c.smash && e && e.isValid !== false) endSmash(e, c);
+      else if (c) c.smash = null;
+      try {
+        if (e && e.isValid !== false) setProp(e, "vc:smash", false);
+      } catch (err) {}
       continue;
     }
     try {
+      if (t - c.smash.t0 > SMASH_MAX_SECS * 20) {
+        endSmash(e, c); // never longer than this, whatever is going on
+        c.alt = t + 160;
+        continue;
+      }
       const T = entityById(c.vic);
       if (!T) {
         endSmash(e, c);
@@ -11944,21 +12079,180 @@ system.runInterval(() => {
       slam(e, c, T);
     } catch (err) {
       smashers.delete(id);
+      try {
+        setProp(e, "vc:smash", false);
+      } catch (err2) {}
+      c.smash = null;
     }
   }
 }, 2);
+// ---- destruction mode. A long night chase makes it lose its temper: it screams, then goes for the nearest village or
+// anything built and wrecks it, breaking whatever is in its way. It never lasts longer than DESTROY_MAX_SECS, and each
+// 10 s it may lose interest: it kills what is near and goes home.
+let BUILD_IDS = null;
+function buildIds() {
+  if (BUILD_IDS) return BUILD_IDS;
+  try {
+    BUILD_IDS = MC.BlockTypes.getAll()
+      .map((t) => t.id)
+      .filter((id) => BUILT_RE.test(id) && !/spawner|portal|bed_rock|pointed|dripstone|stone_button|infested|rooted|mud_brick_wall/.test(id));
+  } catch (err) {
+    BUILD_IDS = ["minecraft:oak_planks", "minecraft:spruce_planks", "minecraft:birch_planks", "minecraft:oak_door", "minecraft:glass", "minecraft:glass_pane", "minecraft:cobblestone", "minecraft:crafting_table", "minecraft:oak_fence", "minecraft:white_wool", "minecraft:bookshelf", "minecraft:chest"];
+  }
+  return BUILD_IDS;
+}
+// the nearest built block to a spot (player-built or not), or null
+function nearestBuilt(dim, at, R, avoid) {
+  try {
+    const vol = new MC.BlockVolume({ x: Math.floor(at.x - R), y: Math.floor(at.y - 10), z: Math.floor(at.z - R) }, { x: Math.floor(at.x + R), y: Math.floor(at.y + 14), z: Math.floor(at.z + R) });
+    let best = null;
+    let bd = Infinity;
+    let n = 0;
+    for (const l of dim.getBlocks(vol, { includeTypes: buildIds() }, true).getBlockLocationIterator()) {
+      if (++n > 2500) break;
+      const d = Math.hypot(l.x + 0.5 - at.x, l.z + 0.5 - at.z);
+      if (d < bd && !(avoid || []).some((a) => Math.hypot(a.x - l.x, a.z - l.z) < DESTROY_SWEEP + 3)) {
+        bd = d;
+        best = { x: l.x + 0.5, y: l.y, z: l.z + 0.5, what: "a building" };
+      }
+    }
+    return best;
+  } catch (err) {
+    return null;
+  }
+}
+// where a wrecker goes: a village if there is one, else anything built near it or near who it hunts, else nobody
+function wreckTarget(e, T, avoid) {
+  const dim = e.dimension;
+  let best = null;
+  let bd = Infinity;
+  for (const type of TYPES) {
+    try {
+      for (const v of dim.getEntities({ type, location: e.location, maxDistance: DESTROY_FIND_R * 3 })) {
+        const d = dist(v.location, e.location);
+        if (d < bd && !(avoid || []).some((a) => Math.hypot(a.x - v.location.x, a.z - v.location.z) < DESTROY_SWEEP + 8)) {
+          bd = d;
+          best = { x: v.location.x, y: v.location.y, z: v.location.z, what: "a village" };
+        }
+      }
+    } catch (err) {}
+  }
+  return best || nearestBuilt(dim, e.location, DESTROY_FIND_R, avoid) || nearestBuilt(dim, T.location, DESTROY_FIND_R, avoid);
+}
+function beginWreck(e, c, T, real) {
+  stopChase(e, c);
+  endSmash(e, c, 0);
+  c.wreck = { until: real + DESTROY_MAX_SECS * 20, tgt: null, tk: -999, next: real + 200, done: [] };
+  c.angry = true;
+  c.drvUntil = real + DESTROY_MAX_SECS * 20 + 100;
+  c.w = {};
+  scream(e);
+  system.runTimeout(() => {
+    try {
+      scream(e);
+    } catch (err) {}
+  }, 40);
+  dbg("a cave critter loses its temper: destruction mode");
+}
+// it is done: whatever is near is dead, and it goes home
+function endWreck(e, c, kill) {
+  if (!c.wreck) return;
+  c.wreck = null;
+  c.drvUntil = 0;
+  endSmash(e, c, 0);
+  cwalks.delete(e.id);
+  if (!kill) return;
+  try {
+    for (const x of e.dimension.getEntities({ location: e.location, maxDistance: 7 })) {
+      if (x.id === e.id || x.typeId === "minecraft:player" || x.typeId === CRITTER_TYPE || x.typeId === SMALL_TYPE || x.typeId === "minecraft:item" || x.typeId === "minecraft:xp_orb") continue;
+      try {
+        x.kill();
+      } catch (err) {}
+    }
+  } catch (err) {}
+  scream(e);
+}
+function wreckStep(e, c, T, real) {
+  const W = c.wreck;
+  const p = e.location;
+  if (real >= W.until) {
+    endWreck(e, c, true);
+    return endRage(e, c);
+  }
+  if (real >= W.next) {
+    W.next = real + 200;
+    if (Math.random() < DESTROY_BORED) {
+      endWreck(e, c, true); // loses interest
+      return endRage(e, c);
+    }
+  }
+  // anything alive within reach is struck down, whatever it is
+  if (!(W.hit > real)) {
+    try {
+      for (const x of e.dimension.getEntities({ location: p, maxDistance: 3 })) {
+        if (x.id === e.id || x.typeId === CRITTER_TYPE || x.typeId === SMALL_TYPE || x.typeId === "minecraft:item" || x.typeId === "minecraft:xp_orb" || !x.getComponent("minecraft:health")) continue;
+        x.applyDamage(RAGE_DAMAGE, { cause: "entityAttack", damagingEntity: e });
+        W.hit = real + 14;
+        strike(e);
+        break;
+      }
+    } catch (err) {}
+  }
+  if (c.smash) return; // mid-slam
+  if (!W.tgt || real - W.tk > 120 || Math.hypot(W.tgt.x - p.x, W.tgt.z - p.z) < DESTROY_SWEEP + 1) {
+    const arrived = W.tgt && Math.hypot(W.tgt.x - p.x, W.tgt.z - p.z) < DESTROY_SWEEP + 1;
+    if (arrived) {
+      // at the structure: flatten what is built around it; when nothing is left it picks the next
+      const left = W.flat >= 2 ? null : nearestBuilt(e.dimension, p, DESTROY_SWEEP + 1);
+      if (left) return beginSmash(e, c, "demolish");
+      W.done.push({ x: p.x, z: p.z }); // this one is flat: on to the next
+      W.flat = 0;
+    }
+    W.tgt = wreckTarget(e, T, W.done);
+    W.tk = real;
+    if (!W.tgt) {
+      // nothing built anywhere near: it has no reason to stay angry
+      endWreck(e, c, true);
+      return endRage(e, c);
+    }
+  }
+  // on the way: a wall ahead is smashed (no waiting, no cooldown), otherwise it walks
+  const probe = { location: W.tgt };
+  const wall = wallAhead(e, probe, 0);
+  c.stuck = c.px !== undefined && Math.hypot(p.x - c.px, p.z - c.pz) < 0.5 ? (c.stuck || 0) + 1 : 0;
+  c.px = p.x;
+  c.pz = p.z;
+  if (wall.core && c.stuck >= 1) return beginSmash(e, c, "wall");
+  cwalk(e, W.tgt, CHASE_PUSH, c.w);
+}
+// a script blow: the attack animation (no native swing to play it)
+function strike(e) {
+  setProp(e, "vc:strike", true);
+  system.runTimeout(() => {
+    try {
+      if (e.isValid) setProp(e, "vc:strike", false);
+    } catch (err) {}
+  }, 10);
+}
 function rageStep(e, c, now, real, night) {
   const T = entityById(c.vic);
   const p = e.location;
-  if (!T || (T.getComponent && healthShare(T) <= 0) || T.dimension.id !== e.dimension.id || dist(T.location, p) > RAGE_GIVE_UP) return endRage(e, c);
+  if (!T || (T.getComponent && healthShare(T) <= 0) || T.dimension.id !== e.dimension.id || dist(T.location, p) > RAGE_GIVE_UP) {
+    endWreck(e, c, false);
+    return endRage(e, c);
+  }
   const sun = inSun(e, now, 2.5);
   if (c.m !== "rage") {
-    endSmash(e, c);
+    endSmash(e, c, 0);
     stopChase(e, c);
+    endWreck(e, c, false);
   }
   if (c.m === "windup") {
     holdStill(e, T.location.x, T.location.z);
-    if (real >= c.until) c.m = "rage";
+    if (real >= c.until) {
+      c.m = "rage";
+      c.chase0 = real;
+    }
     return;
   }
   if (c.m === "agony") {
@@ -11977,8 +12271,9 @@ function rageStep(e, c, now, real, night) {
   if (hard) c.hardOn = true;
   // the sun
   if (c.m === "rage" && sun && !hard && !(c.imm > real)) {
-    endSmash(e, c);
+    endSmash(e, c, 0);
     stopChase(e, c);
+    endWreck(e, c, false);
     if (!c.hardUsed) {
       c.hardUsed = true;
       c.m = "agony";
@@ -11999,7 +12294,7 @@ function rageStep(e, c, now, real, night) {
     }
     if (!c.shade || (sun && Math.hypot(c.shade.x - p.x, c.shade.z - p.z) < 1.5)) c.shade = findShade(e, 20, 3);
     if (sun && c.shade) {
-      cwalk(e, c.shade, RAGE_PUSH, c.w);
+      cwalk(e, c.shade, CHASE_PUSH, c.w);
       try {
         if (!(c.burn > real)) {
           e.setOnFire(2, true);
@@ -12008,7 +12303,8 @@ function rageStep(e, c, now, real, night) {
       } catch (err) {}
       return;
     }
-    holdStill(e, T.location.x, T.location.z); // in the shadows, watching
+    stillCritter(e);
+    faceTo(e, T.location.x, T.location.z); // in the shadows, watching
     if (c.m === "stalk" && dist(T.location, p) < 48 && Math.random() < 0.08) {
       c.imm = real + RAGE_SPRINT_SECS * 20; // a dash across the open ground towards you
       c.m = "rage";
@@ -12024,23 +12320,56 @@ function rageStep(e, c, now, real, night) {
     c.shade = findShade(e, 20, 3);
     return;
   }
+  // a long night chase: it loses its temper
+  if (night && !c.wreck && !c.wrecked && real - (c.chase0 || real) > DESTROY_AFTER_SECS * 20) {
+    c.wrecked = true;
+    beginWreck(e, c, T, real);
+  }
+  if (c.wreck) return wreckStep(e, c, T, real);
   const d = dist(T.location, p);
   const dh = Math.hypot(T.location.x - p.x, T.location.z - p.z);
-  if (!c.nat && dh <= RAGE_NATIVE_R && !c.smash) startChase(e, c, T);
-  else if (c.nat && dh > RAGE_NATIVE_R + 10) stopChase(e, c);
-  if (!c.nat && !c.smash) cwalk(e, T.location, RAGE_PUSH, c.w); // far away: the script walks it, and the game's AI takes over when it's near
-  // is it getting anywhere? out of reach and not moving: smash through
-  const moved = c.px === undefined ? 9 : Math.hypot(p.x - c.px, p.z - c.pz);
+  const moved = c.px === undefined ? 9 : Math.hypot(p.x - c.px, p.z - c.pz); // blocks in the last second
   c.px = p.x;
   c.pz = p.z;
   if (c.smash) return;
-  c.stuck = d > 2.8 && moved < 0.5 ? (c.stuck || 0) + 1 : 0;
-  if (c.stuck >= RAGE_STUCK_SECS && real >= c.breakAt) {
-    if (!c.angry) {
-      c.angry = true;
-      scream(e); // it's had enough of waiting
+  const drv = real < (c.drvUntil || 0) || real < (c.alt || 0); // the script is walking it for a while
+  if (drv && c.nat) stopChase(e, c);
+  if (!drv && !c.nat && dh <= RAGE_NATIVE_R) startChase(e, c, T);
+  else if (c.nat && dh > RAGE_NATIVE_R + 10) stopChase(e, c);
+  const stalled = d > 2.8 && moved < 0.5;
+  c.stuck = stalled ? (c.stuck || 0) + 1 : 0;
+  // a wall in the way is smashed, after a few seconds (more by night); with room to move it never smashes
+  if (c.stuck >= RAGE_STUCK_SECS && real >= c.breakAt && real >= (c.smashCool || 0) && real >= (c.noSmash || 0)) {
+    const w = wallAhead(e, T, c.wide || 0);
+    if (w.core) {
+      if (!c.angry) {
+        c.angry = true;
+        scream(e); // it's had enough of waiting
+      }
+      return beginSmash(e, c, "wall");
     }
-    beginSmash(e, c);
+    if (w.hard) c.noSmash = real + 400; // only things it cannot break: don't keep trying
+  }
+  // a native chase that isn't getting anywhere (and isn't blocked): the script takes over for a while
+  if (c.nat) {
+    c.slow = d > 4 && moved < 1.2 ? (c.slow || 0) + 1 : 0;
+    if (c.slow >= 3) {
+      c.slow = 0;
+      c.alt = real + 160;
+      stopChase(e, c);
+      dbg("native chase stalled: the script walks it for 8 s");
+    }
+  }
+  if (!c.nat) {
+    cwalk(e, T.location, CHASE_PUSH, c.w);
+    // in reach: the script swings for it
+    if (d < 2.6 && Math.abs(T.location.y - p.y) < 2.5 && !(c.hitAt > real)) {
+      c.hitAt = real + 16;
+      try {
+        T.applyDamage(RAGE_DAMAGE, { cause: "entityAttack", damagingEntity: e });
+      } catch (err) {}
+      strike(e);
+    }
   }
 }
 // ---- the hush (v0.48): one sound near a nest and the whimpering stops. Every head twists round to stare at you.
@@ -12107,8 +12436,7 @@ function caveNoise(player, l, kind) {
     c.m = "stare";
     c.vic = player.id;
     c.until = real + HUSH_FORGET_SECS * 20;
-    stopDrive(x.id);
-    setProp(x, "vc:sleeping", false);
+    stillCritter(x); // frozen where it is; a sleeper stays "asleep" for the animation so it goes straight to the stare, never through the wake-up
     setProp(x, "vc:staring", true);
     stareAt(x, player);
     neckCrack(x);
@@ -12145,13 +12473,9 @@ function endStare(e, c) {
   c.m = c.prev === "den" ? "den" : c.prev === "sleep" ? "sleep" : "home";
   if (c.m !== "home") setProp(e, "vc:sleeping", true);
 }
-// frozen where it stands, body kept facing the way it was
+// frozen where it stands (nothing moves a critter on its own now: no vanilla wandering or looking about)
 function freeze(e) {
-  let yaw = 0;
-  try {
-    yaw = (e.getRotation().y * Math.PI) / 180;
-  } catch (err) {}
-  holdStill(e, e.location.x - Math.sin(yaw) * 3, e.location.z + Math.cos(yaw) * 3);
+  stillCritter(e);
 }
 function stareStep(e, c, real) {
   const T = entityById(c.vic);
@@ -13431,6 +13755,9 @@ function critterStep(now, real) {
   }
   for (const e of list) {
     try {
+      const c0 = critters.get(e.id);
+      // nobody near: nothing to simulate (a raging or staring one is always kept up)
+      if (!(c0 && (RAGING.includes(c0.m) || c0.m === "stare")) && !watchedNear(e.location, 110)) continue;
       critterOne(e, now, real, night, sites);
     } catch (err) {
       console.warn("[Cold] critter error: " + err);
@@ -13474,7 +13801,7 @@ function critterOne(e, now, real, night, sites) {
   if (c.m === "sleep" || c.m === "grab") {
     const v = (c.m === "grab" && entityById(c.vic)) || null;
     let prey = v;
-    if (!prey && c.m === "sleep")
+    if (!prey && c.m === "sleep" && real % 60 < 20)
       try {
         prey = e.dimension.getEntities({ location: home, maxDistance: CRITTER_WAKE_R }).find((x) => isVillagerType(x.typeId) && Math.abs(x.location.y - home.y) < 6) || null;
       } catch (err) {}
@@ -13517,7 +13844,8 @@ function critterOne(e, now, real, night, sites) {
   }
   if (c.m === "sleep") {
     if (!atHome) return goHome();
-    holdStill(e, home.x + 1, home.z);
+    stillCritter(e);
+    if (real % 100 < 20) faceTo(e, home.x + 1, home.z);
     setProp(e, "vc:sleeping", true);
     if (night && real % 1200 < 20 && Math.random() < CRITTER_ROAM_CHANCE) setRoam(e, c, h.s.x, h.s.y, h.s.z);
     return;
@@ -13540,46 +13868,107 @@ const lightAt = (dim, l) => {
     return false;
   }
 };
-// the nearest light it could see: one in the open out to CRITTER_SEE_LIGHT, one under a roof only when it is close
-function nearestLight(e) {
-  const p = e.location;
-  const R = CRITTER_SEE_LIGHT;
+// one place records what the last light scan did, for the tester's "report" button
+const lightLog = { api: "untried", err: "", scans: 0, found: 0, last: null, skipped: 0 };
+let lightBudget = 0; // all critters together: one scan per LIGHT_SCAN_EVERY ticks
+const lightBad = new Map(); // "x,y,z" -> tick until: lights it tried to break and couldn't (don't keep trying)
+// light blocks within R of a point: [{x,y,z,d}] nearest first (d is flat distance), at most 40
+function lightsNear(dim, at, R, up, down) {
+  const out = [];
   try {
-    const vol = new MC.BlockVolume({ x: Math.floor(p.x - R), y: Math.floor(p.y - 8), z: Math.floor(p.z - R) }, { x: Math.floor(p.x + R), y: Math.floor(p.y + 16), z: Math.floor(p.z + R) });
-    const found = e.dimension.getBlocks(vol, { includeTypes: LIGHT_IDS }, true);
-    let best = null;
-    let bd = Infinity;
+    const vol = new MC.BlockVolume({ x: Math.floor(at.x - R), y: Math.floor(at.y - (down ?? 8)), z: Math.floor(at.z - R) }, { x: Math.floor(at.x + R), y: Math.floor(at.y + (up ?? 16)), z: Math.floor(at.z + R) });
+    const found = dim.getBlocks(vol, { includeTypes: LIGHT_IDS }, true);
+    lightLog.api = "ok";
     let n = 0;
     for (const l of found.getBlockLocationIterator()) {
-      if (++n > 600) break;
-      const d = Math.hypot(l.x + 0.5 - p.x, l.z + 0.5 - p.z);
-      if (d >= bd) continue;
-      if (d > CRITTER_SEE_LIGHT_ROOFED && !outdoorLight(e.dimension, [l.x, l.y, l.z])) continue;
-      bd = d;
-      best = [l.x, l.y, l.z];
+      if (++n > 800) break;
+      out.push({ x: l.x, y: l.y, z: l.z, d: Math.hypot(l.x + 0.5 - at.x, l.z + 0.5 - at.z) });
     }
-    return best;
   } catch (err) {
-    return null;
+    lightLog.api = "failed";
+    lightLog.err = String(err);
+    // no block scan available: look at the blocks right around it the slow way
+    try {
+      const r = Math.min(R, 10);
+      for (let x = -r; x <= r; x += 1)
+        for (let z = -r; z <= r; z += 1)
+          for (let y = -3; y <= 6; y++) {
+            const b = dim.getBlock({ x: Math.floor(at.x) + x, y: Math.floor(at.y) + y, z: Math.floor(at.z) + z });
+            if (b && LIGHT_SET.has(b.typeId)) out.push({ x: b.x, y: b.y, z: b.z, d: Math.hypot(x, z) });
+          }
+    } catch (err2) {}
   }
+  out.sort((a, b) => a.d - b.d);
+  return out.slice(0, 40);
+}
+// the nearest light a critter could see: one in the open out to CRITTER_SEE_LIGHT, one under a roof only when close
+function nearestLight(e, force) {
+  const t = system.currentTick;
+  if (!force && t < lightBudget) {
+    lightLog.skipped++;
+    return undefined; // not its turn: ask again soon
+  }
+  lightBudget = t + LIGHT_SCAN_EVERY;
+  lightLog.scans++;
+  const dim = e.dimension;
+  for (const l of lightsNear(dim, e.location, CRITTER_SEE_LIGHT)) {
+    if ((lightBad.get(l.x + "," + l.y + "," + l.z) || 0) > t) continue;
+    if (l.d > CRITTER_SEE_LIGHT_ROOFED && !outdoorLight(dim, [l.x, l.y, l.z])) continue;
+    lightLog.found++;
+    lightLog.last = [l.x, l.y, l.z];
+    return [l.x, l.y, l.z];
+  }
+  return null;
+}
+// a light near a player that this critter's nest could draw it to (a base lit with torches), within LIGHT_FAR_R
+function lightNearPlayer(e) {
+  const dim = e.dimension;
+  const t = system.currentTick;
+  let best = null;
+  let bd = Infinity;
+  for (const p of world.getPlayers()) {
+    try {
+      if (p.dimension.id !== dim.id || dist(p.location, e.location) > LIGHT_FAR_R) continue;
+      for (const l of lightsNear(dim, p.location, 30, 20, 12)) {
+        if ((lightBad.get(l.x + "," + l.y + "," + l.z) || 0) > t || !outdoorLight(dim, [l.x, l.y, l.z])) continue;
+        const d = Math.hypot(l.x - e.location.x, l.z - e.location.z);
+        if (d < bd) {
+          bd = d;
+          best = [l.x, l.y, l.z];
+        }
+        break;
+      }
+    } catch (err) {}
+  }
+  return best;
 }
 // out at night: a roaming critter wanders, looks for light, and when it finds some it screams, goes to it and smashes it
+const HUNT_PUSH = (HUNT_BPS / 20 / WALK_SPEED) * 0.12;
+const lightKey = (l) => l[0] + "," + l[1] + "," + l[2];
+function startHunt(e, c, l, real) {
+  const p = e.location;
+  c.m = "hunt";
+  const dx = p.x - (l[0] + 0.5);
+  const dz = p.z - (l[2] + 0.5);
+  const dd = Math.hypot(dx, dz) || 1;
+  c.tgt = { x: l[0] + 0.5 + (dx / dd) * 1.3, y: l[1], z: l[2] + 0.5 + (dz / dd) * 1.3 }; // the spot in front of it
+  c.light = l;
+  c.w = {};
+  c.swing = 0;
+  c.hbest = Infinity;
+  c.hat = real;
+  c.until = real + 20 * 150;
+  setProp(e, "vc:sleeping", false);
+  scream(e);
+}
 function wanderStep(e, c, real) {
   const p = e.location;
   if (c.m === "roam" && real >= (c.lscan || 0)) {
-    c.lscan = real + CRITTER_LIGHT_EVERY_SECS * 20;
     const l = nearestLight(e);
-    if (l) {
-      c.m = "hunt";
-      const dx = p.x - (l[0] + 0.5);
-      const dz = p.z - (l[2] + 0.5);
-      const dd = Math.hypot(dx, dz) || 1;
-      c.tgt = { x: l[0] + 0.5 + (dx / dd) * 1.3, y: l[1], z: l[2] + 0.5 + (dz / dd) * 1.3 }; // the spot in front of it
-      c.light = l;
-      c.w = {};
-      c.swing = 0;
-      c.until = real + 20 * 90;
-      scream(e);
+    if (l === undefined) c.lscan = real + 20; // not its turn to scan yet: again in a second
+    else {
+      c.lscan = real + CRITTER_LIGHT_EVERY_SECS * 20;
+      if (l) startHunt(e, c, l, real);
     }
   }
   if (c.m === "hunt") {
@@ -13589,25 +13978,35 @@ function wanderStep(e, c, real) {
       c.lscan = 0;
       return;
     }
-    if (Math.hypot(l[0] + 0.5 - p.x, l[2] + 0.5 - p.z) < 2.6 && Math.abs(l[1] - p.y) < 3.5) {
-      cwalks.delete(e.id);
-      holdStill(e, l[0] + 0.5, l[2] + 0.5);
+    const d = Math.hypot(l[0] + 0.5 - p.x, l[2] + 0.5 - p.z);
+    if (d < 2.6 && Math.abs(l[1] - p.y) < 3.5) {
+      stillCritter(e);
+      faceTo(e, l[0] + 0.5, l[2] + 0.5);
       if (!c.swing) {
         c.swing = real + 14;
         setProp(e, "vc:smash", true); // rears up and slams
       } else if (real >= c.swing) {
         c.swing = 0;
         setProp(e, "vc:smash", false);
-        destroyBlock(e.dimension, { x: l[0], y: l[1], z: l[2] });
-        try {
-          e.dimension.playSound("dig.stone", { x: l[0] + 0.5, y: l[1] + 0.5, z: l[2] + 0.5 }, { pitch: 0.6, volume: 1.5 });
-        } catch (err) {}
+        destroyBlock(e.dimension, { x: l[0], y: l[1], z: l[2] }, true);
+        slamFx(e, true);
+        if (lightAt(e.dimension, l)) lightBad.set(lightKey(l), real + 20 * 600); // it would not break: leave that one
         c.m = "roam";
         c.lscan = 0; // and straight on to the next one
       }
       return;
     }
-    cwalk(e, c.tgt, 0.3, c.w);
+    // not getting any closer for 12 s: it can't be reached, so leave that one alone
+    if (d < c.hbest - 0.5) {
+      c.hbest = d;
+      c.hat = real;
+    } else if (real - c.hat > 240) {
+      lightBad.set(lightKey(l), real + 20 * 300);
+      c.m = "roam";
+      c.lscan = real + 60;
+      return;
+    }
+    cwalk(e, c.tgt, HUNT_PUSH, c.w);
     return;
   }
   if (c.m === "roam") {
@@ -13615,11 +14014,14 @@ function wanderStep(e, c, real) {
       c.m = "home";
       return;
     }
-    cwalk(e, c.tgt, 0.12, c.w);
+    cwalk(e, c.tgt, 0.2, c.w);
   }
 }
-// a sleeper sets out on a night walk
+// a sleeper sets out on a night walk: for a lit base near a player if there is one, otherwise just out into the dark
 function setRoam(e, c, ox, oy, oz) {
+  const real = system.currentTick;
+  const far = lightNearPlayer(e);
+  if (far) return startHunt(e, c, far, real);
   const a = Math.random() * Math.PI * 2;
   const r = CRITTER_ROAM_R[0] + Math.random() * (CRITTER_ROAM_R[1] - CRITTER_ROAM_R[0]);
   const tx = Math.floor(ox + Math.cos(a) * r);
@@ -13635,7 +14037,6 @@ function setRoam(e, c, ox, oy, oz) {
   c.lscan = 0;
   setProp(e, "vc:sleeping", false);
 }
-
 // ---- Tester's Clipboard section (tester.js): Cave Critter and Critter buttons for testing on a phone
 function nearestOf(p, type) {
   try {
@@ -13789,16 +14190,56 @@ addTestSection("Cave Critters", [
     },
   },
   {
+    label: "Destruction mode: force it now",
+    run: (p) => {
+      const t = testCave(p);
+      if (!t) return;
+      if (!RAGING.includes(t.c.m)) startRage(t.e, t.c, p, system.currentTick, nowTicks());
+      const real = system.currentTick;
+      t.c.m = "rage";
+      t.c.hardUsed = true;
+      t.c.hard = real + RAGE_HARD_SECS * 20; // so the daylight can't interrupt the test
+      t.c.hardOn = true;
+      setProp(t.e, "vc:hardened", true);
+      t.c.wrecked = true;
+      if (!t.c.wreck) beginWreck(t.e, t.c, p, real);
+      testSay(p, "Destruction mode: it heads for the nearest village or built structure and wrecks it (up to " + DESTROY_MAX_SECS + " s, or it loses interest).");
+    },
+  },
+  {
+    label: "Light scan: what can a critter see here?",
+    run: (p) => {
+      const found = lightsNear(p.dimension, p.location, CRITTER_SEE_LIGHT);
+      const roofed = found.filter((l) => !outdoorLight(p.dimension, [l.x, l.y, l.z])).length;
+      testSay(p, "Block scan: " + lightLog.api + (lightLog.err ? " (" + lightLog.err + ")" : "") + ". LIGHT_IDS " + LIGHT_IDS.length + "/" + LIGHT_BLOCKS.length + ". Lights within " + CRITTER_SEE_LIGHT + " blocks: " + found.length + " (" + roofed + " under a roof, seen only within " + CRITTER_SEE_LIGHT_ROOFED + "). Nearest: " + (found[0] ? found[0].x + " " + found[0].y + " " + found[0].z + ", " + Math.round(found[0].d) + " blocks" : "none") + ". Scans so far " + lightLog.scans + ", found " + lightLog.found + ", skipped (busy) " + lightLog.skipped + ", given up on " + lightBad.size + ".");
+    },
+  },
+  {
+    label: "Spawn a lit torch beside me",
+    run: (p) => {
+      try {
+        const q = testAhead(p, 3);
+        const b = p.dimension.getBlock({ x: Math.floor(q.x), y: Math.floor(q.y), z: Math.floor(q.z) });
+        b.setType("minecraft:torch");
+        testSay(p, "Torch placed 3 blocks ahead.");
+      } catch (err) {
+        testSay(p, "Could not place it: " + err);
+      }
+    },
+  },
+  {
     label: "What is the nearest Cave Critter doing?",
     run: (p) => {
       const t = testCave(p);
       if (!t) return;
       const e = t.e;
       let hostile = false;
+      let v = { x: 0, z: 0 };
       try {
         hostile = e.getProperty("vc:hostile") === true;
+        v = e.getVelocity();
       } catch (err) {}
-      testSay(p, "mode " + t.c.m + ", hostile " + hostile + ", chase " + !!t.c.nat + ", smashing " + !!t.c.smash + ", " + Math.round(dist(e.location, p.location)) + " blocks away, health " + Math.round(healthShare(e) * 100) + "%");
+      testSay(p, "mode " + t.c.m + ", hostile " + hostile + ", native chase " + !!t.c.nat + ", script walk " + (system.currentTick < (t.c.drvUntil || 0) || system.currentTick < (t.c.alt || 0)) + ", smashing " + !!t.c.smash + ", destruction " + !!t.c.wreck + ", speed " + (Math.hypot(v.x, v.z) * 20).toFixed(1) + " b/s (target " + CHASE_BPS + "), " + Math.round(dist(e.location, p.location)) + " blocks away, health " + Math.round(healthShare(e) * 100) + "%");
     },
   },
 ]);
