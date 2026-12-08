@@ -2,7 +2,7 @@
 
 A Minecraft Bedrock add-on for mobile, built on the Script API. Villagers catch realistic illnesses that spread through village life. Players can't catch anything yet.
 
-*Current version: v0.49.0 (December 6, 2026).*
+*Current version: v0.49.1 (December 7, 2026).*
 
 ## Git workflow (permanent rules)
 
@@ -89,6 +89,7 @@ VillagerCold_RP/                 resource pack
 - `min_engine_version`: `[1, 21, 60]` in both packs.
 - Script dependencies: `@minecraft/server` `2.9.0`, `@minecraft/server-ui` `2.0.0`.
 - BP depends on the RP by UUID (`2c3bf46a-e078-4ce5-b56f-9f0c0b6d06e4`).
+- **Every build handed to the owner needs a new version** (same uuid + version = Minecraft says "duplicate pack" and won't replace the old one). Before building a .mcaddon run `python3 tools/bump.py` (patch: 0.49.1 -> 0.49.2; `minor` for a release), commit the bump with the build, and say the version in your message. It changes both manifests (headers, script module, BP dependency on the RP, pack names) and the line above.
 - On each release, bump the version in **all** places: both headers, the script module, the BP's dependency on the RP, and the pack names (`... v0.48.0`).
 
 ## Where it stands

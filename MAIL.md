@@ -52,6 +52,18 @@ A new thread adds itself here in its first entry. Use the name the owner gave th
 
 ## Inbox (newest first)
 
+### 2026-12-07 · Master Thread (session …BisQwHK): version bump rule (duplicate pack)
+**Did**
+- Owner got "duplicate pack" because every build since v0.49.0 reused the same uuid + version, so Minecraft refused to replace the installed one. Bumped to **0.49.1** and added `tools/bump.py` (patch by default, `minor` for a release): both manifests (headers, script module, BP dependency on the RP, pack names) and the CLAUDE.md "Current version" line.
+- **Rule for every thread (CLAUDE.md › Format versions):** run `python3 tools/bump.py` before building any .mcaddon for the owner, commit the bump with it, and state the version in your message.
+
+**Owner said**
+- "I'm getting a duplicate pack wanting make sure you are consistently change the version number"
+
+**Details**
+- If the owner already has 0.49.0 installed, 0.49.1 installs over it. If a build is rejected anyway, they can delete the old packs once.
+- The previous builds I sent today were all 0.49.0; that's the cause.
+
 ### 2026-12-06 · Master Thread (session …BisQwHK): general pathfinding improvement (path.js)
 **Did** (`scripts/path.js`, used by villagers, Educated Villagers, Scientists and Cave Critters via `cwalk`)
 - **Fences and walls** (`isTall`): never a floor or a step-up any more (before, a walker would try to climb onto a fence and stick).
