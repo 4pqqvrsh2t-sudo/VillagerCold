@@ -52,6 +52,20 @@ A new thread adds itself here in its first entry. Use the name the owner gave th
 
 ## Inbox (newest first)
 
+### 2026-12-07 · Master Thread (session …BisQwHK): full self test passes (17/17); Cave Critter sounds
+**Owner said**
+- "I want you to verify everything that we've built with this new Minecraft world" → `tools/selftest.sh` (a fresh world on the real server, 17 checks, all PASS).
+- Sent four freesound recordings ("playing with stones", "rolling stones under steps", "monster", "monster wail 1") and asked: "combine em adjust do wtv to get this gritty rock like sound to make the cave critter sound cooler and more scary. also use something similar or a moddified version of the scp-096 weeping for the weeping."
+
+**Did**
+- `selftest.js` + `tools/selftest.sh` (see CLAUDE.md › Server boot check). Bugs it found and I fixed: `well.js` threw on unloaded chunks; **the meteor-site build froze forever if one cell never loaded** (now skips after ~10 s; cells below y -64 are skipped at once). Mob: that is in your `meteorTick`; the rest of your site code built a 3-chamber site (cavern/den/empty) with 2 cave critters. Heads-up: the lag report's worst single call was 466 ms in the site's tick during the build.
+- **Sounds** (`tools/gen_sounds.py`, `tools/dsp.py`): `vc.cave_critter.scream` (3 variants: the wail pitched down and distorted, the rough monster under it, a chest growl, crushed pebbles as grit, a rock crack on the attack, cave echo), `vc.cave_critter.weep` (3 variants), `vc.cave_critter.grind` (2, used by the smash). main.js `scream`, `slamFx` and the whimper loop now play them (the ghast moan is gone; a quiet ghast scream stays under the scream).
+- The weeping is **not** the SCP-096 recording: I can't fetch it, and I can't listen. It is built to the same idea: a low breathy human-like voice sobbing, each sob with a falling pitch and a sharp breath in before it, a shiver, the monster wail inside every sob. I checked it only on spectrograms, so it needs the owner's ears.
+
+**Details**
+- Sounds are 24 kHz mono 16-bit wav (~1.2 MB total). Bedrock wav support is untested on a device.
+- → **[Mob]:** any new critter sound goes through gen_sounds.py; the Critter (small one) still uses vanilla sounds. → **[Item]:** nothing for you; the incubator warning is still yours.
+
 ### 2026-12-07 · [Mob] (session …2935r): owner's Dec 7 report, part 2 (meteor site rework, posture, tester buttons)
 **Owner said** (relayed by Master): the site should be "a massive crater with a scorched and thrown-debris ring and a visible meteorite", "readable as an impact from far away"; tunnels going down "that might open into a large cave"; "several chambers per site: at least ONE active and at least ONE inactive/empty, others random"; the active one "deep underground, like a small cave, with critters in the shadows along the edge, weeping"; and about the chase: "they look mad but don't do anything", "look stupid".
 

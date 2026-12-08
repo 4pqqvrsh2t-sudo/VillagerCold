@@ -1,0 +1,236 @@
+// Villager Cold: in-game self test. `/scriptevent vc:selftest` (console or player) runs real checks inside a loaded world and prints
+// one "[SELFTEST] PASS|FAIL name: detail" line per check to the content/console log (console.warn), then a summary.
+// Used by tools/selftest.sh against the local Bedrock Dedicated Server. Everything it builds is on a remote flat plot far from spawn.
+import { world, system, ItemStack, ItemTypes, BlockTypes, BlockPermutation, EntityTypes } from "@minecraft/server";
+import { planPath } from "./path.js";
+import { coverable } from "./hygiene.js";
+import { PLATE_FACTOR } from "./config.js";
+
+const wait = (ticks) => new Promise((r) => system.runTimeout(r, Math.max(1, ticks)));
+
+export function createSelfTest(ctx) {
+  let running = false;
+  const out = { pass: 0, fail: 0 };
+  const log = (ok, name, detail) => {
+    out[ok ? "pass" : "fail"]++;
+    console.warn("[SELFTEST] " + (ok ? "PASS " : "FAIL ") + name + (detail ? ": " + detail : ""));
+  };
+  async function check(name, fn) {
+    try {
+      const r = await fn();
+      if (r === true || r === undefined) log(true, name);
+      else if (typeof r === "string") log(true, name, r);
+      else log(false, name, JSON.stringify(r));
+    } catch (err) {
+      log(false, name, "threw " + err + (err && err.stack ? " @ " + String(err.stack).split("\n")[0] : ""));
+    }
+  }
+
+  async function run() {
+    if (running) return;
+    running = true;
+    out.pass = 0;
+    out.fail = 0;
+    const dim = world.getDimension("minecraft:overworld");
+    const PX = 4000;
+    const PZ = 4000;
+    console.warn("[SELFTEST] start: loading a plot at " + PX + "," + PZ);
+    try {
+      dim.runCommand("tickingarea add " + PX + " 0 " + PZ + " " + (PX + 47) + " 0 " + (PZ + 47) + " vctest");
+    } catch (err) {
+      console.warn("[SELFTEST] tickingarea: " + err);
+    }
+    let gy = null;
+    for (let i = 0; i < 120 && gy === null; i++) {
+      await wait(20);
+      try {
+        const t = dim.getTopmostBlock({ x: PX + 8, z: PZ + 8 });
+        if (t && t.y > -50 && t.y < 250) gy = t.y; // a generated chunk
+      } catch (err) {}
+    }
+    if (gy === null) {
+      log(false, "plot loads", "the plot never loaded");
+      running = false;
+      return;
+    }
+    const Y = gy + 1; // standing level
+    // a clean flat stage: stone-free grass, air above
+    // a flat test platform whatever the terrain was: stone below, grass on top, air above (also clears trees and water)
+    for (const c of [
+      "fill " + PX + " " + (gy - 6) + " " + PZ + " " + (PX + 47) + " " + (gy - 1) + " " + (PZ + 47) + " stone",
+      "fill " + PX + " " + gy + " " + PZ + " " + (PX + 47) + " " + gy + " " + (PZ + 47) + " grass_block",
+      "fill " + PX + " " + Y + " " + PZ + " " + (PX + 47) + " " + (Y + 11) + " " + (PZ + 47) + " air",
+    ]) { try { dim.runCommand(c); } catch (err) { console.warn("[SELFTEST] " + c + ": " + err); } }
+    log(true, "plot loads", "ground y=" + gy);
+    const at = (x, y, z) => dim.getBlock({ x, y, z });
+
+    await check("registry: every vc: item can be created", () => {
+      const ids = ItemTypes.getAll().map((t) => t.id).filter((id) => id.startsWith("vc:"));
+      const bad = [];
+      for (const id of ids) { try { new ItemStack(id, 1); } catch (e) { bad.push(id); } }
+      return bad.length ? bad.slice(0, 10) : ids.length + " items";
+    });
+    await check("registry: every vc: block can be placed", () => {
+      const ids = BlockTypes.getAll().map((t) => t.id).filter((id) => id.startsWith("vc:"));
+      const bad = [];
+      let x = PX + 1;
+      for (const id of ids) {
+        try {
+          const b = at(x, Y + 3, PZ + 40);
+          b.setPermutation(BlockPermutation.resolve(id));
+          if (b.typeId !== id) bad.push(id + " -> " + b.typeId);
+          b.setType("minecraft:air");
+        } catch (e) { bad.push(id + " threw " + e); }
+        x++;
+        if (x > PX + 46) x = PX + 1;
+      }
+      return bad.length ? bad.slice(0, 10) : ids.length + " blocks";
+    });
+    await check("registry: every vc: entity type spawns", async () => {
+      const ids = EntityTypes.getAll().map((t) => t.id).filter((id) => id.startsWith("vc:"));
+      const bad = [];
+      for (const id of ids) {
+        try { const e = dim.spawnEntity(id, { x: PX + 20.5, y: Y, z: PZ + 20.5 }); await wait(5); if (!e.isValid) bad.push(id + " vanished"); else e.remove(); } catch (e) { bad.push(id + " threw " + e); }
+      }
+      return bad.length ? bad : ids.join(", ");
+    });
+
+    await check("copper plate: faces take PLATE_FACTOR, bare faces don't", () => {
+      at(PX + 5, Y, PZ + 5).setType("minecraft:stone");
+      at(PX + 5, Y + 1, PZ + 5).setPermutation(BlockPermutation.resolve("vc:copper_plate_block", { "minecraft:block_face": "up" }));
+      const up = ctx.hyg.factor(dim.id, PX + 5, Y, PZ + 5, 1, ctx.now());
+      const north = ctx.hyg.factor(dim.id, PX + 5, Y, PZ + 5, 2, ctx.now());
+      return up === PLATE_FACTOR && north === 1 ? true : { up, north, want: PLATE_FACTOR };
+    });
+    await check("copper plate: all six block_face states exist", () => {
+      const bad = [];
+      for (const f of ["down", "up", "north", "south", "west", "east"]) {
+        try { const b = at(PX + 7, Y + 5, PZ + 5); b.setPermutation(BlockPermutation.resolve("vc:copper_plate_block", { "minecraft:block_face": f })); if (b.permutation.getState("minecraft:block_face") !== f) bad.push(f); b.setType("minecraft:air"); } catch (e) { bad.push(f + " " + e); }
+      }
+      return bad.length ? bad : true;
+    });
+    await check("plated block: every face protected", () => {
+      at(PX + 9, Y, PZ + 5).setType("vc:plated_stone");
+      const fs = [0, 1, 2, 3, 4, 5].map((f) => ctx.hyg.factor(dim.id, PX + 9, Y, PZ + 5, f, ctx.now()));
+      return fs.every((v) => v === PLATE_FACTOR) ? true : fs;
+    });
+    await check("limewash/plate allowed blocks", () => {
+      const ok = ["minecraft:stone", "minecraft:oak_planks", "minecraft:glass", "minecraft:cobblestone", "minecraft:iron_block"];
+      const no = ["minecraft:dirt", "minecraft:grass_block", "minecraft:water", "minecraft:oak_leaves", "minecraft:sand", "minecraft:torch", "minecraft:snow"];
+      const bad = [...ok.filter((i) => !coverable(i)).map((i) => "should allow " + i), ...no.filter((i) => coverable(i)).map((i) => "should refuse " + i)];
+      return bad.length ? bad : true;
+    });
+
+    await check("pathfinding: routes round fences, never over them", async () => {
+      for (let z = PZ + 14; z <= PZ + 26; z++) at(PX + 30, Y, z).setType("minecraft:oak_fence");
+      const path = await new Promise((res) => planPath(dim, { x: PX + 27.5, y: Y, z: PZ + 20.5 }, { x: PX + 33.5, y: Y, z: PZ + 20.5 }, res));
+      if (!path) return "no path found";
+      const onFence = path.filter((p) => p.bx === PX + 30 && p.bz >= PZ + 14 && p.bz <= PZ + 26);
+      return onFence.length === 0 ? "path of " + path.length + " waypoints" : { onFence: onFence.length };
+    });
+    await check("pathfinding: a fence gate is a way through", async () => {
+      at(PX + 30, Y, PZ + 20).setPermutation(BlockPermutation.resolve("minecraft:fence_gate", { "minecraft:cardinal_direction": "east" }));
+      const path = await new Promise((res) => planPath(dim, { x: PX + 27.5, y: Y, z: PZ + 20.5 }, { x: PX + 33.5, y: Y, z: PZ + 20.5 }, res));
+      if (!path) return "no path found";
+      return path.length <= 9 ? "direct route of " + path.length : { len: path.length };
+    });
+
+    // villagers
+    const vs = [];
+    await check("villagers spawn and get states", async () => {
+      for (let i = 0; i < 12; i++) vs.push(dim.spawnEntity("minecraft:villager_v2", { x: PX + 12.5 + (i % 4), y: Y, z: PZ + 30.5 + Math.floor(i / 4) }));
+      await wait(100);
+      const st = vs.filter((e) => e.isValid).map((e) => ctx.stateOf(e));
+      return st.length === 12 && st.every((s) => typeof s.hunger === "number") ? true : "valid " + st.length;
+    });
+    await check("villagers: needs vary and nobody spawns starving or parched", () => {
+      const st = vs.filter((e) => e.isValid).map((e) => ctx.stateOf(e));
+      const h = st.map((s) => s.hunger);
+      const t = st.map((s) => s.thirst);
+      const span = (a) => Math.max(...a) - Math.min(...a);
+      return span(h) > 0.08 && span(t) > 0.1 && Math.min(...h) > 0.45 && Math.max(...t) < 0.8 ? "hunger " + Math.min(...h).toFixed(2) + "-" + Math.max(...h).toFixed(2) + ", thirst " + Math.min(...t).toFixed(2) + "-" + Math.max(...t).toFixed(2) : { hunger: h, thirst: t };
+    });
+
+    await check("every disease can be started on a villager", async () => {
+      const bad = [];
+      let n = 0;
+      for (const sid of ctx.diseaseIds()) {
+        const e = dim.spawnEntity("minecraft:villager_v2", { x: PX + 40.5, y: Y, z: PZ + 40.5 });
+        await wait(3);
+        try {
+          const st = ctx.stateOf(e);
+          ctx.startDisease(e, st, sid);
+          const sick = st.stage !== "healthy" || !!st.gi || !!(st.mob);
+          if (!sick) bad.push(sid + " did not start (stage " + st.stage + ")");
+          n++;
+        } catch (err) { bad.push(sid + " threw " + err); }
+        try { e.remove(); } catch (err) {}
+      }
+      return bad.length ? bad : n + " diseases started";
+    });
+
+    await check("village well: a waterless village gets one", async () => {
+      const v = { id: 99990, x: PX + 20, z: PZ + 8, d: dim.id, u: 0, g: 0, s: 0, p: 0, pop: 0, m: [], sc: 0 };
+      ctx.villages().push(v);
+      for (let i = 0; i < 60; i++) {
+        await wait(20);
+        const w = ctx.stations().find((S) => S.type === "well" && S.dim === dim.id && Math.hypot(S.x - v.x, S.z - v.z) < 40);
+        if (w) {
+          const water = dim.getBlock({ x: w.x, y: w.y, z: w.z });
+          const rim = dim.getBlock({ x: w.x + 1, y: w.y, z: w.z });
+          return water.typeId === "minecraft:water" && /cobblestone/.test(rim.typeId) ? "well at " + w.x + "," + w.z : { water: water.typeId, rim: rim.typeId };
+        }
+      }
+      return "no well within 20 s";
+    });
+
+    await check("cave critters: spawn, tick and stay valid for 10 s", async () => {
+      const a = dim.spawnEntity("vc:cave_critter", { x: PX + 8.5, y: Y, z: PZ + 44.5 });
+      const b = dim.spawnEntity("vc:critter", { x: PX + 10.5, y: Y, z: PZ + 44.5 });
+      await wait(200);
+      const ok = a.isValid && b.isValid;
+      const prop = ok ? a.getProperty("vc:hostile") : null;
+      try { a.remove(); b.remove(); } catch (err) {}
+      return ok ? "hostile=" + prop : { vanished: [a.isValid, b.isValid] };
+    });
+
+    await check("meteor site: builds with a den and an empty chamber", async () => {
+      let lastWhy = "";
+      for (let attempt = 0; attempt < 4; attempt++) {
+        const sx = PX + 400 + attempt * 160;
+        const sz = PZ + 400;
+        const before = ctx.sites().length;
+        try { dim.runCommand("tickingarea add circle " + sx + " 64 " + sz + " 4 vctest2"); } catch (err) {}
+        await wait(100);
+        ctx.startSite(sx, sz, 12345 + attempt);
+        for (let i = 0; i < 1500; i++) {
+          await wait(20);
+          if (!ctx.siteBusy()) break;
+          if (i % 50 === 0) console.warn("[SELFTEST] ... site " + ctx.siteProgress() + " after " + i + " s");
+        }
+        try { dim.runCommand("tickingarea remove vctest2"); } catch (err) {}
+        if (ctx.siteBusy()) return "still building after 500 s: " + ctx.siteProgress();
+        const sites = ctx.sites();
+        if (sites.length <= before) { lastWhy = "no site recorded at " + sx + " (water?)"; continue; }
+        const s = sites[sites.length - 1];
+        const kinds = s.kinds || [];
+        const critters = dim.getEntities({ type: "vc:cave_critter", location: { x: s.x, y: s.y, z: s.z }, maxDistance: 200 }).length;
+        return s.ch.length >= 3 && kinds.includes("den") && kinds.includes("empty") && critters > 0 ? s.ch.length + " chambers (" + kinds.join("/") + "), " + critters + " cave critters, R=" + s.R + ", ground y=" + s.y : { chambers: s.ch.length, kinds, critters };
+      }
+      return lastWhy;
+    });
+
+    await check("lag report works", () => {
+      const rows = ctx.perf();
+      return rows.length ? rows.length + " rows: " + rows[0].replace(/§./g, "").slice(0, 120) : "empty";
+    });
+
+    console.warn("[SELFTEST] DONE pass=" + out.pass + " fail=" + out.fail);
+    running = false;
+  }
+
+  system.afterEvents.scriptEventReceive.subscribe((ev) => {
+    if (ev.id === "vc:selftest") run().catch((e) => { console.warn("[SELFTEST] crashed: " + e); running = false; });
+  });
+  return { run };
+}

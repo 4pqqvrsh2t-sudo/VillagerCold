@@ -27,10 +27,12 @@ export function createVillageWells(ctx) {
   function hasWaterNear(dim, cx, cz) {
     for (let dx = -NEAR_WATER; dx <= NEAR_WATER; dx += 2) {
       for (let dz = -NEAR_WATER; dz <= NEAR_WATER; dz += 2) {
-        const b = top(dim, cx + dx, cz + dz);
-        if (!b) continue;
-        if (b.typeId === "minecraft:water" || b.typeId === "minecraft:flowing_water") return true;
-        if (b.typeId.includes("cobblestone") && b.below && b.below().typeId === "minecraft:water") return true; // a vanilla well's rim
+        try {
+          const b = top(dim, cx + dx, cz + dz);
+          if (!b) continue;
+          if (b.typeId === "minecraft:water" || b.typeId === "minecraft:flowing_water") return true;
+          if (b.typeId.includes("cobblestone") && b.below().typeId === "minecraft:water") return true; // a vanilla well's rim
+        } catch (err) {} // a cell in a chunk that isn't loaded: skip it
       }
     }
     return false;

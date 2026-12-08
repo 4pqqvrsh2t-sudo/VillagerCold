@@ -1,0 +1,55 @@
+{
+  "format_version": "1.14.0",
+  "sound_definitions": {
+    "vc.cave_critter.scream": {
+      "category": "hostile",
+      "max_distance": 96,
+      "sounds": [
+        {
+          "name": "sounds/vc/scream_1",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/vc/scream_2",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/vc/scream_3",
+          "volume": 1.0
+        }
+      ]
+    },
+    "vc.cave_critter.weep": {
+      "category": "neutral",
+      "max_distance": 40,
+      "sounds": [
+        {
+          "name": "sounds/vc/weep_1",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/vc/weep_2",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/vc/weep_3",
+          "volume": 1.0
+        }
+      ]
+    },
+    "vc.cave_critter.grind": {
+      "category": "hostile",
+      "max_distance": 48,
+      "sounds": [
+        {
+          "name": "sounds/vc/grind_1",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/vc/grind_2",
+          "volume": 1.0
+        }
+      ]
+    }
+  }
+}

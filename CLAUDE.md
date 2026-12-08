@@ -2,7 +2,7 @@
 
 A Minecraft Bedrock add-on for mobile, built on the Script API. Villagers catch realistic illnesses that spread through village life. Players can't catch anything yet.
 
-*Current version: v0.49.4 (December 7, 2026).*
+*Current version: v0.49.5 (December 7, 2026).*
 
 ## Git workflow (permanent rules)
 
@@ -26,6 +26,7 @@ A real Bedrock Dedicated Server (1.26.65) is installed in `~/bedrock-server` (st
 
 - **After editing any mod file, run `tools/servertest.sh` and fix everything it prints** (the only line allowed to remain is the incubator's mixed-render-method warning until [Item] resolves it) before pushing or building. `python3 tools/audit.py` still runs first. Use `tools/servertest.sh --keep` to leave the server running in screen, then send commands (`scriptevent vc:status`, `reload`, `say ...`) and read `/tmp/vc_boot.txt` and `~/bedrock-server/ContentLog*.txt`. Stop it with `screen -S mcserver -X stuff 'stop^M'`.
 - What it caught on its first run (so the audit couldn't): `unlock` entries must be items or tags (`{"context": ...}` made all 91 recipes fail); `saturation_modifier` must be a number (all 18 remedies and the culture bottle failed to load); scatter/feature rules need `format_version` 1.13.0 and their file names must match the identifier without the `vc:` prefix (the pebbles never generated); `block_placer.replace_block_item` needs the block id to match the item id.
+- **Full self test** (`tools/selftest.sh`, code in `scripts/selftest.js`, `/scriptevent vc:selftest`): boots a brand-new normal world (seed 424242, "VC Test", recreated each run, `server.properties` restored after) and runs real checks in it: every vc: item, block and entity creates, copper plate faces and plated blocks, allowed blocks, pathfinding round fences and through gates, villager needs, all 34 diseases start, a waterless village gets a well, critters stay valid, a whole meteor site builds with a den and an empty chamber and its critters, and the lag report. Prints `[SELFTEST] PASS|FAIL`. Takes ~3 min. **Add a check there when you add a mechanic**, and run it before a build. It found: a village-well scan that threw on unloaded chunks, and a site build that froze for good when one cell never loaded (now skipped after ~10 s; cells outside the world are skipped at once).
 - The console does not echo script `sendMessage` output; script load errors do show (`[Scripting]`). There is no player, so use it for load/parse errors, not for gameplay.
 
 ## Repository layout
@@ -202,7 +203,7 @@ The uncommon tier teaches advanced prevention: copper's antimicrobial surface, s
 - **Item art bases** (`tools/art/`, Dec 4): the owner's `base_bottle.png` and `base_bowl.png` are the base for **every** bottle and bowl icon (vials, culture bottle, contagion flask, all remedies). `raw_vaccine` and `foul_vaccine` are the owner's own art (`.ase` sources kept beside them). `gen_vaccine.py`/`gen_remedies.py` only fill these bases: shaded liquid (light left/top, dark right/bottom, a glint), vanilla-style liquid (the potion overlay method: a 4-tone mask times the colour, glass showing through, a right-side glint), vanilla stew layout in the bowl (3 tones, pale middle band) with chunks, and a metal collar on the rim for the iron/copper vials. The Live Culture is the owner's syringe with its fluid recoloured. New art must look vanilla and be shaded: study the vanilla textures at https://mcasset.cloud/26.3/assets/minecraft/textures/item (raw files on assets.mcasset.cloud). The Large Egg is the vanilla egg redrawn bigger in its own palette.
 - **Owner art in use** (Dec 7, `tools/art/` as `.ase` + `.png`): `copper_plate_face` is the Copper Plate item icon and sets the copper palette of the plated tiles (copper is the only plating metal, so no recolours); `clean_cloth` is the Cloth icon, and Antiseptic (soaked) and Dirty Cloth are recolours of it (`gen_hygiene.py`); `base_empty_virus_syringe` is recoloured per circle for the test syringes. **Not used yet:** `empty_large_syringe`, a bigger syringe type that holds more (capacity and uses not decided).
 - A distinct notebook icon (it's currently a copy of the clipboard).
-- Custom sounds, including the critters' scream (it borrows ghast and enderman sounds for now).
+- Custom sounds: **Cave Critter scream, weeping and stone grind are built** (Dec 7, `tools/gen_sounds.py` + `tools/dsp.py`, pure Python, sources are the owner's four freesound recordings as excerpts in `tools/art/sounds/src_*.wav`; events `vc.cave_critter.scream|weep|grind` in `sounds/sound_definitions.json`, played from main.js `scream`, `slamFx`, the whimper loop). Edit a recipe in gen_sounds.py and re-run it; don't hand-edit the wavs. Not yet custom: the Critter's own noises, footsteps, hurt and death sounds.
 - A green zombie skin.
 
 - **Rocks** (Dec 4, `vc:rocks_<type>`): loose pebble piles, one block + item per rock: stone, cobblestone, andesite, diorite, granite, deepslate, tuff, calcite, blackstone, basalt. Pebbles are a shade darker than their rock (lighter for the dark ones).

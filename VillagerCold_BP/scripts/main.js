@@ -11,6 +11,7 @@ import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
 import { createHygiene } from "./hygiene.js";
 import { createTester, addTestSection } from "./tester.js";
 import { perfReport } from "./perf.js";
+import { createSelfTest } from "./selftest.js";
 import { onUseOn } from "./events.js";
 import { createVillageWells } from "./well.js";
 import { walk, setDrive, stopDrive, driveTick, WALK_SPEED, noDrive, holdStill, isOpen } from "./path.js";
@@ -4259,6 +4260,7 @@ const HELP = [
 function vcScriptEvent(ev) {
   if (!ev.id || !ev.id.startsWith("vc:")) return;
   const cmd = ev.id.slice(3);
+  if (cmd === "selftest") return; // handled by selftest.js
   const args = (ev.message || "").trim().split(/\s+/).filter((x) => x.length);
   const src = ev.sourceEntity;
   const player = src && src.typeId === "minecraft:player" ? src : null;
@@ -4457,6 +4459,25 @@ const tester = createTester({
     const k = hyg.factor(dimId, x, y, z, f, nowTicks());
     return k < 1 ? "protected (lets in " + Math.round(k * 100) + "% of germs)" : "";
   },
+});
+
+// ---------- self test (selftest.js): `/scriptevent vc:selftest` runs real checks in a loaded world; tools/selftest.sh drives it on the local server
+createSelfTest({
+  hyg,
+  now: () => nowTicks(),
+  stateOf: (e) => getState(e),
+  diseaseIds: () => [...new Set(Object.values(TEST_SYRINGES))],
+  startDisease: (e, st, sid) => {
+    if (NORO[sid]) startNoro({ e, st, baby: isBaby(e) }, nowTicks(), sid, 0.5, "a self test");
+    else infect(e, st, nowTicks(), 0, "a self test", sid);
+  },
+  villages: () => vil.v,
+  stations: () => stations,
+  sites: () => loadSites(),
+  startSite: (x, z, seed) => startSite(x, z, seed),
+  siteBusy: () => !!meteorJob,
+  siteProgress: () => (meteorJob ? (meteorJob.edits ? meteorJob.i + "/" + meteorJob.edits.length + (meteorJob.skipped ? " skipped " + meteorJob.skipped + " (last " + meteorJob.lastSkip + ")" : "") : "planning" + (meteorJob.gen ? " (running)" : " (waiting for ground)")) : "done"),
+  perf: () => perfReport(8),
 });
 
 // ---------- Test items (use instead of commands) ----------
@@ -11678,11 +11699,21 @@ function meteorTick() {
   const end = Math.min(J.edits.length, J.i + METEOR_EDITS_PER_TICK);
   for (; J.i < end; J.i++) {
     const [x, y, z, id] = J.edits[J.i];
+    if (y < -64 || y > 319) continue; // outside the world: nothing to place
     let b;
     try {
       b = dim.getBlock({ x, y, z });
     } catch (err) {}
-    if (!b) return; // not loaded yet: try again next tick
+    if (!b) {
+      // not loaded yet: try again next tick; a cell that never loads (outside the ticking area, nobody near) is skipped after ~10 s so one bad cell can't freeze the whole build
+      J.stuck = (J.stuck || 0) + 1;
+      if (J.stuck < 200) return;
+      J.skipped = (J.skipped || 0) + 1;
+      J.lastSkip = x + "," + y + "," + z;
+      J.stuck = 0;
+      continue;
+    }
+    J.stuck = 0;
     try {
       if (id.includes("|")) {
         // a pebble pile, turned: only on a floor that's still solid once the dig is done
@@ -11745,8 +11776,9 @@ try {
 } catch (e) {}
 function scream(e) {
   try {
-    e.dimension.playSound("mob.ghast.scream", e.location, { pitch: 0.45, volume: 3 });
-    e.dimension.playSound("mob.enderman.scream", e.location, { pitch: 0.6, volume: 2 });
+    // the owner's gritty rock scream (tools/gen_sounds.py): monster wail + growl + crushed pebbles; a touch of the old ghast under it for weight
+    e.dimension.playSound("vc.cave_critter.scream", e.location, { pitch: 0.95 + Math.random() * 0.12, volume: 3 });
+    e.dimension.playSound("mob.ghast.scream", e.location, { pitch: 0.4, volume: 0.6 });
   } catch (err) {}
   setProp(e, "vc:screaming", true);
   system.runTimeout(() => {
@@ -12150,6 +12182,7 @@ function slamFx(e, stone) {
   const at = { x: e.location.x, y: e.location.y + 1.5, z: e.location.z };
   try {
     dim.playSound(stone ? "dig.stone" : "mob.zombie.wood", at, { pitch: 0.55, volume: 2 });
+    dim.playSound("vc.cave_critter.grind", at, { pitch: 0.9 + Math.random() * 0.2, volume: 1.5 });
     dim.playSound("mob.zombie.woodbreak", at, { pitch: 0.4, volume: 0.8 });
   } catch (err) {}
   try {
@@ -13865,7 +13898,7 @@ function hushStep(list, real) {
     for (const H of hushes.values()) if (H.d === e.dimension.id && dist(H.at, e.location) < HUSH_STARE_R) hushed = true;
     if (hushed) continue;
     try {
-      e.dimension.playSound("mob.ghast.moan", e.location, { pitch: 1.35 + Math.random() * 0.3, volume: 0.35 });
+      e.dimension.playSound("vc.cave_critter.weep", e.location, { pitch: 0.95 + Math.random() * 0.1, volume: 0.9 }); // the sobbing (tools/gen_sounds.py)
     } catch (err) {}
   }
 }

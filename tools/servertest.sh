@@ -6,7 +6,9 @@
 set -u
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 SRV="${BEDROCK_SERVER:-$HOME/bedrock-server}"
-WORLD="$SRV/worlds/Bedrock level"
+LEVEL="$(grep -E "^level-name=" "$SRV/server.properties" | head -1 | cut -d= -f2-)"
+WORLD="$SRV/worlds/${LEVEL:-Bedrock level}"
+mkdir -p "$WORLD"
 OUT="${TMPDIR:-/tmp}/vc_boot.txt"
 [ -x "$SRV/bedrock_server" ] || { echo "no bedrock_server in $SRV"; exit 2; }
 if pgrep -f "$SRV/bedrock_server|^./bedrock_server" >/dev/null 2>&1 || screen -ls 2>/dev/null | grep -q mcserver; then
@@ -26,7 +28,7 @@ PY
 }
 reg "$REPO/VillagerCold_BP/manifest.json" "$WORLD/world_behavior_packs.json"
 reg "$REPO/VillagerCold_RP/manifest.json" "$WORLD/world_resource_packs.json"
-rm -f "$SRV"/ContentLog*.txt
+rm -f "$SRV"/ContentLog*.txt "$OUT"
 cd "$SRV" || exit 2
 # 3. boot
 if [ "${1:-}" = "--keep" ]; then
