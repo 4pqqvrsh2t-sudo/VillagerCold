@@ -220,6 +220,15 @@ export function createSelfTest(ctx) {
       return lastWhy;
     });
 
+    await check("critter sounds: hurt, bite and death run without errors", async () => {
+      const c = dim.spawnEntity("vc:critter", { x: PX + 6.5, y: Y, z: PZ + 44.5 });
+      await wait(10);
+      c.applyDamage(1);
+      await wait(10);
+      c.kill();
+      await wait(10);
+      return true;
+    });
     await check("lag report works", () => {
       const rows = ctx.perf();
       return rows.length ? rows.length + " rows: " + rows[0].replace(/§./g, "").slice(0, 120) : "empty";

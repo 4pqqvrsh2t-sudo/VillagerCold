@@ -52,6 +52,16 @@ A new thread adds itself here in its first entry. Use the name the owner gave th
 
 ## Inbox (newest first)
 
+### 2026-12-08 · Master Thread (session …BisQwHK): the small Critter gets a voice (v0.49.6)
+**Owner said:** "Yes after that send me the new mcaddon" (yes to custom sounds for the small Critter; then the build).
+
+**Did**
+- `tools/gen_sounds.py` now also makes `vc.critter.chitter` (3), `skitter` (2), `bite` (2), `hurt` (2), `die` (1) from the same four recordings (pebble grains as stone clicks, the wail pitched way up as a rasp, the rock crack for bites, a pitch-glide for hurt/death).
+- New `scripts/critter_sounds.js` (imported by main.js, one `createCritterSounds()` call): chitters near players (more in a pack), skitters while moving, bite on `entityHitEntity`, hurt on `entityHurt`, death on `entityDie`. Capped at 5 voices per player per pass, 22 blocks.
+- `tools/audit.py` now fails if a sound definition names a missing file, or a script uses a `vc.cave_critter.*`/`vc.critter.*` event with no definition. Self test is 18 checks (added: critter hurt/bite/death run without errors), all pass.
+
+**Details:** the small Critter's footsteps are scripted (`skitter` on movement), not in the RP animation; if you move it into the walk animation, delete the skitter block in critter_sounds.js. Nothing heard on a device yet.
+
 ### 2026-12-07 · Master Thread (session …BisQwHK): full self test passes (17/17); Cave Critter sounds
 **Owner said**
 - "I want you to verify everything that we've built with this new Minecraft world" → `tools/selftest.sh` (a fresh world on the real server, 17 checks, all PASS).

@@ -2,7 +2,7 @@
 
 A Minecraft Bedrock add-on for mobile, built on the Script API. Villagers catch realistic illnesses that spread through village life. Players can't catch anything yet.
 
-*Current version: v0.49.5 (December 7, 2026).*
+*Current version: v0.49.6 (December 8, 2026).*
 
 ## Git workflow (permanent rules)
 
@@ -203,7 +203,7 @@ The uncommon tier teaches advanced prevention: copper's antimicrobial surface, s
 - **Item art bases** (`tools/art/`, Dec 4): the owner's `base_bottle.png` and `base_bowl.png` are the base for **every** bottle and bowl icon (vials, culture bottle, contagion flask, all remedies). `raw_vaccine` and `foul_vaccine` are the owner's own art (`.ase` sources kept beside them). `gen_vaccine.py`/`gen_remedies.py` only fill these bases: shaded liquid (light left/top, dark right/bottom, a glint), vanilla-style liquid (the potion overlay method: a 4-tone mask times the colour, glass showing through, a right-side glint), vanilla stew layout in the bowl (3 tones, pale middle band) with chunks, and a metal collar on the rim for the iron/copper vials. The Live Culture is the owner's syringe with its fluid recoloured. New art must look vanilla and be shaded: study the vanilla textures at https://mcasset.cloud/26.3/assets/minecraft/textures/item (raw files on assets.mcasset.cloud). The Large Egg is the vanilla egg redrawn bigger in its own palette.
 - **Owner art in use** (Dec 7, `tools/art/` as `.ase` + `.png`): `copper_plate_face` is the Copper Plate item icon and sets the copper palette of the plated tiles (copper is the only plating metal, so no recolours); `clean_cloth` is the Cloth icon, and Antiseptic (soaked) and Dirty Cloth are recolours of it (`gen_hygiene.py`); `base_empty_virus_syringe` is recoloured per circle for the test syringes. **Not used yet:** `empty_large_syringe`, a bigger syringe type that holds more (capacity and uses not decided).
 - A distinct notebook icon (it's currently a copy of the clipboard).
-- Custom sounds: **Cave Critter scream, weeping and stone grind are built** (Dec 7, `tools/gen_sounds.py` + `tools/dsp.py`, pure Python, sources are the owner's four freesound recordings as excerpts in `tools/art/sounds/src_*.wav`; events `vc.cave_critter.scream|weep|grind` in `sounds/sound_definitions.json`, played from main.js `scream`, `slamFx`, the whimper loop). Edit a recipe in gen_sounds.py and re-run it; don't hand-edit the wavs. Not yet custom: the Critter's own noises, footsteps, hurt and death sounds.
+- Custom sounds: **Cave Critter scream, weeping and stone grind are built** (Dec 7, `tools/gen_sounds.py` + `tools/dsp.py`, pure Python, sources are the owner's four freesound recordings as excerpts in `tools/art/sounds/src_*.wav`; events `vc.cave_critter.scream|weep|grind` in `sounds/sound_definitions.json`, played from main.js `scream`, `slamFx`, the whimper loop). Edit a recipe in gen_sounds.py and re-run it; don't hand-edit the wavs. The small Critter's voice is built too (`vc.critter.chitter|skitter|bite|hurt|die`, played from `scripts/critter_sounds.js`). Not yet custom: villager-side reactions and any other mob.
 - A green zombie skin.
 
 - **Rocks** (Dec 4, `vc:rocks_<type>`): loose pebble piles, one block + item per rock: stone, cobblestone, andesite, diorite, granite, deepslate, tuff, calcite, blackstone, basalt. Pebbles are a shade darker than their rock (lighter for the dark ones).

@@ -50,6 +50,76 @@
           "volume": 1.0
         }
       ]
+    },
+    "vc.critter.chitter": {
+      "category": "neutral",
+      "max_distance": 24,
+      "sounds": [
+        {
+          "name": "sounds/vc/crit_chitter_1",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/vc/crit_chitter_2",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/vc/crit_chitter_3",
+          "volume": 1.0
+        }
+      ]
+    },
+    "vc.critter.skitter": {
+      "category": "neutral",
+      "max_distance": 20,
+      "sounds": [
+        {
+          "name": "sounds/vc/crit_skitter_1",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/vc/crit_skitter_2",
+          "volume": 1.0
+        }
+      ]
+    },
+    "vc.critter.bite": {
+      "category": "hostile",
+      "max_distance": 28,
+      "sounds": [
+        {
+          "name": "sounds/vc/crit_bite_1",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/vc/crit_bite_2",
+          "volume": 1.0
+        }
+      ]
+    },
+    "vc.critter.hurt": {
+      "category": "hostile",
+      "max_distance": 32,
+      "sounds": [
+        {
+          "name": "sounds/vc/crit_hurt_1",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/vc/crit_hurt_2",
+          "volume": 1.0
+        }
+      ]
+    },
+    "vc.critter.die": {
+      "category": "hostile",
+      "max_distance": 32,
+      "sounds": [
+        {
+          "name": "sounds/vc/crit_die_1",
+          "volume": 1.0
+        }
+      ]
     }
   }
 }

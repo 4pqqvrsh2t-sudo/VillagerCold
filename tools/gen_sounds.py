@@ -6,6 +6,7 @@
      monster  = mamau111 "monster"                -> a second, rougher voice under the scream
      stones   = veromarengere "playing with stones" -> the grit: crushed and laid over the voice
      roll     = arnaud_coutancier "rolling stones under steps" -> the rock crack at the start, and the grinding
+   Small Critter: vc.critter.chitter|skitter|bite|hurt|die.
    Sounds: vc.cave_critter.scream (rage), vc.cave_critter.weep (the den critters' sobbing, a made-up cousin of SCP-096's weeping:
    a low breathy human-like voice, sob after sob, with the monster wail under it), vc.cave_critter.grind (stone grinding for smashes)."""
 import os, sys, math, json, random
@@ -99,6 +100,57 @@ def grind(seed, dur, ratio):
     thump = [math.sin(2 * math.pi * 46 * i / SR) * math.exp(-i / SR * 7) for i in range(at(0.5))]
     return dsp.mix(s, dsp.gain(dsp.pad(thump, n), 0.8))
 
+# ---- the small Critter (a stone spider): clicks, skitters, bites, a shriek when hurt, a crumbling death
+def clicks(n, seed, rate, ratio, lo=1800, hi=5200, decay=0.012):
+    """a burst of stone ticks at an uneven rate, each a grain of the pebble recording pitched up"""
+    R = random.Random(seed); out = [0.0] * n; t = R.random() * 0.02
+    base = dsp.resample(STONES, ratio)
+    while t < n / SR - 0.03:
+        k = at(R.random() * 4); g = base[k:k + at(0.03)]
+        g = [x * math.exp(-i / SR / decay) * (0.5 + R.random() * 0.8) for i, x in enumerate(g)]
+        o = at(t)
+        for i, v in enumerate(g):
+            if o + i < n: out[o + i] += v
+        t += (1 / rate) * (0.6 + R.random() * 0.8)
+    return dsp.biquad(dsp.biquad(out, SR, "hp", lo), SR, "lp", hi)
+
+def chitter(seed, dur, rate, wail_ratio):
+    n = at(dur); R = random.Random(seed)
+    tk = clicks(n, seed, rate, 2.0 + R.random() * 0.5)
+    rasp = dsp.biquad(dsp.drive(tile(dsp.resample(WAIL, wail_ratio), n, at(R.random() * 3)), 8), SR, "hp", 1400)
+    rasp = dsp.mul([r * c for r, c in zip(rasp, dsp.sine_lfo(n, SR, rate * 0.7, 0.9))], dsp.env(n, [(0, 0), (0.03, 1), (dur * 0.7, 0.8), (dur, 0)], SR))
+    return dsp.mix(dsp.gain(tk, 2.4), dsp.gain(rasp, 0.55))
+
+def skitter(seed, dur):
+    n = at(dur); R = random.Random(seed)
+    s = clicks(n, seed, 38, 1.7, 1200, 4200, 0.02)
+    low = dsp.biquad(dsp.drive(tile(dsp.resample(ROLL, 1.2), n, at(R.random() * 3)), 3), SR, "bp", 1500, 0.8)
+    return dsp.mul(dsp.mix(s, dsp.gain(low, 0.5)), dsp.env(n, [(0, 0), (0.02, 1), (dur * 0.6, 0.7), (dur, 0)], SR))
+
+def bite(seed, dur):
+    n = at(dur); R = random.Random(seed)
+    crack = dsp.biquad(dsp.resample(ROLL[at(1.35):at(1.9)], 1.5), SR, "lp", 5000)
+    crack = dsp.mul(crack, dsp.env(len(crack), [(0, 1), (0.12, 0.3), (0.3, 0)], SR))
+    hiss = dsp.mul(dsp.biquad(dsp.noise(n, seed), SR, "bp", 3800, 0.9), dsp.env(n, [(0, 0), (0.02, 1), (dur, 0)], SR))
+    rasp = dsp.mul(dsp.biquad(dsp.drive(tile(dsp.resample(WAIL, 1.5), n, at(R.random() * 3)), 8), SR, "hp", 1000), dsp.env(n, [(0, 0), (0.02, 1), (dur, 0)], SR))
+    return dsp.mix(dsp.pad(dsp.gain(crack, 1.3), n), dsp.gain(hiss, 0.35), dsp.gain(rasp, 0.5))
+
+def hurt(seed, dur, r0, r1):
+    n = at(dur); R = random.Random(seed)
+    v = dsp.glide(WAIL, n, lambda t: r0 + (r1 - r0) * t / dur, SR, at(R.random() * 2))
+    v = dsp.drive(dsp.biquad(v, SR, "hp", 300), 9)
+    v = dsp.mul([x * a for x, a in zip(v, dsp.sine_lfo(n, SR, 38, 0.5))], dsp.env(n, [(0, 0), (0.015, 1), (dur * 0.5, 0.8), (dur, 0)], SR))
+    return dsp.mix(v, dsp.gain(dsp.pad(dsp.biquad(dsp.resample(ROLL[at(1.35):at(1.8)], 1.3), SR, "lp", 4500), n), 1.2), dsp.gain(clicks(n, seed, 30, 2.2), 1.2))
+
+def die(seed, dur):
+    n = at(dur); R = random.Random(seed)
+    v = dsp.glide(WAIL, n, lambda t: 1.5 - 1.05 * (t / dur), SR, at(1.0))
+    v = dsp.drive(dsp.biquad(v, SR, "hp", 250), 8)
+    v = dsp.mul([x * a for x, a in zip(v, dsp.sine_lfo(n, SR, 30, 0.6))], dsp.env(n, [(0, 0), (0.02, 1), (dur * 0.45, 0.8), (dur * 0.7, 0)], SR))
+    rub = dsp.crush(dsp.biquad(tile(dsp.resample(ROLL, 0.9), n, at(R.random() * 3)), SR, "lp", 3500), 5, 2)      # the stone body crumbling
+    rub = dsp.mul(rub, dsp.env(n, [(0, 0), (dur * 0.3, 0.9), (dur, 0)], SR))
+    return dsp.mix(v, dsp.gain(rub, 1.4), dsp.gain(dsp.pad(dsp.biquad(dsp.resample(ROLL[at(1.35):at(2.0)], 0.8), SR, "lp", 3000), n), 1.0))
+
 defs = {}
 def add(event, files, **kw):
     defs[event] = dict({"category": "hostile", "max_distance": 48, "sounds": [{"name": "sounds/vc/" + f, "volume": 1.0} for f in files]}, **kw)
@@ -109,6 +161,17 @@ write("weep_1", weep(11, 3.4, 0.78, 108)); write("weep_2", weep(12, 2.6, 0.62, 1
 add("vc.cave_critter.weep", ["weep_1", "weep_2", "weep_3"], category="neutral", max_distance=40)
 write("grind_1", grind(21, 1.3, 0.55)); write("grind_2", grind(22, 1.0, 0.48))
 add("vc.cave_critter.grind", ["grind_1", "grind_2"], max_distance=48)
+
+write("crit_chitter_1", chitter(31, 0.8, 24, 2.4)); write("crit_chitter_2", chitter(32, 0.55, 30, 2.7)); write("crit_chitter_3", chitter(33, 1.0, 20, 2.2))
+add("vc.critter.chitter", ["crit_chitter_1", "crit_chitter_2", "crit_chitter_3"], category="neutral", max_distance=24)
+write("crit_skitter_1", skitter(41, 0.35)); write("crit_skitter_2", skitter(42, 0.3))
+add("vc.critter.skitter", ["crit_skitter_1", "crit_skitter_2"], category="neutral", max_distance=20)
+write("crit_bite_1", bite(51, 0.35)); write("crit_bite_2", bite(52, 0.3))
+add("vc.critter.bite", ["crit_bite_1", "crit_bite_2"], max_distance=28)
+write("crit_hurt_1", hurt(61, 0.5, 1.7, 1.2)); write("crit_hurt_2", hurt(62, 0.42, 2.0, 1.4))
+add("vc.critter.hurt", ["crit_hurt_1", "crit_hurt_2"], max_distance=32)
+write("crit_die_1", die(71, 1.2))
+add("vc.critter.die", ["crit_die_1"], max_distance=32)
 
 sd = os.path.join(ROOT, "VillagerCold_RP/sounds/sound_definitions.json")
 json.dump({"format_version": "1.14.0", "sound_definitions": defs}, open(sd, "w"), indent=2)

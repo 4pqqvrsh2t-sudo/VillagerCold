@@ -140,3 +140,13 @@ def glottal(n, sr, f0_of_t, jitter=0.02, seed=3):
         if ph >= 1: ph -= 1
         out[i] = (1 - 2 * ph) ** 3 if ph < 0.7 else 0.0
     return out
+
+def glide(s, n, ratio_of_t, sr, start=0):
+    """read s at a changing speed (a pitch glide): ratio_of_t(seconds) -> speed; returns n samples"""
+    out = [0.0] * n; p = float(start); L = len(s) - 4
+    for i in range(n):
+        if p >= L: break
+        k = int(p); f = p - k; a, b, c, d = s[k], s[k + 1], s[k + 2], s[k + 3]
+        out[i] = b + 0.5 * f * (c - a + f * (2 * a - 5 * b + 4 * c - d + f * (3 * (b - c) + d - a)))
+        p += ratio_of_t(i / sr)
+    return out

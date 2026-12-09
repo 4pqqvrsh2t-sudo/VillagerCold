@@ -12,6 +12,7 @@ import { createHygiene } from "./hygiene.js";
 import { createTester, addTestSection } from "./tester.js";
 import { perfReport } from "./perf.js";
 import { createSelfTest } from "./selftest.js";
+import { createCritterSounds } from "./critter_sounds.js";
 import { onUseOn } from "./events.js";
 import { createVillageWells } from "./well.js";
 import { walk, setDrive, stopDrive, driveTick, WALK_SPEED, noDrive, holdStill, isOpen } from "./path.js";
@@ -4460,6 +4461,8 @@ const tester = createTester({
     return k < 1 ? "protected (lets in " + Math.round(k * 100) + "% of germs)" : "";
   },
 });
+
+createCritterSounds(); // the small Critter's clicks, skitters, bites, shriek and death (critter_sounds.js)
 
 // ---------- self test (selftest.js): `/scriptevent vc:selftest` runs real checks in a loaded world; tools/selftest.sh drives it on the local server
 createSelfTest({

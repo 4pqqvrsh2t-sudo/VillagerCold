@@ -281,6 +281,16 @@ for c in cents.values():usedtex|=set(c.get('textures',{}).values())
 for f in glob.glob(R+'textures/**/*.png',recursive=True):
     p=f[len(R):-4]
     if p not in usedtex and p not in json.dumps(J,default=str):warn(f'unused texture file {f}')
+# sounds: every file a definition names exists, and every custom sound a script plays has a definition
+sdp=R+'sounds/sound_definitions.json'
+sdefs=json.load(open(sdp)).get('sound_definitions',{}) if os.path.exists(sdp) else {}
+for ev,d in sdefs.items():
+    for snd in d.get('sounds',[]):
+        nm=snd['name'] if isinstance(snd,dict) else snd
+        if not any(os.path.exists(R+nm+ext) for ext in ('.ogg','.wav','.fsb','.mp3')):bad(f'sound {ev}: file {nm} is missing')
+for f in glob.glob(B+'scripts/*.js'):
+    for m in re.finditer(r'"(vc\.(?:cave_critter|critter)\.[a-z_]+)"',open(f,encoding='utf-8').read()):
+        if m.group(1) not in sdefs:bad(f'{f}: uses sound "{m.group(1)}" that sound_definitions.json does not define')
 print(f'items {len(items)} blocks {len(blocks)} entities {len(ents)} recipes {len(rids)} lang {len(lang)} anims {len(anims)}')
 print('WARNINGS',len(W));[print(' -',x) for x in W[:80]]
 print('PROBLEMS',len(P));[print(' -',x) for x in P]
