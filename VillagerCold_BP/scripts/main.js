@@ -11780,8 +11780,12 @@ try {
 function scream(e) {
   try {
     // the owner's gritty rock scream (tools/gen_sounds.py): monster wail + growl + crushed pebbles; a touch of the old ghast under it for weight
-    e.dimension.playSound("vc.cave_critter.scream", e.location, { pitch: 0.95 + Math.random() * 0.12, volume: 3 });
-    e.dimension.playSound("mob.ghast.scream", e.location, { pitch: 0.4, volume: 0.6 });
+    // two voices: the owner's gritty rock scream and (Dec 8) the throatier animal roar, which sounds less like a synth.
+    // Mostly one or the other, now and then both together; the ghast layer is gone (it was the sci-fi part).
+    const r = Math.random();
+    const pitch = 0.95 + Math.random() * 0.12;
+    if (r < 0.4 || r > 0.85) e.dimension.playSound("vc.cave_critter.scream", e.location, { pitch, volume: r > 0.85 ? 2 : 3 });
+    if (r >= 0.4) e.dimension.playSound("vc.cave_critter.roar", e.location, { pitch: 0.92 + Math.random() * 0.12, volume: r > 0.85 ? 3 : 4 });
   } catch (err) {}
   setProp(e, "vc:screaming", true);
   system.runTimeout(() => {
@@ -12448,6 +12452,13 @@ function rageStep(e, c, now, real, night) {
     setProp(e, "vc:hardened", false);
   }
   if (hard) c.hardOn = true;
+  if (c.m === "rage" && real >= (c.growlAt || 0)) {
+    // a low growl every few seconds while it hunts (tools/gen_sounds.py, Dec 8)
+    c.growlAt = real + 100 + Math.floor(Math.random() * 140);
+    try {
+      e.dimension.playSound("vc.cave_critter.growl", p, { pitch: 0.92 + Math.random() * 0.16, volume: 2.2 });
+    } catch (err) {}
+  }
   // the sun
   if (c.m === "rage" && sun && !hard && !(c.imm > real)) {
     endSmash(e, c, 0);

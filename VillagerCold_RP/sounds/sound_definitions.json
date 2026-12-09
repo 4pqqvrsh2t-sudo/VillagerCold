@@ -51,6 +51,42 @@
         }
       ]
     },
+    "vc.cave_critter.roar": {
+      "category": "hostile",
+      "max_distance": 96,
+      "sounds": [
+        {
+          "name": "sounds/vc/roar_1",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/vc/roar_2",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/vc/roar_3",
+          "volume": 1.0
+        }
+      ]
+    },
+    "vc.cave_critter.growl": {
+      "category": "hostile",
+      "max_distance": 40,
+      "sounds": [
+        {
+          "name": "sounds/vc/growl_1",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/vc/growl_2",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/vc/growl_3",
+          "volume": 1.0
+        }
+      ]
+    },
     "vc.critter.chitter": {
       "category": "neutral",
       "max_distance": 24,

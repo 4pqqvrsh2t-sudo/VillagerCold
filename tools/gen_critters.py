@@ -134,74 +134,78 @@ def cave_critter():
     ROCKS.clear()
     m = Model("vc_cave_critter")
     m.bone("root", [0, 0, 0])
-    # legs: long and thin under the heavy top, knee joint
+    # legs: a wide, planted stance (Dec 8: no more pencil): thick thighs, heavy knees, big flat feet
     for n, sx in ((0, -1), (1, 1)):
-        lx = 2 * sx
+        lx = 3.75 * sx
+        def LX(x0, w): return x0 if sx < 0 else -(x0 + w)
         m.bone(f"leg{n}", [lx, 24, 0], "root")
-        m.cube(f"leg{n}", [lx - 1.5, 12, -1.5], [3, 12.5, 3])
+        m.cube(f"leg{n}", [lx - 2.5, 12.5, -2.5], [5, 12, 5])
+        m.cube(f"leg{n}", [lx - 3, 11.5, -3], [6, 2, 5.5], "chest")          # knee cap
         m.bone(f"shin{n}", [lx, 12, 0], f"leg{n}")
-        m.cube(f"shin{n}", [lx - 1, 1, -1], [2, 11.5, 2])
-        m.cube(f"shin{n}", [lx - 1.5, 0, -3.5], [3, 1, 5], "foot")
-    # torso: a V. Stepped layers from a starved waist up to huge shoulders, like a carved statue
+        m.cube(f"shin{n}", [lx - 2, 1.5, -2], [4, 10.5, 4])
+        m.cube(f"shin{n}", [lx - 3, 0, -5], [6, 1.5, 8], "foot")
+    # torso: still a V, but built heavy: a thick waist, a deep barrel chest and a huge yoke, like a carved brute
+    AX = 10.5  # arm pivot x
     m.bone("body", [0, 24, 0], "root")
-    m.cube("body", [-3.5, 23, -2], [7, 3, 4])                       # pelvis
-    m.cube("body", [-2, 26, -1.5], [4, 3, 3], "waist")              # waist
-    m.cube("body", [-3, 29, -2], [6, 2, 4], "waist")                # lower ribs
-    m.cube("body", [-4.5, 31, -3], [9, 2, 6], "chest")              # ribcage
-    m.cube("body", [-6, 33, -3.5], [12, 3, 7], "chest")             # upper chest
-    m.cube("body", [-7.5, 36, -3.5], [15, 2.5, 7], "chest")         # shoulder yoke
-    m.cube("body", [-4, 38.5, -2], [8, 1.5, 4.5], "chest")          # trapezius
-    m.cube("body", [-5, 33.5, -4], [4.5, 2.5, 0.5], "pec")        # pectoral slabs
-    m.cube("body", [0.5, 33.5, -4], [4.5, 2.5, 0.5], "pec")
-    m.cube("body", [-5.5, 32.5, 3.5], [4, 4.5, 0.5], "blade")         # shoulder blades
-    m.cube("body", [1.5, 32.5, 3.5], [4, 4.5, 0.5], "blade")
-    m.cube("body", [-0.5, 26, 1.5], [1, 6, 0.5], "bone")             # spine knuckles
-    m.bone("neck", [0, 39.5, 0], "body")
-    m.cube("neck", [-1, 39, -1.5], [2, 4, 2.5])
-    # head: smooth, elongated, near-faceless; separate jaw that drops open
-    m.bone("head", [0, 42.5, -0.5], "neck")
-    m.cube("head", [-3, 44, -3.5], [6, 7, 5], "face")
-    m.cube("head", [-2.5, 45, 1.5], [5, 5, 1])
-    m.bone("jaw", [0, 44, 1], "head")
-    m.cube("jaw", [-2.5, 42, -3.25], [5, 2, 4.25], "jaw")
-    # arms: hung from the shoulder yoke; upper arm, forearm, hand; four jointed hooked fingers and a thumb
+    m.cube("body", [-6, 22.5, -3.5], [12, 4, 7])                    # pelvis
+    m.cube("body", [-4, 26.5, -3], [8, 3, 6], "waist")              # waist
+    m.cube("body", [-5, 29.5, -3.5], [10, 2, 7], "waist")           # lower ribs
+    m.cube("body", [-6.5, 31.5, -4], [13, 2, 8], "chest")           # ribcage
+    m.cube("body", [-8, 33.5, -4.5], [16, 3, 9], "chest")           # upper chest
+    m.cube("body", [-9.5, 36.5, -4.5], [19, 2.5, 9], "chest")       # shoulder yoke
+    m.cube("body", [-5, 39, -3], [10, 1.5, 6], "chest")             # trapezius
+    m.cube("body", [-6.5, 34, -5], [6, 2.5, 0.5], "pec")            # pectoral slabs
+    m.cube("body", [0.5, 34, -5], [6, 2.5, 0.5], "pec")
+    m.cube("body", [-6.5, 33, 4.5], [5, 4.5, 0.5], "blade")         # shoulder blades
+    m.cube("body", [1.5, 33, 4.5], [5, 4.5, 0.5], "blade")
+    m.cube("body", [-0.5, 26.5, 3], [1, 7, 0.5], "bone")             # spine knuckles
+    m.bone("neck", [0, 40, 0], "body")
+    m.cube("neck", [-2, 39.5, -2], [4, 4, 3.5])
+    # head: heavy, elongated, near-faceless; separate jaw that drops open
+    m.bone("head", [0, 43.5, -0.5], "neck")
+    m.cube("head", [-3.5, 44.5, -4], [7, 7.5, 6], "face")
+    m.cube("head", [-3, 45.5, 2], [6, 5, 1])
+    m.bone("jaw", [0, 44.5, 1], "head")
+    m.cube("jaw", [-3, 42.5, -3.75], [6, 2, 5.25], "jaw")
+    # arms: hung from the shoulder yoke; thick upper arm, forearm, a big hand; four jointed hooked fingers and a thumb
+    FINGERS[:] = [(-1.75, 5.5), (-0.6, 6.0), (0.55, 6.0), (1.7, 5.0)]
     for n, sx in ((0, -1), (1, 1)):
         def X(x0, w): return x0 if sx < 0 else -(x0 + w)
-        m.bone(f"arm{n}", [8 * sx, 37.5, 0], "body")
-        m.cube(f"arm{n}", [X(-10.5, 4), 34.5, -2], [4, 4, 4], "chest")       # shoulder cap
-        m.cube(f"arm{n}", [X(-9.25, 2.5), 25, -1.25], [2.5, 10, 2.5])
-        m.bone(f"forearm{n}", [8 * sx, 25, 0], f"arm{n}")
-        m.cube(f"forearm{n}", [X(-9, 2), 12, -1], [2, 13.5, 2])
-        m.bone(f"hand{n}", [8 * sx, 12, 0], f"forearm{n}")
-        m.cube(f"hand{n}", [X(-9, 2), 9.5, -1.25], [2, 2.5, 2.5])
+        m.bone(f"arm{n}", [AX * sx, 38, 0], "body")
+        m.cube(f"arm{n}", [X(-AX - 3, 6), 34.5, -3], [6, 5.5, 6], "chest")       # shoulder cap
+        m.cube(f"arm{n}", [X(-AX - 2, 4), 25, -2], [4, 10, 4])
+        m.bone(f"forearm{n}", [AX * sx, 25, 0], f"arm{n}")
+        m.cube(f"forearm{n}", [X(-AX - 2.25, 4.5), 12, -2.25], [4.5, 13.5, 4.5])
+        m.bone(f"hand{n}", [AX * sx, 12, 0], f"forearm{n}")
+        m.cube(f"hand{n}", [X(-AX - 2.5, 5), 8.5, -2.5], [5, 3.5, 5])
         for k, (z, ln) in enumerate(FINGERS):
-            top = 9.5
-            m.bone(f"finger{n}{k}", [8 * sx, top, z + 0.25], f"hand{n}", [0, 0, (k - 1.5) * 3 * -sx])
-            m.cube(f"finger{n}{k}", [X(-8.25, 0.5), top - ln, z], [0.5, ln, 0.5], "finger")
-            m.bone(f"tip{n}{k}", [8 * sx, top - ln, z + 0.25], f"finger{n}{k}", [-22, 0, 0])
-            m.cube(f"tip{n}{k}", [X(-8.25, 0.5), top - ln - 3.5, z], [0.5, 3.5, 0.5], "nail")
-        m.bone(f"thumb{n}", [7.25 * sx, 10, -1], f"hand{n}", [-15, 0, 12 * sx])
-        m.cube(f"thumb{n}", [X(-7.5, 0.5), 6.5, -1.25], [0.5, 3.5, 0.5], "nail")
+            top = 8.5
+            m.bone(f"finger{n}{k}", [AX * sx, top, z + 0.25], f"hand{n}", [0, 0, (k - 1.5) * 3 * -sx])
+            m.cube(f"finger{n}{k}", [X(-AX - 0.25, 0.5), top - ln, z], [0.5, ln, 0.5], "finger")
+            m.bone(f"tip{n}{k}", [AX * sx, top - ln, z + 0.25], f"finger{n}{k}", [-22, 0, 0])
+            m.cube(f"tip{n}{k}", [X(-AX - 0.25, 0.5), top - ln - 3.5, z], [0.5, 3.5, 0.5], "nail")
+        m.bone(f"thumb{n}", [(AX - 2.25) * sx, 10, -2], f"hand{n}", [-15, 0, 12 * sx])
+        m.cube(f"thumb{n}", [X(-AX + 2, 0.5), 5.5, -2.25], [0.5, 4, 0.5], "nail")
 
     # ---- erupted stone: real 3D shards, only while enraged (render controller part_visibility + scale animation)
     m.bone("stone_body", [0, 24, 0], "body")
     back = [  # (base, size, lean back, lean side, delay): a few big jagged shards out of the back
-        ((0, 36.5, 3.5), (3, 9, 3), 40, 0, 0.0),
-        ((-3.5, 35, 3.5), (3, 7, 2), 52, -26, 0.1),
-        ((3.5, 34.5, 3.5), (2, 6, 3), 50, 28, 0.14),
-        ((-1, 31.5, 3), (2, 4, 2), 68, -10, 0.24),
-        ((5.5, 37.5, 3), (2, 5, 2), 30, 44, 0.2),
+        ((0, 37, 4.5), (3, 9, 3), 40, 0, 0.0),
+        ((-4, 35.5, 4.5), (3, 7, 2), 52, -26, 0.1),
+        ((4, 35, 4.5), (2, 6, 3), 50, 28, 0.14),
+        ((-1, 32, 4), (2, 4, 2), 68, -10, 0.24),
+        ((6.5, 38, 4), (2, 5, 2), 30, 44, 0.2),
     ]
     for base, size, bk, sd, dl in back:
         rock(m, "stone_body", base, size, bk, sd, dl)
-    m.bone("stone_head", [0, 42.5, -0.5], "head")
-    rock(m, "stone_head", (0.5, 50.5, 1), (2, 4, 2), 34, 10, 0.3)
-    rock(m, "stone_head", (-1.5, 48, 2.5), (2, 3, 1), 70, -15, 0.34)
+    m.bone("stone_head", [0, 43.5, -0.5], "head")
+    rock(m, "stone_head", (0.5, 51.5, 1), (2, 4, 2), 34, 10, 0.3)
+    rock(m, "stone_head", (-1.5, 49, 2.5), (2, 3, 1), 70, -15, 0.34)
     for n, sx in ((0, -1), (1, 1)):
-        m.bone(f"stone_arm{n}", [8 * sx, 37.5, 0], f"arm{n}")
-        rock(m, f"stone_arm{n}", (9 * sx, 38.5, 1), (3, 5, 2), 30, 30 * sx, 0.14)
-        m.bone(f"stone_fore{n}", [8 * sx, 25, 0], f"forearm{n}")
-        rock(m, f"stone_fore{n}", (8 * sx, 24, 1), (2, 4, 2), 72, 0, 0.36)   # elbow spike
+        m.bone(f"stone_arm{n}", [AX * sx, 38, 0], f"arm{n}")
+        rock(m, f"stone_arm{n}", ((AX + 1) * sx, 39.5, 1), (3, 5, 2), 30, 30 * sx, 0.14)
+        m.bone(f"stone_fore{n}", [AX * sx, 25, 0], f"forearm{n}")
+        rock(m, f"stone_fore{n}", ((AX + 2.3) * sx, 24, 1), (2, 4, 2), 72, 0, 0.36)   # elbow spike
     return m
 
 # ---- texel-aligned layout: every face gets whole texels, so the sub-unit fingers still get a clean pixel

@@ -126,72 +126,86 @@
     "animation.vc_cave_critter.walk": {
       "loop": true,
       "bones": {
+        "root": {
+          "position": [
+            0,
+            "(-0.6 + math.abs(math.sin((q.modified_distance_moved * 100))) * 0.8) * math.clamp(q.ground_speed / 1.6, 0, 1)",
+            0
+          ]
+        },
+        "body": {
+          "rotation": [
+            "(14 + math.abs(math.sin((q.modified_distance_moved * 100))) * 2) * math.clamp(q.ground_speed / 1.6, 0, 1)",
+            "-math.sin((q.modified_distance_moved * 100)) * 5 * math.clamp(q.ground_speed / 1.6, 0, 1)",
+            "math.sin((q.modified_distance_moved * 100)) * 2.5 * math.clamp(q.ground_speed / 1.6, 0, 1)"
+          ]
+        },
+        "neck": {
+          "rotation": [
+            "(math.abs(math.sin((q.modified_distance_moved * 100))) * 4 + 4) * math.clamp(q.ground_speed / 1.6, 0, 1)",
+            0,
+            0
+          ]
+        },
+        "head": {
+          "rotation": [
+            "-6 * math.clamp(q.ground_speed / 1.6, 0, 1)",
+            "math.sin((q.modified_distance_moved * 100)) * 3",
+            0
+          ]
+        },
         "leg0": {
           "rotation": [
-            "math.cos((q.modified_distance_moved * 100)) * 34 * math.clamp(q.ground_speed / 1.6, 0, 1)",
+            "math.cos((q.modified_distance_moved * 100)) * 30 * math.clamp(q.ground_speed / 1.6, 0, 1)",
             0,
             0
           ]
         },
         "leg1": {
           "rotation": [
-            "-math.cos((q.modified_distance_moved * 100)) * 34 * math.clamp(q.ground_speed / 1.6, 0, 1)",
+            "-math.cos((q.modified_distance_moved * 100)) * 30 * math.clamp(q.ground_speed / 1.6, 0, 1)",
             0,
             0
           ]
         },
         "shin0": {
           "rotation": [
-            "math.max(0, -math.sin((q.modified_distance_moved * 100))) * 48 * math.clamp(q.ground_speed / 1.6, 0, 1)",
+            "math.max(0, -math.sin((q.modified_distance_moved * 100))) * 45 * math.clamp(q.ground_speed / 1.6, 0, 1)",
             0,
             0
           ]
         },
         "shin1": {
           "rotation": [
-            "math.max(0, math.sin((q.modified_distance_moved * 100))) * 48 * math.clamp(q.ground_speed / 1.6, 0, 1)",
+            "math.max(0, math.sin((q.modified_distance_moved * 100))) * 45 * math.clamp(q.ground_speed / 1.6, 0, 1)",
             0,
             0
           ]
         },
         "arm0": {
           "rotation": [
-            "-math.cos((q.modified_distance_moved * 100)) * 18 * math.clamp(q.ground_speed / 1.6, 0, 1)",
+            "(-8 - math.cos((q.modified_distance_moved * 100)) * 20) * math.clamp(q.ground_speed / 1.6, 0, 1)",
             0,
-            "3"
+            -5
           ]
         },
         "arm1": {
           "rotation": [
-            "math.cos((q.modified_distance_moved * 100)) * 18 * math.clamp(q.ground_speed / 1.6, 0, 1)",
+            "(-8 + math.cos((q.modified_distance_moved * 100)) * 20) * math.clamp(q.ground_speed / 1.6, 0, 1)",
             0,
-            "-3"
+            5
           ]
         },
         "forearm0": {
           "rotation": [
-            "-math.max(0, math.cos((q.modified_distance_moved * 100))) * 14 * math.clamp(q.ground_speed / 1.6, 0, 1)",
+            "-10 - math.max(0, -math.cos((q.modified_distance_moved * 100))) * 12",
             0,
             0
           ]
         },
         "forearm1": {
           "rotation": [
-            "-math.max(0, -math.cos((q.modified_distance_moved * 100))) * 14 * math.clamp(q.ground_speed / 1.6, 0, 1)",
-            0,
-            0
-          ]
-        },
-        "body": {
-          "rotation": [
-            "10 * math.clamp(q.ground_speed / 1.6, 0, 1)",
-            "math.sin((q.modified_distance_moved * 100)) * 5 * math.clamp(q.ground_speed / 1.6, 0, 1)",
-            0
-          ]
-        },
-        "neck": {
-          "rotation": [
-            "math.abs(math.cos((q.modified_distance_moved * 100))) * 6 * math.clamp(q.ground_speed / 1.6, 0, 1)",
+            "-10 - math.max(0, math.cos((q.modified_distance_moved * 100))) * 12",
             0,
             0
           ]
@@ -775,104 +789,104 @@
         "root": {
           "position": [
             0,
-            "(-3 + math.abs(math.sin((q.modified_distance_moved * 100))) * 1.6) * math.clamp(q.ground_speed / 1.6, 0, 1)",
+            "(-1.5 + math.abs(math.sin((q.modified_distance_moved * 100))) * 1.4) * math.clamp(q.ground_speed / 1.6, 0, 1)",
             0
           ]
         },
         "body": {
           "rotation": [
-            "(52 + math.abs(math.sin((q.modified_distance_moved * 100))) * 6) * math.clamp(q.ground_speed / 1.6, 0, 1)",
-            "math.sin((q.modified_distance_moved * 100)) * 8 * math.clamp(q.ground_speed / 1.6, 0, 1)",
-            0
+            "(30 + math.abs(math.sin((q.modified_distance_moved * 100))) * 4) * math.clamp(q.ground_speed / 1.6, 0, 1)",
+            "-math.sin((q.modified_distance_moved * 100)) * 9 * math.clamp(q.ground_speed / 1.6, 0, 1)",
+            "math.sin((q.modified_distance_moved * 100)) * 3 * math.clamp(q.ground_speed / 1.6, 0, 1)"
           ]
         },
         "neck": {
           "rotation": [
-            "-14 * math.clamp(q.ground_speed / 1.6, 0, 1)",
+            "-8 * math.clamp(q.ground_speed / 1.6, 0, 1)",
             0,
             0
           ]
         },
         "head": {
           "rotation": [
-            "-46 * math.clamp(q.ground_speed / 1.6, 0, 1)",
-            "math.sin(q.anim_time * 500) * 4",
-            "math.sin(q.anim_time * 430) * 5"
+            "-16 * math.clamp(q.ground_speed / 1.6, 0, 1)",
+            "math.sin((q.modified_distance_moved * 100)) * 4",
+            "math.sin(q.anim_time * 430) * 3"
           ]
         },
         "jaw": {
           "rotation": [
-            "26 + math.sin(q.anim_time * 300) * 6",
+            "20 + math.sin(q.anim_time * 300) * 5",
             0,
             0
           ]
         },
         "leg0": {
           "rotation": [
-            "(math.cos((q.modified_distance_moved * 100)) * 52 - 8) * math.clamp(q.ground_speed / 1.6, 0, 1)",
+            "(math.cos((q.modified_distance_moved * 100)) * 50 - 4) * math.clamp(q.ground_speed / 1.6, 0, 1)",
             0,
             0
           ]
         },
         "leg1": {
           "rotation": [
-            "(-math.cos((q.modified_distance_moved * 100)) * 52 - 8) * math.clamp(q.ground_speed / 1.6, 0, 1)",
+            "(-math.cos((q.modified_distance_moved * 100)) * 50 - 4) * math.clamp(q.ground_speed / 1.6, 0, 1)",
             0,
             0
           ]
         },
         "shin0": {
           "rotation": [
-            "math.max(0, -math.sin((q.modified_distance_moved * 100))) * 85 * math.clamp(q.ground_speed / 1.6, 0, 1)",
+            "(math.max(0, -math.sin((q.modified_distance_moved * 100))) * 80 + math.max(0, math.cos((q.modified_distance_moved * 100))) * 8) * math.clamp(q.ground_speed / 1.6, 0, 1)",
             0,
             0
           ]
         },
         "shin1": {
           "rotation": [
-            "math.max(0, math.sin((q.modified_distance_moved * 100))) * 85 * math.clamp(q.ground_speed / 1.6, 0, 1)",
+            "(math.max(0, math.sin((q.modified_distance_moved * 100))) * 80 + math.max(0, -math.cos((q.modified_distance_moved * 100))) * 8) * math.clamp(q.ground_speed / 1.6, 0, 1)",
             0,
             0
           ]
         },
         "arm0": {
           "rotation": [
-            "(-55 + math.cos((q.modified_distance_moved * 100)) * 46) * math.clamp(q.ground_speed / 1.6, 0, 1)",
+            "(-26 - math.cos((q.modified_distance_moved * 100)) * 52) * math.clamp(q.ground_speed / 1.6, 0, 1)",
             0,
-            "-8"
+            -9
           ]
         },
         "arm1": {
           "rotation": [
-            "(-55 - math.cos((q.modified_distance_moved * 100)) * 46) * math.clamp(q.ground_speed / 1.6, 0, 1)",
+            "(-26 + math.cos((q.modified_distance_moved * 100)) * 52) * math.clamp(q.ground_speed / 1.6, 0, 1)",
             0,
-            "8"
+            9
           ]
         },
         "forearm0": {
           "rotation": [
-            "-10 - math.max(0, math.cos((q.modified_distance_moved * 100))) * 30",
+            "-38 - math.max(0, -math.cos((q.modified_distance_moved * 100))) * 25",
             0,
             0
           ]
         },
         "forearm1": {
           "rotation": [
-            "-10 - math.max(0, -math.cos((q.modified_distance_moved * 100))) * 30",
+            "-38 - math.max(0, math.cos((q.modified_distance_moved * 100))) * 25",
             0,
             0
           ]
         },
         "hand0": {
           "rotation": [
-            -20,
+            -22,
             0,
             0
           ]
         },
         "hand1": {
           "rotation": [
-            -20,
+            -22,
             0,
             0
           ]

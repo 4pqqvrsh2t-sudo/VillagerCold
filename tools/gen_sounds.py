@@ -151,6 +151,54 @@ def die(seed, dur):
     rub = dsp.mul(rub, dsp.env(n, [(0, 0), (dur * 0.3, 0.9), (dur, 0)], SR))
     return dsp.mix(v, dsp.gain(rub, 1.4), dsp.gain(dsp.pad(dsp.biquad(dsp.resample(ROLL[at(1.35):at(2.0)], 0.8), SR, "lp", 3000), n), 1.0))
 
+# ---- Dec 8: a second, more animal voice (the owner found the wail-based ones too sci-fi: pitch-shifted, folded, echoing).
+# These are a throat, not a synth: a rough low pulse train with a half-rate sub-pulse (period doubling is what makes a real big-cat or
+# bear roar sound like it could tear you), vowel formants for a wide-open throat, a wet rasp chattering at the pulse rate, the real
+# monster recordings pitched DOWN under it, and no wavefolding. Added to the same events as the old ones, so both get played.
+def throat(n, seed, f0, jit, formant_set):
+    a = dsp.glottal(n, SR, f0, jit, seed)
+    b = dsp.glottal(n, SR, lambda t: f0(t) * 0.5, jit * 1.4, seed + 5)
+    src = dsp.mix(a, dsp.gain(b, 0.8))
+    return dsp.formants(src, SR, formant_set)
+
+def roar(seed, dur, f_lo, f_hi, mon_from):
+    R = random.Random(seed); n = at(dur)
+    def f0(t):
+        u = t / dur
+        rise = min(1.0, t / 0.12)
+        wob = 1 + 0.05 * math.sin(2 * math.pi * 7 * t + seed) + 0.03 * math.sin(2 * math.pi * 17 * t)
+        return (f_lo + (f_hi - f_lo) * rise * (1 - 0.55 * u * u)) * wob
+    voice = throat(n, seed, f0, 0.09, [(310, 6, 1.0), (760, 8, 1.0), (1250, 9, 0.55), (2500, 12, 0.22)])
+    voice = dsp.drive(dsp.norm(voice, 0.9), 3.5)
+    chat = dsp.sine_lfo(n, SR, 24 + R.random() * 12, 0.45, R.random() * 6)                                       # the throat flapping
+    voice = [v * c for v, c in zip(voice, chat)]
+    e = dsp.env(n, [(0, 0), (0.07, 1), (dur * 0.35, 0.9), (dur * 0.75, 0.75), (dur, 0)], SR)
+    voice = dsp.mul(voice, e)
+    rasp = dsp.biquad(dsp.biquad(dsp.noise(n, seed + 9), SR, "bp", 1700, 0.5), SR, "hp", 500)                    # wet breath through it
+    rasp = dsp.mul(rasp, [x * 0.8 for x in dsp.envelope_follow(voice, SR, 30)])
+    rasp = [r * c for r, c in zip(rasp, chat)]
+    beast = dsp.biquad(dsp.drive(tile(dsp.resample(MON_A, 0.5), n, at(mon_from)), 3), SR, "lp", 2200)          # the real monster, an octave down
+    beast = dsp.mul(beast, e)
+    grit = dsp.crush(dsp.biquad(tile(STONES, n, at(R.random() * 3)), SR, "hp", 700), 4, 2)
+    grit = dsp.mul(dsp.gain(grit, 1.0), dsp.envelope_follow(voice, SR, 40))
+    thump = [math.sin(2 * math.pi * 44 * i / SR) * math.exp(-i / SR * 8) for i in range(at(0.5))]
+    s = dsp.mix(voice, dsp.gain(rasp, 0.9), dsp.gain(beast, 0.8), dsp.gain(grit, 0.35), dsp.gain(dsp.pad(thump, n), 0.8))
+    s = dsp.biquad(s, SR, "lp", 6500)
+    return echo(s, [(0.13, 0.16), (0.29, 0.07)])                                                                  # a short, dead cave: no ringing
+
+def growl(seed, dur, f_base, mon_from):
+    R = random.Random(seed); n = at(dur)
+    def f0(t): return f_base * (1 + 0.12 * math.sin(2 * math.pi * 1.3 * t + seed) + 0.06 * math.sin(2 * math.pi * 3.1 * t)) * (1 - 0.1 * t / dur)
+    voice = throat(n, seed, f0, 0.12, [(240, 5, 1.0), (520, 7, 0.9), (950, 9, 0.5)])
+    voice = dsp.drive(dsp.norm(voice, 0.9), 2.5)
+    chat = dsp.sine_lfo(n, SR, 13 + R.random() * 5, 0.7, R.random() * 6)
+    voice = [v * c for v, c in zip(voice, chat)]
+    swell = dsp.env(n, [(0, 0), (dur * 0.25, 0.8), (dur * 0.6, 1), (dur * 0.9, 0.5), (dur, 0)], SR)
+    voice = dsp.mul(voice, swell)
+    rasp = dsp.mul(dsp.biquad(dsp.noise(n, seed + 3), SR, "bp", 900, 0.6), [x * 0.5 for x in dsp.envelope_follow(voice, SR, 40)])
+    beast = dsp.mul(dsp.biquad(dsp.drive(tile(dsp.resample(MON_B, 0.5), n, at(mon_from)), 2), SR, "lp", 1400), swell)
+    return dsp.biquad(dsp.mix(voice, dsp.gain(rasp, 0.7), dsp.gain(beast, 0.6)), SR, "lp", 4500)
+
 defs = {}
 def add(event, files, **kw):
     defs[event] = dict({"category": "hostile", "max_distance": 48, "sounds": [{"name": "sounds/vc/" + f, "volume": 1.0} for f in files]}, **kw)
@@ -161,6 +209,10 @@ write("weep_1", weep(11, 3.4, 0.78, 108)); write("weep_2", weep(12, 2.6, 0.62, 1
 add("vc.cave_critter.weep", ["weep_1", "weep_2", "weep_3"], category="neutral", max_distance=40)
 write("grind_1", grind(21, 1.3, 0.55)); write("grind_2", grind(22, 1.0, 0.48))
 add("vc.cave_critter.grind", ["grind_1", "grind_2"], max_distance=48)
+write("roar_1", roar(81, 3.0, 58, 96, 0.0)); write("roar_2", roar(82, 2.4, 66, 110, 2.0)); write("roar_3", roar(83, 3.6, 50, 84, 4.0))
+add("vc.cave_critter.roar", ["roar_1", "roar_2", "roar_3"], max_distance=96)
+write("growl_1", growl(91, 1.8, 52, 0.5)); write("growl_2", growl(92, 2.3, 44, 3.0)); write("growl_3", growl(93, 1.5, 60, 5.0))
+add("vc.cave_critter.growl", ["growl_1", "growl_2", "growl_3"], max_distance=40)
 
 write("crit_chitter_1", chitter(31, 0.8, 24, 2.4)); write("crit_chitter_2", chitter(32, 0.55, 30, 2.7)); write("crit_chitter_3", chitter(33, 1.0, 20, 2.2))
 add("vc.critter.chitter", ["crit_chitter_1", "crit_chitter_2", "crit_chitter_3"], category="neutral", max_distance=24)

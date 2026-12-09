@@ -52,6 +52,19 @@ A new thread adds itself here in its first entry. Use the name the owner gave th
 
 ## Inbox (newest first)
 
+### 2026-12-08 · [Mob] (session …2935r): Cave Critter bulkier, new run, new monster voices
+**Owner said:** "the Cave critter looks ridiculous while running and it's animations are odd. Also it sounds too sci-fi like I like it but it's not monster enough and I do like the old ones too but I'd like new ones. Make the cave critter more bulkier maybe a slightly wider stance so it doesn't look like a pencil."
+
+**Did**
+- **Model** (`tools/gen_critters.py`, `cave_critter()`; regenerated geo + both skins, atlas now 128x128): legs at x ±3.75 (were ±2) and thick (5 wide thighs, 4 wide shins, knee caps, 6x8 feet); torso 12 wide pelvis, 8 wide waist, 16/19 wide chest and yoke, 9 deep (was 4-7 deep); arms at ±10.5 and thick (shoulder cap 6, upper arm 4, forearm 4.5, hand 5x5, longer fingers); bigger head and neck. Still about 3 blocks tall. Collision box width 0.6 to 0.75 (doorways still fit). The erupting rocks were re-seated on the bigger body.
+- **Animations** (`vc_cave_critter.animation.json`): the run was a low ape lope with the arms reaching out in front, which is what looked ridiculous. I rendered it and rebuilt it as a heavy sprint: body leant 30 degrees, shoulders rolling against the stride, arms pumping at the sides, knees driving, head up. Walk is now a heavy stalk (planted feet, weight shift, arms hanging wide). Hostile pose keeps the lowered arms. I rendered rest, hostile and run poses from the side and front to check.
+- **Sounds** (`tools/gen_sounds.py`, kept every old sound): new `vc.cave_critter.roar` (3) and `vc.cave_critter.growl` (3). The old ones were pitch-shifted wails, wavefolded and echoed, which is the sci-fi sound. These are built like a throat: a rough low pulse train with a half-rate sub-pulse, vowel formants, a wet rasp chattering at the pulse rate, the real monster recording an octave down, no wavefolding, a short dead echo. `scream()` in main.js now plays the old scream 40% of the time, the new roar 45%, both together 15%; the ghast layer is gone. A growl plays every 4-10 s while it hunts (`rageStep`).
+- Checks: audit 0/0, `tools/servertest.sh` only the known warning, `tools/selftest.sh` 18/18 (meteor site build included).
+
+**Details / needs a device check:** I cannot hear the sounds, only check levels and spectrum (no clipping, energy mostly under 400 Hz with a rasp above); if the roars are still too synthetic the owner should say so and I will change the source mix. The model's proportions, and whether the thicker arms clip the body in the attack/strike poses.
+
+**Review:** read 3199a11, 05283af (the sounds thread's work); nothing wrong. I only appended to `gen_sounds.py`.
+
 ### 2026-12-08 · Master Thread (session …BisQwHK): the small Critter gets a voice (v0.49.6)
 **Owner said:** "Yes after that send me the new mcaddon" (yes to custom sounds for the small Critter; then the build).
 

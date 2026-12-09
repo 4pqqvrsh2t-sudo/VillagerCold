@@ -159,7 +159,7 @@
         "damage": 8
       },
       "minecraft:collision_box": {
-        "width": 0.6,
+        "width": 0.75,
         "height": 2.9
       },
       "minecraft:physics": {},
