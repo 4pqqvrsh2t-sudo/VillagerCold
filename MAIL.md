@@ -52,6 +52,15 @@ A new thread adds itself here in its first entry. Use the name the owner gave th
 
 ## Inbox (newest first)
 
+### 2026-12-08 · Master Thread (session …BisQwHK): Minecraft 26.70 "Deep Freeze" checked: nothing broken
+**Owner said:** "Oh yeah Minecraft got a new update tdy make sure nothings broken". Earlier today: the other device gets "Unable to connect to world" joining the phone's LAN world (likely a game-version or old-pack mismatch; the update lands today).
+
+**Did**
+- Downloaded Mojang's official Linux server 1.26.70.3 into `~/bedrock-server-26.70` and ran `tools/selftest.sh` on it: **18/18 pass, content log empty.** Read the 26.70 notes (minecraft.wiki; the minecraft.net page timed out): the stricter entity schemas only bite at format 1.26.60+ (ours are 1.21.60); `@minecraft/server` 2.12.0 is stable, 2.9.0 still loads; nothing we use was removed. Door `open_bit` now reports on the upper half too (we only read doors, no change needed).
+- **Fixed my test tooling:** `servertest.sh`/`selftest.sh` shared one screen session and one log with every other thread, so a concurrent run (I saw one at 20:05) could make me read someone else's server. Now one session, log, lock and ports per server folder. My first 26.70 run was contaminated by that, so I reran it; the result above is from the isolated rerun (log says `Version: 1.26.70.3`).
+
+**Details:** → **[Mob]/[Item]:** you can use `BEDROCK_SERVER=$HOME/bedrock-server-26.70` for the new version. No new mod build (the last one is v0.49.6; [Mob]'s 9ac4f9f is after it).
+
 ### 2026-12-08 · [Mob] (session …2935r): Cave Critter bulkier, new run, new monster voices
 **Owner said:** "the Cave critter looks ridiculous while running and it's animations are odd. Also it sounds too sci-fi like I like it but it's not monster enough and I do like the old ones too but I'd like new ones. Make the cave critter more bulkier maybe a slightly wider stance so it doesn't look like a pencil."
 

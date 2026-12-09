@@ -6,9 +6,11 @@ set -u
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 SRV="${BEDROCK_SERVER:-$HOME/bedrock-server}"
 PROPS="$SRV/server.properties"
-OUT="${TMPDIR:-/tmp}/vc_boot.txt"
+if [ "$SRV" = "$HOME/bedrock-server" ]; then SESSION=mcserver; OUT="${TMPDIR:-/tmp}/vc_boot.txt"
+else NAME="$(basename "$SRV" | tr -c 'A-Za-z0-9\n' _)"; SESSION="mcserver_$NAME"; OUT="${TMPDIR:-/tmp}/vc_boot_$NAME.txt"; fi
+exec 9>"$SRV/.vc.lock"; flock 9; export VC_LOCKED=1   # one run at a time per server
 cp "$PROPS" "$PROPS.vcbak"
-restore() { screen -S mcserver -X stuff 'stop^M' 2>/dev/null; sleep 4; mv -f "$PROPS.vcbak" "$PROPS"; }
+restore() { screen -S "$SESSION" -X stuff 'stop^M' 2>/dev/null; sleep 4; mv -f "$PROPS.vcbak" "$PROPS"; }
 trap restore EXIT
 sed -i 's/^level-name=.*/level-name=VC Test/' "$PROPS"
 sed -i 's/^level-seed=.*/level-seed=424242/' "$PROPS"; grep -q "^level-seed=" "$PROPS" || echo "level-seed=424242" >> "$PROPS"
@@ -16,7 +18,7 @@ grep -q '^level-type=' "$PROPS" && sed -i 's/^level-type=.*/level-type=DEFAULT/'
 rm -rf "$SRV/worlds/VC Test"
 "$REPO/tools/servertest.sh" --keep | sed -n '1,40p'
 echo "=== running vc:selftest ==="
-screen -S mcserver -p 0 -X stuff 'scriptevent vc:selftest^M'
+screen -S "$SESSION" -p 0 -X stuff 'scriptevent vc:selftest^M'
 for i in $(seq 1 300); do
   sleep 5
   grep -aq "\[SELFTEST\] DONE\|\[SELFTEST\] crashed" "$OUT" && break
