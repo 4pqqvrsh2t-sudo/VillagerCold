@@ -19,6 +19,9 @@
           ],
           "transitions": [
             {
+              "hiss": "q.property('vc:act') == 3"
+            },
+            {
               "gnaw": "q.property('vc:act') == 1"
             },
             {
@@ -33,7 +36,12 @@
         "pack": {
           "animations": [
             "look",
-            "pack",
+            {
+              "pack": "1 - (math.clamp(q.ground_speed / 0.5, 0, 1) * (1 - math.clamp((q.ground_speed - 1.8) / 0.6, 0, 1)))"
+            },
+            {
+              "stalk": "math.clamp(q.ground_speed / 0.5, 0, 1) * (1 - math.clamp((q.ground_speed - 1.8) / 0.6, 0, 1))"
+            },
             {
               "walk": "1 - math.clamp((q.ground_speed - 2.2) / 1.6, 0, 1)"
             },
@@ -43,6 +51,9 @@
             "attack"
           ],
           "transitions": [
+            {
+              "hiss": "q.property('vc:act') == 3"
+            },
             {
               "gnaw": "q.property('vc:act') == 1"
             },
@@ -76,6 +87,17 @@
             }
           ],
           "blend_transition": 0.4
+        },
+        "hiss": {
+          "animations": [
+            "hiss"
+          ],
+          "transitions": [
+            {
+              "idle": "q.property('vc:act') != 3"
+            }
+          ],
+          "blend_transition": 0.2
         }
       }
     },
@@ -91,7 +113,10 @@
               "burn": "q.is_on_fire"
             },
             {
-              "leap": "!q.is_on_ground && !q.is_in_water"
+              "leap": "q.property('vc:leap')"
+            },
+            {
+              "climb": "q.property('vc:climb')"
             }
           ]
         },
@@ -118,7 +143,7 @@
               "dead": "!q.is_alive"
             },
             {
-              "none": "q.is_on_ground || q.is_in_water"
+              "none": "!q.property('vc:leap')"
             }
           ],
           "blend_transition": 0.15
@@ -127,6 +152,20 @@
           "animations": [
             "death"
           ]
+        },
+        "climb": {
+          "animations": [
+            "climb"
+          ],
+          "transitions": [
+            {
+              "dead": "!q.is_alive"
+            },
+            {
+              "none": "!q.property('vc:climb')"
+            }
+          ],
+          "blend_transition": 0.2
         }
       }
     }

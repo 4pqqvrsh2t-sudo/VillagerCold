@@ -16,9 +16,19 @@
           "type": "int",
           "range": [
             0,
-            2
+            4
           ],
           "default": 0,
+          "client_sync": true
+        },
+        "vc:leap": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        },
+        "vc:climb": {
+          "type": "bool",
+          "default": false,
           "client_sync": true
         }
       }

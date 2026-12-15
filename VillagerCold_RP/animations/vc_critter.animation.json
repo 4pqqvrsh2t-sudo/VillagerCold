@@ -1016,6 +1016,357 @@
           }
         }
       }
+    },
+    "animation.vc_critter.climb": {
+      "loop": true,
+      "bones": {
+        "body": {
+          "rotation": [
+            -30,
+            0,
+            0
+          ]
+        },
+        "abdomen": {
+          "rotation": [
+            "14 + math.sin(q.life_time * 500) * 4",
+            0,
+            0
+          ]
+        },
+        "head": {
+          "rotation": [
+            -14,
+            0,
+            0
+          ]
+        },
+        "jaw": {
+          "rotation": [
+            "8 + math.abs(math.sin(q.life_time * 700)) * 6",
+            0,
+            0
+          ]
+        },
+        "leg0": {
+          "rotation": [
+            0,
+            0,
+            "1 * (34 + math.sin(q.life_time * 620 + 0) * 26)"
+          ]
+        },
+        "shin0": {
+          "rotation": [
+            0,
+            0,
+            "1 * (-30 + math.max(0, math.sin(q.life_time * 620 + 0)) * 40)"
+          ]
+        },
+        "hip0": {
+          "rotation": [
+            0,
+            "math.sin(q.life_time * 620 + 0) * 14",
+            0
+          ]
+        },
+        "leg1": {
+          "rotation": [
+            0,
+            0,
+            "-1 * (34 + math.sin(q.life_time * 620 + 180) * 26)"
+          ]
+        },
+        "shin1": {
+          "rotation": [
+            0,
+            0,
+            "-1 * (-30 + math.max(0, math.sin(q.life_time * 620 + 180)) * 40)"
+          ]
+        },
+        "hip1": {
+          "rotation": [
+            0,
+            "math.sin(q.life_time * 620 + 180) * 14",
+            0
+          ]
+        },
+        "leg2": {
+          "rotation": [
+            0,
+            0,
+            "1 * (34 + math.sin(q.life_time * 620 + 60) * 26)"
+          ]
+        },
+        "shin2": {
+          "rotation": [
+            0,
+            0,
+            "1 * (-30 + math.max(0, math.sin(q.life_time * 620 + 60)) * 40)"
+          ]
+        },
+        "hip2": {
+          "rotation": [
+            0,
+            "math.sin(q.life_time * 620 + 60) * 14",
+            0
+          ]
+        },
+        "leg3": {
+          "rotation": [
+            0,
+            0,
+            "-1 * (34 + math.sin(q.life_time * 620 + 240) * 26)"
+          ]
+        },
+        "shin3": {
+          "rotation": [
+            0,
+            0,
+            "-1 * (-30 + math.max(0, math.sin(q.life_time * 620 + 240)) * 40)"
+          ]
+        },
+        "hip3": {
+          "rotation": [
+            0,
+            "math.sin(q.life_time * 620 + 240) * 14",
+            0
+          ]
+        },
+        "leg4": {
+          "rotation": [
+            0,
+            0,
+            "1 * (34 + math.sin(q.life_time * 620 + 120) * 26)"
+          ]
+        },
+        "shin4": {
+          "rotation": [
+            0,
+            0,
+            "1 * (-30 + math.max(0, math.sin(q.life_time * 620 + 120)) * 40)"
+          ]
+        },
+        "hip4": {
+          "rotation": [
+            0,
+            "math.sin(q.life_time * 620 + 120) * 14",
+            0
+          ]
+        },
+        "leg5": {
+          "rotation": [
+            0,
+            0,
+            "-1 * (34 + math.sin(q.life_time * 620 + 300) * 26)"
+          ]
+        },
+        "shin5": {
+          "rotation": [
+            0,
+            0,
+            "-1 * (-30 + math.max(0, math.sin(q.life_time * 620 + 300)) * 40)"
+          ]
+        },
+        "hip5": {
+          "rotation": [
+            0,
+            "math.sin(q.life_time * 620 + 300) * 14",
+            0
+          ]
+        }
+      }
+    },
+    "animation.vc_critter.hiss": {
+      "loop": true,
+      "bones": {
+        "root": {
+          "position": [
+            0,
+            "1.5 + math.sin(q.life_time * 1500) * 0.15",
+            0
+          ]
+        },
+        "body": {
+          "rotation": [
+            -38,
+            0,
+            0
+          ]
+        },
+        "abdomen": {
+          "rotation": [
+            "26 + math.sin(q.life_time * 900) * 5",
+            0,
+            0
+          ]
+        },
+        "head": {
+          "rotation": [
+            "-10 + math.sin(q.life_time * 1100) * 3",
+            "math.sin(q.life_time * 700) * 8",
+            0
+          ]
+        },
+        "jaw": {
+          "rotation": [
+            "42 + math.sin(q.life_time * 1300) * 8",
+            0,
+            0
+          ]
+        },
+        "leg0": {
+          "rotation": [
+            0,
+            0,
+            "78 + math.sin(q.life_time * 800) * 8"
+          ]
+        },
+        "leg1": {
+          "rotation": [
+            0,
+            0,
+            "-78 - math.sin(q.life_time * 800 + 90) * 8"
+          ]
+        },
+        "shin0": {
+          "rotation": [
+            0,
+            0,
+            -28
+          ]
+        },
+        "shin1": {
+          "rotation": [
+            0,
+            0,
+            28
+          ]
+        }
+      }
+    },
+    "animation.vc_critter.stalk": {
+      "loop": true,
+      "bones": {
+        "root": {
+          "position": [
+            0,
+            -1.6,
+            0
+          ]
+        },
+        "body": {
+          "rotation": [
+            8,
+            0,
+            0
+          ]
+        },
+        "head": {
+          "rotation": [
+            "14 + math.sin(q.life_time * 300) * 2",
+            "math.sin(q.life_time * 160) * 10",
+            0
+          ]
+        },
+        "jaw": {
+          "rotation": [
+            "8 + math.abs(math.sin(q.life_time * 600)) * 8",
+            0,
+            0
+          ]
+        },
+        "abdomen": {
+          "rotation": [
+            "-6 + math.sin(q.life_time * 200) * 3",
+            0,
+            0
+          ]
+        },
+        "leg0": {
+          "rotation": [
+            0,
+            0,
+            "1 * (8 + math.max(0, math.sin(q.modified_distance_moved * 300 + 0)) * 22)"
+          ]
+        },
+        "shin0": {
+          "rotation": [
+            0,
+            0,
+            "1 * 38"
+          ]
+        },
+        "leg1": {
+          "rotation": [
+            0,
+            0,
+            "-1 * (8 + math.max(0, math.sin(q.modified_distance_moved * 300 + 180)) * 22)"
+          ]
+        },
+        "shin1": {
+          "rotation": [
+            0,
+            0,
+            "-1 * 38"
+          ]
+        },
+        "leg2": {
+          "rotation": [
+            0,
+            0,
+            "1 * (8 + math.max(0, math.sin(q.modified_distance_moved * 300 + 70)) * 22)"
+          ]
+        },
+        "shin2": {
+          "rotation": [
+            0,
+            0,
+            "1 * 38"
+          ]
+        },
+        "leg3": {
+          "rotation": [
+            0,
+            0,
+            "-1 * (8 + math.max(0, math.sin(q.modified_distance_moved * 300 + 250)) * 22)"
+          ]
+        },
+        "shin3": {
+          "rotation": [
+            0,
+            0,
+            "-1 * 38"
+          ]
+        },
+        "leg4": {
+          "rotation": [
+            0,
+            0,
+            "1 * (8 + math.max(0, math.sin(q.modified_distance_moved * 300 + 140)) * 22)"
+          ]
+        },
+        "shin4": {
+          "rotation": [
+            0,
+            0,
+            "1 * 38"
+          ]
+        },
+        "leg5": {
+          "rotation": [
+            0,
+            0,
+            "-1 * (8 + math.max(0, math.sin(q.modified_distance_moved * 300 + 320)) * 22)"
+          ]
+        },
+        "shin5": {
+          "rotation": [
+            0,
+            0,
+            "-1 * 38"
+          ]
+        }
+      }
     }
   }
 }

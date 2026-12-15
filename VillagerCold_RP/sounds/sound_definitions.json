@@ -34,6 +34,18 @@
         {
           "name": "sounds/vc/weep_3",
           "volume": 1.0
+        },
+        {
+          "name": "sounds/vc/weep_4",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/vc/weep_5",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/vc/weep_6",
+          "volume": 1.0
         }
       ]
     },
@@ -83,6 +95,18 @@
         },
         {
           "name": "sounds/vc/growl_3",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/vc/moan_1",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/vc/moan_2",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/vc/moan_3",
           "volume": 1.0
         }
       ]

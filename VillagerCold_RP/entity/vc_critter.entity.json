@@ -27,7 +27,10 @@
         "burn": "animation.vc_critter.burn",
         "death": "animation.vc_critter.death",
         "pose": "controller.animation.vc_critter.pose",
-        "gesture": "controller.animation.vc_critter.gesture"
+        "gesture": "controller.animation.vc_critter.gesture",
+        "climb": "animation.vc_critter.climb",
+        "hiss": "animation.vc_critter.hiss",
+        "stalk": "animation.vc_critter.stalk"
       },
       "scripts": {
         "initialize": [

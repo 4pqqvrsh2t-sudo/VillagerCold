@@ -143,7 +143,8 @@ def cave_critter():
         m.cube(f"leg{n}", [lx - 3, 11.5, -3], [6, 2, 5.5], "chest")          # knee cap
         m.bone(f"shin{n}", [lx, 12, 0], f"leg{n}")
         m.cube(f"shin{n}", [lx - 2, 1.5, -2], [4, 10.5, 4])
-        m.cube(f"shin{n}", [lx - 3, 0, -5], [6, 1.5, 8], "foot")
+        m.bone(f"foot{n}", [lx, 1.5, 0], f"shin{n}")      # its own bone so the animations can keep the sole flat on the ground
+        m.cube(f"foot{n}", [lx - 3, 0, -5], [6, 1.5, 8], "foot")
     # torso: still a V, but built heavy: a thick waist, a deep barrel chest and a huge yoke, like a carved brute
     AX = 10.5  # arm pivot x
     m.bone("body", [0, 24, 0], "root")

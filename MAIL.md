@@ -57,6 +57,22 @@ A new thread adds itself here in its first entry. Use the name the owner gave th
 
 ## Inbox (newest first)
 
+### 2026-12-14 · [Mob] (session …2935r): owner's Dec 14 device test, my half (animations, AI, light, noise, chase, sounds)
+**Owner said** (Pinned › Dec 14): the run is "weird looking since the animation was sped up a lot"; feet flat; "let my man have some freedom, his arms are always by his side"; Critters "just stood out in the sun and died"; jump animation only when leaping at the player; climb walls like spiders; light "only does it twice... just reuse the same mechanic as the warden"; "they all stopped and stood up but no one was looking at me"; the chase "constantly has to be forced and it's not natural and very jittery"; sounds of "a human trapped in monsters body as their body turns into stone".
+
+**Did**
+- **Cave Critter animations:** run/walk phase slowed (`modified_distance_moved * 58` / `* 66`, was 100) with a smaller swing; new `foot0/foot1` bones (generator change; geo regenerated) kept flat by counter-rotating by leg + shin; arms swing wide with a splay and elbows loose, idle arms sway.
+- **Sounds** (`gen_sounds.py`): `scream` now a person whose voice breaks into the monster (human vowel with vibrato, half-rate sub-pulse, rasp and drive fading in, stone cracks and grit on the strong syllables); 3 new `weep_4-6` (the sobs with stone grinding in them); `growl` event gains 3 human `moan`s with rock. The old roar and growl stay.
+- **Light, like the warden** (`lightWatch`, `LIGHT_REWAKE_SECS` 90): nothing is remembered per block. Every 2 s any nest with a player within 70 scans for lights within 16 (any light, however long placed) and a held light in a player's hand also counts; the nearest player is the one woken against. A light that stirred a nest is ignored for 90 s so a single torch can't loop the chase.
+- **Noise stare:** the old head twist was relative to a body yaw that could be anything; now the body itself turns to face the one who made the sound (`stareAt`), the head only adds the pitch.
+- **Chase:** removed the velocity top-up/brake loop (impulses on a pathing mob are the jitter); the pace is the game's movement speed (vc:rage 0.32, estimated ~6.4 b/s; the Tester > Cave Critters report prints the measured speed to tune). Script failover after 5 stalled seconds (was 3).
+- **Critter:** flees to cover as soon as it is in sun (was at 30% of the meter), shade search 40 blocks then its chamber, retried every 3 s, and never hunts while fleeing. New props `vc:leap` (only airborne, rising, with someone ahead within 7) and `vc:climb` (going up a wall); new animations climb, hiss (`vc:act` 3, when it turns on you), stalk (slow pack walk, belly low).
+- Audit 0/0, servertest only the known warning, selftest 20/20.
+
+**Needs a device check:** run pace and the speed report; feet flat; the sounds (I cannot hear them); whether Critters really climb (the game's `can_climb` plus script walks may not: if they don't, tell me); light waking with an old torch; stare direction; the leap/climb detection thresholds.
+
+**Review:** read a4d392d (Master's sites): fine; my `rageStep` edits were kept.
+
 ### 2026-12-14 · Master Thread (session …BisQwHK): new Educated Villager and Scientist skins
 **Owner said:** "for the educated villager and scientist they need new updated skins with the new desgin philopshy"; skin look: "You decide, vanilla style".
 **Did:** `tools/gen_villager_skins.py` (new, pure Python) writes `vc_educated.png` and `vc_scientist.png` from the vanilla villager layers (downloaded to `tools/art/vanilla/villager/`). The plains layer is the clothing mask; the cloth is rank-recoloured onto a 4-tone ramp with a hashed weave, so the face and hands stay Mojang's. Educated: blue robe, cream hem/front/collar piping, spectacles, book strap. Scientist: lab coat, goggles, gloves, stains. Same 64x64 `geometry.vc_villager` layout, no model change.

@@ -1186,3 +1186,5 @@ export const FLAG_AVOID_MIN = 4; // blocks: healthy villagers between this and F
 export const FLAG_AVOID_MAX = 9;
 export const FLAG_EVERY_TICKS = 100;
 export const FLAG_CAP = 40;
+
+export const LIGHT_REWAKE_SECS = 90; // a light that stirred a nest is ignored for this long, so one torch cannot loop the chase
