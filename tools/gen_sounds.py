@@ -303,6 +303,11 @@ def say_line(line, seed, base, speed, damage):
         else: continue
         for i, x in enumerate(seg):
             if o + i < n: out[o + i] += x
+    return ruin_voice(out, R, damage)
+
+def ruin_voice(out, R, damage):
+    """a clear voice made into the one trapped in the stone: crushed, driven, dulled, failing, a monster under it, grit, a cave tail"""
+    n = len(out)
     voice = dsp.crush(dsp.drive(dsp.biquad(dsp.norm(out, 0.9), SR, "hp", 180), 2 + 3 * damage), 7 - int(3 * damage), 1 + int(2 * damage))
     voice = dsp.biquad(voice, SR, "lp", 3600 - 1200 * damage)
     voice = [x * w for x, w in zip(voice, dsp.sine_lfo(n, SR, 9 + R.random() * 5, 0.25 * damage))]               # the voice failing
@@ -311,6 +316,55 @@ def say_line(line, seed, base, speed, damage):
     grit = dsp.mul(dsp.crush(dsp.biquad(tile(STONES, n, at(R.random() * 3)), SR, "hp", 1100), 4, 2), [0.3 * x for x in dsp.envelope_follow(voice, SR, 50)])
     sig = dsp.mix(voice, beast, grit)
     return echo(dsp.biquad(sig, SR, "lp", 5200), [(0.16, 0.38), (0.33, 0.24), (0.52, 0.13), (0.8, 0.06)])        # long, wet, far away
+
+# ---- Dec 14 (latest): the owner wanted real voices ("go look for some yourself"). Real people saying the words, from Lingua
+# Libre on Wikimedia Commons, all CC0 (public domain): speakers Grendelkhan, Wodencafe, She animates, Robust Footman
+# (tools/art/sounds/voice/<speaker>_<word>.wav, unedited downloads; list and links in tools/art/sounds/voice/SOURCES.md).
+# Words are trimmed, joined ("help" + "me", "look" + "away"), "no" is drawn out into "nooo", the voice is pitched down a
+# little, then ruined with ruin_voice, lighter than the synthesised ones so the words still come through.
+VOICE_DIR = os.path.join(ROOT, "tools/art/sounds/voice")
+
+def word(speaker, w):
+    p = os.path.join(VOICE_DIR, "%s_%s.wav" % (speaker, w))
+    if not os.path.exists(p) or os.path.getsize(p) < 1000: return None
+    x, sr = dsp.load(p)
+    x = dsp.to_rate(x, sr, SR) if sr != SR else x
+    # trim the silence either side (Lingua Libre keeps a little room tone)
+    env = dsp.envelope_follow(x, SR, 15); pk = max(env) or 1
+    on = [i for i, v in enumerate(env) if v > pk * 0.06]
+    if not on: return None
+    a, b = max(0, on[0] - at(0.02)), min(len(x), on[-1] + at(0.05))
+    return dsp.norm(x[a:b], 0.9)
+
+def stretch(x, k, grain=0.045):
+    """time-stretch by k without changing pitch (overlap-add of windowed grains): no -> nooo"""
+    g = at(grain); hop_out = g // 2; hop_in = max(1, int(hop_out / k))
+    win = [0.5 - 0.5 * math.cos(2 * math.pi * i / g) for i in range(g)]
+    out = [0.0] * (int(len(x) * k) + g)
+    i = j = 0
+    while i + g < len(x):
+        for t in range(g): out[j + t] += x[i + t] * win[t]
+        i += hop_in; j += hop_out
+    return out[:j + g]
+
+def real_line(line, speaker, seed, pitch, damage, hold):
+    R = random.Random(seed)
+    if line == "help": parts = [word(speaker, "help"), word(speaker, "me")]
+    elif line == "look": parts = [word(speaker, "look"), word(speaker, "away")]
+    else:
+        w = word(speaker, "no")
+        if w:
+            cut = int(len(w) * 0.3)          # the "n" stays short; the vowel is drawn out and falls away
+            w = w[:cut] + stretch(w[cut:], hold)
+            w = dsp.mul(w, dsp.env(len(w), [(0, 1), (len(w) / SR * 0.6, 1), (len(w) / SR, 0)], SR))
+        parts = [w]
+    if any(p is None for p in parts): return None
+    out = []
+    for k, p in enumerate(parts):
+        if k: out += [0.0] * at(0.05 + R.random() * 0.06)
+        out += p
+    out = dsp.resample(out, pitch) if pitch != 1 else out       # a lower, heavier throat
+    return ruin_voice(out + [0.0] * at(0.3), R, damage)
 
 def whimper(seed, dur, base):
     """a small, high, shaking cry that breaks upward: a person at the back of the stone"""
@@ -351,12 +405,21 @@ add("vc.critter.hurt", ["crit_hurt_1", "crit_hurt_2"], max_distance=32)
 write("crit_die_1", die(71, 1.2))
 add("vc.critter.die", ["crit_die_1"], max_distance=32)
 
+# each voice line: takes from the real speakers first (VOICE_TAKES); the synthesised ones only fill in for a missing recording
+VOICE_TAKES = [("grendelkhan", 0.86, 0.45, 2.2), ("wodencafe", 0.84, 0.55, 2.6), ("she_animates", 0.74, 0.5, 2.4), ("robust_footman", 0.88, 0.6, 2.8),
+               ("grendelkhan", 0.76, 0.7, 3.0), ("grendelkhan", 0.94, 0.6, 1.8), ("grendelkhan", 0.68, 0.85, 2.6), ("wodencafe", 0.92, 0.65, 2.0)]  # a speaker whose files are missing is skipped
 for line in LINES:
     names = []
-    for k in range(4):
-        nm = "voice_%s_%d" % (line, k + 1); names.append(nm)
+    for k, (spk, pitch, dmg, hold) in enumerate(VOICE_TAKES):
+        if len(names) >= 6: break
+        sig = real_line(line, spk, 300 + 7 * k, pitch, dmg, hold)
+        if sig is None: continue
+        nm = "voice_%s_%d" % (line, len(names) + 1); names.append(nm); write(nm, sig)
+    for k in range(4 - len(names) if len(names) < 4 else 0):
+        nm = "voice_%s_%d" % (line, len(names) + 1); names.append(nm)
         write(nm, say_line(line, 200 + k + 10 * len(names), [150, 175, 200, 165][k], [1.0, 1.15, 0.9, 1.05][k], [0.5, 0.8, 0.65, 0.95][k]))
     add("vc.cave_critter.voice_" + line, names, max_distance=40)
+    print(line, len(names), "takes")
 
 sd = os.path.join(ROOT, "VillagerCold_RP/sounds/sound_definitions.json")
 json.dump({"format_version": "1.14.0", "sound_definitions": defs}, open(sd, "w"), indent=2)

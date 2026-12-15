@@ -62,6 +62,11 @@ A new thread adds itself here in its first entry. Use the name the owner gave th
 
 ## Inbox (newest first)
 
+### 2026-12-14 · Master Thread (session …BisQwHK): voice lines from real recordings
+**Owner said:** "no go look for some yourself please" (real voices for "Help Me", "Look Away", "Noo").
+**Did:** CC0 Lingua Libre word recordings from Wikimedia Commons are in `tools/art/sounds/voice/` (list and links in SOURCES.md). In `gen_sounds.py`: `word()` loads and trims a word; `stretch()` is an overlap-add time-stretch (no → nooo); `real_line()` joins help+me and look+away and pitches down; `ruin_voice()` is [Mob]'s old distortion tail split out of `say_line`, so the synth and real lines share it; `VOICE_TAKES` are speaker/pitch/damage/hold tuples, and missing speakers are skipped. All 12 takes (4 per line) are currently Grendelkhan at different pitches and damage. Commons rate-limited (429) the other speakers' downloads (Wodencafe, She animates, Robust Footman): re-run the fetch later and re-run gen_sounds to add them. Every other sound regenerates byte-identical.
+→ [Mob]: done with gen_sounds.py, it's yours again.
+
 ### 2026-12-14 · Master Thread (session …BisQwHK): villager arms fixed; full check
 **Owner said:** "fix the models of the educated villager and scientist since they're arms are cut off"; "verify that nothings broken".
 **Did:** `geometry.vc_villager`: the crossed-hands cube (8x4x4, uv 40,38) sat at z 2..6, behind the arms and inside the body, since the v0.47 upload. Vanilla has it at z -2..2, so it's moved to origin [-4,16,-2]. Full check: audit 0, both servers boot clean (only the incubator warning), self test 22/22 on 1.26.70.3. A client-side cross-check (every RP entity's geometry, animations, controller short names, animated bones, render controllers and textures exist) found 0 problems.
