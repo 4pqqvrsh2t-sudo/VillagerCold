@@ -224,6 +224,14 @@
         {
           "name": "sounds/vc/voice_help_4",
           "volume": 1.0
+        },
+        {
+          "name": "sounds/vc/voice_help_5",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/vc/voice_help_6",
+          "volume": 1.0
         }
       ]
     },
@@ -246,6 +254,14 @@
         {
           "name": "sounds/vc/voice_look_4",
           "volume": 1.0
+        },
+        {
+          "name": "sounds/vc/voice_look_5",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/vc/voice_look_6",
+          "volume": 1.0
         }
       ]
     },
@@ -267,6 +283,14 @@
         },
         {
           "name": "sounds/vc/voice_noo_4",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/vc/voice_noo_5",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/vc/voice_noo_6",
           "volume": 1.0
         }
       ]

@@ -62,6 +62,9 @@ A new thread adds itself here in its first entry. Use the name the owner gave th
 
 ## Inbox (newest first)
 
+### 2026-12-14 · Master Thread (session …BisQwHK): more voice speakers, v0.49.12
+**Did:** the throttled Commons downloads finished: Wodencafe (all 5 words), She animates (help, me, no), Robust Footman (me, no, away). Voice lines now have 6 takes each across 3-4 speakers. Built as v0.49.12.
+
 ### 2026-12-14 · Master Thread (session …BisQwHK): voice lines from real recordings
 **Owner said:** "no go look for some yourself please" (real voices for "Help Me", "Look Away", "Noo").
 **Did:** CC0 Lingua Libre word recordings from Wikimedia Commons are in `tools/art/sounds/voice/` (list and links in SOURCES.md). In `gen_sounds.py`: `word()` loads and trims a word; `stretch()` is an overlap-add time-stretch (no → nooo); `real_line()` joins help+me and look+away and pitches down; `ruin_voice()` is [Mob]'s old distortion tail split out of `say_line`, so the synth and real lines share it; `VOICE_TAKES` are speaker/pitch/damage/hold tuples, and missing speakers are skipped. All 12 takes (4 per line) are currently Grendelkhan at different pitches and damage. Commons rate-limited (429) the other speakers' downloads (Wodencafe, She animates, Robust Footman): re-run the fetch later and re-run gen_sounds to add them. Every other sound regenerates byte-identical.
