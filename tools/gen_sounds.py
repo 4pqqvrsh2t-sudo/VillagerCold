@@ -347,24 +347,59 @@ def stretch(x, k, grain=0.045):
         i += hop_in; j += hop_out
     return out[:j + g]
 
+def varispeed(x, rate):
+    """play x at a speed that changes sample by sample (rate(t) > 1 = higher and faster): a voice that shakes and cracks"""
+    out = []; p = 0.0; n = len(x) - 3
+    while p < n:
+        k = int(p); f = p - k
+        a, b, c, d = x[k], x[k + 1], x[k + 2], x[k + 3]
+        out.append(b + 0.5 * f * (c - a + f * (2 * a - 5 * b + 4 * c - d + f * (3 * (b - c) + d - a))))
+        p += rate(len(out) / SR)
+    return out
+
+def gasp(seed, dur, lo=900, hi=2600, inhale=True):
+    """a sobbing breath: a ragged, catching rush of air"""
+    n = at(dur); R = random.Random(seed)
+    b = dsp.biquad(dsp.biquad(dsp.noise(n, seed), SR, "bp", (lo + hi) / 2, 0.5), SR, "hp", lo)
+    catch = [1.0 - 0.7 * (math.sin(2 * math.pi * (9 + R.random() * 4) * i / SR) > 0.3) for i in range(n)]  # the breath catches, again and again
+    e = dsp.env(n, [(0, 0), (dur * (0.7 if inhale else 0.15), 1), (dur, 0)], SR)
+    return dsp.mul(dsp.mul(b, catch), e)
+
 def real_line(line, speaker, seed, pitch, damage, hold):
+    """Dec 14 (owner: "doesn't sound human... it needs to be in pain", and should only *almost* be understood): the real
+    word recordings, sung out in agony. The vowels are drawn out into a wail, the pitch shakes (a sobbing vibrato) and
+    breaks upward mid-word the way a voice cracks when crying, the loudness trembles, there are sobbing gasps before and
+    between the words, a low double of the same voice drags under it, and it is muffled and ruined harder than before."""
     R = random.Random(seed)
-    if line == "help": parts = [word(speaker, "help"), word(speaker, "me")]
-    elif line == "look": parts = [word(speaker, "look"), word(speaker, "away")]
-    else:
-        w = word(speaker, "no")
-        if w:
-            cut = int(len(w) * 0.3)          # the "n" stays short; the vowel is drawn out and falls away
-            w = w[:cut] + stretch(w[cut:], hold)
-            w = dsp.mul(w, dsp.env(len(w), [(0, 1), (len(w) / SR * 0.6, 1), (len(w) / SR, 0)], SR))
-        parts = [w]
+    words = {"help": ["help", "me"], "look": ["look", "away"], "noo": ["no"]}[line]
+    parts = [word(speaker, w) for w in words]
     if any(p is None for p in parts): return None
-    out = []
-    for k, p in enumerate(parts):
-        if k: out += [0.0] * at(0.05 + R.random() * 0.06)
-        out += p
-    out = dsp.resample(out, pitch) if pitch != 1 else out       # a lower, heavier throat
-    return ruin_voice(out + [0.0] * at(0.3), R, damage)
+    sung = []
+    for k, w in enumerate(parts):
+        last = k == len(parts) - 1
+        cut = int(len(w) * (0.22 if words[k] in ("no", "me") else 0.3))   # consonant onset stays; the vowel is drawn out
+        w = w[:cut] + stretch(w[cut:], hold if last else 1.25 + R.random() * 0.3)
+        dur = len(w) / SR
+        brk = dur * (0.35 + R.random() * 0.3)                              # where the voice cracks
+        def rate(t, dur=dur, brk=brk, ph=R.random() * 6.3, last=last):
+            vib = 1 + 0.045 * math.sin(2 * math.pi * 6.5 * t + ph) + 0.02 * math.sin(2 * math.pi * 13 * t)
+            crack = 1 + (0.32 if last else 0.18) * math.exp(-((t - brk) / 0.07) ** 2)   # the voice breaks up, then falls
+            fall = 1 - (0.22 if last else 0.08) * max(0.0, t - brk) / max(0.01, dur - brk)  # and sinks, giving up
+            return pitch * vib * crack * fall
+        w = varispeed(w, rate)
+        trem = [1 - 0.35 * (0.5 + 0.5 * math.sin(2 * math.pi * 7.5 * i / SR)) * min(1, i / at(0.15)) for i in range(len(w))]
+        w = dsp.mul(w, trem)
+        sung.append(w)
+    out = dsp.gain(gasp(seed, 0.45 + R.random() * 0.2), 0.35)             # a sob drawn in before it speaks
+    for k, w in enumerate(sung):
+        if k: out += dsp.gain(gasp(seed + k, 0.18 + R.random() * 0.12, 1100, 3000, False), 0.3)  # a catch between the words
+        out += w
+    out += dsp.gain(gasp(seed + 9, 0.6, 700, 2200, False), 0.4)            # and the breath goes out of it in a shudder
+    # the same voice an octave-ish down, dragging under it: the monster it is turning into
+    low = dsp.biquad(dsp.resample(out, 0.62), SR, "lp", 1400)
+    out = dsp.mix(out, dsp.gain(low[:len(out)] + [0.0] * max(0, len(out) - len(low)), 0.45))
+    out = dsp.biquad(out, SR, "lp", 2600 - 600 * damage)                    # muffled: you almost hear the words
+    return ruin_voice(out + [0.0] * at(0.4), R, damage)
 
 def whimper(seed, dur, base):
     """a small, high, shaking cry that breaks upward: a person at the back of the stone"""
@@ -406,8 +441,8 @@ write("crit_die_1", die(71, 1.2))
 add("vc.critter.die", ["crit_die_1"], max_distance=32)
 
 # each voice line: takes from the real speakers first (VOICE_TAKES); the synthesised ones only fill in for a missing recording
-VOICE_TAKES = [("grendelkhan", 0.86, 0.45, 2.2), ("wodencafe", 0.84, 0.55, 2.6), ("she_animates", 0.74, 0.5, 2.4), ("robust_footman", 0.88, 0.6, 2.8),
-               ("grendelkhan", 0.76, 0.7, 3.0), ("grendelkhan", 0.94, 0.6, 1.8), ("grendelkhan", 0.68, 0.85, 2.6), ("wodencafe", 0.92, 0.65, 2.0)]  # a speaker whose files are missing is skipped
+VOICE_TAKES = [("grendelkhan", 0.9, 0.7, 3.0), ("wodencafe", 0.88, 0.75, 3.4), ("she_animates", 0.8, 0.7, 3.2), ("robust_footman", 0.92, 0.8, 3.6),
+               ("grendelkhan", 0.8, 0.85, 3.8), ("wodencafe", 0.96, 0.8, 2.8), ("grendelkhan", 0.72, 0.9, 3.4), ("she_animates", 0.9, 0.8, 2.6)]  # a speaker whose files are missing is skipped
 for line in LINES:
     names = []
     for k, (spk, pitch, dmg, hold) in enumerate(VOICE_TAKES):

@@ -258,10 +258,6 @@
         {
           "name": "sounds/vc/voice_look_5",
           "volume": 1.0
-        },
-        {
-          "name": "sounds/vc/voice_look_6",
-          "volume": 1.0
         }
       ]
     },

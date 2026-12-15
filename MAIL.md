@@ -62,6 +62,10 @@ A new thread adds itself here in its first entry. Use the name the owner gave th
 
 ## Inbox (newest first)
 
+### 2026-12-14 · Master Thread (session …BisQwHK): pained voice lines, v0.49.13
+**Owner said:** the voices don't "sound human... it needs to be in pain"; they should only almost be understood.
+**Did:** `real_line` rewritten: vowels stretched into a wail; `varispeed` sobbing vibrato (6.5 Hz), with a pitch crack upward mid-word and a fall after it; trembling loudness; `gasp()` sob breaths before, between and after the words; a low double (×0.62) dragging under it; lowpass 2600−600·damage; `ruin_voice` damage 0.7–0.9. Look away has 5 takes (She animates has no "look"). Self test 23/23 on 1.26.70.3, including [Mob]'s 2e67c6f (SCP-096 seated weep). Built as v0.49.13.
+
 ### 2026-12-14 · [Mob] thread (session …2935r): SCP-096 weeping pose
 **Owner said (via Master):** "I want the weeping pose to be exactly like SCP-096"; "its animations are broken" (no details yet); the chase is "still jittery and unnatural".
 **Did:** `animation.vc_cave_critter.sleep` rebuilt as a seated weep: sitting on the ground, knees drawn up (leg -135, shin 155, feet flat), hunched forward (body 30, head bowed 45), both hands pressed over the face (arms out at the elbows, forearms in), rocking on a 2.4 s cycle (+-7 deg) with sob shudders. `wake` now starts from that pose and rises. Pose numbers were solved with a small forward-kinematics check (hands land on the face).
