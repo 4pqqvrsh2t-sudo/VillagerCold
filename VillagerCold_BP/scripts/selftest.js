@@ -194,6 +194,7 @@ export function createSelfTest(ctx) {
       return ok ? "hostile=" + prop : { vanished: [a.isValid, b.isValid] };
     });
 
+    let lastSite = null;
     await check("meteor site: builds with a den and an empty chamber", async () => {
       let lastWhy = "";
       for (let attempt = 0; attempt < 4; attempt++) {
@@ -213,11 +214,56 @@ export function createSelfTest(ctx) {
         const sites = ctx.sites();
         if (sites.length <= before) { lastWhy = "no site recorded at " + sx + " (water?)"; continue; }
         const s = sites[sites.length - 1];
+        lastSite = s;
         const kinds = s.kinds || [];
         const critters = dim.getEntities({ type: "vc:cave_critter", location: { x: s.x, y: s.y, z: s.z }, maxDistance: 200 }).length;
         return s.ch.length >= 3 && kinds.includes("den") && kinds.includes("empty") && critters > 0 ? s.ch.length + " chambers (" + kinds.join("/") + "), " + critters + " cave critters, R=" + s.R + ", ground y=" + s.y : { chambers: s.ch.length, kinds, critters };
       }
       return lastWhy;
+    });
+
+    await check("meteor site: deep, chambers apart, no water or lava in the caves", async () => {
+      const s = lastSite;
+      if (!s) return "no site";
+      const deepest = Math.min(...s.ch.map((c) => c[1]));
+      const bad = [];
+      if (s.y - deepest < 45) bad.push("deepest chamber only " + (s.y - deepest) + " down");
+      for (let i = 0; i < s.ch.length; i++)
+        for (let j = i + 1; j < s.ch.length; j++) {
+          const [a, b] = [s.ch[i], s.ch[j]];
+          if (Math.hypot(a[0] - b[0], a[2] - b[2]) < a[3] + b[3] + 2 && Math.abs(a[1] - b[1]) < 10) bad.push("chambers " + i + " and " + j + " run into each other");
+        }
+      // every chamber: no water or lava anywhere in the room or just round it
+      for (const [x, y, z, r] of s.ch) {
+        for (let dx = -r - 1; dx <= r + 1; dx += 1)
+          for (let dz = -r - 1; dz <= r + 1; dz += 1)
+            for (let dy = -1; dy <= 8; dy++) {
+              let b;
+              try { b = dim.getBlock({ x: x + dx, y: y + dy, z: z + dz }); } catch (err) {}
+              if (b && /water|lava/.test(b.typeId)) { bad.push(b.typeId + " at " + (x + dx) + "," + (y + dy) + "," + (z + dz)); break; }
+            }
+        await wait(1);
+      }
+      return bad.length ? bad.slice(0, 6) : "deepest chamber " + (s.y - deepest) + " blocks down, " + s.ch.length + " chambers apart, dry";
+    });
+
+    await check("meteor site: no-mob zone (only critters spawn there)", async () => {
+      const s = lastSite;
+      if (!s) return "no site";
+      try { dim.runCommand("tickingarea add circle " + s.x + " 64 " + s.z + " 2 vctest3"); } catch (err) {}
+      for (let i = 0; i < 60; i++) {
+        await wait(20);
+        try { if (dim.getBlock({ x: s.x, y: s.y, z: s.z + 30 })) break; } catch (err) {}
+      }
+      const zIn = dim.spawnEntity("minecraft:zombie", { x: s.x + 0.5, y: s.y + 2, z: s.z + 30.5 });
+      const cIn = dim.spawnEntity("vc:critter", { x: s.x + 2.5, y: s.y + 2, z: s.z + 30.5 });
+      const zOut = dim.spawnEntity("minecraft:zombie", { x: PX + 12.5, y: Y, z: PZ + 44.5 });
+      await wait(5);
+      const r = { zombieInSiteGone: !zIn.isValid, critterInSiteKept: cIn.isValid, zombieOutsideKept: zOut.isValid };
+      try { cIn.remove(); } catch (err) {}
+      try { zOut.remove(); } catch (err) {}
+      try { dim.runCommand("tickingarea remove vctest3"); } catch (err) {}
+      return r.zombieInSiteGone && r.critterInSiteKept && r.zombieOutsideKept ? true : r;
     });
 
     await check("critter sounds: hurt, bite and death run without errors", async () => {
