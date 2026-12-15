@@ -34,12 +34,16 @@
       },
       "scripts": {
         "initialize": [
-          "v.seed = math.random(0, 10);"
+          "v.seed = math.random(0, 10);",
+          "v.spd = 0;"
         ],
         "animate": [
           "pose",
           "gesture",
           "hurt"
+        ],
+        "pre_animation": [
+          "v.spd = math.lerp(v.spd, q.ground_speed, 0.1);"
         ]
       },
       "render_controllers": [

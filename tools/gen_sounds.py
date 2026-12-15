@@ -265,22 +265,80 @@ def stone_sob(seed, dur, period, base):
         times.append(t); t += period * (0.85 + R.random() * 0.3)
     return dsp.mix(w, stone_hits(n, seed, times, 0.45), dsp.gain(dsp.mul(dsp.crush(dsp.biquad(tile(dsp.resample(ROLL, 0.7), n, 0), SR, "lp", 1800), 5, 3), [x * 0.35 for x in dsp.envelope_follow(w, SR, 80)]), 0.6))
 
+# ---- Dec 14 (later): voice lines. The owner: "you can almost hear the villager saying help but its still distorted".
+# No free recording of these words could be fetched from here (freesound needs a login), so they are spoken by a small formant
+# synthesiser (vowel formants + noise bursts for the consonants, a rough contour) and then ruined on purpose: bit-crushed, driven,
+# dulled, buried in a monster voice and in stone grit, with a long cave tail. Several takes of each (pitch, speed, damage differ).
+PH = {   # name: (voiced, formants [(freq, q, gain)], noise band (lo, hi) or None, seconds)
+    "h": (False, [], (900, 3000), 0.09), "E": (True, [(530, 8, 1.0), (1840, 10, 0.6), (2480, 12, 0.25)], None, 0.13),
+    "l": (True, [(360, 8, 1.0), (1300, 9, 0.5), (2700, 12, 0.2)], None, 0.09), "p": (False, [], (700, 4000), 0.03),
+    "m": (True, [(250, 8, 1.0), (1000, 10, 0.3)], None, 0.16), "i": (True, [(270, 8, 1.0), (2290, 10, 0.6), (3010, 12, 0.3)], None, 0.26),
+    "U": (True, [(440, 8, 1.0), (1020, 10, 0.5), (2240, 12, 0.2)], None, 0.12), "k": (False, [], (1500, 3500), 0.04),
+    "@": (True, [(500, 8, 1.0), (1500, 10, 0.5), (2500, 12, 0.2)], None, 0.08), "w": (True, [(300, 8, 1.0), (610, 9, 0.6), (2200, 12, 0.2)], None, 0.08),
+    "e": (True, [(480, 8, 1.0), (1900, 10, 0.6), (2600, 12, 0.25)], None, 0.12), "n": (True, [(280, 8, 1.0), (1700, 10, 0.3)], None, 0.1),
+    "u": (True, [(300, 8, 1.0), (870, 10, 0.6), (2240, 12, 0.2)], None, 0.5), "o": (True, [(570, 8, 1.0), (840, 10, 0.6), (2410, 12, 0.2)], None, 0.3),
+    "_": (False, [], None, 0.07),
+}
+LINES = {"help": "hElp_mi", "look": "lUk_@wei", "noo": "nuo"}
+
+def say_line(line, seed, base, speed, damage):
+    R = random.Random(seed)
+    segs = []; t = 0.0
+    for ch in LINES[line]:
+        v, fm, nb, d = PH[ch]; d = d * speed * (0.9 + R.random() * 0.2)
+        segs.append((ch, t, d)); t += d * (0.8 if v else 1.0)       # voiced sounds overlap their neighbours
+    total = t + 0.3; n = at(total)
+    def f0(tt): return base * (1.0 - 0.16 * tt / total) * (1 + 0.03 * math.sin(2 * math.pi * 5.5 * tt)) * (1 + 0.1 * math.exp(-((tt - total * 0.35) / 0.12) ** 2))
+    out = [0.0] * n
+    for ch, t0, d in segs:
+        v, fm, nb, _ = PH[ch]; m = at(d + 0.04); o = at(t0)
+        if v:
+            src = dsp.glottal(m, SR, lambda tt, o=o: f0(tt + o / SR), 0.03, seed + o)
+            seg = dsp.norm(dsp.formants(src, SR, fm), 0.9)
+            amp = 0.5 if ch in "mnl" else 1.0
+            seg = dsp.mul(seg, dsp.env(m, [(0, 0), (0.025, amp), (d * 0.8, amp), (d + 0.04, 0)], SR))
+        elif nb:
+            seg = dsp.biquad(dsp.biquad(dsp.noise(m, seed + o), SR, "bp", (nb[0] + nb[1]) / 2, 0.6), SR, "hp", nb[0])
+            seg = dsp.mul(seg, dsp.env(m, [(0, 0), (0.004, 0.9 if d < 0.05 else 0.35), (d, 0)], SR))
+        else: continue
+        for i, x in enumerate(seg):
+            if o + i < n: out[o + i] += x
+    voice = dsp.crush(dsp.drive(dsp.biquad(dsp.norm(out, 0.9), SR, "hp", 180), 2 + 3 * damage), 7 - int(3 * damage), 1 + int(2 * damage))
+    voice = dsp.biquad(voice, SR, "lp", 3600 - 1200 * damage)
+    voice = [x * w for x, w in zip(voice, dsp.sine_lfo(n, SR, 9 + R.random() * 5, 0.25 * damage))]               # the voice failing
+    beast = dsp.biquad(dsp.drive(tile(dsp.resample(MON_A, 0.5), n, at(R.random() * 3)), 3), SR, "lp", 1600)
+    beast = dsp.mul(beast, [0.35 * x for x in dsp.envelope_follow(voice, SR, 60)])
+    grit = dsp.mul(dsp.crush(dsp.biquad(tile(STONES, n, at(R.random() * 3)), SR, "hp", 1100), 4, 2), [0.3 * x for x in dsp.envelope_follow(voice, SR, 50)])
+    sig = dsp.mix(voice, beast, grit)
+    return echo(dsp.biquad(sig, SR, "lp", 5200), [(0.16, 0.38), (0.33, 0.24), (0.52, 0.13), (0.8, 0.06)])        # long, wet, far away
+
+def whimper(seed, dur, base):
+    """a small, high, shaking cry that breaks upward: a person at the back of the stone"""
+    R = random.Random(seed); n = at(dur)
+    def f0(t): return base * (1 + 0.35 * math.exp(-((t - dur * 0.3) / 0.25) ** 2)) * (1 - 0.2 * t / dur) * (1 + 0.05 * math.sin(2 * math.pi * 7 * t))
+    v = dsp.formants(dsp.glottal(n, SR, f0, 0.05, seed), SR, [(420, 8, 1.0), (1700, 10, 0.6), (2600, 12, 0.3)])
+    v = dsp.mul(dsp.drive(dsp.norm(v, 0.9), 1.5), dsp.env(n, [(0, 0), (0.15, 1), (dur * 0.6, 0.7), (dur, 0)], SR))
+    br = dsp.mul(dsp.biquad(dsp.noise(n, seed + 2), SR, "bp", 2200, 0.6), [0.25 * x for x in dsp.envelope_follow(v, SR, 40)])
+    return echo(dsp.biquad(dsp.mix(v, br, stone_hits(n, seed, [dur * 0.5, dur * 0.8], 0.35)), SR, "lp", 5500), [(0.14, 0.2), (0.3, 0.1)])
+
 defs = {}
 def add(event, files, **kw):
     defs[event] = dict({"category": "hostile", "max_distance": 48, "sounds": [{"name": "sounds/vc/" + f, "volume": 1.0} for f in files]}, **kw)
 
 write("scream_1", anguish(101, 3.6, 150, 420, HUMAN_A)); write("scream_2", anguish(102, 3.0, 170, 470, HUMAN_O)); write("scream_3", anguish(103, 4.0, 130, 380, HUMAN_A))
-add("vc.cave_critter.scream", ["scream_1", "scream_2", "scream_3"], max_distance=96)
-write("weep_1", weep(11, 3.4, 0.78, 108)); write("weep_2", weep(12, 2.6, 0.62, 118)); write("weep_3", weep(13, 4.2, 0.9, 98))
-write("weep_4", stone_sob(14, 3.4, 0.8, 112)); write("weep_5", stone_sob(15, 2.8, 0.66, 124)); write("weep_6", stone_sob(16, 4.2, 0.92, 100))
-add("vc.cave_critter.weep", ["weep_1", "weep_2", "weep_3", "weep_4", "weep_5", "weep_6"], category="neutral", max_distance=40)
+write("scream_4", anguish(104, 3.3, 140, 440, HUMAN_O)); write("scream_5", anguish(105, 3.8, 160, 400, HUMAN_A)); write("scream_6", anguish(106, 2.9, 180, 500, HUMAN_O))
+add("vc.cave_critter.scream", ["scream_%d" % i for i in range(1, 7)], max_distance=96)
+for i, (sd, dur, per, base) in enumerate([(14, 3.4, 0.8, 112), (15, 2.8, 0.66, 124), (16, 4.2, 0.92, 100), (17, 3.8, 0.72, 132), (18, 3.0, 1.0, 94), (19, 4.6, 0.85, 118)]):
+    write("weep_%d" % (i + 1), stone_sob(sd, dur, per, base))
+write("weep_7", whimper(121, 2.2, 260)); write("weep_8", whimper(122, 2.8, 230)); write("weep_9", whimper(123, 1.8, 290))
+add("vc.cave_critter.weep", ["weep_%d" % i for i in range(1, 10)], category="neutral", max_distance=40)
 write("grind_1", grind(21, 1.3, 0.55)); write("grind_2", grind(22, 1.0, 0.48))
 add("vc.cave_critter.grind", ["grind_1", "grind_2"], max_distance=48)
 write("roar_1", roar(81, 3.0, 58, 96, 0.0)); write("roar_2", roar(82, 2.4, 66, 110, 2.0)); write("roar_3", roar(83, 3.6, 50, 84, 4.0))
 add("vc.cave_critter.roar", ["roar_1", "roar_2", "roar_3"], max_distance=96)
-write("growl_1", growl(91, 1.8, 52, 0.5)); write("growl_2", growl(92, 2.3, 44, 3.0)); write("growl_3", growl(93, 1.5, 60, 5.0))
-write("moan_1", moan(111, 2.4, 118)); write("moan_2", moan(112, 3.0, 104)); write("moan_3", moan(113, 2.0, 130))
-add("vc.cave_critter.growl", ["growl_1", "growl_2", "growl_3", "moan_1", "moan_2", "moan_3"], max_distance=40)
+for i, (sd, dur, f) in enumerate([(111, 2.4, 118), (112, 3.0, 104), (113, 2.0, 130), (114, 2.7, 96), (115, 3.2, 112), (116, 2.2, 140)]):
+    write("moan_%d" % (i + 1), moan(sd, dur, f))
+add("vc.cave_critter.growl", ["moan_%d" % i for i in range(1, 7)], max_distance=40)
 
 write("crit_chitter_1", chitter(31, 0.8, 24, 2.4)); write("crit_chitter_2", chitter(32, 0.55, 30, 2.7)); write("crit_chitter_3", chitter(33, 1.0, 20, 2.2))
 add("vc.critter.chitter", ["crit_chitter_1", "crit_chitter_2", "crit_chitter_3"], category="neutral", max_distance=24)
@@ -292,6 +350,13 @@ write("crit_hurt_1", hurt(61, 0.5, 1.7, 1.2)); write("crit_hurt_2", hurt(62, 0.4
 add("vc.critter.hurt", ["crit_hurt_1", "crit_hurt_2"], max_distance=32)
 write("crit_die_1", die(71, 1.2))
 add("vc.critter.die", ["crit_die_1"], max_distance=32)
+
+for line in LINES:
+    names = []
+    for k in range(4):
+        nm = "voice_%s_%d" % (line, k + 1); names.append(nm)
+        write(nm, say_line(line, 200 + k + 10 * len(names), [150, 175, 200, 165][k], [1.0, 1.15, 0.9, 1.05][k], [0.5, 0.8, 0.65, 0.95][k]))
+    add("vc.cave_critter.voice_" + line, names, max_distance=40)
 
 sd = os.path.join(ROOT, "VillagerCold_RP/sounds/sound_definitions.json")
 json.dump({"format_version": "1.14.0", "sound_definitions": defs}, open(sd, "w"), indent=2)

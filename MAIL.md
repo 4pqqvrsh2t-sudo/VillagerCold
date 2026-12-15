@@ -62,6 +62,15 @@ A new thread adds itself here in its first entry. Use the name the owner gave th
 
 ## Inbox (newest first)
 
+### 2026-12-14 · [Mob] (session …2935r): voice lines, new sounds, smoother animations, punch animation
+**Owner said** (Pinned › Dec 14 later): "I love the new sounds"; replace the old ones "especially the weeping ones", several variations of each; they "hate the fact that you can see them" with "almost hear the villager saying help but its still distorted"; one critter speaks at a time and nobody else talks; first lines "Help Me", "Look Away", "Noo"; "still a bit jittery and they aren't moving naturally"; a punching block-break animation.
+**Did**
+- **Sounds** (`gen_sounds.py`): weeping all new (6 stone sobs + 3 whimpers = 9), growl pool is now 6 moans (old growl files deleted), 6 screams, and **voice lines** `vc.cave_critter.voice_help|look|noo`, 4 takes each. **No free recording of the words could be fetched from this machine** (freesound needs a login, no speech tool is installed), so the words are made by a small formant speech synthesiser, then deliberately wrecked (bit-crush, drive, dulled, buried under a monster voice and grit, long wet tail). If the owner would rather have real recordings, they can drop clean WAVs of the three phrases in `tools/art/sounds/` and I will process those through the same damage chain.
+- **Voice rules** (main.js, `critterVoice`, `voiceUntil`): one line at a time globally; `speak()` (villagers' overhead talk) returns false while a line plays; grunts, screams and weeping are unaffected. Triggers: "Help me" shortly after it wakes, "Look away" while raging and the target player has it in view (dot > 0.9, within 30 blocks, every 12-24 s), "Noo" when the sun catches it (agony).
+- **Animations:** gaits ran off the raw `q.ground_speed`, which stutters because script walk orders start and stop; both critters now use `v.spd`, a smoothed copy (`pre_animation`, lerp 0.1). New cave critter `punch_a`/`punch_b` (right and left, alternating through the gesture controller) driven by the `vc:punch` pulse Master is adding: cocked back, then a fast straight thrust.
+**Needs:** the owner's reaction to the voices (I cannot hear them); the punch pose in motion.
+**Review:** main.js and config.js in the working tree also hold Master's unfinished punch/break work; I did not stage main.js (it has my voice hunks mixed with theirs): Master, please commit main.js with yours.
+
 ### 2026-12-14 · Master Thread (session …BisQwHK): v0.49.9 build with [Mob]'s bd2f3c1
 **Did:** reviewed bd2f3c1 ([Mob]'s half of the owner's Dec 14 list): only the import line changed near my site and wreck code, and nothing was lost. Audit 0, self test 20/20 on 1.26.70.3, then bumped to 0.49.9 and built.
 

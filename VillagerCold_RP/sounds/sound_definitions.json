@@ -16,6 +16,18 @@
         {
           "name": "sounds/vc/scream_3",
           "volume": 1.0
+        },
+        {
+          "name": "sounds/vc/scream_4",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/vc/scream_5",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/vc/scream_6",
+          "volume": 1.0
         }
       ]
     },
@@ -45,6 +57,18 @@
         },
         {
           "name": "sounds/vc/weep_6",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/vc/weep_7",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/vc/weep_8",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/vc/weep_9",
           "volume": 1.0
         }
       ]
@@ -86,18 +110,6 @@
       "max_distance": 40,
       "sounds": [
         {
-          "name": "sounds/vc/growl_1",
-          "volume": 1.0
-        },
-        {
-          "name": "sounds/vc/growl_2",
-          "volume": 1.0
-        },
-        {
-          "name": "sounds/vc/growl_3",
-          "volume": 1.0
-        },
-        {
           "name": "sounds/vc/moan_1",
           "volume": 1.0
         },
@@ -107,6 +119,18 @@
         },
         {
           "name": "sounds/vc/moan_3",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/vc/moan_4",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/vc/moan_5",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/vc/moan_6",
           "volume": 1.0
         }
       ]
@@ -177,6 +201,72 @@
       "sounds": [
         {
           "name": "sounds/vc/crit_die_1",
+          "volume": 1.0
+        }
+      ]
+    },
+    "vc.cave_critter.voice_help": {
+      "category": "hostile",
+      "max_distance": 40,
+      "sounds": [
+        {
+          "name": "sounds/vc/voice_help_1",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/vc/voice_help_2",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/vc/voice_help_3",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/vc/voice_help_4",
+          "volume": 1.0
+        }
+      ]
+    },
+    "vc.cave_critter.voice_look": {
+      "category": "hostile",
+      "max_distance": 40,
+      "sounds": [
+        {
+          "name": "sounds/vc/voice_look_1",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/vc/voice_look_2",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/vc/voice_look_3",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/vc/voice_look_4",
+          "volume": 1.0
+        }
+      ]
+    },
+    "vc.cave_critter.voice_noo": {
+      "category": "hostile",
+      "max_distance": 40,
+      "sounds": [
+        {
+          "name": "sounds/vc/voice_noo_1",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/vc/voice_noo_2",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/vc/voice_noo_3",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/vc/voice_noo_4",
           "volume": 1.0
         }
       ]

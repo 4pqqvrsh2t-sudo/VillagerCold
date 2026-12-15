@@ -10,10 +10,10 @@
             "idle",
             "twitch",
             {
-              "walk": "1 - math.clamp((q.ground_speed - 2.4) / 2.2, 0, 1)"
+              "walk": "1 - math.clamp((v.spd - 2.4) / 2.2, 0, 1)"
             },
             {
-              "run": "math.clamp((q.ground_speed - 2.4) / 2.2, 0, 1)"
+              "run": "math.clamp((v.spd - 2.4) / 2.2, 0, 1)"
             },
             "attack"
           ],
@@ -60,10 +60,10 @@
           "animations": [
             "look",
             {
-              "walk": "1 - math.clamp((q.ground_speed - 2.4) / 2.2, 0, 1)"
+              "walk": "1 - math.clamp((v.spd - 2.4) / 2.2, 0, 1)"
             },
             {
-              "run": "math.clamp((q.ground_speed - 2.4) / 2.2, 0, 1)"
+              "run": "math.clamp((v.spd - 2.4) / 2.2, 0, 1)"
             },
             "hostile",
             "attack"
@@ -196,6 +196,9 @@
             },
             {
               "fall": "!q.is_on_ground && !q.is_in_water && q.vertical_speed < -8"
+            },
+            {
+              "punch_a": "q.property('vc:punch')"
             }
           ]
         },
@@ -231,6 +234,62 @@
           "animations": [
             "death"
           ]
+        },
+        "punch_a": {
+          "animations": [
+            "punch_a"
+          ],
+          "transitions": [
+            {
+              "dead": "!q.is_alive"
+            },
+            {
+              "rest_a": "!q.property('vc:punch')"
+            }
+          ],
+          "blend_transition": 0.04
+        },
+        "rest_a": {
+          "transitions": [
+            {
+              "dead": "!q.is_alive"
+            },
+            {
+              "punch_b": "q.property('vc:punch')"
+            },
+            {
+              "none": "!q.property('vc:hostile')"
+            }
+          ],
+          "blend_transition": 0.1
+        },
+        "punch_b": {
+          "animations": [
+            "punch_b"
+          ],
+          "transitions": [
+            {
+              "dead": "!q.is_alive"
+            },
+            {
+              "rest_b": "!q.property('vc:punch')"
+            }
+          ],
+          "blend_transition": 0.04
+        },
+        "rest_b": {
+          "transitions": [
+            {
+              "dead": "!q.is_alive"
+            },
+            {
+              "punch_a": "q.property('vc:punch')"
+            },
+            {
+              "none": "!q.property('vc:hostile')"
+            }
+          ],
+          "blend_transition": 0.1
         }
       }
     },

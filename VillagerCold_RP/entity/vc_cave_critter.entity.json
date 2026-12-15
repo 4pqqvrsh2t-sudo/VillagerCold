@@ -34,12 +34,15 @@
         "gesture": "controller.animation.vc_cave_critter.gesture",
         "smash": "animation.vc_cave_critter.smash",
         "growth": "controller.animation.vc_cave_critter.rocks",
-        "strike": "animation.vc_cave_critter.strike"
+        "strike": "animation.vc_cave_critter.strike",
+        "punch_a": "animation.vc_cave_critter.punch_a",
+        "punch_b": "animation.vc_cave_critter.punch_b"
       },
       "scripts": {
         "pre_animation": [
           "v.stare = math.lerp(v.stare, q.property('vc:staring') ? q.property('vc:stare_yaw') : 0, 0.035);",
-          "v.stare_p = math.lerp(v.stare_p, q.property('vc:staring') ? q.property('vc:stare_pitch') : 0, 0.05);"
+          "v.stare_p = math.lerp(v.stare_p, q.property('vc:staring') ? q.property('vc:stare_pitch') : 0, 0.05);",
+          "v.spd = math.lerp(v.spd, q.ground_speed, 0.1);"
         ],
         "animate": [
           "pose",
@@ -48,7 +51,8 @@
           "growth"
         ],
         "initialize": [
-          "v.seed = math.random(0, 12);"
+          "v.seed = math.random(0, 12);",
+          "v.spd = 0;"
         ]
       },
       "render_controllers": [
