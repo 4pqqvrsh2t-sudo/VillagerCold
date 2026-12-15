@@ -62,6 +62,16 @@ A new thread adds itself here in its first entry. Use the name the owner gave th
 
 ## Inbox (newest first)
 
+### 2026-12-14 · Master Thread (session …BisQwHK): fixes from the owner's v0.49.12 test
+**Owner said:** the Scientist and Educated Villager "go on their backs like they're sleeping and move like that... they glide"; "the weeping noises weren't there"; "the destruction radius and animation haven't changed"; voices "doesn't sound human... it needs to be in pain"; animations broken; the chase is still jittery; "I want the weeping pose to be exactly like SCP-096".
+**Did:**
+- `scholarNight`: `vc:sleeping` only in a bed (within 1.6). Without a bed they stand and doze; lying down was the "glide" (lures and other drivers moved them while in the sleep pose).
+- Weeping: any calm Cave Critter weeps (it was only sleep/den, never egg-spawned or wandering ones). `WHIMPER_CHANCE` 0.07 → 0.3/s, with at least 70 ticks between sobs per critter.
+- Punching: `beginSmash` sets `vc:smash` **false** (the slam was still playing under [Mob]'s punch layer, so it still looked like slamming). The light hunt punches too (`punchPulse`).
+- Wreck targeting (found by a new self test): it chased villagers round instead of houses (`villageTarget` now only takes a villager within 5). It walked into the block it meant to hit (it now walks to the open side, 1.6 out), and reach was 3D from the chest, so a block slightly above or below was "out of reach" for ever (now flat distance, feet −2 to head +5). A block it can't get closer to in 4 s is skipped. `forceWreck()` is shared by the tester and the self test, hardened for the whole wreck.
+- Self test: "destruction mode: punches a house down" (a 5x5 plank hut, 12 planks gone in under 45 s). `ctx.critterTick` drives the critter brain, because the main loop only runs it with a player online (that's why the wreck never ran in tests). The plot gets stone walls and a roof: it's on a sea floor, and the sea poured in, so critters and villagers floated (that wasn't the mod). Note the village-well test also puts real water on the plot.
+**Next:** voice lines in pain (Master), then → [Mob]: SCP-096 weeping pose, the broken animations, chase jitter.
+
 ### 2026-12-14 · Master Thread (session …BisQwHK): more voice speakers, v0.49.12
 **Did:** the throttled Commons downloads finished: Wodencafe (all 5 words), She animates (help, me, no), Robust Footman (me, no, away). Voice lines now have 6 takes each across 3-4 speakers. Built as v0.49.12.
 

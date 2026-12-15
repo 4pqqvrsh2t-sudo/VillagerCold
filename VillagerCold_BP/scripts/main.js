@@ -4488,6 +4488,20 @@ createSelfTest({
     departing.set(e.id, { e, from: { x: p.x, z: p.z }, to: { x: p.x + DEPART_DIST, y: p.y, z: p.z }, w: {}, until: real + DEPART_MAX_SECS * 20, born: real });
   },
   departing: (id) => departing.has(id),
+  critterTick: () => critterStep(nowTicks(), system.currentTick), // the main loop only runs it with a player online
+  critterDebug: (e) => {
+    const c = critters.get(e.id);
+    if (!c) return "none";
+    const W = c.wreck;
+    return JSON.stringify({ m: c.m, at: [e.location.x, e.location.y, e.location.z].map(Math.round), wreck: !!W, tgt: W && W.tgt ? [W.tgt.x, W.tgt.y, W.tgt.z].map(Math.round).concat(W.tgt.what) : null, smash: c.smash ? { mode: c.smash.mode, goal: c.smash.goal && [c.smash.goal.x, c.smash.goal.z].map(Math.round) } : null, stuck: c.stuck, done: W ? W.done.length : 0, vil: W && W.vil && [W.vil.x, W.vil.z, W.vil.r].map(Math.round) });
+  },
+  forceWreck: (e, T) => {
+    if (!critters.get(e.id)) critterOne(e, nowTicks(), system.currentTick, false, loadSites()); // no player near: give it its brain now
+    const c = critters.get(e.id);
+    if (!c) return "no critter state";
+    forceWreck(e, c, T);
+    return c.wreck ? (c.wreck.vil ? "village r=" + Math.round(c.wreck.vil.r) : "no village") : "no wreck";
+  },
 });
 
 // ---------- Test items (use instead of commands) ----------
@@ -10730,7 +10744,11 @@ function scholarNight(v, now, real) {
   }
   lures.delete(e.id);
   stand(e, nb.bed ? { x: nb.bed.x, z: nb.bed.z + 1 } : null);
-  setProp(e, "vc:sleeping", true);
+  // they only lie down in a bed (owner, Dec 14: freshly spawned ones lay on their backs and glided about). No bed: they
+  // stand and doze where they are.
+  const inBed = nb.bed && Math.hypot(nb.bed.x - p.x, nb.bed.z - p.z) <= 1.6;
+  setProp(e, "vc:sleeping", !!inBed);
+  if (!inBed) return true;
   try {
     e.addTag("vc_sleeping");
   } catch (err) {}
@@ -12272,7 +12290,7 @@ function beginSmash(e, c, mode) {
   c.smash = { nx: t + 6, t0: t, wide: 0, mode: mode || "wall" }; // a narrow doorway, never widened (it digs deeper instead)
   smashers.set(e.id, e);
   cwalks.delete(e.id);
-  setProp(e, "vc:smash", true);
+  setProp(e, "vc:smash", false); // no slam: each hit is a punch (vc:punch, in slam())
 }
 function endSmash(e, c, cool) {
   smashers.delete(e.id);
@@ -12383,7 +12401,13 @@ function slam(e, c, T) {
   const dim = e.dimension;
   const demolish = c.smash.mode === "demolish";
   const chest = { x: e.location.x, y: e.location.y + 1.6, z: e.location.z };
-  const reach = (q) => Math.hypot(q.x + 0.5 - chest.x, q.y + 0.5 - chest.y, q.z + 0.5 - chest.z);
+  // reach: its long arms get anything this far round it, from its feet to above its head
+  const reach = (q) => {
+    const dy = q.y - Math.floor(e.location.y);
+    const h = Math.hypot(q.x + 0.5 - chest.x, q.z + 0.5 - chest.z);
+    return dy < -2 || dy > 5 ? h + 99 : h;
+  };
+  const skip = c.smash.skip || (c.smash.skip = new Set()); // blocks it couldn't get to
   const solidAt = (q) => {
     const b = blockAt(dim, q);
     if (!b || passable(b.typeId) || /water|lava/.test(b.typeId) || unbreakable(b.typeId)) return null;
@@ -12405,7 +12429,7 @@ function slam(e, c, T) {
     }
     if (!work.length) for (const q of sweepCells(e, c.smash.at)) {
       const b = solidAt(q);
-      if (!b) continue;
+      if (!b || skip.has(q.x + "," + q.y + "," + q.z)) continue;
       left++;
       const d = reach(q);
       if (d < bd) {
@@ -12414,7 +12438,24 @@ function slam(e, c, T) {
       }
     }
     if (!work.length && best && bd > PUNCH_REACH) {
-      c.smash.goal = { x: best.q.x + 0.5, y: best.q.y, z: best.q.z + 0.5 }; // walk up to it first
+      // walk up to it: to the open side of it nearest the critter, not into the block
+      const k = best.q.x + "," + best.q.y + "," + best.q.z;
+      if (c.smash.gk !== k) {
+        c.smash.gk = k;
+        c.smash.gBest = bd;
+        c.smash.gAt = system.currentTick;
+      } else if (bd < c.smash.gBest - 0.4) {
+        c.smash.gBest = bd;
+        c.smash.gAt = system.currentTick;
+      } else if (system.currentTick - c.smash.gAt > 80) {
+        skip.add(k); // 4 s without getting closer: it can't reach that one, so the next
+        c.smash.gk = null;
+        return left;
+      }
+      const ax = e.location.x - (best.q.x + 0.5);
+      const az = e.location.z - (best.q.z + 0.5);
+      const n = Math.hypot(ax, az) || 1;
+      c.smash.goal = { x: best.q.x + 0.5 + (ax / n) * 1.6, y: Math.floor(e.location.y), z: best.q.z + 0.5 + (az / n) * 1.6 };
       return left;
     }
     if (!work.length) {
@@ -12583,7 +12624,7 @@ function villageTarget(e, V, avoid) {
   const inV = (l) => Math.hypot(l.x - V.x, l.z - V.z) <= V.r;
   for (const type of TYPES) {
     try {
-      for (const v of dim.getEntities({ type, location: e.location, maxDistance: 12, closest: 1 })) if (inV(v.location)) return { x: v.location.x, y: v.location.y, z: v.location.z, what: "a villager" };
+      for (const v of dim.getEntities({ type, location: e.location, maxDistance: 5, closest: 1 })) if (inV(v.location)) return { x: v.location.x, y: v.location.y, z: v.location.z, what: "a villager" }; // only one right beside it: the houses are what it came for
     } catch (err) {}
   }
   const at = { x: e.location.x, y: V.y, z: e.location.z };
@@ -12610,6 +12651,19 @@ function wreckTarget(e, T, avoid) {
     } catch (err) {}
   }
   return best || nearestBuilt(dim, e.location, DESTROY_FIND_R, avoid) || (T ? nearestBuilt(dim, T.location, DESTROY_FIND_R, avoid) : null);
+}
+// the tester's and the self test's way in: rage now, hardened for the whole wreck so daylight can't end the test
+// (the earlier test only hardened it for RAGE_HARD_SECS, so by day the wreck stopped after the first structure)
+function forceWreck(e, c, T) {
+  if (!RAGING.includes(c.m)) startRage(e, c, T, system.currentTick, nowTicks());
+  const real = system.currentTick;
+  c.m = "rage";
+  c.hardUsed = true;
+  c.hard = real + (DESTROY_VILLAGE_SECS + 30) * 20;
+  c.hardOn = true;
+  setProp(e, "vc:hardened", true);
+  c.wrecked = true;
+  if (!c.wreck) beginWreck(e, c, T, real);
 }
 function beginWreck(e, c, T, real) {
   stopChase(e, c);
@@ -14204,7 +14258,10 @@ function hushStep(list, real) {
   // asleep and undisturbed, they whimper (silent while anyone near is being stared at)
   for (const e of list) {
     const c = critters.get(e.id);
-    if (!c || (c.m !== "sleep" && c.m !== "den") || Math.random() >= WHIMPER_CHANCE || !watchedNear(e.location, 40)) continue;
+    // every calm one weeps, asleep in the den, wandering or spawned from an egg (owner, Dec 14: "the weeping noises weren't there"); only rage silences it
+    if (!c || RAGING.includes(c.m) || c.m === "windup" || c.m === "agony" || Math.random() >= WHIMPER_CHANCE || !watchedNear(e.location, 40)) continue;
+    if (c.weptAt && system.currentTick - c.weptAt < 70) continue; // one sob at a time, no overlapping
+    c.weptAt = system.currentTick;
     let hushed = false;
     for (const H of hushes.values()) if (H.d === e.dimension.id && dist(H.at, e.location) < HUSH_STARE_R) hushed = true;
     if (hushed) continue;
@@ -14533,10 +14590,10 @@ function wanderStep(e, c, real) {
       faceTo(e, l[0] + 0.5, l[2] + 0.5);
       if (!c.swing) {
         c.swing = real + 14;
-        setProp(e, "vc:smash", true); // rears up and slams
+        punchPulse(e); // punches it out (owner: punches, not slams)
       } else if (real >= c.swing) {
         c.swing = 0;
-        setProp(e, "vc:smash", false);
+        punchPulse(e);
         destroyBlock(e.dimension, { x: l[0], y: l[1], z: l[2] }, true);
         slamFx(e, true);
         if (lightAt(e.dimension, l)) lightBad.set(lightKey(l), real + 20 * 600); // it would not break: leave that one
@@ -14743,16 +14800,8 @@ addTestSection("Cave Critters", [
     run: (p) => {
       const t = testCave(p);
       if (!t) return;
-      if (!RAGING.includes(t.c.m)) startRage(t.e, t.c, p, system.currentTick, nowTicks());
-      const real = system.currentTick;
-      t.c.m = "rage";
-      t.c.hardUsed = true;
-      t.c.hard = real + RAGE_HARD_SECS * 20; // so the daylight can't interrupt the test
-      t.c.hardOn = true;
-      setProp(t.e, "vc:hardened", true);
-      t.c.wrecked = true;
-      if (!t.c.wreck) beginWreck(t.e, t.c, p, real);
-      testSay(p, "Destruction mode: it heads for the nearest village or built structure and wrecks it (up to " + DESTROY_MAX_SECS + " s, or it loses interest).");
+      forceWreck(t.e, t.c, p);
+      testSay(p, "Destruction mode: it heads for the nearest village and punches it down house by house (stops when nothing built is left, or after " + DESTROY_VILLAGE_SECS + " s). Daylight can't stop this test one.");
     },
   },
   {

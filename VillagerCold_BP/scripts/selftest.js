@@ -56,10 +56,18 @@ export function createSelfTest(ctx) {
     const Y = gy + 1; // standing level
     // a clean flat stage: stone-free grass, air above
     // a flat test platform whatever the terrain was: stone below, grass on top, air above (also clears trees and water)
+    // walls and a roof of stone round it first: the plot can be on a sea floor, and the sea would pour in (it did: critters
+    // and villagers swam up out of it and the wreck test failed for that reason)
+    const x0 = PX, x1 = PX + 47, z0 = PZ, z1 = PZ + 47, y0 = gy - 6, y1 = gy + 13; // on the plot's own edge: one block further out is not loaded and fill silently does nothing there
+    for (const c of [
+      `fill ${x0} ${y0} ${z0} ${x1} ${y1} ${z0} stone`, `fill ${x0} ${y0} ${z1} ${x1} ${y1} ${z1} stone`,
+      `fill ${x0} ${y0} ${z0} ${x0} ${y1} ${z1} stone`, `fill ${x1} ${y0} ${z0} ${x1} ${y1} ${z1} stone`,
+      `fill ${x0} ${y1} ${z0} ${x1} ${y1} ${z1} stone`,
+    ]) { try { dim.runCommand(c); } catch (err) { console.warn("[SELFTEST] " + c + ": " + err); } }
     for (const c of [
       "fill " + PX + " " + (gy - 6) + " " + PZ + " " + (PX + 47) + " " + (gy - 1) + " " + (PZ + 47) + " stone",
-      "fill " + PX + " " + gy + " " + PZ + " " + (PX + 47) + " " + gy + " " + (PZ + 47) + " grass_block",
-      "fill " + PX + " " + Y + " " + PZ + " " + (PX + 47) + " " + (Y + 11) + " " + (PZ + 47) + " air",
+      "fill " + (PX + 1) + " " + gy + " " + (PZ + 1) + " " + (PX + 46) + " " + gy + " " + (PZ + 46) + " grass_block",
+      "fill " + (PX + 1) + " " + Y + " " + (PZ + 1) + " " + (PX + 46) + " " + (Y + 11) + " " + (PZ + 46) + " air", // the room under the roof (Y + 12)
     ]) { try { dim.runCommand(c); } catch (err) { console.warn("[SELFTEST] " + c + ": " + err); } }
     log(true, "plot loads", "ground y=" + gy);
     const at = (x, y, z) => dim.getBlock({ x, y, z });
@@ -289,6 +297,33 @@ export function createSelfTest(ctx) {
       if (moved < 2) return "didn't walk (" + moved.toFixed(1) + " blocks in 4 s)";
       for (let i = 0; i < 40 && v.isValid; i++) await wait(20);
       return v.isValid ? "still there after 44 s" : "walked " + moved.toFixed(1) + " blocks in 4 s, then gone";
+    });
+
+    await check("destruction mode: punches a house down, block by block", async () => {
+      // a 5x5 plank hut with a villager in it, a cave critter beside it, a target (armor stand) far off
+      const hx = PX + 30, hz = PZ + 30, hy = Y;
+      dim.runCommand(`fill ${hx} ${hy} ${hz} ${hx + 4} ${hy + 3} ${hz + 4} oak_planks hollow`);
+      const count = () => {
+        let n = 0;
+        for (let x = hx; x <= hx + 4; x++) for (let z = hz; z <= hz + 4; z++) for (let y = hy; y <= hy + 3; y++) {
+          try { if (dim.getBlock({ x, y, z }).typeId === "minecraft:oak_planks") n++; } catch (err) {}
+        }
+        return n;
+      };
+      const before = count();
+      const v = dim.spawnEntity("minecraft:villager_v2", { x: hx + 2.5, y: hy + 1, z: hz + 2.5 });
+      const T = dim.spawnEntity("minecraft:armor_stand", { x: hx + 2.5, y: hy, z: hz - 8.5 });
+      const e = dim.spawnEntity("vc:cave_critter", { x: hx + 2.5, y: hy, z: hz - 3.5 });
+      let r = "";
+      await wait(20);
+      ctx.critterTick();
+      r = ctx.forceWreck(e, T);
+      if (!/^village/.test(r)) return { forceWreck: r };
+      let after = before;
+      for (let i = 0; i < 45; i++) { await wait(20); ctx.critterTick(); after = count(); if (i % 10 === 0) console.warn("[SELFTEST] ... wreck " + i + "s: " + ctx.critterDebug(e) + " planks " + after); if (before - after >= 12) break; }
+      const ok = before - after >= 6;
+      try { e.remove(); T.remove(); if (v.isValid) v.remove(); } catch (err) {}
+      return ok ? r + ": " + (before - after) + " of " + before + " planks punched out" : { r, before, after };
     });
 
     await check("critter sounds: hurt, bite and death run without errors", async () => {

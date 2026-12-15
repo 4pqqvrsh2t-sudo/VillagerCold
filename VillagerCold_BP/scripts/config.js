@@ -1057,7 +1057,7 @@ export const HUSH_STARE_R = 60; // critters this close to the sound turn to star
 export const HUSH_MUSIC_EVERY_SECS = 8; // music and sounds are stopped again this often while they stare
 export const HUSH_STEP_CHANCE = 0.3; // per second of walking on rock (sprinting always makes noise; sneaking never does)
 export const HUSH_TWIST_MAX = 225; // degrees the head can twist past the body
-export const WHIMPER_CHANCE = 0.07; // per second, per sleeping critter with a player near
+export const WHIMPER_CHANCE = 0.3; // per second, per sleeping critter with a player near
 export const ROCK_BLOCKS = ["minecraft:stone", "minecraft:cobblestone", "minecraft:mossy_cobblestone", "minecraft:gravel", "minecraft:tuff", "minecraft:deepslate", "minecraft:cobbled_deepslate", "minecraft:andesite", "minecraft:diorite", "minecraft:granite", "minecraft:calcite", "minecraft:blackstone", "minecraft:basalt", "minecraft:smooth_basalt", "minecraft:bone_block", "minecraft:dripstone_block", "minecraft:pointed_dripstone", "minecraft:magma", "minecraft:obsidian", "minecraft:coal_ore", "minecraft:deepslate_coal_ore", "minecraft:iron_ore", "minecraft:deepslate_iron_ore", "vc:spent_coal"];
 
 // ---- Rocks (v0.48): loose pebbles. Stepping on them is always a sound, even sneaking (see gen_rocks.py for the types)
