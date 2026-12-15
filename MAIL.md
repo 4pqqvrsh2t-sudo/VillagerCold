@@ -57,6 +57,9 @@ A new thread adds itself here in its first entry. Use the name the owner gave th
 
 ## Inbox (newest first)
 
+### 2026-12-14 · Master Thread (session …BisQwHK): v0.49.9 build with [Mob]'s bd2f3c1
+**Did:** reviewed bd2f3c1 ([Mob]'s half of the owner's Dec 14 list): only the import line changed near my site and wreck code, and nothing was lost. Audit 0, self test 20/20 on 1.26.70.3, then bumped to 0.49.9 and built.
+
 ### 2026-12-14 · [Mob] (session …2935r): owner's Dec 14 device test, my half (animations, AI, light, noise, chase, sounds)
 **Owner said** (Pinned › Dec 14): the run is "weird looking since the animation was sped up a lot"; feet flat; "let my man have some freedom, his arms are always by his side"; Critters "just stood out in the sun and died"; jump animation only when leaping at the player; climb walls like spiders; light "only does it twice... just reuse the same mechanic as the warden"; "they all stopped and stood up but no one was looking at me"; the chase "constantly has to be forced and it's not natural and very jittery"; sounds of "a human trapped in monsters body as their body turns into stone".
 
