@@ -305,14 +305,29 @@ def say_line(line, seed, base, speed, damage):
             if o + i < n: out[o + i] += x
     return ruin_voice(out, R, damage)
 
-def ruin_voice(out, R, damage):
+def drift(n, R, hz, depth):
+    """slow random wander (smoothed noise, -1..1 * depth): a real voice and breath are never as regular as a sine"""
+    step = max(1, int(SR / hz)); pts = [R.uniform(-1, 1) for _ in range(n // step + 3)]
+    out = []
+    for i in range(n):
+        k, f = divmod(i, step); f /= step; f = f * f * (3 - 2 * f)
+        out.append(depth * (pts[k] * (1 - f) + pts[k + 1] * f))
+    return out
+
+def ruin_voice(out, R, damage, human=False):
     """a clear voice made into the one trapped in the stone: crushed, driven, dulled, failing, a monster under it, grit, a cave tail"""
     n = len(out)
-    voice = dsp.crush(dsp.drive(dsp.biquad(dsp.norm(out, 0.9), SR, "hp", 180), 2 + 3 * damage), 7 - int(3 * damage), 1 + int(2 * damage))
-    voice = dsp.biquad(voice, SR, "lp", 3600 - 1200 * damage)
-    voice = [x * w for x, w in zip(voice, dsp.sine_lfo(n, SR, 9 + R.random() * 5, 0.25 * damage))]               # the voice failing
+    if human:  # Dec 15 (owner: "slightly too robotic"): no bit-crush and no steady flutter, only a raw throat and an uneven failing
+        voice = dsp.drive(dsp.biquad(dsp.norm(out, 0.9), SR, "hp", 160), 1.4 + 1.2 * damage)
+        voice = dsp.biquad(voice, SR, "lp", 3800 - 1000 * damage)
+        fail = drift(n, R, 5 + R.random() * 3, 0.22 * damage)
+        voice = [x * (1 - abs(w)) for x, w in zip(voice, fail)]
+    else:
+        voice = dsp.crush(dsp.drive(dsp.biquad(dsp.norm(out, 0.9), SR, "hp", 180), 2 + 3 * damage), 7 - int(3 * damage), 1 + int(2 * damage))
+        voice = dsp.biquad(voice, SR, "lp", 3600 - 1200 * damage)
+        voice = [x * w for x, w in zip(voice, dsp.sine_lfo(n, SR, 9 + R.random() * 5, 0.25 * damage))]               # the voice failing
     beast = dsp.biquad(dsp.drive(tile(dsp.resample(MON_A, 0.5), n, at(R.random() * 3)), 3), SR, "lp", 1600)
-    beast = dsp.mul(beast, [0.35 * x for x in dsp.envelope_follow(voice, SR, 60)])
+    beast = dsp.mul(beast, [(0.22 if human else 0.35) * x for x in dsp.envelope_follow(voice, SR, 60)])
     grit = dsp.mul(dsp.crush(dsp.biquad(tile(STONES, n, at(R.random() * 3)), SR, "hp", 1100), 4, 2), [0.3 * x for x in dsp.envelope_follow(voice, SR, 50)])
     sig = dsp.mix(voice, beast, grit)
     return echo(dsp.biquad(sig, SR, "lp", 5200), [(0.16, 0.38), (0.33, 0.24), (0.52, 0.13), (0.8, 0.06)])        # long, wet, far away
@@ -336,14 +351,17 @@ def word(speaker, w):
     a, b = max(0, on[0] - at(0.02)), min(len(x), on[-1] + at(0.05))
     return dsp.norm(x[a:b], 0.9)
 
-def stretch(x, k, grain=0.045):
-    """time-stretch by k without changing pitch (overlap-add of windowed grains): no -> nooo"""
+def stretch(x, k, grain=0.045, jitter=0.0, seed=0):
+    """time-stretch by k without changing pitch (overlap-add of windowed grains): no -> nooo. jitter (0..1) reads each grain
+    from a slightly random spot, which breaks up the buzzy, metallic repeat a fixed grain gives"""
+    R = random.Random(seed)
     g = at(grain); hop_out = g // 2; hop_in = max(1, int(hop_out / k))
     win = [0.5 - 0.5 * math.cos(2 * math.pi * i / g) for i in range(g)]
     out = [0.0] * (int(len(x) * k) + g)
     i = j = 0
     while i + g < len(x):
-        for t in range(g): out[j + t] += x[i + t] * win[t]
+        r = min(len(x) - g - 1, max(0, i + int(R.uniform(-1, 1) * jitter * g * 0.5)))
+        for t in range(g): out[j + t] += x[r + t] * win[t]
         i += hop_in; j += hop_out
     return out[:j + g]
 
@@ -378,16 +396,18 @@ def real_line(line, speaker, seed, pitch, damage, hold):
     for k, w in enumerate(parts):
         last = k == len(parts) - 1
         cut = int(len(w) * (0.22 if words[k] in ("no", "me") else 0.3))   # consonant onset stays; the vowel is drawn out
-        w = w[:cut] + stretch(w[cut:], hold if last else 1.25 + R.random() * 0.3)
+        w = w[:cut] + stretch(w[cut:], hold if last else 1.25 + R.random() * 0.3, grain=0.07, jitter=0.6, seed=seed + k)
         dur = len(w) / SR
         brk = dur * (0.35 + R.random() * 0.3)                              # where the voice cracks
-        def rate(t, dur=dur, brk=brk, ph=R.random() * 6.3, last=last):
-            vib = 1 + 0.045 * math.sin(2 * math.pi * 6.5 * t + ph) + 0.02 * math.sin(2 * math.pi * 13 * t)
+        wob = drift(int(dur * SR) + SR, R, 5.5 + R.random() * 2, 0.04)    # a sobbing waver that never repeats exactly
+        def rate(t, dur=dur, brk=brk, last=last, wob=wob):
+            vib = 1 + wob[min(len(wob) - 1, int(t * SR))]
             crack = 1 + (0.32 if last else 0.18) * math.exp(-((t - brk) / 0.07) ** 2)   # the voice breaks up, then falls
             fall = 1 - (0.22 if last else 0.08) * max(0.0, t - brk) / max(0.01, dur - brk)  # and sinks, giving up
             return pitch * vib * crack * fall
         w = varispeed(w, rate)
-        trem = [1 - 0.35 * (0.5 + 0.5 * math.sin(2 * math.pi * 7.5 * i / SR)) * min(1, i / at(0.15)) for i in range(len(w))]
+        shk = drift(len(w), R, 6 + R.random() * 3, 1.0)
+        trem = [1 - 0.3 * abs(shk[i]) * min(1, i / at(0.15)) for i in range(len(w))]
         w = dsp.mul(w, trem)
         sung.append(w)
     out = dsp.gain(gasp(seed, 0.45 + R.random() * 0.2), 0.35)             # a sob drawn in before it speaks
@@ -396,10 +416,10 @@ def real_line(line, speaker, seed, pitch, damage, hold):
         out += w
     out += dsp.gain(gasp(seed + 9, 0.6, 700, 2200, False), 0.4)            # and the breath goes out of it in a shudder
     # the same voice an octave-ish down, dragging under it: the monster it is turning into
-    low = dsp.biquad(dsp.resample(out, 0.62), SR, "lp", 1400)
-    out = dsp.mix(out, dsp.gain(low[:len(out)] + [0.0] * max(0, len(out) - len(low)), 0.45))
+    low = [0.0] * at(0.03) + dsp.biquad(dsp.resample(out, 0.62), SR, "lp", 1100)   # a little late, so it doesn't phase with the voice
+    out = dsp.mix(out, dsp.gain(low[:len(out)] + [0.0] * max(0, len(out) - len(low)), 0.28))
     out = dsp.biquad(out, SR, "lp", 2600 - 600 * damage)                    # muffled: you almost hear the words
-    return ruin_voice(out + [0.0] * at(0.4), R, damage)
+    return ruin_voice(out + [0.0] * at(0.4), R, damage, human=True)
 
 def whimper(seed, dur, base):
     """a small, high, shaking cry that breaks upward: a person at the back of the stone"""

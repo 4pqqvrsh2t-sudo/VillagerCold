@@ -959,6 +959,17 @@ export const CRATER_R = [16, 22]; // pit radius: a wide impact bowl
 export const SCORCH_R = 12; // the land is scorched and the trees are gone this far beyond the rim
 export const DEBRIS = 22; // boulders flung across the land around the crater
 export const CRATER_DEPTH = [8, 12];
+export const METEOR_WATER_CLEAR = 45; // no site within this many blocks of a lake, pond, river or ocean (owner: 30-60)
+export const METEOR_BIOME_DENY = /ice_spikes|frozen_ocean|frozen_river|deep_frozen|ocean|river|legacy_frozen/; // ice over water, or water
+// the land round a site takes its biome's blocks: [biome id test, thrown-up rim rock, scorched ground, outer bowl floor]
+export const METEOR_BIOME_BLOCKS = [
+  [/badlands|mesa/, ["minecraft:terracotta", "minecraft:red_sandstone", "minecraft:orange_terracotta", "minecraft:blackstone", "minecraft:brown_terracotta"], ["minecraft:red_sand", "minecraft:terracotta", "minecraft:red_sand", "minecraft:coarse_dirt"], ["minecraft:red_sandstone", "minecraft:terracotta"]],
+  [/desert|beach/, ["minecraft:sandstone", "minecraft:sandstone", "minecraft:blackstone", "minecraft:smooth_sandstone", "minecraft:basalt"], ["minecraft:sand", "minecraft:sandstone", "minecraft:sand", "minecraft:coarse_dirt"], ["minecraft:sandstone", "minecraft:tinted_glass", "minecraft:sand"]],
+  [/snow|frozen|ice|grove|jagged|frozen_peaks|cold/, ["minecraft:packed_ice", "minecraft:snow", "minecraft:cobblestone", "minecraft:blackstone", "minecraft:stone"], ["minecraft:snow", "minecraft:gravel", "minecraft:coarse_dirt", "minecraft:snow"], ["minecraft:packed_ice", "minecraft:gravel"]],
+  [/jungle|swamp|mangrove/, ["minecraft:mud", "minecraft:packed_mud", "minecraft:rooted_dirt", "minecraft:blackstone", "minecraft:coarse_dirt"], ["minecraft:mud", "minecraft:podzol", "minecraft:coarse_dirt", "minecraft:rooted_dirt"], ["minecraft:packed_mud", "minecraft:mud"]],
+  [/peaks|stony|windswept|mountain|meadow/, ["minecraft:stone", "minecraft:cobblestone", "minecraft:andesite", "minecraft:blackstone", "minecraft:tuff"], ["minecraft:gravel", "minecraft:stone", "minecraft:cobblestone", "minecraft:coarse_dirt"], ["minecraft:andesite", "minecraft:gravel"]],
+  [/mushroom/, ["minecraft:dirt", "minecraft:mycelium", "minecraft:blackstone", "minecraft:coarse_dirt"], ["minecraft:mycelium", "minecraft:coarse_dirt", "minecraft:dirt"], null],
+];
 export const TUNNELS = [4, 6]; // tunnels from the pit wall
 export const TUNNEL_LEN = [32, 40]; // kept short enough that the whole site fits a 4-chunk ticking area while it is built
 export const CHAMBERS = [3, 5]; // tunnels that end in a chamber (the rest dead-end): at least one is a den (critters), at least one empty
@@ -1036,8 +1047,8 @@ export const PUNCH_SPLASH = 0.35; // each punch also cracks the blocks touching 
 
 // ---- Critters (v0.47): small four-legged cave crawlers, the true source of the cave critter disease
 export const SMALL_TYPE = "vc:critter";
-export const CRITTERS_AT_SITE = [3, 5]; // they hatch from the meteor
-export const CRITTER_CAP = 10; // per site
+export const CRITTERS_AT_SITE = [7, 10]; // the first brood, spread through every tunnel and crowded towards the den (owner, Dec 14); later ones hatch from the meteor
+export const CRITTER_CAP = 14; // per site
 export const CRITTER_SUN_SECS = 45; // a full sun meter lasts this long in daylight...
 export const CRITTER_SHADE_SECS = 30; // ...and refills in the dark in this long
 export const CRITTER_RETREAT_AT = 0.3; // below this they rush back inside; at nothing they burn

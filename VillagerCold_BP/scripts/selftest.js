@@ -211,7 +211,7 @@ export function createSelfTest(ctx) {
         const before = ctx.sites().length;
         try { dim.runCommand("tickingarea add circle " + sx + " 64 " + sz + " 4 vctest2"); } catch (err) {}
         await wait(100);
-        ctx.startSite(sx, sz, 12345 + attempt);
+        ctx.startSite(sx, sz, 12345 + attempt, { kind: "vertical" });
         for (let i = 0; i < 1500; i++) {
           await wait(20);
           if (!ctx.siteBusy()) break;
@@ -228,6 +228,24 @@ export function createSelfTest(ctx) {
         return s.ch.length >= 3 && kinds.includes("den") && kinds.includes("empty") && critters > 0 ? s.ch.length + " chambers (" + kinds.join("/") + "), " + critters + " cave critters, R=" + s.R + ", ground y=" + s.y : { chambers: s.ch.length, kinds, critters };
       }
       return lastWhy;
+    });
+
+    await check("meteor site: impact angles (vertical, angled, steep, skid), critter spots, water keeps sites away", async () => {
+      const out = [];
+      for (const kind of ["vertical", "angled", "steep", "skid"]) {
+        const p = ctx.planSite(kind);
+        if (!p) return { kind, plan: null };
+        const nTun = p.chambers.length;
+        if ((kind === "steep" || kind === "skid") && nTun > 3) return { kind, chambers: nTun };
+        if (!p.kinds.includes("den")) return { kind, kinds: p.kinds };
+        if (!p.tp || p.tp.length < 10) return { kind, critterSpots: p.tp && p.tp.length };
+        const den = p.chambers[p.kinds.indexOf("den")];
+        const near = p.tp.filter((q) => Math.hypot(q[0] - den[0], q[2] - den[2]) < 25).length;
+        out.push(kind + " " + nTun + "ch meteor " + p.meteor.join(",") + " " + near + "/" + p.tp.length + " spots near den");
+        await wait(1);
+      }
+      if (ctx.planSite("vertical", (x, z) => x === 31 && z === 19)) return "a pond 36 blocks off did not stop it";
+      return out.join("; ");
     });
 
     await check("meteor site: deep, chambers apart, no water or lava in the caves", async () => {
