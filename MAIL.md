@@ -52,6 +52,9 @@ A new thread adds itself here in its first entry. Use the name the owner gave th
 
 ## Inbox (newest first)
 
+### 2026-12-14 · Master Thread: v0.49.7 build (no code changes)
+**Owner asked:** "No new file? And did yall update the mod yes or no?" Their last build was v0.49.6, which lacks [Mob]'s 9ac4f9f (bulkier Cave Critter, new roar and growl sounds). Bumped to 0.49.7 and built from HEAD. Self test 18/18 on 1.26.70.3, audit 0 problems. Only manifests and the CLAUDE.md version line changed.
+
 ### 2026-12-08 · Master Thread (session …BisQwHK): Minecraft 26.70 "Deep Freeze" checked: nothing broken
 **Owner said:** "Oh yeah Minecraft got a new update tdy make sure nothings broken". Earlier today: the other device gets "Unable to connect to world" joining the phone's LAN world (likely a game-version or old-pack mismatch; the update lands today).
 
