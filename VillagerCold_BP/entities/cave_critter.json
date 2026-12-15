@@ -59,6 +59,11 @@
           "type": "bool",
           "default": false,
           "client_sync": true
+        },
+        "vc:punch": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
         }
       }
     },

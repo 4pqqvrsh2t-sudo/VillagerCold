@@ -628,6 +628,10 @@ export const UNSUP_DECLINE = 3; // hardship points at which a village is in decl
 export const LEAVE_BASE = 0.3; // daily chance a healthy adult leaves a declining village to look for help (scaled by constitution)
 export const STAY_DEATH_AFTER = 5; // hardship points after which sick, frail or starving villagers who stayed may succumb
 export const STAY_DEATH_CHANCE = 0.12; // daily chance for each of them
+export const DEPART_DIST = 56; // a villager who leaves walks this far out (toward where they're going) before vanishing...
+export const DEPART_MIN_DIST = 24; // ...and is removed once at least this far out and no player can see them
+export const DEPART_SEEN_R = 96; // a player this close, looking that way with a clear line, still sees them
+export const DEPART_MAX_SECS = 120; // gone after this long whatever happens
 export const TREK_MAX = 220; // how far someone will set out across open country (no road) toward a supported village
 export const TREK_SUCCESS = 0.5; // chance such a trek arrives
 export const TRANSIT_TICKS_PER_BLOCK = 6; // travel time per block on foot (road travel is faster)
@@ -988,8 +992,8 @@ export const RAGE_BREAK_NIGHT_SECS = [30, 60]; // at night it starts breaking bl
 export const RAGE_STUCK_SECS = 3; // it hasn't moved for this long and the target is out of reach: it smashes what's in the way
 export const RAGE_NATIVE_R = 34; // closer than this, the game's own pathfinding runs it down (jumps, climbs, goes round); further, the script walks it
 export const RAGE_PREY_TAG = "vc_prey"; // whoever a critter hunts carries this, and the critter's targeting looks for it
-export const SMASH_SWING_TICKS = 16; // one slam of the smash animation
-export const SMASH_DEPTH = 2; // blocks deep it breaches in one go (a doorway three high)
+export const SMASH_SWING_TICKS = 8; // one punch (vc:punch pulses on each)
+export const SMASH_DEPTH = 3; // blocks deep it breaches: a narrow doorway (1 wide, 3 high) punched 3 deep (owner: "a smaller radius but a little deeper")
 export const SMASH_SHAKE = 0.15; // camera shake for players nearby with every slam
 export const RAGE_SWIPE_KNOCK = 2.6; // someone else hitting it is swatted away
 export const RAGE_STIR = 0.3; // others in the chamber also wake for the same intruder
@@ -1006,22 +1010,29 @@ export const DESTROY_AFTER_SECS = 100; // chasing this long at night: it screams
 export const DESTROY_MAX_SECS = 240; // and it never lasts longer than this
 export const DESTROY_BORED = 0.1; // chance per 10 s that it loses interest: it kills what is near and goes home
 export const DESTROY_FIND_R = 48; // how far it looks for a village or a built structure
-export const DESTROY_SWEEP = 3; // when it reaches a structure it flattens everything built within this many blocks
+export const DESTROY_SWEEP = 6; // when it reaches a structure it flattens everything built within this many blocks
 export const DESTROY_VILLAGE_R = [24, 72]; // a village it wrecks: villagers this close to the first one count, and the area is at least/most this wide (radius)
 export const DESTROY_VILLAGE_MARGIN = 14; // beyond the outermost villager: the houses at the edge
 export const DESTROY_VILLAGE_SECS = 1200; // wrecking a village never loses interest; it stops when every built block is gone, at sunrise, or after this long
 export const GRAB_R = 2.2; // a villager this close in the chamber is seized
-// blocks it has to hit (by name pattern, first match wins; null = it can't). A plank takes 2-3, a block of iron 15.
-export const BREAK_HITS = [
+// how long it takes to break a block, in seconds of punching (by name pattern, first match wins; null = it can't), the
+// way a player mines (owner, Dec 14: "like the Cave Dwellers breaks blocks like an actual player"): glass shatters at a
+// touch, wood takes a moment, stone longer, deepslate and metal much longer. Each block's time varies by +-15%.
+export const BREAK_SECS = [
   [/bedrock|barrier|obsidian|reinforced|command|structure|end_portal|ancient_debris|netherite_block|respawn_anchor/, null],
-  [/iron_block|iron_door|iron_trapdoor|iron_bars|anvil/, 15],
-  [/gold_block|diamond_block|emerald_block|copper_block|lapis_block|redstone_block|_copper$/, 18],
-  [/deepslate|blackstone|end_stone|basalt|tuff/, 9],
-  [/stone|cobble|brick|terracotta|concrete|sandstone|andesite|diorite|granite|prismarine|quartz/, 6],
-  [/glass|leaves|wool|carpet|torch|lantern|flower|grass|snow/, 1],
-  [/planks|log|wood|door|trapdoor|fence|gate|stairs|slab|bookshelf|chest|barrel|crafting|ladder|sign|hay|dirt|sand|gravel|clay|mud|farmland|path/, 2.5],
-  [/./, 4],
+  [/iron_block|iron_door|iron_trapdoor|iron_bars|anvil/, 7],
+  [/gold_block|diamond_block|emerald_block|copper_block|lapis_block|redstone_block|_copper$/, 8],
+  [/deepslate|blackstone|end_stone|basalt|tuff/, 3.6],
+  [/stone|cobble|brick|terracotta|concrete|sandstone|andesite|diorite|granite|prismarine|quartz/, 2.6],
+  [/glass|leaves|torch|lantern|flower|short_grass|tall_grass|fern|snow_layer|carpet|pane/, 0.25],
+  [/wool|hay|bed$|banner|sponge/, 0.7],
+  [/dirt|sand|gravel|clay|mud|farmland|path|grass_block|snow/, 0.6],
+  [/planks|log|wood|door|trapdoor|fence|gate|stairs|slab|bookshelf|chest|barrel|crafting|ladder|sign|composter|lectern|loom/, 1.4],
+  [/./, 2],
 ];
+export const PUNCH_REACH = 4.2; // it punches blocks this far from its chest; further ones it walks up to
+export const WRECK_SPEED = 2.5; // in a temper it punches this much harder (a whole village has to come down in one night)
+export const PUNCH_SPLASH = 0.35; // each punch also cracks the blocks touching the one it hits, by this share
 
 // ---- Critters (v0.47): small four-legged cave crawlers, the true source of the cave critter disease
 export const SMALL_TYPE = "vc:critter";

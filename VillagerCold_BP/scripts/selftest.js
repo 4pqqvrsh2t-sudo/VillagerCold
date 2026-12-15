@@ -266,6 +266,31 @@ export function createSelfTest(ctx) {
       return r.zombieInSiteGone && r.critterInSiteKept && r.zombieOutsideKept ? true : r;
     });
 
+    await check("block breaking: harder blocks take longer, like a player", () => {
+      const t = (id) => {
+        let n = 0;
+        for (let i = 0; i < 20; i++) n += ctx.breakSecs(id);
+        return n / 20;
+      };
+      const order = ["minecraft:glass", "minecraft:oak_planks", "minecraft:cobblestone", "minecraft:deepslate", "minecraft:iron_block"].map((id) => [id, t(id)]);
+      for (let i = 1; i < order.length; i++) if (!(order[i][1] > order[i - 1][1])) return { order };
+      if (ctx.breakSecs("minecraft:obsidian") !== null || ctx.breakSecs("minecraft:bedrock") !== null) return "obsidian/bedrock breakable";
+      return order.map(([id, s]) => id.slice(10) + " " + s.toFixed(1) + "s").join(", ");
+    });
+
+    await check("villagers leaving: walk off, then vanish out of sight", async () => {
+      const v = dim.spawnEntity("minecraft:villager_v2", { x: PX + 4.5, y: Y, z: PZ + 4.5 });
+      await wait(20);
+      const x0 = v.location.x;
+      ctx.depart(v);
+      await wait(80);
+      if (!v.isValid) return "vanished at once";
+      const moved = v.location.x - x0;
+      if (moved < 2) return "didn't walk (" + moved.toFixed(1) + " blocks in 4 s)";
+      for (let i = 0; i < 40 && v.isValid; i++) await wait(20);
+      return v.isValid ? "still there after 44 s" : "walked " + moved.toFixed(1) + " blocks in 4 s, then gone";
+    });
+
     await check("critter sounds: hurt, bite and death run without errors", async () => {
       const c = dim.spawnEntity("vc:critter", { x: PX + 6.5, y: Y, z: PZ + 44.5 });
       await wait(10);

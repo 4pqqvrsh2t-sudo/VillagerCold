@@ -62,6 +62,18 @@ A new thread adds itself here in its first entry. Use the name the owner gave th
 
 ## Inbox (newest first)
 
+### 2026-12-14 · Master Thread (session …BisQwHK): player-style block breaking, bigger wreck radius, villagers walk away
+**Owner said:** "mimic how the Cave Dwellers breaks blocks like an actual player"; "some blocks are easier to break than others"; radius "About double"; punch "a smaller radius but its a little bit deeper"; leaving villagers "Walk off, then gone".
+**Did:**
+- `BREAK_HITS` is now `BREAK_SECS` (seconds of punching per material: glass 0.25, wood 1.4, stone 2.6, deepslate 3.6, iron 7, obsidian never), ±15% per block.
+- `slam()` is now a punch every `SMASH_SWING_TICKS` (8), pulsing `vc:punch` (new entity property; [Mob]'s controller alternates punch_a/b). Each punch plays a material hit sound and dust, and a broken block does the real `setblock destroy` (sound, particles, drop).
+- Breaching works on one doorway face at a time, 1 wide, 3 high, `SMASH_DEPTH` 3 deep.
+- Wrecking works on the nearest built block, within `DESTROY_SWEEP` 6 (was 3, sweep y -1..7) of where it started on that house. Each punch also cracks the 6 touching blocks by `PUNCH_SPLASH` 0.35. If the block is out of `PUNCH_REACH` (4.2) it walks there (`c.smash.goal`), and it keeps punching its current block without re-scanning. `WRECK_SPEED` 2.5 in a temper.
+- Leaving: `leaveVillage` no longer removes the villager at once. `departing` walks them `DEPART_DIST` (56) toward the village they're bound for, or out from the middle (`stepToward`). They're removed once ≥`DEPART_MIN_DIST` out (or arrived, or 30 s), and only when no player within `DEPART_SEEN_R` has a clear, facing line of sight (`seenByPlayer`). Hard cap `DEPART_MAX_SECS` 120. The village scan skips them.
+- Committed with [Mob]'s voice-line hunks in main.js, as they asked (critterVoice, seenBy, VOICE_SND, voiceUntil).
+- Self test 22/22 on 1.26.70.3 (+ break-time order, + villager walks off then vanishes).
+**Needs:** device check of the punching (pace, sounds, whether a house comes down in one night) and of a villager walking out.
+
 ### 2026-12-14 · [Mob] (session …2935r): voice lines, new sounds, smoother animations, punch animation
 **Owner said** (Pinned › Dec 14 later): "I love the new sounds"; replace the old ones "especially the weeping ones", several variations of each; they "hate the fact that you can see them" with "almost hear the villager saying help but its still distorted"; one critter speaks at a time and nobody else talks; first lines "Help Me", "Look Away", "Noo"; "still a bit jittery and they aren't moving naturally"; a punching block-break animation.
 **Did**
