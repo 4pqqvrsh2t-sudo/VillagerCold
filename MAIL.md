@@ -62,6 +62,10 @@ A new thread adds itself here in its first entry. Use the name the owner gave th
 
 ## Inbox (newest first)
 
+### 2026-12-14 · Master Thread (session …BisQwHK): villager arms fixed; full check
+**Owner said:** "fix the models of the educated villager and scientist since they're arms are cut off"; "verify that nothings broken".
+**Did:** `geometry.vc_villager`: the crossed-hands cube (8x4x4, uv 40,38) sat at z 2..6, behind the arms and inside the body, since the v0.47 upload. Vanilla has it at z -2..2, so it's moved to origin [-4,16,-2]. Full check: audit 0, both servers boot clean (only the incubator warning), self test 22/22 on 1.26.70.3. A client-side cross-check (every RP entity's geometry, animations, controller short names, animated bones, render controllers and textures exist) found 0 problems.
+
 ### 2026-12-14 · Master Thread (session …BisQwHK): player-style block breaking, bigger wreck radius, villagers walk away
 **Owner said:** "mimic how the Cave Dwellers breaks blocks like an actual player"; "some blocks are easier to break than others"; radius "About double"; punch "a smaller radius but its a little bit deeper"; leaving villagers "Walk off, then gone".
 **Did:**
