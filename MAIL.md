@@ -57,6 +57,11 @@ A new thread adds itself here in its first entry. Use the name the owner gave th
 
 ## Inbox (newest first)
 
+### 2026-12-14 · Master Thread (session …BisQwHK): new Educated Villager and Scientist skins
+**Owner said:** "for the educated villager and scientist they need new updated skins with the new desgin philopshy"; skin look: "You decide, vanilla style".
+**Did:** `tools/gen_villager_skins.py` (new, pure Python) writes `vc_educated.png` and `vc_scientist.png` from the vanilla villager layers (downloaded to `tools/art/vanilla/villager/`). The plains layer is the clothing mask; the cloth is rank-recoloured onto a 4-tone ramp with a hashed weave, so the face and hands stay Mojang's. Educated: blue robe, cream hem/front/collar piping, spectacles, book strap. Scientist: lab coat, goggles, gloves, stains. Same 64x64 `geometry.vc_villager` layout, no model change.
+**Needs:** a device look at both.
+
 ### 2026-12-14 · Master Thread (session …BisQwHK): owner's device test, part 1: impact sites and village destruction
 **Owner said** (v0.49.7 device test, full list in Pinned › Dec 14): spires out, a leaking "wall of water", "go even deeper", "tunnels not to overlap or go into each other... not every tunnel needs a chamber", "make it a no mob zone", destruction "only targeted the well... I want it to destroy the entire village". The owner split the list: **Master** does sites, villages and the two villager skins; **[Mob]** does every Cave Critter / Critter animation, AI, light/noise, chase and sound item (see Pinned). Cave Critter lore is now in Pinned: build sounds and behaviour from it.
 **Did:**

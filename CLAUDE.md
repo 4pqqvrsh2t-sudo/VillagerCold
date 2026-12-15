@@ -176,7 +176,7 @@ The uncommon tier teaches advanced prevention: copper's antimicrobial surface, s
 
 ## Art and sound (the owner makes these)
 
-- Sprites and animations for the Educated Villager and Scientist (placeholder skins are in).
+- **Educated Villager and Scientist skins** (Dec 14, `tools/gen_villager_skins.py`): built on the real vanilla villager layers (`tools/art/vanilla/villager`: base + plains, outfit recoloured tone for tone with a per-texel weave). Educated: deep blue scholar's robe, cream piping, brass spectacles, leather book strap. Scientist: off-white lab coat with seam, buttons, pen and chemical stains, leather goggle band with green lenses, green rubber gloves. Owner: "You decide, vanilla style". Edit and re-run. Animations for them are still the owner's.
 - **Cave Critter and Critter art is done** (v0.47, Dec 3 2026). Both come from `tools/gen_critters.py` (pure Python): it writes the two `.geo.json` files (format 1.16.0, per-face UV) and the 2x skins. Edit the script and re-run it rather than hand-editing those files, or the UVs and skins drift apart.
   - **Cave Critter:** Slenderman/SCP-096 look. Tall and starved, with very long arms, knee and elbow joints, and long fingers. Pale stony skin with hairline cracks, a near-faceless head with tiny eyes, and a jaw that drops open.
   - **Enraged** (`vc:hostile`): the skin swaps to `vc_cave_critter_enraged.png`, with stone plates erupting and deeper cracks. The `stone_*` bones (rock lumps on the skull, shoulders, back and limbs) become visible. Hardened keeps the dark overlay.
