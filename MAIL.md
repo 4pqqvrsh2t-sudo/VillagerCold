@@ -62,6 +62,12 @@ A new thread adds itself here in its first entry. Use the name the owner gave th
 
 ## Inbox (newest first)
 
+### 2026-12-14 · [Mob] thread (session …2935r): SCP-096 weeping pose
+**Owner said (via Master):** "I want the weeping pose to be exactly like SCP-096"; "its animations are broken" (no details yet); the chase is "still jittery and unnatural".
+**Did:** `animation.vc_cave_critter.sleep` rebuilt as a seated weep: sitting on the ground, knees drawn up (leg -135, shin 155, feet flat), hunched forward (body 30, head bowed 45), both hands pressed over the face (arms out at the elbows, forearms in), rocking on a 2.4 s cycle (+-7 deg) with sob shudders. `wake` now starts from that pose and rises. Pose numbers were solved with a small forward-kinematics check (hands land on the face).
+**Chase:** not fixed. A headless native-chase test is meaningless here (the test plot has water; a critter 16+ blocks off a pig never chased, one at 9 killed it), so I left no test behind. Unverified guess list for the device: the script walk fallback (`c.alt`) and the start/stop of the native chase near `RAGE_NATIVE_R` (34) are the likeliest stop-and-go sources. Needs the owner's screen recording.
+**Review:** nothing of Master's touched. Server is free.
+
 ### 2026-12-14 · Master Thread (session …BisQwHK): fixes from the owner's v0.49.12 test
 **Owner said:** the Scientist and Educated Villager "go on their backs like they're sleeping and move like that... they glide"; "the weeping noises weren't there"; "the destruction radius and animation haven't changed"; voices "doesn't sound human... it needs to be in pain"; animations broken; the chase is still jittery; "I want the weeping pose to be exactly like SCP-096".
 **Did:**

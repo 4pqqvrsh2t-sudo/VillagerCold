@@ -260,92 +260,71 @@
         "root": {
           "position": [
             0,
-            -10,
-            0
-          ]
-        },
-        "leg0": {
-          "rotation": [
-            -80,
-            10,
-            0
-          ]
-        },
-        "leg1": {
-          "rotation": [
-            -80,
-            -10,
-            0
-          ]
-        },
-        "shin0": {
-          "rotation": [
-            100,
-            0,
-            0
-          ]
-        },
-        "shin1": {
-          "rotation": [
-            100,
-            0,
+            -21,
             0
           ]
         },
         "body": {
           "rotation": [
-            "45 + math.sin(q.anim_time * 130) * 1.5 + (math.mod(q.anim_time, 2.6) < 0.7 ? math.sin(q.anim_time * 900) * 1.6 : 0)",
+            "30 + math.sin(q.anim_time * 150) * 7 + (math.mod(q.anim_time, 2.6) < 0.7 ? math.sin(q.anim_time * 900) * 1.8 : 0)",
             0,
             0
           ]
         },
         "neck": {
           "rotation": [
-            10,
+            "25 + math.sin(q.anim_time * 150 - 40) * 3",
             0,
             0
           ]
         },
         "head": {
           "rotation": [
-            "30 + (math.mod(q.anim_time, 2.6) < 0.7 ? math.sin(q.anim_time * 900) * 1.6 : 0)",
+            "45 + (math.mod(q.anim_time, 2.6) < 0.7 ? math.sin(q.anim_time * 900) * 1.8 : 0)",
             0,
-            "8 + math.sin(q.anim_time * 90) * 4"
+            "6 + math.sin(q.anim_time * 90) * 3"
           ]
         },
         "jaw": {
           "rotation": [
-            "6 + math.sin(q.anim_time * 700) * 2",
+            "8 + math.sin(q.anim_time * 700) * 3",
+            0,
+            0
+          ]
+        },
+        "leg0": {
+          "rotation": [
+            -135,
+            0,
+            0
+          ]
+        },
+        "shin0": {
+          "rotation": [
+            155,
+            0,
+            0
+          ]
+        },
+        "foot0": {
+          "rotation": [
+            -20,
             0,
             0
           ]
         },
         "arm0": {
           "rotation": [
-            "-30 + (math.mod(q.anim_time, 2.6) < 0.7 ? math.sin(q.anim_time * 900) * 1.6 : 0)",
+            "-80 + (math.mod(q.anim_time, 2.6) < 0.7 ? math.sin(q.anim_time * 900) * 1.8 : 0)",
             0,
-            -22
-          ]
-        },
-        "arm1": {
-          "rotation": [
-            "-30 - (math.mod(q.anim_time, 2.6) < 0.7 ? math.sin(q.anim_time * 900) * 1.6 : 0)",
-            0,
-            22
+            -30
           ]
         },
         "forearm0": {
           "rotation": [
-            -125,
+            -140,
             0,
-            0
-          ]
-        },
-        "forearm1": {
-          "rotation": [
-            -125,
-            0,
-            0
+            -45
           ]
         },
         "hand0": {
@@ -353,6 +332,41 @@
             -30,
             0,
             0
+          ]
+        },
+        "leg1": {
+          "rotation": [
+            -135,
+            0,
+            0
+          ]
+        },
+        "shin1": {
+          "rotation": [
+            155,
+            0,
+            0
+          ]
+        },
+        "foot1": {
+          "rotation": [
+            -20,
+            0,
+            0
+          ]
+        },
+        "arm1": {
+          "rotation": [
+            "-80 - (math.mod(q.anim_time, 2.6) < 0.7 ? math.sin(q.anim_time * 900) * 1.8 : 0)",
+            0,
+            30
+          ]
+        },
+        "forearm1": {
+          "rotation": [
+            -140,
+            0,
+            45
           ]
         },
         "hand1": {
@@ -1043,12 +1057,12 @@
           "position": {
             "0.0": [
               0,
-              -10,
+              -21,
               0
             ],
             "0.8": [
               0,
-              -4,
+              -8,
               0
             ],
             "1.2": [
@@ -1061,8 +1075,8 @@
         "leg0": {
           "rotation": {
             "0.0": [
-              -80,
-              10,
+              -135,
+              0,
               0
             ],
             "1.2": [
@@ -1075,8 +1089,8 @@
         "leg1": {
           "rotation": {
             "0.0": [
-              -80,
-              -10,
+              -135,
+              0,
               0
             ],
             "1.2": [
@@ -1089,7 +1103,7 @@
         "shin0": {
           "rotation": {
             "0.0": [
-              100,
+              155,
               0,
               0
             ],
@@ -1103,7 +1117,7 @@
         "shin1": {
           "rotation": {
             "0.0": [
-              100,
+              155,
               0,
               0
             ],
@@ -1117,7 +1131,7 @@
         "body": {
           "rotation": {
             "0.0": [
-              45,
+              30,
               0,
               0
             ],
@@ -1175,9 +1189,9 @@
         "arm0": {
           "rotation": {
             "0.0": [
-              -30,
+              -80,
               0,
-              -22
+              -30
             ],
             "0.9": [
               -10,
@@ -1194,9 +1208,9 @@
         "arm1": {
           "rotation": {
             "0.0": [
-              -30,
+              -80,
               0,
-              22
+              30
             ],
             "0.9": [
               -10,
@@ -1213,9 +1227,9 @@
         "forearm0": {
           "rotation": {
             "0.0": [
-              -125,
+              -140,
               0,
-              0
+              -45
             ],
             "1.0": [
               -30,
@@ -1232,9 +1246,9 @@
         "forearm1": {
           "rotation": {
             "0.0": [
-              -125,
+              -140,
               0,
-              0
+              45
             ],
             "1.0": [
               -30,
@@ -1243,6 +1257,34 @@
             ],
             "1.8": [
               -6,
+              0,
+              0
+            ]
+          }
+        },
+        "foot0": {
+          "rotation": {
+            "0.0": [
+              -20,
+              0,
+              0
+            ],
+            "1.2": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "foot1": {
+          "rotation": {
+            "0.0": [
+              -20,
+              0,
+              0
+            ],
+            "1.2": [
+              0,
               0,
               0
             ]
