@@ -31,10 +31,10 @@
               "stare": "q.property('vc:staring')"
             },
             {
-              "sleep": "query.property('vc:sleeping')"
+              "hostile": "query.property('vc:hostile')"
             },
             {
-              "hostile": "query.property('vc:hostile')"
+              "sleep": "query.property('vc:sleeping')"
             }
           ],
           "blend_transition": 0.3
@@ -44,6 +44,9 @@
             "sleep"
           ],
           "transitions": [
+            {
+              "hostile": "q.property('vc:hostile') && !q.property('vc:screaming')"
+            },
             {
               "scream": "query.property('vc:screaming')"
             },
@@ -189,6 +192,9 @@
         "none": {
           "transitions": [
             {
+              "climb": "q.property('vc:climbing')"
+            },
+            {
               "dead": "!q.is_alive"
             },
             {
@@ -290,6 +296,20 @@
             }
           ],
           "blend_transition": 0.1
+        },
+        "climb": {
+          "animations": [
+            "climb"
+          ],
+          "transitions": [
+            {
+              "dead": "!q.is_alive"
+            },
+            {
+              "none": "!q.property('vc:climbing')"
+            }
+          ],
+          "blend_transition": 0.15
         }
       }
     },

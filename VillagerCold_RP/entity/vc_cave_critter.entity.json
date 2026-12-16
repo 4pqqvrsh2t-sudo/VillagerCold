@@ -36,7 +36,8 @@
         "growth": "controller.animation.vc_cave_critter.rocks",
         "strike": "animation.vc_cave_critter.strike",
         "punch_a": "animation.vc_cave_critter.punch_a",
-        "punch_b": "animation.vc_cave_critter.punch_b"
+        "punch_b": "animation.vc_cave_critter.punch_b",
+        "climb": "animation.vc_cave_critter.climb"
       },
       "scripts": {
         "pre_animation": [
