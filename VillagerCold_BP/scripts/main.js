@@ -5,7 +5,7 @@
 import "./perf.js"; // first: it times every repeating job (lag report in the Tester's Clipboard)
 import { world, system, ItemStack, BlockPermutation } from "@minecraft/server";
 import * as MC from "@minecraft/server"; // for the newer classes (BlockVolume, BlockTypes), looked up when used so a missing one cannot stop the add-on loading
-import { DAY, TYPES, STAGE_DAYS, NEXT, CONTAG, RATES, SEVERITY, SNEEZE, COUGH, BABY_SUSCEPTIBILITY, SEEKER_SUSCEPTIBILITY, SEEKER_CHANCE, EXTREME_CHANCE, GERM_BOOST, FIT_CHANCE, PERCEIVE, LEVELS, MEMORY_DAYS, REP_DAYS, SIM_RADIUS, SCAN_TICKS, STRESS_RAIN, STRESS_COLD, STRESS_SLEEPLESS, STRESS_DECAY, STRESS_SLEEP_DECAY, STRESS_FED, ACQUIRED_DAYS, HARD_LIFE_DAYS, SOFT_LIFE_DAYS, TOUCH_CHANCE, FACE_TOUCH_SECS, HAND_INFECT, REST_BONUS, SICKDAY_CHANCE, WELL_QUALITY, CISTERN_MAX, CISTERN_LOW, POUR_UNITS, STATION_RANGE, STATION_MAX, BOTTLE_EVERY, BOTTLE_BATCH, BOTTLE_STOCK_MAX, RIVER_SEARCH, STALE_PER_DAY, FORGE, HUNGER_PER_DAY, HUNGRY_AT, SATED_AT, STRESS_HUNGRY, LARDER_RANGE, LARDER_MAX, CRAFT_MIN_WHEAT, KEEP_BREAD, TAKE_HOME_CHANCE, ERRAND_TICKS, FOOD_VALUE, DRINK_STRESS, IRRITATION, GI_BASE, STRAINS, STRAIN_ORDER, BREATH_BASE, TOUCH_BASE, sdef, normPath, NORO, RELATED, NORO_SEV_CONTAG, GI_SEVERITY_DAYS, VIRAL_WATER, SPLASH_RADIUS, SPLASH_BASE, PUDDLE_INFECT_DAYS, PUDDLE_TOUCH, AIR_SYDNEY, BURST_SYDNEY, FOOD_INFECT, STRESS_DEHYDRATION, RUNOFF_PER_PUDDLE, BIOME_RULES, PUDDLE_DAYS, CLEAN_GERM, CLEAN_CHANCE, VOMIT_PERCEIVE, FP_DAYS, QUARANTINE_DAYS, GOSSIP_DAYS, GOSSIP_RADIUS, GOSSIP_BONUS, LONELY_TICKS, WATER_SEARCH, NIGHT_COUGH, DISTURB_RADIUS, DISTURB_STRESS, REFUSE_TRADE, APPETITE_TARGET, APPETITE_SEV, HARD_BLOCKS, WELL_MAX, WELL_SEEP_PER_DAY, BREAK_CHANCE, STUMBLE_CHANCE, WAKE_CHANCE, DEADLY_WEAK_IMMUNE, WEAK_LIFE_MAX, ANIMALS, ANIMAL_INFECT_CHANCE, ANIMAL_SPILLOVER, TAINT_INFECT, FEAR_RADIUS, BLEED_EVERY, RAW_MEATS, BUDGET_MS, SURFACE_CAP, STALE_TICKS, VILLAGE_LINK, WORKERS_MIN, WORKERS_CRISIS, ONE_NEED_HARDSHIP, NEGLECT_RAMP, UNSUP_DECLINE, LEAVE_BASE, STAY_DEATH_AFTER, STAY_DEATH_CHANCE, TREK_MAX, TREK_SUCCESS, DEPART_DIST, DEPART_MIN_DIST, DEPART_SEEN_R, DEPART_MAX_SECS, TRANSIT_TICKS_PER_BLOCK, ROAD_SPEED, ROAD_MIN, ROAD_MAX, ROAD_CHANCE, ROADS_MAX, ROAD_TILES_PER_SEC, CELL, CELL_MIN_TILES, AID_MAX, AID_KEEP_PER_VILLAGER, GHOST_RANGE, VILLAGES_MAX, TRANSIT_MAX, PATH_CONVERTIBLE, PATH_IDS, ROUTES, CATEGORIES, TAXONOMY, RETIRED, RAW_COOKED, TAPEWORM_MEATS, COOK_BLOCKS, COOK_RANGE, RAW_FOODPOISON, RAW_TAPEWORM, STAPH_CROSS, CUT_FORGE_CHANCE, CUT_DAYS, LEPTO_QUALITY, LEPTO_WADE, CAVE_CUT_HIT, CAVE_DIE, CAVE_TURN, CAVE_FOOD_INFECT, CAVE_HANDS_INFECT, CAVE_FARM_DAYS, CAVE_FARM_CELL, CAVE_SEARCH, CAVE_ATTACK, CAVE_SAFE_FOOD, ZOMBIE_TYPES, CROP_BLOCKS, WATER_GIARDIA, WATER_HEPA, ANIMAL_INFECT_MILD, ANIMAL_SEED_MILD, ANIMAL_SPILL_MILD, CAT_STRAINS, CAT_WILD_INFECT, CAT_VILLAGE_DIST, CAT_WILD_CAP, CAT_WILD_CHANCE, CAVE_NIGHT_FROM, CAVE_NIGHT_TO, CAVE_PATH_FACTOR, CAVE_CLUSTER_WEIGHT, CAVE_SITE_SCATTER, PROF_EVENTS, CAVE_SHADE_RANGE, AREA_CAP, AREA_CHUNKS, VISIT_RADIUS, AREA_VISITED_LOAD, AREA_VISITED_DROP, AREA_RING_MIN, AREA_RING_MAX, AREA_RING_DROP, AREA_EVERY, WATER_CHOLERA, WATER_CRYPTO, WATER_TYPHOID, WATER_FLUKE, CARRIER_HANDS, LISTERIA_DAYS, LISTERIA_OLD, BOTULISM_DAYS, BOTULISM_OLD, ERGOT_DAYS, ERGOT_OLD, RABIES_DIE, RABIES_BITE, RABIES_BITE_RATE, WASTING_TURN, FLUKE_RANGE, MOB_STRAINS, TRADER_GIFT, TRADER_RANGE, TRADER_GIVE_DIST, TRADER_POTION, IRON_DUST, POOP_ANIMALS, POOP_EVERY_DAYS, POOP_BLOCK_CHANCE, POOP_RADIUS, POOP_TAINT, POOP_TAINT_MAX, POOP_PUFF_DROP, DIP_DAYS, POOP_LIFE_DAYS, POOP_RAIN_SPEED, POOP_FARMER_CLEAR, POOP_MAX, POOP_RANGE, STAIN_BUTCHER, STAIN_FARMER, STAIN_OTHER, RINSE_CHANCE, STAIN_RED_Q, STAIN_BROWN_Q, STAIN_GREY_Q, STAIN_SHOW, STAIN_DECAY_FLOW, STAIN_DECAY_STILL, MIX_DIRTY_BIAS, LEAK_Q, TABLET_Q, DRINK_RINSE, LINGER, CLOUD_OUT_HALF, CLOUD_HALF_OPEN, CLOUD_BASE, CLOUD_RADIUS, CLOUD_MAX, CLOUD_MERGE, CONE, INDOOR_WALLS, WALL_REACH, POP_PLOT_FEEDS, POP_ITEMS_PER_HEAD, POP_WATER_PER_HEAD, POP_EXTRA_MID, POP_EXTRA_BIG, BED_SCAN_DAYS, BREED_UPKEEP_PER_DAY, BREED_URGENT_GAP, BREED_URGENT_SHARE, BREED_URGENT_PER_GAP, BREED_URGENT_MIN, BREED_URGENT_MAX, BREED_COOLDOWN_DAYS, BREED_COOLDOWN_URGENT, BREED_HUNGER_MIN, BREED_WEAK_MAX, BREED_STRESS_MAX, BREED_PAIR_RANGE, COURT_SECS, BIRTH_FOOD, BREED_DAY_SHARE, BABY_BASE_SPREAD, ROUGH_FROM, ROUGH_TO, ROUGH_RATE, ROUGH_CEIL, ROUGH_SLEEP, ROUGH_RANGE, RESETTLE_DAYS, RESETTLE_CHANCE, STUB_ADOPT_DAYS, STUB_STAY, ELDER_AGE_DAYS, ELDER_SPAWN, ELDER_MIN, ELDER_IMMUNE, TRUST_PERSONAL, TRUST_CHAT, TRUST_GIFT, TRUST_CAUGHT, TRUST_THREAT, TRUST_WITNESS, TRUST_HIT, TRUST_HELP, ROAD_WORD, GULLIBLE_TRUE, LIE_FIND_PER_DAY, BELIEF_SPREAD, PERSUADE_COOL_DAYS, THREAT_COMPLY_DAYS, NOTEBOOK_MAX, FOLK_MYTH_CHANCE, MISSING_MINUTES, MISSING_ASSUME_DAYS, DANGER_RADIUS, DANGER_SECS, GOSSIP_MIN_SECS, ZOMBIE_CONVERT_KEEP, EDU_TYPE, SCI_TYPE, EDU_VILLAGE_CHANCE, LAB_VILLAGE_CHANCE, SCI_BENCH_RANGE, SCI_BENCH_SECS, READ_WINDOWS, READ_CHANCE, READ_SECS, READ_STRESS, SCI_ASK_SECS, SCI_SAMPLE_BASE, SCI_REFUSE_COOL_DAYS, SCI_BENCH_WORK_SECS, SCI_TREAT_BASE, REMEDY_WAIT_DAYS, REMEDY_STAGE_CUT, REMEDY_HARM_STRESS, REMEDY_LOG_MAX, REMEDY_BASES, KIT_START, KIT_MAX, NEEDLE_RISK, NEEDLE_RISK_BY, RINSE_CLEAR, RINSE_CLEAR_BY, RINSE_LOAD, STERILE_FAIL_BY, SYRINGE_BREAK, KIT_LOSS_PER_DAY, KIT_ASK_DAYS, KIT_PAY, TEACH_STERILE_BASE, HECK_VILLAGE_CHANCE, HECK_TRUST, HECK_THREATS, HECK_LIES, HECK_FAILS, HECK_CRISIS, HECK_PERSUADE, HECK_EVERY_SECS, HECK_RANGE, HECK_MYTH, HECK_TRUST_HIT, HECK_STRESS, HECK_DRAG, SERUM_DAYS, PLAYER_BLOOD_BASE, CRITTER_TYPE, METEOR_CELL, METEOR_CELL_CHANCE, METEOR_DIST, METEOR_EDITS_PER_TICK, CRATER_R, SCORCH_R, DEBRIS, CAVERN_R, CRATER_DEPTH, TUNNELS, TUNNEL_LEN, CHAMBERS, CHAMBER_R, TUNNEL_DROP, TUNNEL_GAP, TUNNEL_VGAP, SITE_NOMOB_R, METEOR_WATER_CLEAR, METEOR_BIOME_DENY, METEOR_BIOME_BLOCKS, CRITTERS_PER_CHAMBER, CRITTER_WAKE_R, CRITTER_CALM_SECS, CRITTER_ROAM_CHANCE, CRITTER_ROAM_R, CRITTER_SEE_LIGHT, CRITTER_LIGHT_SITE_R, LIGHT_BLOCKS, RAGE_WINDUP_SECS, RAGE_PUSH, RAGE_DAMAGE, RAGE_GIVE_UP, RAGE_HARD_SECS, RAGE_AGONY_SECS, RAGE_SPRINT_SECS, RAGE_STALK_HEALTH, RAGE_BREAK_NIGHT_SECS, RAGE_STUCK_SECS, CHASE_BPS, SMASH_MAX_SECS, SMASH_COOLDOWN_SECS, SMASH_BREAKS_PER_SEC, LIGHT_SCAN_EVERY, LIGHT_FAR_R, HUNT_BPS, DESTROY_AFTER_SECS, DESTROY_MAX_SECS, DESTROY_BORED, DESTROY_FIND_R, DESTROY_SWEEP, DESTROY_VILLAGE_R, DESTROY_VILLAGE_MARGIN, DESTROY_VILLAGE_SECS, RAGE_NATIVE_R, RAGE_PREY_TAG, SMASH_SWING_TICKS, SMASH_DEPTH, SMASH_SHAKE, CRITTER_SEE_LIGHT_ROOFED, CRITTER_LIGHT_EVERY_SECS, RAGE_SWIPE_KNOCK, RAGE_STIR, GRAB_R, BREAK_SECS, PUNCH_REACH, WRECK_SPEED, PUNCH_SPLASH, SMALL_TYPE, CRITTERS_AT_SITE, CRITTER_CAP, CRITTER_SUN_SECS, CRITTER_SHADE_SECS, CRITTER_RETREAT_AT, CRITTER_PACK, CRITTER_BITE, CRITTER_ORE_EVERY_SECS, CRITTER_ORE_R, CRITTER_ORE_PER_HATCH, CRITTER_SPENT_COAL, HUSH_HEAR_R, HUSH_TRIES, HUSH_GAP_SECS, HUSH_FORGET_SECS, HUSH_STARE_R, HUSH_MUSIC_EVERY_SECS, HUSH_STEP_CHANCE, HUSH_TWIST_MAX, WHIMPER_CHANCE, WEEP_VOLUME, ROCK_BLOCKS, CRITTER_SUN_DAMAGE, ROCKS_CHAMBER, ROCKS_TUNNEL, ROCKS_PIT, ROCKS_SNEAK_VIBRATION, VAX_WATER_BOTTLES, VAX_GROW_DAYS, VAX_FEED_WINDOW, VAX_BOIL_SECS, VAX_EGG_DOSES, VAX_EGG_KIND, VAX_VIAL_MAX, VAX_SHELF, VAX_MAX_ADJUVANTS, VAX_EXEMPT, VAX_BASE, GORGE_SEEDS, GORGE_DAYS, GORGE_ITEMS, CRITTER_EGG_SECS, CRITTER_EGG_CAP, CRITTER_LAY_ANIM_SECS, CRITTER_JOIN_R, VAX_COLD_RATES, VAX_COLD_CHESTS, VAX_SCAN_SECS, VAX_COLD_CAP_DAYS, VAX_WEAK_BELOW, ADJUVANTS, DISTIL_BASES, FLASK_BASE, FLASK_HEAT, FLASK_MAX, FLASK_RADIUS, FLASK_BREW_SECS, DRINK_SICK_SECS, DRINK_SICK, PATHOGEN, RX, TEST_SYRINGES, LIGHT_REWAKE_SECS } from "./config.js";
+import { DAY, TYPES, STAGE_DAYS, NEXT, CONTAG, RATES, SEVERITY, SNEEZE, COUGH, BABY_SUSCEPTIBILITY, SEEKER_SUSCEPTIBILITY, SEEKER_CHANCE, EXTREME_CHANCE, GERM_BOOST, FIT_CHANCE, PERCEIVE, LEVELS, MEMORY_DAYS, REP_DAYS, SIM_RADIUS, SCAN_TICKS, STRESS_RAIN, STRESS_COLD, STRESS_SLEEPLESS, STRESS_DECAY, STRESS_SLEEP_DECAY, STRESS_FED, ACQUIRED_DAYS, HARD_LIFE_DAYS, SOFT_LIFE_DAYS, TOUCH_CHANCE, FACE_TOUCH_SECS, HAND_INFECT, REST_BONUS, SICKDAY_CHANCE, WELL_QUALITY, CISTERN_MAX, CISTERN_LOW, POUR_UNITS, STATION_RANGE, STATION_MAX, BOTTLE_EVERY, BOTTLE_BATCH, BOTTLE_STOCK_MAX, RIVER_SEARCH, STALE_PER_DAY, FORGE, HUNGER_PER_DAY, HUNGRY_AT, SATED_AT, STRESS_HUNGRY, LARDER_RANGE, LARDER_MAX, CRAFT_MIN_WHEAT, KEEP_BREAD, TAKE_HOME_CHANCE, ERRAND_TICKS, FOOD_VALUE, DRINK_STRESS, IRRITATION, GI_BASE, STRAINS, STRAIN_ORDER, BREATH_BASE, TOUCH_BASE, sdef, normPath, NORO, RELATED, NORO_SEV_CONTAG, GI_SEVERITY_DAYS, VIRAL_WATER, SPLASH_RADIUS, SPLASH_BASE, PUDDLE_INFECT_DAYS, PUDDLE_TOUCH, AIR_SYDNEY, BURST_SYDNEY, FOOD_INFECT, STRESS_DEHYDRATION, RUNOFF_PER_PUDDLE, BIOME_RULES, PUDDLE_DAYS, CLEAN_GERM, CLEAN_CHANCE, VOMIT_PERCEIVE, FP_DAYS, QUARANTINE_DAYS, GOSSIP_DAYS, GOSSIP_RADIUS, GOSSIP_BONUS, LONELY_TICKS, WATER_SEARCH, NIGHT_COUGH, DISTURB_RADIUS, DISTURB_STRESS, REFUSE_TRADE, APPETITE_TARGET, APPETITE_SEV, HARD_BLOCKS, WELL_MAX, WELL_SEEP_PER_DAY, BREAK_CHANCE, STUMBLE_CHANCE, WAKE_CHANCE, DEADLY_WEAK_IMMUNE, WEAK_LIFE_MAX, ANIMALS, ANIMAL_INFECT_CHANCE, ANIMAL_SPILLOVER, TAINT_INFECT, FEAR_RADIUS, BLEED_EVERY, RAW_MEATS, BUDGET_MS, SURFACE_CAP, STALE_TICKS, VILLAGE_LINK, WORKERS_MIN, WORKERS_CRISIS, ONE_NEED_HARDSHIP, NEGLECT_RAMP, UNSUP_DECLINE, LEAVE_BASE, STAY_DEATH_AFTER, STAY_DEATH_CHANCE, TREK_MAX, TREK_SUCCESS, DEPART_DIST, DEPART_MIN_DIST, DEPART_SEEN_R, DEPART_MAX_SECS, TRANSIT_TICKS_PER_BLOCK, ROAD_SPEED, ROAD_MIN, ROAD_MAX, ROAD_CHANCE, ROADS_MAX, ROAD_TILES_PER_SEC, ROAD_TILES_PER_DAY, VILLAGE_SAME, CELL, CELL_MIN_TILES, AID_MAX, AID_KEEP_PER_VILLAGER, GHOST_RANGE, VILLAGES_MAX, TRANSIT_MAX, PATH_CONVERTIBLE, PATH_IDS, ROUTES, CATEGORIES, TAXONOMY, RETIRED, RAW_COOKED, TAPEWORM_MEATS, COOK_BLOCKS, COOK_RANGE, RAW_FOODPOISON, RAW_TAPEWORM, STAPH_CROSS, CUT_FORGE_CHANCE, CUT_DAYS, LEPTO_QUALITY, LEPTO_WADE, CAVE_CUT_HIT, CAVE_DIE, CAVE_TURN, CAVE_FOOD_INFECT, CAVE_HANDS_INFECT, CAVE_FARM_DAYS, CAVE_FARM_CELL, CAVE_SEARCH, CAVE_ATTACK, CAVE_SAFE_FOOD, ZOMBIE_TYPES, CROP_BLOCKS, WATER_GIARDIA, WATER_HEPA, ANIMAL_INFECT_MILD, ANIMAL_SEED_MILD, ANIMAL_SPILL_MILD, CAT_STRAINS, CAT_WILD_INFECT, CAT_VILLAGE_DIST, CAT_WILD_CAP, CAT_WILD_CHANCE, CAVE_NIGHT_FROM, CAVE_NIGHT_TO, CAVE_PATH_FACTOR, CAVE_CLUSTER_WEIGHT, CAVE_SITE_SCATTER, PROF_EVENTS, CAVE_SHADE_RANGE, AREA_CAP, AREA_CHUNKS, VISIT_RADIUS, AREA_VISITED_LOAD, AREA_VISITED_DROP, AREA_RING_MIN, AREA_RING_MAX, AREA_RING_DROP, AREA_EVERY, WATER_CHOLERA, WATER_CRYPTO, WATER_TYPHOID, WATER_FLUKE, CARRIER_HANDS, LISTERIA_DAYS, LISTERIA_OLD, BOTULISM_DAYS, BOTULISM_OLD, ERGOT_DAYS, ERGOT_OLD, RABIES_DIE, RABIES_BITE, RABIES_BITE_RATE, WASTING_TURN, FLUKE_RANGE, MOB_STRAINS, TRADER_GIFT, TRADER_RANGE, TRADER_GIVE_DIST, TRADER_POTION, IRON_DUST, POOP_ANIMALS, POOP_EVERY_DAYS, POOP_BLOCK_CHANCE, POOP_RADIUS, POOP_TAINT, POOP_TAINT_MAX, POOP_PUFF_DROP, DIP_DAYS, POOP_LIFE_DAYS, POOP_RAIN_SPEED, POOP_FARMER_CLEAR, POOP_MAX, POOP_RANGE, STAIN_BUTCHER, STAIN_FARMER, STAIN_OTHER, RINSE_CHANCE, STAIN_RED_Q, STAIN_BROWN_Q, STAIN_GREY_Q, STAIN_SHOW, STAIN_DECAY_FLOW, STAIN_DECAY_STILL, MIX_DIRTY_BIAS, LEAK_Q, TABLET_Q, DRINK_RINSE, LINGER, CLOUD_OUT_HALF, CLOUD_HALF_OPEN, CLOUD_BASE, CLOUD_RADIUS, CLOUD_MAX, CLOUD_MERGE, CONE, INDOOR_WALLS, WALL_REACH, POP_PLOT_FEEDS, POP_ITEMS_PER_HEAD, POP_WATER_PER_HEAD, POP_EXTRA_MID, POP_EXTRA_BIG, BED_SCAN_DAYS, BREED_UPKEEP_PER_DAY, BREED_URGENT_GAP, BREED_URGENT_SHARE, BREED_URGENT_PER_GAP, BREED_URGENT_MIN, BREED_URGENT_MAX, BREED_COOLDOWN_DAYS, BREED_COOLDOWN_URGENT, BREED_HUNGER_MIN, BREED_WEAK_MAX, BREED_STRESS_MAX, BREED_PAIR_RANGE, COURT_SECS, BIRTH_FOOD, BREED_DAY_SHARE, BABY_BASE_SPREAD, ROUGH_FROM, ROUGH_TO, ROUGH_RATE, ROUGH_CEIL, ROUGH_SLEEP, ROUGH_RANGE, RESETTLE_DAYS, RESETTLE_CHANCE, STUB_ADOPT_DAYS, STUB_STAY, ELDER_AGE_DAYS, ELDER_SPAWN, ELDER_MIN, ELDER_IMMUNE, TRUST_PERSONAL, TRUST_CHAT, TRUST_GIFT, TRUST_CAUGHT, TRUST_THREAT, TRUST_WITNESS, TRUST_HIT, TRUST_HELP, ROAD_WORD, GULLIBLE_TRUE, LIE_FIND_PER_DAY, BELIEF_SPREAD, PERSUADE_COOL_DAYS, THREAT_COMPLY_DAYS, NOTEBOOK_MAX, FOLK_MYTH_CHANCE, MISSING_MINUTES, MISSING_ASSUME_DAYS, DANGER_RADIUS, DANGER_SECS, GOSSIP_MIN_SECS, ZOMBIE_CONVERT_KEEP, EDU_TYPE, SCI_TYPE, EDU_VILLAGE_CHANCE, LAB_VILLAGE_CHANCE, SCI_BENCH_RANGE, SCI_BENCH_SECS, READ_WINDOWS, READ_CHANCE, READ_SECS, READ_STRESS, SCI_ASK_SECS, SCI_SAMPLE_BASE, SCI_REFUSE_COOL_DAYS, SCI_BENCH_WORK_SECS, SCI_TREAT_BASE, REMEDY_WAIT_DAYS, REMEDY_STAGE_CUT, REMEDY_HARM_STRESS, REMEDY_LOG_MAX, REMEDY_BASES, KIT_START, KIT_MAX, NEEDLE_RISK, NEEDLE_RISK_BY, RINSE_CLEAR, RINSE_CLEAR_BY, RINSE_LOAD, STERILE_FAIL_BY, SYRINGE_BREAK, KIT_LOSS_PER_DAY, KIT_ASK_DAYS, KIT_PAY, TEACH_STERILE_BASE, HECK_VILLAGE_CHANCE, HECK_TRUST, HECK_THREATS, HECK_LIES, HECK_FAILS, HECK_CRISIS, HECK_PERSUADE, HECK_EVERY_SECS, HECK_RANGE, HECK_MYTH, HECK_TRUST_HIT, HECK_STRESS, HECK_DRAG, SERUM_DAYS, PLAYER_BLOOD_BASE, CRITTER_TYPE, METEOR_CELL, METEOR_CELL_CHANCE, METEOR_DIST, METEOR_EDITS_PER_TICK, CRATER_R, SCORCH_R, DEBRIS, CAVERN_R, CRATER_DEPTH, TUNNELS, TUNNEL_LEN, CHAMBERS, CHAMBER_R, TUNNEL_DROP, TUNNEL_GAP, TUNNEL_VGAP, SITE_NOMOB_R, METEOR_WATER_CLEAR, METEOR_BIOME_DENY, METEOR_BIOME_BLOCKS, CRITTERS_PER_CHAMBER, CRITTER_WAKE_R, CRITTER_CALM_SECS, CRITTER_ROAM_CHANCE, CRITTER_ROAM_R, CRITTER_SEE_LIGHT, CRITTER_LIGHT_SITE_R, LIGHT_BLOCKS, RAGE_WINDUP_SECS, RAGE_PUSH, RAGE_DAMAGE, RAGE_GIVE_UP, RAGE_HARD_SECS, RAGE_AGONY_SECS, RAGE_SPRINT_SECS, RAGE_STALK_HEALTH, RAGE_BREAK_NIGHT_SECS, RAGE_STUCK_SECS, CHASE_BPS, SMASH_MAX_SECS, SMASH_COOLDOWN_SECS, SMASH_BREAKS_PER_SEC, LIGHT_SCAN_EVERY, LIGHT_FAR_R, HUNT_BPS, DESTROY_AFTER_SECS, DESTROY_MAX_SECS, DESTROY_BORED, DESTROY_FIND_R, DESTROY_SWEEP, DESTROY_VILLAGE_R, DESTROY_VILLAGE_MARGIN, DESTROY_VILLAGE_SECS, DESTROY_TRAVEL_R, LEDGE_HEIGHTS, LEDGE_TICKS, RAGE_NATIVE_R, RAGE_PREY_TAG, SMASH_SWING_TICKS, SMASH_DEPTH, SMASH_SHAKE, CRITTER_SEE_LIGHT_ROOFED, CRITTER_LIGHT_EVERY_SECS, RAGE_SWIPE_KNOCK, RAGE_STIR, GRAB_R, BREAK_SECS, PUNCH_REACH, WRECK_SPEED, PUNCH_SPLASH, SMALL_TYPE, CRITTERS_AT_SITE, CRITTER_CAP, CRITTER_SUN_SECS, CRITTER_SHADE_SECS, CRITTER_RETREAT_AT, CRITTER_PACK, CRITTER_BITE, CRITTER_ORE_EVERY_SECS, CRITTER_ORE_R, CRITTER_ORE_PER_HATCH, CRITTER_SPENT_COAL, HUSH_HEAR_R, HUSH_TRIES, HUSH_GAP_SECS, HUSH_FORGET_SECS, HUSH_STARE_R, HUSH_MUSIC_EVERY_SECS, HUSH_STEP_CHANCE, HUSH_TWIST_MAX, WHIMPER_CHANCE, WEEP_VOLUME, ROCK_BLOCKS, CRITTER_SUN_DAMAGE, ROCKS_CHAMBER, ROCKS_TUNNEL, ROCKS_PIT, ROCKS_SNEAK_VIBRATION, VAX_WATER_BOTTLES, VAX_GROW_DAYS, VAX_FEED_WINDOW, VAX_BOIL_SECS, VAX_EGG_DOSES, VAX_EGG_KIND, VAX_VIAL_MAX, VAX_SHELF, VAX_MAX_ADJUVANTS, VAX_EXEMPT, VAX_BASE, GORGE_SEEDS, GORGE_DAYS, GORGE_ITEMS, CRITTER_EGG_SECS, CRITTER_EGG_CAP, CRITTER_LAY_ANIM_SECS, CRITTER_JOIN_R, VAX_COLD_RATES, VAX_COLD_CHESTS, VAX_SCAN_SECS, VAX_COLD_CAP_DAYS, VAX_WEAK_BELOW, ADJUVANTS, DISTIL_BASES, FLASK_BASE, FLASK_HEAT, FLASK_MAX, FLASK_RADIUS, FLASK_BREW_SECS, DRINK_SICK_SECS, DRINK_SICK, PATHOGEN, RX, TEST_SYRINGES, LIGHT_REWAKE_SECS } from "./config.js";
 import { REGION_BY_MARK, REGIONS, PERSONALITIES, PERSONALITY_BITS, ELDER_BITS, BABBLE, SYMPTOMS, FOOD_WORDS, MYTHS, GOAL_MYTH, LIES, TRUST_WORDS, TALES, STORIES, CONF_TAILS, PERSON_DESC, REGION_TALK, PASTIMES } from "./talk_data.js";
 import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
 import { createHygiene } from "./hygiene.js";
@@ -4490,6 +4490,7 @@ createSelfTest({
   siteProgress: () => (meteorJob ? (meteorJob.edits ? meteorJob.i + "/" + meteorJob.edits.length + (meteorJob.skipped ? " skipped " + meteorJob.skipped + " (last " + meteorJob.lastSkip + ")" : "") : "planning" + (meteorJob.gen ? " (running)" : " (waiting for ground)")) : "done"),
   perf: () => perfReport(8),
   breakSecs: (id) => hitsFor(id),
+  ledgeSpot: (e, goal) => ledgeSpot(e, goal),
   depart: (e) => {
     const p = e.location;
     const real = system.currentTick;
@@ -5201,6 +5202,15 @@ function loadVillages() {
     if (typeof cc === "string" && cc.length) for (const k of cc.split(";")) roadCells.add(k);
   } catch (err) {}
   if (!vil || !Array.isArray(vil.v)) vil = { n: 1, v: [] };
+  // one village once counted twice (owner, Dec 15): entries this close are the same village; the newer one and its roads go
+  for (let i = vil.v.length - 1; i >= 0; i--) {
+    const B = vil.v[i];
+    const A = vil.v.find((c, j) => j < i && c.d === B.d && Math.hypot(c.x - B.x, c.z - B.z) < VILLAGE_SAME);
+    if (!A) continue;
+    A.p = Math.max(A.p || 0, B.p || 0);
+    vil.v.splice(i, 1);
+    roads = roads.filter((r) => r.a !== B.id && r.b !== B.id);
+  }
 }
 function saveVillages() {
   try {
@@ -5277,6 +5287,14 @@ function villageStep(all, now, real) {
       }
     }
     if (!en) {
+      // part of a village already matched this scan (its villagers were spread out): add them to it, never a "new" village
+      const g2 = villageGroups.find((g) => g.dim === dim && Math.hypot(g.entry.x - cx, g.entry.z - cz) < VILLAGE_SAME);
+      if (g2) {
+        g2.members.push(...list);
+        g2.entry.pop = g2.members.length;
+        g2.entry.p = Math.max(g2.entry.p || 0, g2.members.length);
+        continue;
+      }
       if (vil.v.length >= VILLAGES_MAX) continue;
       en = { id: vil.n++, x: cx, z: cz, d: dim, u: 0, g: 0, s: 0, p: 0, pop: 0, m: [], sc: now };
       vil.v.push(en);
@@ -6323,7 +6341,11 @@ function roadStep(real) {
       continue;
     }
     let placed = 0;
-    while (R.i < pts.length && placed < ROAD_TILES_PER_SEC) {
+    // a road is really built, a stretch at a time over the days (owner, Dec 15: "a Minecraft day has to pass to make progress")
+    const nowT = nowTicks();
+    if (R.t0 === undefined) R.t0 = nowT - Math.round((R.i / ROAD_TILES_PER_DAY) * DAY);
+    const allowed = Math.floor(((nowT - R.t0) / DAY) * ROAD_TILES_PER_DAY);
+    while (R.i < pts.length && R.i < allowed && placed < ROAD_TILES_PER_SEC) {
       const [x, z] = pts[R.i];
       if (!playerPos.some((p) => Math.hypot(p.x - x, p.z - z) <= 80)) break;
       let top = null;
@@ -11656,7 +11678,7 @@ function* meteorPlanGen(cx, cz, seed, topAt, typeAt, biomeAt, force) {
   const want = nT - nC; // tunnels allowed to be dead ends from the start
   let deadSoFar = 0;
   // a den and an empty chamber are always wanted: if they didn't fit, up to 4 more tunnels try
-  for (let t = 0; t < nT || (t < nT + 4 && queue.some((k) => k === "den" || k === "empty")); t++) {
+  for (let t = 0; t < nT || (t < nT + (imp === "steep" || imp === "skid" ? 2 : 8) && queue.some((k) => k === "den" || k === "empty")); t++) {
     let kind = queue.length && (deadSoFar >= want || R0() < 0.6) ? queue[0] : "dead";
     let a = a0 + (t * Math.PI * 2) / nT + (R0() - 0.5) * 0.4;
     const bias = (R0() < 0.5 ? -1 : 1) * (0.05 + R0() * 0.05); // the tunnel curls as it goes down
@@ -11686,7 +11708,10 @@ function* meteorPlanGen(cx, cz, seed, topAt, typeAt, biomeAt, force) {
         ok = true;
         break;
       }
-      if (!ok) break; // boxed in: a dead end here
+      if (!ok) {
+        kind = "dead"; // boxed in: a dead end here, never a chamber halfway up (owner, Dec 15: the den sat just under the pit)
+        break;
+      }
       x += Math.cos(a);
       z += Math.sin(a);
       y = ny;
@@ -11703,6 +11728,7 @@ function* meteorPlanGen(cx, cz, seed, topAt, typeAt, biomeAt, force) {
       if (i % 12 === 0) yield;
     }
     // a chamber goes at the end only if it has room (nothing else dug where it would be)
+    if (kind !== "dead" && y > deep + 4) kind = "dead"; // never got down to its depth
     if (kind !== "dead") {
       const ex = Math.floor(x + Math.cos(a) * (CR - 1));
       const ez = Math.floor(z + Math.sin(a) * (CR - 1));
@@ -11791,7 +11817,7 @@ function* meteorPlanGen(cx, cz, seed, topAt, typeAt, biomeAt, force) {
         const q = R0();
         put(mcx + dx, my + dy, mcz + dz, open ? "minecraft:air" : q < 0.4 ? "minecraft:blackstone" : q < 0.62 ? "minecraft:basalt" : q < 0.74 ? "minecraft:obsidian" : q < 0.84 ? "minecraft:magma" : q < 0.9 ? "minecraft:gilded_blackstone" : "minecraft:smooth_basalt");
       }
-  const shard = imp === "steep" ? 0 : imp === "skid" ? 4 : D + 9; // the shard stands up out of the pit (a steep one's meteorite is down its bore)
+  const shard = -1; // no shard or spire at all (owner, Dec 15: "random spires get rid of them") // the shard stands up out of the pit (a steep one's meteorite is down its bore)
   for (let yy = 0; yy <= shard; yy++) {
     const w = yy < shard * 0.45 ? 1 : 0;
     for (let ox = -w; ox <= w; ox++) for (let oz = -w; oz <= w; oz++) put(mcx + ox - 1, my + 4 + yy, mcz + oz - 1, yy === shard ? "minecraft:magma" : R0() < 0.75 ? "minecraft:blackstone" : "minecraft:obsidian");
@@ -11809,6 +11835,21 @@ function* meteorPlanGen(cx, cz, seed, topAt, typeAt, biomeAt, force) {
       if (e2 && e2[3] === "minecraft:air") continue;
       if (y + oy < -64 || y + oy > 319) continue;
       if (/water|lava/.test(e2 ? e2[3] : typeAt(x + ox, y + oy, z + oz))) seal.push([x + ox, y + oy, z + oz]);
+    }
+  }
+  // sand and gravel over anything dug would fall in and plug it: the roof stays up
+  n = 0;
+  const FALL = /gravel|^minecraft:sand$|red_sand|concrete_powder|suspicious/;
+  for (const [x, y, z, id] of [...edits.values()]) {
+    if (id !== "minecraft:air") continue;
+    if (++n % 400 === 0) yield;
+    const k = x + "," + (y + 1) + "," + z;
+    const up = edits.get(k);
+    if (up && up[3] === "minecraft:air") continue;
+    const t = up ? up[3] : y + 1 <= 319 ? typeAt(x, y + 1, z) : "";
+    if (FALL.test(t)) {
+      edits.delete(k);
+      edits.set(k, [x, y + 1, z, /sand/.test(t) ? (/red/.test(t) ? "minecraft:red_sandstone" : "minecraft:sandstone") : "minecraft:tuff"]);
     }
   }
   for (const [x, y, z] of seal) {
@@ -12704,7 +12745,20 @@ function wreckVillage(e) {
       for (const v of dim.getEntities({ type, location: e.location, maxDistance: DESTROY_FIND_R * 3 })) all.push(v.location);
     } catch (err) {}
   }
-  if (!all.length) return null;
+  if (!all.length) {
+    // no villagers in sight: the nearest village the mod knows of, walked to from afar (owner, Dec 15: it wrecked a box by the player)
+    let best = null;
+    let bd = DESTROY_TRAVEL_R;
+    for (const v of vil.v || []) {
+      if (v.d && v.d !== dim.id) continue;
+      const d = Math.hypot(v.x - e.location.x, v.z - e.location.z);
+      if (d < bd) {
+        bd = d;
+        best = v;
+      }
+    }
+    return best ? { x: best.x, y: e.location.y, z: best.z, r: DESTROY_VILLAGE_R[1], far: true } : null;
+  }
   all.sort((a, b) => dist(a, e.location) - dist(b, e.location));
   const near = all.filter((l) => Math.hypot(l.x - all[0].x, l.z - all[0].z) < DESTROY_VILLAGE_R[1]);
   const x = near.reduce((a, l) => a + l.x, 0) / near.length;
@@ -12831,7 +12885,15 @@ function wreckStep(e, c, T, real) {
       if (W.tgt.what !== "a villager") W.done.push({ x: p.x, z: p.z }); // this one is flat: on to the next (a villager's spot isn't a house)
       W.flat = 0;
     }
-    W.tgt = W.vil ? villageTarget(e, W.vil, W.done) : wreckTarget(e, T, W.done);
+    if (W.vil && W.vil.far) {
+      // still on its way there: once close, it sizes the village up from its villagers
+      if (Math.hypot(W.vil.x - p.x, W.vil.z - p.z) < 40) W.vil = wreckVillage(e) || W.vil;
+      if (W.vil.far) {
+        if (!arrived && Math.hypot(W.vil.x - p.x, W.vil.z - p.z) < 40) W.vil.far = false; // nobody home: wreck the houses anyway
+        W.tgt = W.vil.far ? { x: W.vil.x, y: p.y, z: W.vil.z, what: "the way to a village" } : null;
+      }
+    }
+    if (!W.tgt || W.tgt.what !== "the way to a village") W.tgt = W.vil ? villageTarget(e, W.vil, W.done) : null; // no village: nothing it means to wreck
     W.tk = real;
     if (!W.tgt) {
       // nothing built anywhere near (or the whole village is flat): it has no reason to stay angry
@@ -12845,7 +12907,8 @@ function wreckStep(e, c, T, real) {
   c.stuck = c.px !== undefined && Math.hypot(p.x - c.px, p.z - c.pz) < 0.5 ? (c.stuck || 0) + 1 : 0;
   c.px = p.x;
   c.pz = p.z;
-  if (wall.core && c.stuck >= 1) return beginSmash(e, c, "wall");
+  if (wall.core && c.stuck >= 1 && W.tgt.what !== "the way to a village") return beginSmash(e, c, "wall");
+  if (c.stuck >= 2 && ledgeClimb(e, c, W.tgt, real)) return;
   cwalk(e, W.tgt, CHASE_PUSH, c.w);
 }
 // a script blow: the attack animation (no native swing to play it)
@@ -12856,6 +12919,85 @@ function strike(e) {
       if (e.isValid) setProp(e, "vc:strike", false);
     } catch (err) {}
   }, 10);
+}
+// ---- the ledge climb (owner, Dec 15): a ledge 2 or 3 blocks high next to it, facing where it wants to go. It needs the ledge
+// block and the one beyond it to stand on, 2 blocks of air above both, and headroom where it stands, so it never squeezes
+// through a 1-block gap just because there is room on the other side. It grips the edge, hauls itself up and steps on.
+function ledgeSpot(e, goal) {
+  const dim = e.dimension;
+  const p = e.location;
+  const bx = Math.floor(p.x);
+  const by = Math.floor(p.y + 0.01);
+  const bz = Math.floor(p.z);
+  const solid = (x, y, z) => {
+    const b = dim.getBlock({ x, y, z });
+    return !!b && !b.isAir && !b.isLiquid && !/grass$|short_grass|tall_grass|fern|flower|torch|snow_layer|carpet|button|sign|vine|sapling/.test(b.typeId);
+  };
+  const air = (x, y, z) => {
+    const b = dim.getBlock({ x, y, z });
+    return !!b && (b.isAir || /grass$|short_grass|tall_grass|fern|flower|snow_layer|vine/.test(b.typeId));
+  };
+  const ga = Math.atan2(goal.z - p.z, goal.x - p.x);
+  const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]].sort((a, b) => Math.abs(Math.atan2(Math.sin(Math.atan2(a[1], a[0]) - ga), Math.cos(Math.atan2(a[1], a[0]) - ga))) - Math.abs(Math.atan2(Math.sin(Math.atan2(b[1], b[0]) - ga), Math.cos(Math.atan2(b[1], b[0]) - ga))));
+  for (const [dx, dz] of dirs.slice(0, 2)) {
+    const lx = bx + dx;
+    const lz = bz + dz;
+    for (const h of LEDGE_HEIGHTS) {
+      try {
+        let wall = true;
+        for (let k = 0; k < h; k++) if (!solid(lx, by + k, lz)) wall = false;
+        if (!wall) continue;
+        // the ledge block and the next one on both have something to stand on and 2 blocks of air above
+        if (!solid(lx + dx, by + h - 1, lz + dz)) continue;
+        let ok = true;
+        for (const [cx2, cz2] of [[lx, lz], [lx + dx, lz + dz]]) for (let k = 0; k < 2; k++) if (!air(cx2, by + h + k, cz2)) ok = false;
+        // headroom to haul itself up where it stands
+        for (let y = by + 3; y <= by + h + 2 && ok; y++) if (!air(bx, y, bz)) ok = false; // it is 3 tall: room above its head to rise h
+        if (ok) return { x: lx + dx * 0.5 + 0.5, y: by + h, z: lz + dz * 0.5 + 0.5, h, dx, dz };
+      } catch (err) {}
+    }
+  }
+  return null;
+}
+function ledgeClimb(e, c, goal, real) {
+  if (c.climbUntil > real || (c.climbCool || 0) > real) return c.climbUntil > real;
+  if (goal.y !== undefined && goal.y - e.location.y < 1 && c.stuck < 2) return false;
+  const L = ledgeSpot(e, goal);
+  if (!L) {
+    c.climbCool = real + 20;
+    return false;
+  }
+  stopChase(e, c);
+  cwalks.delete(e.id);
+  const from = { ...e.location };
+  const T = LEDGE_TICKS;
+  c.climbUntil = real + T + 4;
+  c.climbCool = real + T + 40;
+  setProp(e, "vc:climbing", true);
+  faceTo(e, from.x + L.dx * 5, from.z + L.dz * 5);
+  const edge = { x: Math.floor(from.x) + 0.5 + L.dx * 0.35, z: Math.floor(from.z) + 0.5 + L.dz * 0.35 };
+  let k = 0;
+  const id = system.runInterval(() => {
+    try {
+      if (!e.isValid || ++k > T) {
+        system.clearRun(id);
+        if (e.isValid) setProp(e, "vc:climbing", false);
+        return;
+      }
+      const f = k / T;
+      // two thirds of the time hauling up against the face, the rest rolling forward onto the ledge
+      const up = Math.min(1, f / 0.66);
+      const fw = Math.max(0, (f - 0.66) / 0.34);
+      const x = edge.x + (L.x - edge.x) * fw;
+      const z = edge.z + (L.z - edge.z) * fw;
+      const y = from.y + (L.y + 0.05 - from.y) * (1 - (1 - up) * (1 - up));
+      e.teleport({ x: k === 1 ? from.x : x, y, z: k === 1 ? from.z : z }, { keepVelocity: false, rotation: { x: 0, y: (Math.atan2(-L.dx, L.dz) * 180) / Math.PI } });
+    } catch (err) {
+      system.clearRun(id);
+    }
+  }, 1);
+  dbg("a cave critter climbs a " + L.h + "-block ledge");
+  return true;
 }
 function rageStep(e, c, now, real, night) {
   const T = entityById(c.vic);
@@ -12872,6 +13014,7 @@ function rageStep(e, c, now, real, night) {
     stopChase(e, c);
     endWreck(e, c, false);
   }
+  if (c.climbUntil > real) return; // mid-climb
   if (c.m === "windup") {
     holdStill(e, T.location.x, T.location.z);
     if (real >= c.until) {
@@ -12976,6 +13119,8 @@ function rageStep(e, c, now, real, night) {
   else if (c.nat && dh > RAGE_NATIVE_R + 10) stopChase(e, c);
   const stalled = d > 2.8 && moved < 0.5;
   c.stuck = stalled ? (c.stuck || 0) + 1 : 0;
+  // up onto a ledge 2-3 blocks high when its prey is up there or out of reach (owner, Dec 15)
+  if ((c.stuck >= 1 || (dh < 6 && T.location.y - p.y >= 1.5)) && ledgeClimb(e, c, T.location, real)) return;
   // a wall in the way is smashed, after a few seconds (more by night); with room to move it never smashes
   if (c.stuck >= RAGE_STUCK_SECS && real >= c.breakAt && real >= (c.smashCool || 0) && real >= (c.noSmash || 0)) {
     const w = wallAhead(e, T, c.wide || 0);

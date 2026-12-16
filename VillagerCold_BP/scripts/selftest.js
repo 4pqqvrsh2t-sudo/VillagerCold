@@ -240,12 +240,37 @@ export function createSelfTest(ctx) {
         if (!p.kinds.includes("den")) return { kind, kinds: p.kinds };
         if (!p.tp || p.tp.length < 10) return { kind, critterSpots: p.tp && p.tp.length };
         const den = p.chambers[p.kinds.indexOf("den")];
+        if (p.y - den[1] < 40) return { kind, denOnly: p.y - den[1] + " blocks down" };
         const near = p.tp.filter((q) => Math.hypot(q[0] - den[0], q[2] - den[2]) < 25).length;
         out.push(kind + " " + nTun + "ch meteor " + p.meteor.join(",") + " " + near + "/" + p.tp.length + " spots near den");
         await wait(1);
       }
       if (ctx.planSite("vertical", (x, z) => x === 31 && z === 19)) return "a pond 36 blocks off did not stop it";
       return out.join("; ");
+    });
+
+    await check("cave critter ledge climb: 2-3 blocks with room, never 4 high or through a 1-block gap", async () => {
+      const bx = PX + 20, bz = PZ + 30, y0 = Y;
+      const out = [];
+      const setup = (h, gapAbove) => {
+        dim.runCommand(`fill ${bx - 2} ${y0} ${bz - 2} ${bx + 4} ${y0 + 6} ${bz + 2} air`);
+        dim.runCommand(`fill ${bx + 1} ${y0} ${bz - 1} ${bx + 3} ${y0 + h - 1} ${bz + 1} stone`); // the ledge: 3 deep
+        if (gapAbove) dim.runCommand(`fill ${bx + 1} ${y0 + h + 1} ${bz - 1} ${bx + 3} ${y0 + h + 1} ${bz + 1} stone`); // only 1 block of air on top
+      };
+      const e = dim.spawnEntity("vc:cave_critter", { x: bx + 0.5, y: y0, z: bz + 0.5 });
+      await wait(5);
+      for (const [h, gap, want] of [[2, false, true], [3, false, true], [4, false, false], [2, true, false]]) {
+        setup(h, gap);
+        await wait(3);
+        e.teleport({ x: bx + 0.5, y: y0, z: bz + 0.5 });
+        await wait(3);
+        const L = ctx.ledgeSpot(e, { x: bx + 8, y: y0 + h, z: bz + 0.5 });
+        if (!!L !== want) { try { e.remove(); } catch (er) {} return { h, gap, want, got: L }; }
+        out.push(h + (gap ? " low roof" : "") + ": " + (L ? "climbs" : "no"));
+      }
+      try { e.remove(); } catch (er) {}
+      dim.runCommand(`fill ${bx - 2} ${y0} ${bz - 2} ${bx + 4} ${y0 + 6} ${bz + 2} air`);
+      return out.join(", ");
     });
 
     await check("meteor site: deep, chambers apart, no water or lava in the caves", async () => {

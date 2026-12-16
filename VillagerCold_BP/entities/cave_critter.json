@@ -64,6 +64,11 @@
           "type": "bool",
           "default": false,
           "client_sync": true
+        },
+        "vc:climbing": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
         }
       }
     },
