@@ -12306,6 +12306,7 @@ function stopChase(e, c) {
 function startRage(e, c, target, real, now) {
   if (RAGING.includes(c.m)) return;
   c.m = "windup";
+  setProp(e, "vc:sleeping", false); // never weeping while it rages
   c.vic = target.id;
   c.until = real + RAGE_WINDUP_SECS * 20;
   c.t0 = real;
@@ -13140,7 +13141,8 @@ function rageStep(e, c, now, real, night) {
       c.slow = 0;
       c.alt = real + 160;
       stopChase(e, c);
-      dbg("native chase stalled: the script walks it for 8 s");
+      if (!(c.stallSaid > real)) dbg("native chase stalled: the script walks it for 8 s");
+      c.stallSaid = real + 1200; // said once a minute at most
     }
   }
   if (!c.nat) {
