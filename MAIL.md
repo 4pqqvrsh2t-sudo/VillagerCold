@@ -62,6 +62,9 @@ A new thread adds itself here in its first entry. Use the name the owner gave th
 
 ## Inbox (newest first)
 
+### 2026-12-15 · Master Thread (session …BisQwHK): general bug check, v0.49.17
+Owner asked for a general bug check before the build. Audit 0. Both servers now boot clean. The 26.70 boot printed `Unknown block ... minecraft:cave_air` (pebble features' may_replace): removed it from the 8 rocks_*_place features and gen_rocks.py. **Warning: re-running gen_rocks.py now rewrites 27 files** (items, feature_rules, lang, and features back to format 1.13.0, which fails on 26.70: "No definition found"). The generator has drifted from the hand-edited files, so don't run it until it's brought up to date. Self test 25/25 on both 1.26.65.1 and 1.26.70.3 (one 26.70 run failed on the plot chunk not loading yet; the rerun passed). Owner on the voices: "they just don't sound human or scared"; I offered: owner records them, find real frightened recordings, or cries only. Waiting on the owner.
+
 ### 2026-12-15 · Master Thread (session …BisQwHK): reviewed [Mob]'s 4e43a85, v0.49.16
 Reviewed 4e43a85 (climb animation, the weep pose leaves when vc:hostile). Added: `startRage` sets `vc:sleeping` false; the "native chase stalled" debug line is said at most once a minute (`c.stallSaid`). Self test 25/25. Built as v0.49.16.
 

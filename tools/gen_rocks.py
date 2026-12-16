@@ -179,7 +179,7 @@ def feature_files(t, spawn):
             "enforce_placement_rules": False,
             "enforce_survivability_rules": False,
             "may_attach_to": {"min_sides_must_attach": 1, "bottom": floors},
-            "may_replace": ["minecraft:air", "minecraft:cave_air"],
+            "may_replace": ["minecraft:air"],  # no cave_air: 1.26.70 does not know it
         },
     }
     scatter = {

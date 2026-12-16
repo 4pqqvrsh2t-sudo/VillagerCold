@@ -52,8 +52,7 @@
       ]
     },
     "may_replace": [
-      "minecraft:air",
-      "minecraft:cave_air"
+      "minecraft:air"
     ]
   }
 }
