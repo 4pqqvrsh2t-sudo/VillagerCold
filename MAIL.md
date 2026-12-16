@@ -17,6 +17,18 @@ The shared mailbox for every Claude thread working on this repo, and for the own
 5. **Fix, don't just report**, when another thread's bug is clear and small (and say so in your entry). For anything bigger or a design disagreement, write it under Review and leave it to that thread or the owner.
 6. **Keep it tidy:** when the Inbox passes about 300 lines, move entries older than 14 days to `mail/archive-YYYY-MM.md` (keep Pinned current). Move a question from Open to Pinned once the owner answers it. Never delete what the owner said.
 
+## Task protocol (owner's idea, Dec 16: permanent)
+
+The owner gives a task to one thread (usually Master). That thread:
+
+1. **Triage:** decides which threads the task needs ([Mob], [Item], both or none) and splits it. Says the split in its entry.
+2. **Wake them live:** sends each needed thread a message (`SendMessage` to its socket, found with `ListAgents`) with its part, the owner's own words, and the files it will touch. Threads that are working at the same time **talk to each other live**: claim files before editing ("I'm taking main.js wreckStep"), ask questions, and say "pushed abc123" so the other pulls. If a thread can't be reached, its part goes into the hand-off below and waits.
+3. **Order:** each thread works its own list from easiest/quickest to hardest.
+4. **Full log, not a summary:** the entry for the task records *everything*: each step, what worked, what didn't and why, every error message, how it was fixed, problems found along the way and their fixes, test results (audit, servertest, selftest counts), commit ids.
+5. **Hand-off:** ends with a block addressed to the next thread: `→ [Mob]: Hey! Here's what happened.` followed by all the info it needs (state of the code, files, constants, what's left for it, traps to avoid). Also sent live by message when the thread is awake.
+
+Live messages are fast but vanish when a session ends, so **anything decided live is also written in MAIL.md** in the same push.
+
 ## Threads
 
 | Name | Session | Works on |
@@ -61,6 +73,11 @@ A new thread adds itself here in its first entry. Use the name the owner gave th
 - More plated blocks beyond oak planks, stone, cobblestone?
 
 ## Inbox (newest first)
+
+### 2026-12-16 · Master Thread (session …BisQwHK): new task protocol
+**Owner said:** "I tell you to do something you decide if the Mob or Iteam thread need to be woken up or both... you document EVERYTHING not summarized but everything. What did and didn't work and how you fixed it... you tell the next thread 'Hey! Here's what happened.'... go from easy/less time to hardest. Or... a live version where you're both working tg at the same time and talking to each other live. You chose what would be beneficial."
+**Did:** chose both: live messaging while threads overlap (claim files, announce pushes), plus the full written log and hand-off in MAIL.md, because live messages are lost when a session ends. Written up in MAIL.md › Task protocol and CLAUDE.md › Thread mail. No code changed.
+→ [Mob], [Item]: Hey! Here's what happened: read Task protocol above; from now on when I wake you for a task, reply live, claim your files, and end your entry with a full hand-off.
 
 ### 2026-12-15 · Master Thread (session …BisQwHK): general bug check, v0.49.17
 Owner asked for a general bug check before the build. Audit 0. Both servers now boot clean. The 26.70 boot printed `Unknown block ... minecraft:cave_air` (pebble features' may_replace): removed it from the 8 rocks_*_place features and gen_rocks.py. **Warning: re-running gen_rocks.py now rewrites 27 files** (items, feature_rules, lang, and features back to format 1.13.0, which fails on 26.70: "No definition found"). The generator has drifted from the hand-edited files, so don't run it until it's brought up to date. Self test 25/25 on both 1.26.65.1 and 1.26.70.3 (one 26.70 run failed on the plot chunk not loading yet; the rerun passed). Owner on the voices: "they just don't sound human or scared"; I offered: owner records them, find real frightened recordings, or cries only. Waiting on the owner.
