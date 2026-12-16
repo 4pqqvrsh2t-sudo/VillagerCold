@@ -12096,7 +12096,7 @@ function critterVoice(e, line) {
   if (t < voiceUntil) return false;
   try {
     voiceUntil = t + Math.round(VOICE_LEN[line] * 20) + 30;
-    e.dimension.playSound(VOICE_SND[line], e.location, { pitch: 0.95 + Math.random() * 0.1, volume: 2.5 });
+    e.dimension.playSound(VOICE_SND[line], e.location, { pitch: 0.95 + Math.random() * 0.1, volume: 1.2 }); // quieter until the owner is happy with them (Dec 15)
     return true;
   } catch (err) {
     return false;
