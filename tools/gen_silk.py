@@ -31,6 +31,75 @@ def write_item(ident, comp_extra, name, group=None, stack=64, category="items", 
     desc = {"identifier": "vc:" + ident, "menu_category": {"category": category}}
     gh.dump(os.path.join(BP, "items", ident + ".json"), {"format_version": "1.21.60", "minecraft:item": {"description": desc, "components": comp}})
 
+# ---------------------------------------------------------------- 3+4: silk ground blocks (vanilla tile, greyer and drier, silk strands laid on it)
+S_LIGHT, S_BASE, S_DARK = hol.S_LIGHT, hol.S_BASE, (92, 100, 116)
+
+def strands(px, seed, n=3, dark=True):
+    """A few short silvery threads lying on the tile: light core, a dark pixel under the lower-right end."""
+    px = list(px)
+    for k in range(n):
+        x, y = int(h(k, 1, seed) * 12), int(h(k, 2, seed) * 12)
+        dx, dy = (1, 1) if h(k, 3, seed) > 0.5 else (1, 0)
+        for i in range(2 + int(h(k, 4, seed) * 4)):
+            put(px, x + i * dx, y + i * dy, S_LIGHT if i % 3 != 2 else S_BASE)
+            if dark and i % 2: put(px, x + i * dx, y + i * dy + 1, S_DARK) if px[(y + i * dy + 1) * 16 + min(15, x + i * dx)][:3] != S_LIGHT else None
+    return px
+
+def greyer(c, k):   # drained: pull toward grey, then scale
+    g = (c[0] + c[1] + c[2]) / 3
+    return (clamp((c[0] * 0.55 + g * 0.45) * k), clamp((c[1] * 0.55 + g * 0.45) * k), clamp((c[2] * 0.55 + g * 0.45) * k), 255)
+
+def grass_top():
+    return strands([(clamp(c[0] * 0.92), clamp(c[1] * 0.94), clamp(c[2] * 0.84), 255) for c in vt("grass_block_top")], 31, 4)
+
+def grass_side():
+    out = []
+    for c in vt("grass_block_side"):
+        if c[1] > c[0] + 20 and c[1] > c[2] + 20:   # the baked green fringe becomes dry grey-olive
+            v = c[1] * 0.82
+            out.append((clamp(v * 0.92), clamp(v * 0.94), clamp(v * 0.84), 255))
+        else:
+            out.append(greyer(c, 0.97))
+    return strands(out, 33, 2)
+
+def silk_dirt(): return strands([greyer(c, 0.95) for c in vt("dirt")], 35, 2)
+def silk_sand(): return strands([greyer(c, 0.97) for c in vt("sand")], 37, 4)
+def silk_red_sand(): return strands([greyer(c, 0.95) for c in vt("red_sand")], 39, 4)
+def silk_mud(): return strands([(clamp(c[0] * 1.05), clamp(c[1] * 1.08), clamp(c[2] * 1.15), 255) for c in vt("mud")], 41, 3)
+def silk_snow(): return strands([(clamp(c[0] * 0.9), clamp(c[1] * 0.93), clamp(c[2] * 0.97), 255) for c in vt("snow")], 43, 3)
+
+# block id -> (label, name used for the loot (what it drops), face textures: {material key: tile function}, map colour)
+SILK_GROUND = {
+    "silk_grass": ("Silk Grass Block", "minecraft:dirt", {"up": ("vc_silk_grass_top", grass_top), "down": ("vc_silk_dirt", silk_dirt), "*": ("vc_silk_grass_side", grass_side)}, "#7f8a6c"),
+    "silk_sand": ("Silk Sand", "minecraft:sand", {"*": ("vc_silk_sand", silk_sand)}, "#c8c0a4"),
+    "silk_red_sand": ("Silk Red Sand", "minecraft:red_sand", {"*": ("vc_silk_red_sand", silk_red_sand)}, "#a8785c"),
+    "silk_mud": ("Silk Mud", "minecraft:mud", {"*": ("vc_silk_mud", silk_mud)}, "#4e5260"),
+    "silk_snow": ("Silk Snow Block", "minecraft:snow", {"*": ("vc_silk_snow", silk_snow)}, "#dde4ea"),
+}
+SILK_CHANCE = 0.06
+
+def loot(self_id, base):
+    """The vanilla block's drop (grass drops dirt) plus a 6% chance of one Critter Silk; silk touch also gives the block itself.
+    (Bedrock has no 'not silk touch' loot condition, so a silk-touch tool gets the block and the plain drop.)"""
+    return {"pools": [
+        {"rolls": 1, "conditions": [{"condition": "match_tool", "enchantments": [{"enchantments": "silk_touch", "levels": {"min": 1}}]}],
+         "entries": [{"type": "item", "name": self_id, "weight": 1}]},
+        {"rolls": 1, "entries": [{"type": "item", "name": base, "weight": 1}]},
+        {"rolls": 1, "conditions": [{"condition": "random_chance", "chance": SILK_CHANCE}], "entries": [{"type": "item", "name": "vc:critter_silk", "weight": 1}]},
+    ]}
+
+def ground_blocks(lang, terrain):
+    for ident, (label, base, faces, col) in SILK_GROUND.items():
+        mats = {}
+        for key, (tex, fn) in faces.items():
+            gv.write_png(os.path.join(RP, "textures/blocks", tex + ".png"), 16, 16, fn())
+            terrain[tex] = {"textures": "textures/blocks/" + tex}
+            mats[key] = hol.mat(tex)
+        gh.dump(os.path.join(BP, "blocks", ident + ".json"), hol.block("vc:" + ident, "minecraft:geometry.full_block", mats, 0.6, col, "tile.vc:%s.name" % ident,
+                {"minecraft:loot": "loot_tables/blocks/%s.json" % ident}))
+        gh.dump(os.path.join(BP, "loot_tables/blocks", ident + ".json"), loot("vc:" + ident, base))
+        lang.append("tile.vc:%s.name=%s" % (ident, label))
+
 def main():
     lang, items, terrain = [], {}, {}
     # 2 silk
@@ -38,6 +107,7 @@ def main():
     items["vc:critter_silk"] = {"textures": "textures/items/critter_silk"}
     write_item("critter_silk", {}, "Critter Silk")
     lang.append("item.vc:critter_silk.name=Critter Silk")
+    ground_blocks(lang, terrain)
     gh.ensure_json_keys(os.path.join(RP, "textures/item_texture.json"), "texture_data", items)
     gh.ensure_json_keys(os.path.join(RP, "textures/terrain_texture.json"), "texture_data", terrain)
     gh.ensure_lang(lang)

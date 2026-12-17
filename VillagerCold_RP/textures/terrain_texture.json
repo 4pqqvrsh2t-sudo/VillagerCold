@@ -150,6 +150,27 @@
     },
     "vc_hollow_pouch": {
       "textures": "textures/blocks/vc_hollow_pouch"
+    },
+    "vc_silk_grass_top": {
+      "textures": "textures/blocks/vc_silk_grass_top"
+    },
+    "vc_silk_dirt": {
+      "textures": "textures/blocks/vc_silk_dirt"
+    },
+    "vc_silk_grass_side": {
+      "textures": "textures/blocks/vc_silk_grass_side"
+    },
+    "vc_silk_sand": {
+      "textures": "textures/blocks/vc_silk_sand"
+    },
+    "vc_silk_red_sand": {
+      "textures": "textures/blocks/vc_silk_red_sand"
+    },
+    "vc_silk_mud": {
+      "textures": "textures/blocks/vc_silk_mud"
+    },
+    "vc_silk_snow": {
+      "textures": "textures/blocks/vc_silk_snow"
     }
   }
 }

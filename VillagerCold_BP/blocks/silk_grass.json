@@ -1,0 +1,35 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:block": {
+    "description": {
+      "identifier": "vc:silk_grass",
+      "menu_category": {
+        "category": "nature",
+        "group": "vc:itemGroup.name.critter_hollow"
+      }
+    },
+    "components": {
+      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:material_instances": {
+        "up": {
+          "texture": "vc_silk_grass_top",
+          "render_method": "opaque"
+        },
+        "down": {
+          "texture": "vc_silk_dirt",
+          "render_method": "opaque"
+        },
+        "*": {
+          "texture": "vc_silk_grass_side",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0.6
+      },
+      "minecraft:map_color": "#7f8a6c",
+      "minecraft:display_name": "tile.vc:silk_grass.name",
+      "minecraft:loot": "loot_tables/blocks/silk_grass.json"
+    }
+  }
+}
