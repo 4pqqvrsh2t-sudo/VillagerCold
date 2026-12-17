@@ -9,7 +9,7 @@
 //   - "several groups ... piled up and compressed Critter web blocks" where floor, wall and roof meet: vc:critter_web_mass (slime-like).
 //   - "in the center is this large oozing pouch": a blob of vc:pheromone_pouch hung from the roof on a web mass stalk.
 //   - "nests": at least 3 depleted ores (vc:depleted_*) round a hollowed one filled with web (vc:depleted_ore_webbed), a dry nest fan
-//     (vc:critter_nest), web on top, and the Critter Egg (vc:critter_egg).
+//     (vc:critter_nest) holding the Critter Egg (state vc:egg 1), web on top.
 //   - "several veins of depleted ore" in the walls.
 //   - "tons of Critters and Critter eggs" at the bottom: plan.tp is where the first brood hatches, crowded round the pouch and the nests.
 //   - Two ways in: under a random biome (hidden), or a shaft from a meteor pit that goes "down and down", webbier the deeper it goes (opts.shaft).
@@ -236,7 +236,7 @@ export function* hollowPlanGen(cx, cz, seed, topAt, typeAt, opts) {
       if (k === 0 && R0() < 0.6) put(x + dx, f + 1, z + dz, "vc:depleted_" + pick(ORES));
     }
     put(x, f, z, "vc:depleted_ore_webbed"); // hollowed out and filled with web
-    put(x, f + 1, z, "vc:critter_egg|" + pick(["north", "south", "east", "west"]));
+    put(x, f + 1, z, "vc:critter_nest|1"); // the nest on top holds the egg (state vc:egg 1)
     put(x, f + 2, z, "vc:critter_web");
     for (let k = ores; k < ores + 3; k++) { // the dry fan, round the foot of the pile
       const [dx, dz] = ring[k];
@@ -288,6 +288,128 @@ export function* hollowPlanGen(cx, cz, seed, topAt, typeAt, opts) {
     yield;
   }
 
+  // 7b. a hollow found on its own has one or two "dry spots" on the surface (owner, Dec 17): a patch of dried ground over a tunnel that is covered by two
+  // layers of dirt. Break them and the tunnel leads "all the way down" to the cavity like a meteor pit: a stair bore (3 wide, one block down per block along)
+  // that winds round the outside of the dome, so it stays inside the ticking areas, hugging the rim and entering at the cavity floor. Webbier the deeper it goes.
+  const dry = [];
+  const PLANT = /(grass|fern|flower|dandelion|poppy|tulip|orchid|allium|azure|oxeye|cornflower|lily|rose|peony|lilac|bush|vine|berry|snow_layer)$/;
+  const GROUND = /^minecraft:(grass_block|dirt|coarse_dirt|podzol|mycelium|sand|red_sand|snow|gravel|mud|moss_block|rooted_dirt|stone|sandstone|red_sandstone|[a-z_]*terracotta)$/;
+  const groundOf = (x, z) => {
+    try {
+      let y = topAt(x, z);
+      let t = typeAt(x, y, z);
+      for (let g = 0; g < 3 && PLANT.test(t); g++) t = typeAt(x, --y, z);
+      return GROUND.test(t) ? [y, t] : null;
+    } catch (err) {
+      return null; // not loaded
+    }
+  };
+  // 7a. the ground above a standalone hollow turns to silk (owner, Dec 17): greyer, drier, by ground type, thinning out towards the edge. Not under a meteor pit:
+  // the crater edits would clash with it.
+  const SILK = { "minecraft:grass_block": "vc:silk_grass", "minecraft:podzol": "vc:silk_grass", "minecraft:mycelium": "vc:silk_grass", "minecraft:moss_block": "vc:silk_grass", "minecraft:sand": "vc:silk_sand", "minecraft:red_sand": "vc:silk_red_sand", "minecraft:mud": "vc:silk_mud", "minecraft:snow": "vc:silk_snow" };
+  let silked = 0;
+  if (!opts.shaft && !opts.noDry) {
+    for (let x = cx - Math.ceil(Rx * 1.25); x <= cx + Math.ceil(Rx * 1.25); x++) {
+      for (let z = cz - Math.ceil(Rz * 1.25); z <= cz + Math.ceil(Rz * 1.25); z++) {
+        const d2 = d2At(x, z);
+        if (d2 > 1.5) continue;
+        if (R0() > Math.min(1, (1.55 - d2) / 0.9)) continue; // solid in the middle, patchy at the edge
+        const g = groundOf(x, z);
+        if (!g || !SILK[g[1]]) continue;
+        E.push([x, g[0], z, SILK[g[1]]]);
+        silked++;
+        try {
+          const above = typeAt(x, g[0] + 1, z);
+          if (above === "minecraft:short_grass") E.push([x, g[0] + 1, z, "minecraft:short_dry_grass"]);
+          else if (above === "minecraft:tall_grass") { E.push([x, g[0] + 1, z, "minecraft:short_dry_grass"]); E.push([x, g[0] + 2, z, "minecraft:air"]); }
+        } catch (err) {}
+        if (++n % 60 === 0) yield;
+      }
+    }
+  }
+
+  if (!opts.shaft && !opts.noDry) {
+    const spots = 1 + (R0() < 0.5 ? 1 : 0);
+    const th0 = R0() * 6.283;
+    for (let sp = 0; sp < spots; sp++) {
+      const th = th0 + sp * (2.2 + R0() * 1.6);
+      const ux = Math.cos(th), uz = Math.sin(th);
+      let ex = null;
+      for (let r = 20; r < 160; r++) {
+        const x = Math.round(cx + ux * r), z = Math.round(cz + uz * r);
+        if (!colAt(x, z)) break;
+        ex = [x, z];
+      }
+      if (!ex) continue;
+      const c0 = colAt(ex[0], ex[1])[0];
+      const sign = R0() < 0.5 ? 1 : -1;
+      let ax = ex[0] - cx, az = ex[1] - cz; // the point's offset from the middle
+      const d0 = Math.sqrt(d2At(ex[0], ex[1])) || 1;
+      const path = [];
+      let found = null;
+      for (let k = 0; k < 150 && !found; k++) {
+        if (k <= 8) {
+          const f = (1 + 0.12 * (k / 8)) / d0; // straight out through the wall first
+          path.push([Math.round(cx + (ex[0] - cx) * f), Math.round(cz + (ex[1] - cz) * f)]);
+        } else {
+          const len = Math.hypot(ax, az) || 1;
+          const nax = ax + (-az / len) * sign;
+          az += (ax / len) * sign; // one block along the rim
+          ax = nax;
+          const f = 1.12 / (Math.sqrt(d2At(cx + ax, cz + az)) || 1);
+          ax *= f; az *= f;
+          path.push([Math.round(cx + ax), Math.round(cz + az)]);
+        }
+        const [px, pz] = path[k];
+        const g = groundOf(px, pz);
+        if (!g) { found = false; break; } // unloaded, a tree, water or a rock face we do not want
+        if (c0 + k + 2 >= g[0] - 2) found = { k, top: g[0], type: g[1] };
+      }
+      if (!found) continue;
+      // seal first (only liquids and falling blocks are touched), then the bore, then web, then the cap
+      for (let k = 0; k <= found.k; k++) {
+        const [px, pz] = path[k], y = c0 + k;
+        for (let dx = -2; dx <= 2; dx++)
+          for (let dz = -2; dz <= 2; dz++) if (Math.abs(dx) === 2 || Math.abs(dz) === 2) E.push([px + dx, y - 1, pz + dz, "~minecraft:stone", y + 3]);
+      }
+      for (let k = 0; k <= found.k; k++) {
+        const [px, pz] = path[k], y = c0 + k, w = Math.pow(1 - k / (found.k + 1), 1.5) * 0.5; // webbier deeper
+        for (let dx = -1; dx <= 1; dx++)
+          for (let dz = -1; dz <= 1; dz++) {
+            if (Math.abs(dx) + Math.abs(dz) === 2 && R0() < 0.4) continue;
+            E.push([px + dx, y, pz + dz, "minecraft:air", y + 2]);
+          }
+        if (R0() < w * 2) for (let n2 = 0; n2 < 3; n2++) put(px + pick([-1, 0, 1]), y + pick([0, 1, 2]), pz + pick([-1, 0, 1]), R0() < 0.3 ? "vc:critter_web_mass" : "vc:critter_web");
+        if (k % 4 === 0 && R0() < w * 2.2) put(px + pick([-2, 2]), y + 1, pz + pick([-1, 0, 1]), "vc:critter_web_mass");
+        if (k % 8 === 0 && k) yield;
+      }
+      const [sx, sz] = path[found.k];
+      for (let dx = -1; dx <= 1; dx++)
+        for (let dz = -1; dz <= 1; dz++) {
+          const g = groundOf(sx + dx, sz + dz);
+          if (!g) continue;
+          E.push([sx + dx, g[0] - 1, sz + dz, "minecraft:dirt"]); // two layers of dirt over the mouth
+          E.push([sx + dx, g[0], sz + dz, "minecraft:coarse_dirt"]);
+          put(sx + dx, g[0] + 1, sz + dz, "minecraft:air");
+        }
+      // the dried patch round it
+      const rad = 3.5 + R0() * 2.5;
+      for (let dx = -7; dx <= 7; dx++)
+        for (let dz = -7; dz <= 7; dz++) {
+          const dd = Math.hypot(dx, dz) + (R0() - 0.5) * 1.6;
+          if (dd > rad || (Math.abs(dx) <= 1 && Math.abs(dz) <= 1)) continue;
+          const g = groundOf(sx + dx, sz + dz);
+          if (!g) continue;
+          if (/grass_block|dirt|podzol|mycelium|moss_block/.test(g[1])) put(sx + dx, g[0], sz + dz, "minecraft:coarse_dirt");
+          if (R0() < 0.3) put(sx + dx, g[0] + 1, sz + dz, "minecraft:dead_bush");
+          else if (/snow_layer/.test(typeAt(sx + dx, g[0] + 1, sz + dz))) continue;
+          else put(sx + dx, g[0] + 1, sz + dz, "minecraft:air");
+        }
+      dry.push([sx, found.top, sz]);
+      yield;
+    }
+  }
+
   // where the brood hatches and the Cave Critters sleep: crowded round the pouch and the nests, with some further out
   const tp = [];
   const floorPt = (x, z) => {
@@ -326,6 +448,6 @@ export function* hollowPlanGen(cx, cz, seed, topAt, typeAt, opts) {
     imp: "hollow",
     tp,
     biome: "",
-    hollow: { pouch: [cx, py, cz], floorY, films, roofY: roofC, nests, veins, shaft, piles: piles.length, webs: web.size, Rx, Rz, H },
+    hollow: { pouch: [cx, py, cz], floorY, films, dry, silked, roofY: roofC, nests, veins, shaft, piles: piles.length, webs: web.size, Rx, Rz, H },
   };
 }

@@ -294,8 +294,15 @@ export function createSelfTest(ctx) {
       if ((by["vc:critter_web"] || 0) < 1500) bad.push("web only " + by["vc:critter_web"]);
       if (H.nests.length < 30) bad.push("nests " + H.nests.length);
       if (!(H.films >= 300)) bad.push("web film only " + H.films);
+      if (!H.dry || H.dry.length < 1) bad.push("no dry spot on the surface");
+      else for (const [dx, dtop, dz] of H.dry) {
+        const has = (y, id) => p.edits.some((e) => e[0] === dx && e[1] === y && e[2] === dz && e[3] === id);
+        if (!has(dtop - 1, "minecraft:dirt") || !has(dtop, "minecraft:coarse_dirt")) bad.push("dry spot at " + dx + "," + dz + " is not capped by two layers of dirt");
+        if (Math.hypot(dx - 0, dz - 0) > 114) bad.push("dry spot " + Math.round(Math.hypot(dx, dz)) + " blocks from the middle (outside the ticking areas)");
+      }
       if (p.edits.filter((e) => typeof e[3] === "string" && e[3].startsWith("vc:web_film|") && !["up", "down", "north", "south", "east", "west"].includes(e[3].slice(12))).length) bad.push("a web film has no face");
-      if ((by["vc:critter_egg"] || 0) !== H.nests.length) bad.push("eggs " + by["vc:critter_egg"] + " vs nests " + H.nests.length);
+      const nestEggs = p.edits.filter((e) => e[3] === "vc:critter_nest|1").length;
+      if (nestEggs !== H.nests.length) bad.push("eggs in nests " + nestEggs + " vs nests " + H.nests.length);
       if ((by["vc:depleted_ore_webbed"] || 0) < H.nests.length) bad.push("webbed cores " + by["vc:depleted_ore_webbed"]);
       if (depleted < 3 * H.nests.length) bad.push("depleted ores " + depleted + " for " + H.nests.length + " nests");
       if ((by["vc:critter_nest"] || 0) < 2 * H.nests.length) bad.push("nest fans " + by["vc:critter_nest"]);
@@ -305,7 +312,7 @@ export function createSelfTest(ctx) {
       if (H.Rx < 50 || H.Rz < 50) bad.push("small: " + H.Rx + "x" + H.Rz);
       const sh = ctx.planHollow({ shaft: { x: 6, y: 20, z: 0 } });
       if (!sh || !sh.hollow.shaft) bad.push("no shaft");
-      else if (sh.edits.filter((e) => e[3] === "vc:critter_web").length <= p.edits.filter((e) => e[3] === "vc:critter_web").length) bad.push("shaft has no web");
+      else if (sh.edits.filter((e) => e[3] === "vc:critter_web").length <= ctx.planHollow({ noDry: true }).edits.filter((e) => e[3] === "vc:critter_web").length) bad.push("shaft has no web"); // the same hollow without a shaft or dry spots
       if (ctx.planHollow({}, true)) bad.push("planned under water");
       if (bad.length) return bad;
       return H.Rx + "x" + H.Rz + ", " + (H.roofY - H.floorY) + " tall, floor y " + H.floorY + ", " + H.nests.length + " nests, " + by["vc:critter_web"] + " web, " + by["vc:critter_web_mass"] + " mass, " + p.tp.length + " brood spots, " + p.edits.length + " edits";
@@ -335,11 +342,23 @@ export function createSelfTest(ctx) {
         const at = (x, y, z) => { try { return dim.getBlock({ x, y, z }).typeId; } catch (err) { return "unloaded"; } };
         if (at(px, py, pz) !== "vc:pheromone_pouch") bad.push("centre is " + at(px, py, pz));
         const count = (id) => { let n = 0; try { for (const l of dim.getBlocks(new MC.BlockVolume({ x: px - 30, y: s.hl.f - 2, z: pz - 30 }, { x: px + 30, y: s.hl.f + 55, z: pz + 30 }), { includeTypes: [id] }, true).getBlockLocationIterator()) { n++; if (n > 3000) break; } } catch (err) {} return n; };
-        const eggs = count("vc:critter_egg"), web = count("vc:critter_web"), mass = count("vc:critter_web_mass"), webbed = count("vc:depleted_ore_webbed");
+        let eggs = 0; // a nest block holding an egg: state vc:egg 1
+        try { for (const l of dim.getBlocks(new MC.BlockVolume({ x: px - 30, y: s.hl.f - 2, z: pz - 30 }, { x: px + 30, y: s.hl.f + 55, z: pz + 30 }), { includeTypes: ["vc:critter_nest"] }, true).getBlockLocationIterator()) if (dim.getBlock(l).permutation.getState("vc:egg") === 1) eggs++; } catch (er) {}
+        const web = count("vc:critter_web"), mass = count("vc:critter_web_mass"), webbed = count("vc:depleted_ore_webbed");
         if (eggs < 8) bad.push("eggs " + eggs);
         if (web < 200) bad.push("web " + web);
         if (mass < 20) bad.push("mass " + mass);
         if (webbed < 8) bad.push("webbed cores " + webbed);
+        for (const [dx, dtop, dz] of s.hl.dry || []) {
+          const a = at(dx, dtop, dz), b = at(dx, dtop - 1, dz), c = at(dx, dtop - 2, dz);
+          if (a !== "minecraft:coarse_dirt" || b !== "minecraft:dirt") bad.push("dry spot cap is " + a + "/" + b);
+          if (c !== "minecraft:air" && c !== "vc:critter_web") bad.push("below the cap is " + c + ", not the tunnel");
+        }
+        if (!(s.hl.dry || []).length) bad.push("no dry spot recorded");
+        // the ground above turned to silk (a standalone hollow only)
+        let silk = 0;
+        try { for (const ty of ["vc:silk_grass", "vc:silk_sand", "vc:silk_red_sand", "vc:silk_mud", "vc:silk_snow"]) for (const l of dim.getBlocks(new MC.BlockVolume({ x: px - 80, y: 30, z: pz - 80 }, { x: px + 80, y: 140, z: pz + 80 }), { includeTypes: [ty] }, true).getBlockLocationIterator()) silk++; } catch (er) {}
+        if (silk < 300) bad.push("silk ground only " + silk);
         const film = count("vc:web_film");
         if (film < 40) bad.push("web film " + film);
         const cc = dim.getEntities({ type: "vc:cave_critter", location: { x: px, y: py, z: pz }, maxDistance: 80 }).length;
@@ -361,6 +380,25 @@ export function createSelfTest(ctx) {
       if (far.hits > 0) return { r, far, why: "pulled from beyond HOLLOW_PULL_R" };
       return "pulled " + r.hits + " of 30 roams (60 blocks away); none from 400 away";
     });
+    await check("critter nest: holds an egg; a Critter fills an empty one", async () => {
+      const bx = PX + 24, bz = PZ + 36;
+      dim.runCommand(`fill ${bx - 4} ${Y} ${bz - 4} ${bx + 4} ${Y + 4} ${bz + 4} air`);
+      dim.runCommand(`fill ${bx - 4} ${Y - 1} ${bz - 4} ${bx + 4} ${Y - 1} ${bz + 4} stone`);
+      const loc = { x: bx, y: Y, z: bz };
+      const b = dim.getBlock(loc);
+      b.setPermutation(MC.BlockPermutation.resolve("vc:critter_nest", { "vc:egg": 2 }));
+      let st = dim.getBlock(loc).permutation.getState("vc:egg");
+      if (st !== 2) return { wantedLarge: 2, got: st };
+      dim.getBlock(loc).setPermutation(MC.BlockPermutation.resolve("vc:critter_nest", { "vc:egg": 0 }));
+      const e = dim.spawnEntity("vc:critter", { x: bx + 1.5, y: Y, z: bz + 0.5 });
+      await wait(5);
+      const laid = ctx.layNestEgg(e);
+      st = dim.getBlock(loc).permutation.getState("vc:egg");
+      try { e.remove(); } catch (er) {}
+      if (!laid || st !== 1) return { laid, st };
+      return "an empty nest took an egg from a Critter (state 1); a large egg keeps state 2";
+    });
+
     await check("cave critter ledge climb: 2-3 blocks with room, never 4 high or through a 1-block gap", async () => {
       const bx = PX + 20, bz = PZ + 30, y0 = Y;
       const out = [];

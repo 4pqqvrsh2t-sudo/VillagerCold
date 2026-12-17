@@ -14,6 +14,10 @@ restore() { screen -S "$SESSION" -X stuff 'stop^M' 2>/dev/null; sleep 4; mv -f "
 trap restore EXIT
 sed -i 's/^level-name=.*/level-name=VC Test/' "$PROPS"
 sed -i 's/^level-seed=.*/level-seed=424242/' "$PROPS"; grep -q "^level-seed=" "$PROPS" || echo "level-seed=424242" >> "$PROPS"
+# This Chromebook is often starved of CPU by its host (steal time over 50%), and a test that plans a whole site in one go then trips the 10 s script watchdog
+# for no real reason. Only for this run (server.properties is restored): a stall has to last 2 minutes to count (the box also stalls when its RAM is nearly gone).
+echo 'script-watchdog-hang-threshold=120000' >> "$PROPS"
+sed -i 's/^view-distance=.*/view-distance=6/' "$PROPS" # 32 chunks of view is a lot of RAM on a 2.7 GB machine, and the test has no player anyway
 grep -q '^level-type=' "$PROPS" && sed -i 's/^level-type=.*/level-type=DEFAULT/' "$PROPS" || echo 'level-type=DEFAULT' >> "$PROPS"
 rm -rf "$SRV/worlds/VC Test"
 "$REPO/tools/servertest.sh" --keep | sed -n '1,40p'

@@ -1231,3 +1231,7 @@ export const HOLLOW_PULL_R = 90; // the pouch draws Critters and roaming Cave Cr
 export const WEB_SLOW = 4; // slowness amplifier while standing in Critter web (about a cobweb)
 export const MASS_BOUNCE = 0.55; // how much of a fall comes back off a web mass (a slime block is 1)
 export const MASS_STICK_TICKS = 14; // how long it holds you after you touch it
+export const CRITTER_BOW_BOOST = 0.5; // the Critter Bow's arrows get this much more speed (so damage): owner picked +50%
+export const SILK_STEP_SOUND = "mob.slime.small"; // the soft squish of silk underfoot; [Mob] may replace it with a custom sound
+export const SILK_MOTES = 3; // faint motes tried per player every half second above a hollow
+
