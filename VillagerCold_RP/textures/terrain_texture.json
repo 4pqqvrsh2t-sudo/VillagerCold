@@ -111,6 +111,45 @@
     },
     "vc_limewash_coat": {
       "textures": "textures/blocks/vc_limewash_coat"
+    },
+    "vc_hollow_web": {
+      "textures": "textures/blocks/vc_hollow_web"
+    },
+    "vc_hollow_web_mass": {
+      "textures": "textures/blocks/vc_hollow_web_mass"
+    },
+    "vc_hollow_web_film": {
+      "textures": "textures/blocks/vc_hollow_web_film"
+    },
+    "vc_hollow_depleted_coal": {
+      "textures": "textures/blocks/vc_hollow_depleted_coal"
+    },
+    "vc_hollow_depleted_iron": {
+      "textures": "textures/blocks/vc_hollow_depleted_iron"
+    },
+    "vc_hollow_depleted_copper": {
+      "textures": "textures/blocks/vc_hollow_depleted_copper"
+    },
+    "vc_hollow_depleted_gold": {
+      "textures": "textures/blocks/vc_hollow_depleted_gold"
+    },
+    "vc_hollow_depleted_redstone": {
+      "textures": "textures/blocks/vc_hollow_depleted_redstone"
+    },
+    "vc_hollow_depleted_diamond": {
+      "textures": "textures/blocks/vc_hollow_depleted_diamond"
+    },
+    "vc_hollow_depleted_webbed": {
+      "textures": "textures/blocks/vc_hollow_depleted_webbed"
+    },
+    "vc_hollow_nest_rib": {
+      "textures": "textures/blocks/vc_hollow_nest_rib"
+    },
+    "vc_hollow_nest_side": {
+      "textures": "textures/blocks/vc_hollow_nest_side"
+    },
+    "vc_hollow_pouch": {
+      "textures": "textures/blocks/vc_hollow_pouch"
     }
   }
 }

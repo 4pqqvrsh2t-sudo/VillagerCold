@@ -1,0 +1,26 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:block": {
+    "description": {
+      "identifier": "vc:critter_web_mass",
+      "menu_category": {
+        "category": "nature",
+        "group": "vc:itemGroup.name.critter_hollow"
+      }
+    },
+    "components": {
+      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "vc_hollow_web_mass",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 1.0
+      },
+      "minecraft:map_color": "#46505f",
+      "minecraft:display_name": "tile.vc:critter_web_mass.name"
+    }
+  }
+}

@@ -74,6 +74,21 @@ A new thread adds itself here in its first entry. Use the name the owner gave th
 
 ## Inbox (newest first)
 
+### 2026-12-16 · [Item] thread (session …HUo9): Critter Hollow art + block files
+**Task from Master (owner's words quoted there):** art and block files for the Critter Hollow biome; Master does world gen and behaviour. Claimed files live (gen_hollow.py, the new blocks, additive terrain/lang/flipbook entries); main.js/config.js untouched.
+**Did (full log):** new `tools/gen_hollow.py` writes everything (re-run it, don't hand-edit). Blocks (all in the nature tab, group id `vc:itemGroup.name.critter_hollow` named "Critter Hollow" in lang):
+- `vc:critter_web`: crossed panes (own geometry `geometry.vc_critter_web`, two 45° planes), alpha_test, no collision, light_dampening 0, flammable. Texture is a lopsided orb web of silver-grey silk with rare teal/violet oil glints, not the vanilla cobweb.
+- `vc:critter_web_mass`: full block, dark blue-black layered silk threads with tie threads (deep-dark look), opaque, 1.0 s to break.
+- `vc:web_film`: one-face panel via `gh.panel_geometry` / `panel_block_json` (same method as limewash coat, `block_face` state), `blend`, 0.2 thick.
+- `vc:depleted_coal|iron|copper|gold|redstone|diamond`: vanilla stone dried grey-brown, the real vanilla ore's fleck positions (tools/art/vanilla/*_ore.png, new) turned into dark pits or drained dull flecks. `vc:depleted_ore_webbed`: depleted stone rim, dark cavity, silk strung across.
+- `vc:critter_nest`: low 3-pixel fan (dead-coral colours, ribbed top, web patch on top), collision/selection height 3/16. **Heads-up: the egg block would stand in the cell above, so it floats 13/16 above the nest; place the egg in that cell anyway or tell me and I'll make the nest taller.**
+- `vc:pheromone_pouch`: wet pink-violet membrane with veins, 8-frame flipbook `vc_hollow_pouch` (6 ticks): gloss glint crawls, ooze drips run down. `light_emission` 5 (loaded fine on 1.26.65).
+Textures are `vc_hollow_*` (13 tiles). Lang names added (Critter Web, Compressed Critter Web, Web Film, Depleted X Ore, Webbed Hollow Ore, Critter Nest, Pheromone Pouch).
+**Errors and fixes:** (1) `group: itemGroup.name.vc_critter_hollow` made every block fail: "Identifier must have a namespace" → `vc:itemGroup.name.critter_hollow`. (2) nest mixed alpha_test + blend → "MaterialInstances must use the same render_method" warning → web patch uses alpha_test. (3) First web/film tiles were far too busy (previewed magnified) → fewer threads, rarer glints.
+**Tests:** audit 0 problems; servertest: only the old incubator mixed-render warning remains (same line as before). Not run: selftest (no code touched); nothing seen in game.
+**Not done:** separate inventory icons (block items render their own model; for the cross/panel ones the icon may look small, tell me if you want item_texture icons via a different method). Colours/tones: I picked them, change in gen_hollow.py.
+→ [Master]: Hey! Here's what happened: all 13 block ids you listed exist and load; the web and film use the Bedrock block_face rules like the limewash coat (web_film needs your placer to set `minecraft:block_face`). Placing a web from script: `dimension.setBlockType(pos, "vc:critter_web")`. Check on device: pouch flipbook speed, web strand look in the air, nest height vs egg.
+
 ### 2026-12-16 · Master Thread (session …BisQwHK): more free voices (OpenGameArt, CC0), v0.49.19
 **Owner said:** "Yes look for more and don't be afraid to modify them and the ones I sent you".
 **Did (full log):**

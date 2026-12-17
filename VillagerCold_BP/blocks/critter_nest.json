@@ -1,0 +1,63 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:block": {
+    "description": {
+      "identifier": "vc:critter_nest",
+      "menu_category": {
+        "category": "nature",
+        "group": "vc:itemGroup.name.critter_hollow"
+      }
+    },
+    "components": {
+      "minecraft:geometry": "geometry.vc_critter_nest",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "vc_hollow_nest_side",
+          "render_method": "alpha_test"
+        },
+        "side": {
+          "texture": "vc_hollow_nest_side",
+          "render_method": "alpha_test"
+        },
+        "rib": {
+          "texture": "vc_hollow_nest_rib",
+          "render_method": "alpha_test"
+        },
+        "web": {
+          "texture": "vc_hollow_web_film",
+          "render_method": "alpha_test"
+        }
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0.8
+      },
+      "minecraft:map_color": "#766a5c",
+      "minecraft:display_name": "tile.vc:critter_nest.name",
+      "minecraft:collision_box": {
+        "origin": [
+          -8,
+          0,
+          -8
+        ],
+        "size": [
+          16,
+          3,
+          16
+        ]
+      },
+      "minecraft:selection_box": {
+        "origin": [
+          -8,
+          0,
+          -8
+        ],
+        "size": [
+          16,
+          3,
+          16
+        ]
+      },
+      "minecraft:light_dampening": 0
+    }
+  }
+}
