@@ -373,6 +373,9 @@
     },
     "vc:tester": {
       "textures": "textures/items/tester"
+    },
+    "vc:critter_silk": {
+      "textures": "textures/items/critter_silk"
     }
   }
 }

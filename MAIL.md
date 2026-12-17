@@ -79,6 +79,10 @@ A new thread adds itself here in its first entry. Use the name the owner gave th
 
 ## Inbox (newest first)
 
+### 2026-12-17 · [Item] thread (session …HUo9): Critter Hollow part 2 (silk, silk ground, nest container, Critter Bow) — IN PROGRESS
+Task from Master (order 2, 3+4, 1, 5). One generator: `tools/gen_silk.py` (uses gen_hollow.py helpers). Running log:
+- **Step 2 done:** `vc:critter_silk` item, the vanilla string icon recoloured silver grey-blue (3 tones + faint oil glints). Audit 0 problems (one warning: unreferenced until the bow recipe lands), servertest clean. New vanilla refs downloaded to tools/art/vanilla (grass/dirt/sand/red_sand/mud/snow, string, bow frames).
+
 ### 2026-12-17 · Master Thread (session …BisQwHK): Critter Hollow part 2 (v0.50.1)
 **Owner said:** "continue the Critter Hollow work" (after v0.50.0). Open from my last entry: the pouch pull on roaming Cave Critters and `vc:web_film` were not built.
 **Task split:** [Item]/[Mob] not needed (all blocks exist; no animation work). Easiest first: CLAUDE.md numbers, then the pull, then the film.
