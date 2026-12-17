@@ -43,7 +43,13 @@
         "pre_animation": [
           "v.stare = math.lerp(v.stare, q.property('vc:staring') ? q.property('vc:stare_yaw') : 0, 0.035);",
           "v.stare_p = math.lerp(v.stare_p, q.property('vc:staring') ? q.property('vc:stare_pitch') : 0, 0.05);",
-          "v.spd = math.lerp(v.spd, q.ground_speed, 0.1);"
+          "v.dx = q.position(0) - v.lx;",
+          "v.dz = q.position(2) - v.lz;",
+          "v.lx = q.position(0);",
+          "v.lz = q.position(2);",
+          "v.d = math.min(math.sqrt(v.dx * v.dx + v.dz * v.dz), 0.6);",
+          "v.ph = v.ph + v.d;",
+          "v.spd = math.lerp(v.spd, v.d / math.max(q.delta_time, 0.001), 0.1);"
         ],
         "animate": [
           "pose",
@@ -53,7 +59,10 @@
         ],
         "initialize": [
           "v.seed = math.random(0, 12);",
-          "v.spd = 0;"
+          "v.spd = 0;",
+          "v.ph = 0;",
+          "v.lx = q.position(0);",
+          "v.lz = q.position(2);"
         ]
       },
       "render_controllers": [
