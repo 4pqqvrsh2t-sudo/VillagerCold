@@ -261,11 +261,20 @@ def cross_geometry():
             "bones": [{"name": "web", "pivot": [0, 0, 0], "cubes": [c1, c2]}]}]}
 
 def nest_geometry():
-    cubes = [cube([-7, 0, -7], [14, 1, 14], "side"), cube([-6, 1, -6], [12, 1, 12], "rib"), cube([-5, 2, -5], [10, 0.5, 10], "rib")]
-    # patches of web on top
-    cubes.append(cube([-4, 2.5, -2], [6, 0.1, 5], "web"))
-    return {"format_version": "1.12.0", "minecraft:geometry": [{"description": {"identifier": "geometry.vc_critter_nest", "texture_width": 16, "texture_height": 16},
-            "bones": [{"name": "nest", "pivot": [0, 0, 0], "cubes": cubes}]}]}
+    """Three geometries by state vc:egg: 0 empty fan, 1 Cave Critter Egg in it, 2 Large Egg (bigger, creamier). A ribbed fan floor with
+    four dried-fan petals splayed round the rim, a little web on the floor, and the egg (the incubator's egg cubes) in the middle."""
+    def base():
+        c = [cube([-7, 0, -7], [14, 1, 14], "side"), cube([-6, 1, -6], [12, 1, 12], "rib"), cube([-5, 2, -5], [10, 0.5, 10], "rib")]
+        for (o, sz, piv, rot) in (([-6, 2.5, -7], [12, 4, 0.8], [0, 2.5, -7], [-16, 0, 0]), ([-6, 2.5, 6.2], [12, 4, 0.8], [0, 2.5, 7], [16, 0, 0]),
+                                  ([-7, 2.5, -6], [0.8, 4, 12], [-7, 2.5, 0], [0, 0, 16]), ([6.2, 2.5, -6], [0.8, 4, 12], [7, 2.5, 0], [0, 0, -16])):
+            d = cube(o, sz, "rib"); d["pivot"] = piv; d["rotation"] = rot; c.append(d)
+        c.append(cube([-4, 2.5, -4.5], [3, 0.1, 5], "web"))
+        return c
+    def geo(ident, extra):
+        return {"description": {"identifier": ident, "texture_width": 16, "texture_height": 16},
+                "bones": [{"name": "nest", "pivot": [0, 0, 0], "cubes": base() + extra}]}
+    return {"format_version": "1.12.0", "minecraft:geometry": [geo("geometry.vc_critter_nest", []),
+            geo("geometry.vc_critter_nest_1", gv.egg_cubes(2)), geo("geometry.vc_critter_nest_2", gv.egg_cubes(1))]}
 
 # ------------------------------------------------------------ block json
 def block(ident, geometry, mats, secs, color, name_key, extra=None, collision=True, light_damp=None, perms=None):
@@ -315,8 +324,13 @@ def main():
     tile("vc_hollow_nest_rib", nest_rib_tile()); tile("vc_hollow_nest_side", nest_side_tile())
     gh.dump(os.path.join(RP, "models/blocks", "critter_nest.geo.json"), nest_geometry())
     gh.dump(os.path.join(BP, "blocks", "critter_nest.json"), block("vc:critter_nest", "geometry.vc_critter_nest",
-            {"*": mat("vc_hollow_nest_side", "alpha_test"), "side": mat("vc_hollow_nest_side", "alpha_test"), "rib": mat("vc_hollow_nest_rib", "alpha_test"), "web": mat("vc_hollow_web_film", "alpha_test")}, 0.8, "#766a5c", "tile.vc:critter_nest.name",
-            {"minecraft:collision_box": {"origin": [-8, 0, -8], "size": [16, 3, 16]}, "minecraft:selection_box": {"origin": [-8, 0, -8], "size": [16, 3, 16]}, "minecraft:light_dampening": 0}))
+            {"*": mat("vc_hollow_nest_side", "alpha_test"), "side": mat("vc_hollow_nest_side", "alpha_test"), "rib": mat("vc_hollow_nest_rib", "alpha_test"), "web": mat("vc_hollow_web_film", "alpha_test"),
+             "critter": mat("vc_inc_critter", "alpha_test"), "critter_pit": mat("vc_inc_critter_pit", "alpha_test"), "egg_large": mat("vc_inc_egg_large", "alpha_test")}, 0.8, "#766a5c", "tile.vc:critter_nest.name",
+            {"minecraft:collision_box": {"origin": [-8, 0, -8], "size": [16, 3, 16]}, "minecraft:selection_box": {"origin": [-8, 0, -8], "size": [16, 6, 16]}, "minecraft:light_dampening": 0}))
+    nb = json.load(open(os.path.join(BP, "blocks", "critter_nest.json")))
+    nb["minecraft:block"]["description"]["states"] = {"vc:egg": [0, 1, 2]}
+    nb["minecraft:block"]["permutations"] = [{"condition": "q.block_state('vc:egg') == %d" % n, "components": {"minecraft:geometry": "geometry.vc_critter_nest_%d" % n}} for n in (1, 2)]
+    gh.dump(os.path.join(BP, "blocks", "critter_nest.json"), nb)
     lang.append("tile.vc:critter_nest.name=Critter Nest")
     # 6 pheromone pouch (animated, glows a little)
     fr = pouch_frames()
