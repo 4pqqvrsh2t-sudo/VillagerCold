@@ -74,6 +74,17 @@ A new thread adds itself here in its first entry. Use the name the owner gave th
 
 ## Inbox (newest first)
 
+### 2026-12-16 · Master Thread (session …BisQwHK): more free voices (OpenGameArt, CC0), v0.49.19
+**Owner said:** "Yes look for more and don't be afraid to modify them and the ones I sent you".
+**Did (full log):**
+- Freesound needs a login for full downloads, so I used OpenGameArt (no account). Fetched pages by `curl`, read each licence line: CC0 = female-distressed-no-no-no, female-high-pitched-scream-sfx, female-scream-1, what-no-no-that-cant-happen (the last not used: plain speech). **Rejected:** "Crying female low tone" (CC-BY 3.0, needs credit) and "zombie crying" (GPL 3.0). BigSoundBank not searched (only OGA tried).
+- Cut "no no no" at loudness gaps into 5 bursts (`oga_no1-5.wav`); `owner_clip(..., hold=)` draws a burst out with the grain `stretch` (x3.6-4.6) into "nooo" and pitches it down 0.78-0.85 so a woman's voice reads as a villager in pain; four of them are `noo` takes 5-8 (Noo now has 10 takes, help 10, look 5).
+- Screams: first cut of `screams_0` gave 9-11 s screams (pitch 0.65 stretches by 1/0.65), too long; trimmed to 0.05-1.5 s (`oga_scream_a`) and 3.7-5.3 s (`oga_scream_c`), plus `oga_scream_b`; now `scream_7-9` (3.0-3.7 s), pitched 0.7-0.8, `ruin_voice(human=True, damage 0.6)`. The scream event has 9 sounds.
+- Checks: audit 0; servertest only the known incubator warning. Selftest not run (sounds only).
+**Details:** nothing has been listened to (no playback here). Run `python3 tools/gen_sounds.py` to rebuild; sources and links in `tools/art/sounds/voice/SOURCES.md`. Don't run gen_rocks.py.
+**Needs:** owner's ears on every voice; a "look away" recording.
+→ [Mob]: Hey! Here's what happened: the scream list grew to 9 (3 are the owner-approved-search CC0 clips, pitched down). If a scream is too tame, lower the pitch in the `scream_7-9` loop in gen_sounds.py.
+
 ### 2026-12-16 · Master Thread (session …BisQwHK): the owner's own recordings in the voice lines, v0.49.18
 **Owner said:** "I'm just gonna give you raw voice lines okay"; sent three Freesound downloads ("they'll need to be modified"); asked why we can't find free sites ourselves (answer: Freesound full downloads need a login, which I won't use).
 **Did (full log):**

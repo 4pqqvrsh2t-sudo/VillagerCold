@@ -424,11 +424,12 @@ def real_line(line, speaker, seed, pitch, damage, hold):
 
 # ---- Dec 16: the owner's own downloads (tools/art/sounds/voice/owner_*.wav, see SOURCES.md): real crying and shouting, kept as raw as
 # possible (the dictionary words sounded calm). Only muffled, a low double under it, and the stone/cave treatment of ruin_voice.
-def owner_clip(tag, pitch, damage, seed, lp=3000):
-    p = os.path.join(VOICE_DIR, "owner_%s.wav" % tag)
+def owner_clip(tag, pitch, damage, seed, lp=3000, hold=1.0, prefix="owner_"):
+    p = os.path.join(VOICE_DIR, "%s%s.wav" % (prefix, tag))
     if not os.path.exists(p): return None
     x, sr = dsp.load(p); x = dsp.to_rate(x, sr, SR) if sr != SR else x
     x = dsp.resample(x, pitch) if pitch != 1.0 else x
+    if hold != 1.0: x = stretch(x, hold, grain=0.07, jitter=0.6, seed=seed)     # a short "no" drawn out into "nooo"
     R = random.Random(seed)
     low = [0.0] * at(0.03) + dsp.biquad(dsp.resample(x, 0.7), SR, "lp", 1100)         # a low double a little late: something heavier under the voice
     x = dsp.mix(dsp.norm(x, 0.9), dsp.gain(low[:len(x)] + [0.0] * max(0, len(x) - len(low)), 0.22))
@@ -449,7 +450,11 @@ def add(event, files, **kw):
 
 write("scream_1", anguish(101, 3.6, 150, 420, HUMAN_A)); write("scream_2", anguish(102, 3.0, 170, 470, HUMAN_O)); write("scream_3", anguish(103, 4.0, 130, 380, HUMAN_A))
 write("scream_4", anguish(104, 3.3, 140, 440, HUMAN_O)); write("scream_5", anguish(105, 3.8, 160, 400, HUMAN_A)); write("scream_6", anguish(106, 2.9, 180, 500, HUMAN_O))
-add("vc.cave_critter.scream", ["scream_%d" % i for i in range(1, 7)], max_distance=96)
+_sn = ["scream_%d" % i for i in range(1, 7)]
+for _k, (_t, _p) in enumerate([("scream_a", 0.8), ("scream_b", 0.72), ("scream_c", 0.7)]):      # OpenGameArt CC0 screams, pitched down into something that was a person
+    _sig = owner_clip(_t, _p, 0.6, 600 + _k, 3600, prefix="oga_")
+    if _sig is not None: write("scream_%d" % (7 + _k), _sig); _sn.append("scream_%d" % (7 + _k))
+add("vc.cave_critter.scream", _sn, max_distance=96)
 for i, (sd, dur, per, base) in enumerate([(14, 3.4, 0.8, 112), (15, 2.8, 0.66, 124), (16, 4.2, 0.92, 100), (17, 3.8, 0.72, 132), (18, 3.0, 1.0, 94), (19, 4.6, 0.85, 118)]):
     write("weep_%d" % (i + 1), stone_sob(sd, dur, per, base))
 write("weep_7", whimper(121, 2.2, 260)); write("weep_8", whimper(122, 2.8, 230)); write("weep_9", whimper(123, 1.8, 290))
@@ -483,15 +488,17 @@ VOICE_TAKES = [("grendelkhan", 0.9, 0.7, 3.0), ("wodencafe", 0.88, 0.75, 3.4), (
                ("grendelkhan", 0.8, 0.85, 3.8), ("wodencafe", 0.96, 0.8, 2.8), ("grendelkhan", 0.72, 0.9, 3.4), ("she_animates", 0.9, 0.8, 2.6)]  # a speaker whose files are missing is skipped
 OWNER_TAKES = {"help": [("help_a", 0.95, 0.5), ("help_b", 0.9, 0.55), ("help_c", 1.0, 0.5), ("help_d", 0.92, 0.6)],
                "look": [],
-               "noo": [("no_a", 0.95, 0.5), ("no_b", 0.9, 0.55), ("wail_a", 0.92, 0.55), ("wail_b", 1.0, 0.5)]}
+               "noo": [("no_a", 0.95, 0.5), ("no_b", 0.9, 0.55), ("wail_a", 0.92, 0.55), ("wail_b", 1.0, 0.5),
+                       ("no1", 0.82, 0.5, 4.0), ("no2", 0.78, 0.55, 4.6), ("no4", 0.85, 0.5, 3.6), ("no5", 0.8, 0.6, 4.2)]}
 for line in LINES:
     names = []
-    for k, (tg, pt, dm) in enumerate(OWNER_TAKES[line]):
-        sig = owner_clip(tg, pt, dm, 500 + 11 * k)
+    for k, tk in enumerate(OWNER_TAKES[line]):
+        tg, pt, dm = tk[:3]
+        sig = owner_clip(tg, pt, dm, 500 + 11 * k, hold=tk[3] if len(tk) > 3 else 1.0, prefix="oga_" if tg.startswith("no") and tg[2:].isdigit() else "owner_")
         if sig is None: continue
         nm = "voice_%s_%d" % (line, len(names) + 1); names.append(nm); write(nm, sig)
     for k, (spk, pitch, dmg, hold) in enumerate(VOICE_TAKES):
-        if len(names) >= 8: break
+        if len(names) >= 10: break
         sig = real_line(line, spk, 300 + 7 * k, pitch, dmg, hold)
         if sig is None: continue
         nm = "voice_%s_%d" % (line, len(names) + 1); names.append(nm); write(nm, sig)

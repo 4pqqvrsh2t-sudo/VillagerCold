@@ -35,3 +35,13 @@ The owner downloaded these from Freesound and sent them for the voice lines. The
 | mlsprovideos "help me horror cry" (135161), 79 s | long crying/wailing | `owner_help_a-d` (40.95-42.55, 42.7-44.2, 61.48-63.08, 45.88-46.53 s), `owner_wail_a/b` (36.8-40.78, 63.65-66.8 s), `owner_soft_a-c` (quiet parts: 52-54.5, 56.5-59, 48.4-50.45 s) |
 
 Nothing here has been listened to by Claude (no audio playback): the cuts were chosen from pitch and loudness. The owner must judge them in-game.
+
+## OpenGameArt (CC0, fetched Dec 16 2026, no account needed)
+
+| File | Source page | Use |
+|---|---|---|
+| `oga_no1-5.wav` | https://opengameart.org/content/female-distressed-no-no-no (CC0) | the five "no" bursts, drawn out into "nooo" for the Noo line |
+| `oga_scream_a.wav`, `oga_scream_c.wav` | https://opengameart.org/content/female-high-pitched-scream-sfx (CC0), cut 0.05-1.5 s and 3.7-5.3 s | extra scream variants |
+| `oga_scream_b.wav` | https://opengameart.org/content/female-scream-1 (CC0) | extra scream variant |
+
+Not used: "Crying female low tone" (CC-BY 3.0, would need credit) and "zombie crying" (GPL 3.0).

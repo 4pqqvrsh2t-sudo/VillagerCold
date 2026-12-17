@@ -28,6 +28,18 @@
         {
           "name": "sounds/vc/scream_6",
           "volume": 1.0
+        },
+        {
+          "name": "sounds/vc/scream_7",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/vc/scream_8",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/vc/scream_9",
+          "volume": 1.0
         }
       ]
     },
@@ -252,6 +264,14 @@
         {
           "name": "sounds/vc/voice_help_8",
           "volume": 1.0
+        },
+        {
+          "name": "sounds/vc/voice_help_9",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/vc/voice_help_10",
+          "volume": 1.0
         }
       ]
     },
@@ -315,6 +335,14 @@
         },
         {
           "name": "sounds/vc/voice_noo_8",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/vc/voice_noo_9",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/vc/voice_noo_10",
           "volume": 1.0
         }
       ]
