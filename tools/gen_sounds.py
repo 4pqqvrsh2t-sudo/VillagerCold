@@ -421,6 +421,19 @@ def real_line(line, speaker, seed, pitch, damage, hold):
     out = dsp.biquad(out, SR, "lp", 2600 - 600 * damage)                    # muffled: you almost hear the words
     return ruin_voice(out + [0.0] * at(0.4), R, damage, human=True)
 
+
+# ---- Dec 16: the owner's own downloads (tools/art/sounds/voice/owner_*.wav, see SOURCES.md): real crying and shouting, kept as raw as
+# possible (the dictionary words sounded calm). Only muffled, a low double under it, and the stone/cave treatment of ruin_voice.
+def owner_clip(tag, pitch, damage, seed, lp=3000):
+    p = os.path.join(VOICE_DIR, "owner_%s.wav" % tag)
+    if not os.path.exists(p): return None
+    x, sr = dsp.load(p); x = dsp.to_rate(x, sr, SR) if sr != SR else x
+    x = dsp.resample(x, pitch) if pitch != 1.0 else x
+    R = random.Random(seed)
+    low = [0.0] * at(0.03) + dsp.biquad(dsp.resample(x, 0.7), SR, "lp", 1100)         # a low double a little late: something heavier under the voice
+    x = dsp.mix(dsp.norm(x, 0.9), dsp.gain(low[:len(x)] + [0.0] * max(0, len(x) - len(low)), 0.22))
+    return ruin_voice(dsp.biquad(x, SR, "lp", lp) + [0.0] * at(0.4), R, damage, human=True)
+
 def whimper(seed, dur, base):
     """a small, high, shaking cry that breaks upward: a person at the back of the stone"""
     R = random.Random(seed); n = at(dur)
@@ -440,7 +453,12 @@ add("vc.cave_critter.scream", ["scream_%d" % i for i in range(1, 7)], max_distan
 for i, (sd, dur, per, base) in enumerate([(14, 3.4, 0.8, 112), (15, 2.8, 0.66, 124), (16, 4.2, 0.92, 100), (17, 3.8, 0.72, 132), (18, 3.0, 1.0, 94), (19, 4.6, 0.85, 118)]):
     write("weep_%d" % (i + 1), stone_sob(sd, dur, per, base))
 write("weep_7", whimper(121, 2.2, 260)); write("weep_8", whimper(122, 2.8, 230)); write("weep_9", whimper(123, 1.8, 290))
-add("vc.cave_critter.weep", ["weep_%d" % i for i in range(1, 10)], category="neutral", max_distance=40)
+_ow = [("soft_a", 1.0, 0.3), ("soft_b", 0.95, 0.3), ("soft_c", 1.05, 0.3)]
+_wn = ["weep_%d" % i for i in range(1, 10)]
+for _k, (_t, _p, _d) in enumerate(_ow):
+    _sig = owner_clip(_t, _p, _d, 400 + _k, 2600)
+    if _sig is not None: write("weep_%d" % (10 + _k), _sig); _wn.append("weep_%d" % (10 + _k))
+add("vc.cave_critter.weep", _wn, category="neutral", max_distance=40)
 write("grind_1", grind(21, 1.3, 0.55)); write("grind_2", grind(22, 1.0, 0.48))
 add("vc.cave_critter.grind", ["grind_1", "grind_2"], max_distance=48)
 write("roar_1", roar(81, 3.0, 58, 96, 0.0)); write("roar_2", roar(82, 2.4, 66, 110, 2.0)); write("roar_3", roar(83, 3.6, 50, 84, 4.0))
@@ -463,10 +481,17 @@ add("vc.critter.die", ["crit_die_1"], max_distance=32)
 # each voice line: takes from the real speakers first (VOICE_TAKES); the synthesised ones only fill in for a missing recording
 VOICE_TAKES = [("grendelkhan", 0.9, 0.7, 3.0), ("wodencafe", 0.88, 0.75, 3.4), ("she_animates", 0.8, 0.7, 3.2), ("robust_footman", 0.92, 0.8, 3.6),
                ("grendelkhan", 0.8, 0.85, 3.8), ("wodencafe", 0.96, 0.8, 2.8), ("grendelkhan", 0.72, 0.9, 3.4), ("she_animates", 0.9, 0.8, 2.6)]  # a speaker whose files are missing is skipped
+OWNER_TAKES = {"help": [("help_a", 0.95, 0.5), ("help_b", 0.9, 0.55), ("help_c", 1.0, 0.5), ("help_d", 0.92, 0.6)],
+               "look": [],
+               "noo": [("no_a", 0.95, 0.5), ("no_b", 0.9, 0.55), ("wail_a", 0.92, 0.55), ("wail_b", 1.0, 0.5)]}
 for line in LINES:
     names = []
+    for k, (tg, pt, dm) in enumerate(OWNER_TAKES[line]):
+        sig = owner_clip(tg, pt, dm, 500 + 11 * k)
+        if sig is None: continue
+        nm = "voice_%s_%d" % (line, len(names) + 1); names.append(nm); write(nm, sig)
     for k, (spk, pitch, dmg, hold) in enumerate(VOICE_TAKES):
-        if len(names) >= 6: break
+        if len(names) >= 8: break
         sig = real_line(line, spk, 300 + 7 * k, pitch, dmg, hold)
         if sig is None: continue
         nm = "voice_%s_%d" % (line, len(names) + 1); names.append(nm); write(nm, sig)

@@ -70,6 +70,18 @@
         {
           "name": "sounds/vc/weep_9",
           "volume": 1.0
+        },
+        {
+          "name": "sounds/vc/weep_10",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/vc/weep_11",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/vc/weep_12",
+          "volume": 1.0
         }
       ]
     },
@@ -232,6 +244,14 @@
         {
           "name": "sounds/vc/voice_help_6",
           "volume": 1.0
+        },
+        {
+          "name": "sounds/vc/voice_help_7",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/vc/voice_help_8",
+          "volume": 1.0
         }
       ]
     },
@@ -287,6 +307,14 @@
         },
         {
           "name": "sounds/vc/voice_noo_6",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/vc/voice_noo_7",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/vc/voice_noo_8",
           "volume": 1.0
         }
       ]

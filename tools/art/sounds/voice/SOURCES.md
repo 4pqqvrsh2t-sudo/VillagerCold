@@ -23,3 +23,15 @@ Real recordings for the Cave Critter voice lines (`tools/gen_sounds.py` › `rea
 | `wodencafe_look.wav` | Wodencafe | look | https://commons.wikimedia.org/wiki/File:LL-Q1860_(eng)-Wodencafe-look.wav |
 | `wodencafe_me.wav` | Wodencafe | me | https://commons.wikimedia.org/wiki/File:LL-Q1860_(eng)-Wodencafe-me.wav |
 | `wodencafe_no.wav` | Wodencafe | no | https://commons.wikimedia.org/wiki/File:LL-Q1860_(eng)-Wodencafe-no.wav |
+
+## Owner-supplied recordings (Dec 16 2026)
+
+The owner downloaded these from Freesound and sent them for the voice lines. Their licences have **not** been checked (the owner supplied them); check each page before release. Excerpts (`owner_*.wav`, 24 kHz mono, cut at sound gaps by `ffmpeg`) come from:
+
+| Source | Freesound | Excerpts |
+|---|---|---|
+| freebaird "background help me" (198485) | very quiet, almost no voiced sound: unused | none |
+| bevibeldesign "no" (315937) | a long voiced "no", ~150-200 Hz | `owner_no_a` (0-4.5 s), `owner_no_b` (4.5-9.2 s) |
+| mlsprovideos "help me horror cry" (135161), 79 s | long crying/wailing | `owner_help_a-d` (40.95-42.55, 42.7-44.2, 61.48-63.08, 45.88-46.53 s), `owner_wail_a/b` (36.8-40.78, 63.65-66.8 s), `owner_soft_a-c` (quiet parts: 52-54.5, 56.5-59, 48.4-50.45 s) |
+
+Nothing here has been listened to by Claude (no audio playback): the cuts were chosen from pitch and loudness. The owner must judge them in-game.

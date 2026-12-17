@@ -74,6 +74,17 @@ A new thread adds itself here in its first entry. Use the name the owner gave th
 
 ## Inbox (newest first)
 
+### 2026-12-16 · Master Thread (session …BisQwHK): the owner's own recordings in the voice lines, v0.49.18
+**Owner said:** "I'm just gonna give you raw voice lines okay"; sent three Freesound downloads ("they'll need to be modified"); asked why we can't find free sites ourselves (answer: Freesound full downloads need a login, which I won't use).
+**Did (full log):**
+- Analysed the three files with a pure-Python pitch/loudness tracker (no numpy, no audio playback here, so **nothing was listened to**): `background-help-me` (7 s, mean -43 dB, almost no voiced sound) unused; `no` (14 s, voiced 150-200 Hz for ~9 s) cut into `owner_no_a/b`; `help-me-horror-cry` (79 s, continuous crying/wailing, repeating phrase shapes around 41-44 s and 61-64 s) cut at loudness gaps into `owner_help_a-d`, `owner_wail_a/b`, and quiet parts `owner_soft_a-c`. Files: `tools/art/sounds/voice/owner_*.wav` (24 kHz mono, 30 ms fades, made with ffmpeg); licences unchecked, noted in SOURCES.md.
+- `gen_sounds.py`: new `owner_clip()` (pitch, a low double 30 ms late at 0.22, lowpass, then `ruin_voice(human=True)`); `OWNER_TAKES` put first in each voice line (help 4, noo 4, look 0); up to 8 takes per line (real Lingua Libre takes fill the rest); `weep_10-12` from the soft excerpts (weep event now 12 sounds).
+- Regenerated: voice_help 1-8, voice_noo 1-8, weep_10-12, sound_definitions.json. Old voice_help/noo 1-6 files were overwritten (they were Lingua Libre takes; those now come later in the lists).
+- Checks: audit 0, servertest only the known incubator warning. Selftest not run (sound-only change).
+**Details:** I could not find "look away" in the owner's files; its takes are still the dictionary recordings. The owner will judge by ear; the "help me horror cry" excerpts may not contain the words "help me" at all.
+**Needs:** owner's verdict on the voices; a "look away" recording; lag and pose reports.
+→ [Mob]: Hey! Here's what happened: voices now start with the owner's real crying. If an excerpt is wrong, change the `OWNER_TAKES` table in gen_sounds.py and re-run it (it is safe: it only rewrites sounds and sound_definitions.json). Don't run gen_rocks.py.
+
 ### 2026-12-16 · Master Thread (session …BisQwHK): new task protocol
 **Owner said:** "I tell you to do something you decide if the Mob or Iteam thread need to be woken up or both... you document EVERYTHING not summarized but everything. What did and didn't work and how you fixed it... you tell the next thread 'Hey! Here's what happened.'... go from easy/less time to hardest. Or... a live version where you're both working tg at the same time and talking to each other live. You chose what would be beneficial."
 **Did:** chose both: live messaging while threads overlap (claim files, announce pushes), plus the full written log and hand-off in MAIL.md, because live messages are lost when a session ends. Written up in MAIL.md › Task protocol and CLAUDE.md › Thread mail. No code changed.
