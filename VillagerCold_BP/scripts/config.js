@@ -1216,3 +1216,18 @@ export const FLAG_EVERY_TICKS = 100;
 export const FLAG_CAP = 40;
 
 export const LIGHT_REWAKE_SECS = 90; // a light that stirred a nest is ignored for this long, so one torch cannot loop the chase
+
+// ---- Critter Hollow (owner's idea, Dec 16): a rare, huge web-filled cavity with a pheromone pouch; planned in hollow.js
+export const HOLLOW_R = [55, 75]; // radius of the cavity (x and z picked separately): owner, "big like the axolotl caves... a massive dug out cavity"
+export const HOLLOW_H = [44, 56]; // height, floor to the top of the dome
+export const HOLLOW_NESTS = [40, 56]; // egg nests on the floor
+export const HOLLOW_BROOD = 140; // brood spots planned (Critters hatch at these, crowded towards the middle and the nests)
+export const HOLLOW_CELL_CHANCE = 0.12; // chance a new 512-block cell has a hollow under it (rare, like the meteor)
+export const HOLLOW_UNDER_METEOR = 0.3; // chance a meteor site has a shaft that keeps going down to one
+export const HOLLOW_CRITTERS = [30, 40]; // Critters hatched at a hollow ("tons of Critters")
+export const HOLLOW_CRITTER_CAP = 52;
+export const HOLLOW_CAVE_CRITTERS = [3, 4]; // sleeping Cave Critters
+export const HOLLOW_PULL_R = 90; // the pouch draws Critters and roaming Cave Critters from this far
+export const WEB_SLOW = 4; // slowness amplifier while standing in Critter web (about a cobweb)
+export const MASS_BOUNCE = 0.55; // how much of a fall comes back off a web mass (a slime block is 1)
+export const MASS_STICK_TICKS = 14; // how long it holds you after you touch it

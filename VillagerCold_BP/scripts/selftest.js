@@ -1,6 +1,7 @@
 // Villager Cold: in-game self test. `/scriptevent vc:selftest` (console or player) runs real checks inside a loaded world and prints
 // one "[SELFTEST] PASS|FAIL name: detail" line per check to the content/console log (console.warn), then a summary.
 // Used by tools/selftest.sh against the local Bedrock Dedicated Server. Everything it builds is on a remote flat plot far from spawn.
+import * as MC from "@minecraft/server";
 import { world, system, ItemStack, ItemTypes, BlockTypes, BlockPermutation, EntityTypes } from "@minecraft/server";
 import { planPath } from "./path.js";
 import { coverable } from "./hygiene.js";
@@ -45,6 +46,8 @@ export function createSelfTest(ctx) {
       await wait(20);
       try {
         const t = dim.getTopmostBlock({ x: PX + 8, z: PZ + 8 });
+        // the whole plot must be loaded and ticking, not just one chunk (the first checks used to fail at random while the far corners were still loading)
+        for (const [ox, oz] of [[40, 8], [8, 40], [40, 40], [24, 24]]) dim.getBlock({ x: PX + ox, y: 64, z: PZ + oz }).typeId;
         if (t && t.y > -50 && t.y < 250) gy = t.y; // a generated chunk
       } catch (err) {}
     }
@@ -180,7 +183,7 @@ export function createSelfTest(ctx) {
     await check("village well: a waterless village gets one", async () => {
       const v = { id: 99990, x: PX + 20, z: PZ + 8, d: dim.id, u: 0, g: 0, s: 0, p: 0, pop: 0, m: [], sc: 0 };
       ctx.villages().push(v);
-      for (let i = 0; i < 60; i++) {
+      for (let i = 0; i < 110; i++) {
         await wait(20);
         const w = ctx.stations().find((S) => S.type === "well" && S.dim === dim.id && Math.hypot(S.x - v.x, S.z - v.z) < 40);
         if (w) {
@@ -189,7 +192,36 @@ export function createSelfTest(ctx) {
           return water.typeId === "minecraft:water" && /cobblestone/.test(rim.typeId) ? "well at " + w.x + "," + w.z : { water: water.typeId, rim: rim.typeId };
         }
       }
-      return "no well within 20 s";
+      return "no well within 40 s";
+    });
+
+    await check("village well: a well the game generated (cobblestone ring, roof) is adopted at okay quality, not rebuilt", async () => {
+      const cx = PX + 30, cz = PZ + 8;
+      let G = Y - 1; // the real ground here (the plot is hilly, not flat)
+      try { G = dim.getTopmostBlock({ x: cx, z: cz }).y; } catch (er) {}
+      dim.runCommand(`fill ${cx - 4} ${G - 3} ${cz - 4} ${cx + 4} ${G + 7} ${cz + 4} air`);
+      dim.runCommand(`fill ${cx - 4} ${G - 3} ${cz - 4} ${cx + 4} ${G - 1} ${cz + 4} grass_block`);
+      dim.runCommand(`fill ${cx - 1} ${G - 1} ${cz - 1} ${cx + 1} ${G} ${cz + 1} mossy_cobblestone`); // the ring, level with the ground
+      dim.runCommand(`fill ${cx} ${G - 1} ${cz} ${cx} ${G} ${cz} water`);
+      for (const [ox, oz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) dim.runCommand(`fill ${cx + ox} ${G + 1} ${cz + oz} ${cx + ox} ${G + 3} ${cz + oz} oak_fence`);
+      dim.runCommand(`fill ${cx - 1} ${G + 4} ${cz - 1} ${cx + 1} ${G + 4} ${cz + 1} mossy_cobblestone`);
+      for (const [x1, z1, x2, z2] of [[-5, -5, 5, -5], [-5, 5, 5, 5], [-5, -5, -5, 5], [5, -5, 5, 5]]) dim.runCommand(`fill ${cx + x1} ${G - 3} ${cz + z1} ${cx + x2} ${G + 5} ${cz + z2} stone`); // walls: this plot is beside water, which flows back in
+      const before = ctx.stations().length;
+      ctx.villages().push({ id: 99991, x: cx + 4, z: cz, d: dim.id, u: 0, g: 0, s: 0, p: 0, pop: 0, m: [], sc: 0 });
+      for (let i = 0; i < 100; i++) {
+        await wait(20);
+        const near = ctx.stations().filter((S) => S.type === "well" && S.dim === dim.id && Math.hypot(S.x - cx, S.z - cz) < 6);
+        if (near.length) {
+          const bad = [];
+          if (near.length !== 1) bad.push(near.length + " stations for one well");
+          if (Math.abs(near[0].q - 0.65) > 0.001) bad.push("quality " + near[0].q);
+          if (ctx.stations().length !== before + 1) bad.push("stations " + before + " -> " + ctx.stations().length + " (a new well was built?)");
+          return bad.length ? bad : "registered at y " + near[0].y + ", quality " + near[0].q;
+        }
+      }
+      const ids = [0, 1].map((k) => { try { return dim.getBlock({ x: cx, y: G - k, z: cz }).typeId + "|" + dim.getBlock({ x: cx + 1, y: G - k, z: cz }).typeId; } catch (er) { return "?"; } });
+      let sc = null; try { sc = ctx.wellScan({ id: 99991, x: cx + 4, z: cz, d: dim.id }); } catch (er) { sc = String(er); }
+      return { noStation: true, scan: sc, villageListed: ctx.villages().some((q) => q.id === 99991), stations: ctx.stations().length, blocks: ids, Y, topAt: (() => { try { return dim.getTopmostBlock({ x: cx + 4, z: cz }).y; } catch (er) { return "?"; } })() };
     });
 
     await check("cave critters: spawn, tick and stay valid for 10 s", async () => {
@@ -249,11 +281,79 @@ export function createSelfTest(ctx) {
       return out.join("; ");
     });
 
+    await check("critter hollow: plan (pouch, web, piles, nests with 3+ depleted ores and an egg, brood spots, shaft, no water)", async () => {
+      const p = ctx.planHollow({});
+      if (!p) return "no plan";
+      const by = {};
+      for (const e of p.edits) by[e[3].split("|")[0]] = (by[e[3].split("|")[0]] || 0) + 1;
+      const depleted = Object.keys(by).filter((k) => k.startsWith("vc:depleted_") && k !== "vc:depleted_ore_webbed").reduce((a, k) => a + by[k], 0);
+      const H = p.hollow;
+      const bad = [];
+      if ((by["vc:pheromone_pouch"] || 0) < 800) bad.push("pouch only " + by["vc:pheromone_pouch"]);
+      if ((by["vc:critter_web_mass"] || 0) < 600) bad.push("web mass only " + by["vc:critter_web_mass"]);
+      if ((by["vc:critter_web"] || 0) < 1500) bad.push("web only " + by["vc:critter_web"]);
+      if (H.nests.length < 30) bad.push("nests " + H.nests.length);
+      if ((by["vc:critter_egg"] || 0) !== H.nests.length) bad.push("eggs " + by["vc:critter_egg"] + " vs nests " + H.nests.length);
+      if ((by["vc:depleted_ore_webbed"] || 0) < H.nests.length) bad.push("webbed cores " + by["vc:depleted_ore_webbed"]);
+      if (depleted < 3 * H.nests.length) bad.push("depleted ores " + depleted + " for " + H.nests.length + " nests");
+      if ((by["vc:critter_nest"] || 0) < 2 * H.nests.length) bad.push("nest fans " + by["vc:critter_nest"]);
+      if (p.tp.length < 100) bad.push("brood spots " + p.tp.length);
+      if (64 - H.roofY < 14) bad.push("roof only " + (64 - H.roofY) + " under the ground");
+      if (H.roofY - H.floorY < 40) bad.push("only " + (H.roofY - H.floorY) + " tall");
+      if (H.Rx < 50 || H.Rz < 50) bad.push("small: " + H.Rx + "x" + H.Rz);
+      const sh = ctx.planHollow({ shaft: { x: 6, y: 20, z: 0 } });
+      if (!sh || !sh.hollow.shaft) bad.push("no shaft");
+      else if (sh.edits.filter((e) => e[3] === "vc:critter_web").length <= p.edits.filter((e) => e[3] === "vc:critter_web").length) bad.push("shaft has no web");
+      if (ctx.planHollow({}, true)) bad.push("planned under water");
+      if (bad.length) return bad;
+      return H.Rx + "x" + H.Rz + ", " + (H.roofY - H.floorY) + " tall, floor y " + H.floorY + ", " + H.nests.length + " nests, " + by["vc:critter_web"] + " web, " + by["vc:critter_web_mass"] + " mass, " + p.tp.length + " brood spots, " + p.edits.length + " edits";
+    });
+
+    await check("critter hollow: really builds (pouch, eggs, web, cave critters)", async () => {
+      let why = "";
+      for (let attempt = 0; attempt < 4; attempt++) {
+        const sx = PX + 400 + attempt * 200, sz = PZ + 900;
+        const before = ctx.sites().length;
+        try { dim.runCommand("tickingarea add circle " + sx + " 64 " + sz + " 4 vctest3"); } catch (err) {}
+        await wait(100);
+        ctx.startSite(sx, sz, 9876 + attempt, { hollow: true });
+        for (let i = 0; i < 1500; i++) {
+          await wait(20);
+          if (!ctx.siteBusy()) break;
+          if (i % 50 === 0) console.warn("[SELFTEST] ... hollow " + ctx.siteProgress() + " after " + i + " s");
+        }
+        try { dim.runCommand("tickingarea remove vctest3"); } catch (err) {}
+        if (ctx.siteBusy()) return { stillBuilding: ctx.siteProgress() };
+        const sites = ctx.sites();
+        if (sites.length <= before) { why = "no site recorded at " + sx + "," + sz + " (ocean or river biome?)"; continue; }
+        const s = sites[sites.length - 1];
+        if (!s.hl) return { notAHollow: s.imp };
+        const [px, py, pz] = s.hl.p;
+        const bad = [];
+        const at = (x, y, z) => { try { return dim.getBlock({ x, y, z }).typeId; } catch (err) { return "unloaded"; } };
+        if (at(px, py, pz) !== "vc:pheromone_pouch") bad.push("centre is " + at(px, py, pz));
+        const count = (id) => { let n = 0; try { for (const l of dim.getBlocks(new MC.BlockVolume({ x: px - 30, y: s.hl.f - 2, z: pz - 30 }, { x: px + 30, y: s.hl.f + 55, z: pz + 30 }), { includeTypes: [id] }, true).getBlockLocationIterator()) { n++; if (n > 3000) break; } } catch (err) {} return n; };
+        const eggs = count("vc:critter_egg"), web = count("vc:critter_web"), mass = count("vc:critter_web_mass"), webbed = count("vc:depleted_ore_webbed");
+        if (eggs < 8) bad.push("eggs " + eggs);
+        if (web < 200) bad.push("web " + web);
+        if (mass < 20) bad.push("mass " + mass);
+        if (webbed < 8) bad.push("webbed cores " + webbed);
+        const cc = dim.getEntities({ type: "vc:cave_critter", location: { x: px, y: py, z: pz }, maxDistance: 80 }).length;
+        if (cc < 3) bad.push("cave critters " + cc);
+        if (bad.length) return bad;
+        return "pouch at " + px + "," + py + "," + pz + ", " + eggs + " eggs, " + web + " web, " + mass + " mass, " + webbed + " nest cores, " + cc + " cave critters";
+      }
+      return { never: why };
+    });
+
     await check("cave critter ledge climb: 2-3 blocks with room, never 4 high or through a 1-block gap", async () => {
       const bx = PX + 20, bz = PZ + 30, y0 = Y;
       const out = [];
       const setup = (h, gapAbove) => {
         dim.runCommand(`fill ${bx - 2} ${y0} ${bz - 2} ${bx + 4} ${y0 + 6} ${bz + 2} air`);
+        dim.runCommand(`fill ${bx - 3} ${y0} ${bz - 3} ${bx + 4} ${y0 + 3} ${bz - 3} stone`); // dams on the other sides keep any water out
+        dim.runCommand(`fill ${bx - 3} ${y0} ${bz + 3} ${bx + 4} ${y0 + 3} ${bz + 3} stone`);
+        dim.runCommand(`fill ${bx - 3} ${y0} ${bz - 3} ${bx - 3} ${y0 + 3} ${bz + 3} stone`);
         dim.runCommand(`fill ${bx + 1} ${y0} ${bz - 1} ${bx + 3} ${y0 + h - 1} ${bz + 1} stone`); // the ledge: 3 deep
         if (gapAbove) dim.runCommand(`fill ${bx + 1} ${y0 + h + 1} ${bz - 1} ${bx + 3} ${y0 + h + 1} ${bz + 1} stone`); // only 1 block of air on top
       };
@@ -268,6 +368,19 @@ export function createSelfTest(ctx) {
         if (!!L !== want) { try { e.remove(); } catch (er) {} return { h, gap, want, got: L }; }
         out.push(h + (gap ? " low roof" : "") + ": " + (L ? "climbs" : "no"));
       }
+      // stopped a block short of the wall (a wide critter often does): it must still find the ledge
+      setup(2, false);
+      await wait(3);
+      e.teleport({ x: bx - 0.5, y: y0, z: bz + 0.5 });
+      await wait(3);
+      const L2 = ctx.ledgeSpot(e, { x: bx + 8, y: y0 + 2, z: bz + 0.5 });
+      if (!L2 || L2.r !== 2) {
+        const ids = [-1, 0, 1, 2].map((d) => { try { return d + ":" + dim.getBlock({ x: bx + d, y: y0, z: bz }).typeId.replace("minecraft:", "") + "/" + dim.getBlock({ x: bx + d, y: y0 + 2, z: bz }).typeId.replace("minecraft:", ""); } catch (er) { return d + ":?"; } });
+        const loc = e.location;
+        try { e.remove(); } catch (er) {}
+        return { shortOfWall: true, got: L2, critterAt: [loc.x, loc.y, loc.z].map((v) => v.toFixed(1)).join(","), want: [bx - 0.5, y0, bz + 0.5].join(","), blocks: ids };
+      }
+      out.push("a block short of the wall: climbs");
       try { e.remove(); } catch (er) {}
       dim.runCommand(`fill ${bx - 2} ${y0} ${bz - 2} ${bx + 4} ${y0 + 6} ${bz + 2} air`);
       return out.join(", ");

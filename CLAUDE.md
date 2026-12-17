@@ -2,7 +2,7 @@
 
 A Minecraft Bedrock add-on for mobile, built on the Script API. Villagers catch realistic illnesses that spread through village life. Players can't catch anything yet.
 
-*Current version: v0.49.19 (December 16, 2026).*
+*Current version: v0.50.0 (December 17, 2026).*
 
 ## Git workflow (permanent rules)
 
@@ -151,6 +151,10 @@ VillagerCold_RP/                 resource pack
 - More custom mobs (the Educated Villager was "the first of a few").
 - **Spent Coal Ore** (`vc:spent_coal`): a placeholder. The owner will define what it is and does.
 - Possible: Critters guarding the tunnels and gathering at the chamber when there's noise.
+
+### Critter Hollow (Dec 16, owner's design; rules permanent)
+
+A rare hidden cavity (dome, ~25 radius, ~30 tall, floor 14+ under the ground and usually below y 0) with a pheromone pouch hung in the middle, planned by `hollow.js` (`hollowPlanGen`, pure: edits `[x,y,z,id]`; `"~id"` only replaces liquids, `"id|dir"` is a turned block) and laid by `meteorTick` like a meteor site. Constants `HOLLOW_*`, `WEB_SLOW`, `MASS_*` in config.js. Blocks (art/JSON from [Item]'s `tools/gen_hollow.py`): `vc:critter_web` (non-solid web), `vc:critter_web_mass` (compressed web, slime-like), `vc:web_film` (one-face sheet, needs `minecraft:block_face`), `vc:depleted_{coal,iron,copper,gold,redstone,diamond}`, `vc:depleted_ore_webbed`, `vc:critter_nest` (3/16 tall dry fan), `vc:pheromone_pouch` (light 5, flipbook). Layout: web mass piles where floor/wall/roof meet, web strands from every pile to the pouch and across, hanging web from the roof, 14-20 nests on the floor (3+ depleted ores round a webbed core with the egg on top, web above, nest fans round the foot), depleted veins in the walls. Two ways in: `startSite(..., {hollow:true})` (found like a meteor, chance `HOLLOW_CELL_CHANCE` per 512-cell, hidden) or under a meteor (`HOLLOW_UNDER_METEOR`): phase 2 of `meteorTick` (`J.phase2`) plans a hollow beside the pit with a webbier shaft down to it. Site record gets `hl: {p: pouch, f: floorY}` and `tph` (brood spots; Critters hatch `HOLLOW_CRITTERS`, cap `HOLLOW_CRITTER_CAP`), the hollow's chamber is the **last** chamber and holds `HOLLOW_CAVE_CRITTERS` sleeping Cave Critters. Critters of a hollow wander round the pouch. Blocks have no slow/bounce components, so one loop (`WEB_ID`/`MASS_ID` in main.js, every 3 ticks, players below y 72) gives web slowness, mass stick (slowness) and a soft, smaller bounce (slow-falling then knockback). Self test: "critter hollow: plan" and "really builds".
 
 ## Hygiene tools (v0.49, Dec 6: the owner's design for the Uncommon tier; built from `hygiene.js`, `PLATE_*`/`LIME_*`/`SPRAY_*` in config.js, art and recipes from `tools/gen_hygiene.py`)
 

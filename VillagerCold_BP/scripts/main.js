@@ -6,6 +6,8 @@ import "./perf.js"; // first: it times every repeating job (lag report in the Te
 import { world, system, ItemStack, BlockPermutation } from "@minecraft/server";
 import * as MC from "@minecraft/server"; // for the newer classes (BlockVolume, BlockTypes), looked up when used so a missing one cannot stop the add-on loading
 import { DAY, TYPES, STAGE_DAYS, NEXT, CONTAG, RATES, SEVERITY, SNEEZE, COUGH, BABY_SUSCEPTIBILITY, SEEKER_SUSCEPTIBILITY, SEEKER_CHANCE, EXTREME_CHANCE, GERM_BOOST, FIT_CHANCE, PERCEIVE, LEVELS, MEMORY_DAYS, REP_DAYS, SIM_RADIUS, SCAN_TICKS, STRESS_RAIN, STRESS_COLD, STRESS_SLEEPLESS, STRESS_DECAY, STRESS_SLEEP_DECAY, STRESS_FED, ACQUIRED_DAYS, HARD_LIFE_DAYS, SOFT_LIFE_DAYS, TOUCH_CHANCE, FACE_TOUCH_SECS, HAND_INFECT, REST_BONUS, SICKDAY_CHANCE, WELL_QUALITY, CISTERN_MAX, CISTERN_LOW, POUR_UNITS, STATION_RANGE, STATION_MAX, BOTTLE_EVERY, BOTTLE_BATCH, BOTTLE_STOCK_MAX, RIVER_SEARCH, STALE_PER_DAY, FORGE, HUNGER_PER_DAY, HUNGRY_AT, SATED_AT, STRESS_HUNGRY, LARDER_RANGE, LARDER_MAX, CRAFT_MIN_WHEAT, KEEP_BREAD, TAKE_HOME_CHANCE, ERRAND_TICKS, FOOD_VALUE, DRINK_STRESS, IRRITATION, GI_BASE, STRAINS, STRAIN_ORDER, BREATH_BASE, TOUCH_BASE, sdef, normPath, NORO, RELATED, NORO_SEV_CONTAG, GI_SEVERITY_DAYS, VIRAL_WATER, SPLASH_RADIUS, SPLASH_BASE, PUDDLE_INFECT_DAYS, PUDDLE_TOUCH, AIR_SYDNEY, BURST_SYDNEY, FOOD_INFECT, STRESS_DEHYDRATION, RUNOFF_PER_PUDDLE, BIOME_RULES, PUDDLE_DAYS, CLEAN_GERM, CLEAN_CHANCE, VOMIT_PERCEIVE, FP_DAYS, QUARANTINE_DAYS, GOSSIP_DAYS, GOSSIP_RADIUS, GOSSIP_BONUS, LONELY_TICKS, WATER_SEARCH, NIGHT_COUGH, DISTURB_RADIUS, DISTURB_STRESS, REFUSE_TRADE, APPETITE_TARGET, APPETITE_SEV, HARD_BLOCKS, WELL_MAX, WELL_SEEP_PER_DAY, BREAK_CHANCE, STUMBLE_CHANCE, WAKE_CHANCE, DEADLY_WEAK_IMMUNE, WEAK_LIFE_MAX, ANIMALS, ANIMAL_INFECT_CHANCE, ANIMAL_SPILLOVER, TAINT_INFECT, FEAR_RADIUS, BLEED_EVERY, RAW_MEATS, BUDGET_MS, SURFACE_CAP, STALE_TICKS, VILLAGE_LINK, WORKERS_MIN, WORKERS_CRISIS, ONE_NEED_HARDSHIP, NEGLECT_RAMP, UNSUP_DECLINE, LEAVE_BASE, STAY_DEATH_AFTER, STAY_DEATH_CHANCE, TREK_MAX, TREK_SUCCESS, DEPART_DIST, DEPART_MIN_DIST, DEPART_SEEN_R, DEPART_MAX_SECS, TRANSIT_TICKS_PER_BLOCK, ROAD_SPEED, ROAD_MIN, ROAD_MAX, ROAD_CHANCE, ROADS_MAX, ROAD_TILES_PER_SEC, ROAD_TILES_PER_DAY, VILLAGE_SAME, CELL, CELL_MIN_TILES, AID_MAX, AID_KEEP_PER_VILLAGER, GHOST_RANGE, VILLAGES_MAX, TRANSIT_MAX, PATH_CONVERTIBLE, PATH_IDS, ROUTES, CATEGORIES, TAXONOMY, RETIRED, RAW_COOKED, TAPEWORM_MEATS, COOK_BLOCKS, COOK_RANGE, RAW_FOODPOISON, RAW_TAPEWORM, STAPH_CROSS, CUT_FORGE_CHANCE, CUT_DAYS, LEPTO_QUALITY, LEPTO_WADE, CAVE_CUT_HIT, CAVE_DIE, CAVE_TURN, CAVE_FOOD_INFECT, CAVE_HANDS_INFECT, CAVE_FARM_DAYS, CAVE_FARM_CELL, CAVE_SEARCH, CAVE_ATTACK, CAVE_SAFE_FOOD, ZOMBIE_TYPES, CROP_BLOCKS, WATER_GIARDIA, WATER_HEPA, ANIMAL_INFECT_MILD, ANIMAL_SEED_MILD, ANIMAL_SPILL_MILD, CAT_STRAINS, CAT_WILD_INFECT, CAT_VILLAGE_DIST, CAT_WILD_CAP, CAT_WILD_CHANCE, CAVE_NIGHT_FROM, CAVE_NIGHT_TO, CAVE_PATH_FACTOR, CAVE_CLUSTER_WEIGHT, CAVE_SITE_SCATTER, PROF_EVENTS, CAVE_SHADE_RANGE, AREA_CAP, AREA_CHUNKS, VISIT_RADIUS, AREA_VISITED_LOAD, AREA_VISITED_DROP, AREA_RING_MIN, AREA_RING_MAX, AREA_RING_DROP, AREA_EVERY, WATER_CHOLERA, WATER_CRYPTO, WATER_TYPHOID, WATER_FLUKE, CARRIER_HANDS, LISTERIA_DAYS, LISTERIA_OLD, BOTULISM_DAYS, BOTULISM_OLD, ERGOT_DAYS, ERGOT_OLD, RABIES_DIE, RABIES_BITE, RABIES_BITE_RATE, WASTING_TURN, FLUKE_RANGE, MOB_STRAINS, TRADER_GIFT, TRADER_RANGE, TRADER_GIVE_DIST, TRADER_POTION, IRON_DUST, POOP_ANIMALS, POOP_EVERY_DAYS, POOP_BLOCK_CHANCE, POOP_RADIUS, POOP_TAINT, POOP_TAINT_MAX, POOP_PUFF_DROP, DIP_DAYS, POOP_LIFE_DAYS, POOP_RAIN_SPEED, POOP_FARMER_CLEAR, POOP_MAX, POOP_RANGE, STAIN_BUTCHER, STAIN_FARMER, STAIN_OTHER, RINSE_CHANCE, STAIN_RED_Q, STAIN_BROWN_Q, STAIN_GREY_Q, STAIN_SHOW, STAIN_DECAY_FLOW, STAIN_DECAY_STILL, MIX_DIRTY_BIAS, LEAK_Q, TABLET_Q, DRINK_RINSE, LINGER, CLOUD_OUT_HALF, CLOUD_HALF_OPEN, CLOUD_BASE, CLOUD_RADIUS, CLOUD_MAX, CLOUD_MERGE, CONE, INDOOR_WALLS, WALL_REACH, POP_PLOT_FEEDS, POP_ITEMS_PER_HEAD, POP_WATER_PER_HEAD, POP_EXTRA_MID, POP_EXTRA_BIG, BED_SCAN_DAYS, BREED_UPKEEP_PER_DAY, BREED_URGENT_GAP, BREED_URGENT_SHARE, BREED_URGENT_PER_GAP, BREED_URGENT_MIN, BREED_URGENT_MAX, BREED_COOLDOWN_DAYS, BREED_COOLDOWN_URGENT, BREED_HUNGER_MIN, BREED_WEAK_MAX, BREED_STRESS_MAX, BREED_PAIR_RANGE, COURT_SECS, BIRTH_FOOD, BREED_DAY_SHARE, BABY_BASE_SPREAD, ROUGH_FROM, ROUGH_TO, ROUGH_RATE, ROUGH_CEIL, ROUGH_SLEEP, ROUGH_RANGE, RESETTLE_DAYS, RESETTLE_CHANCE, STUB_ADOPT_DAYS, STUB_STAY, ELDER_AGE_DAYS, ELDER_SPAWN, ELDER_MIN, ELDER_IMMUNE, TRUST_PERSONAL, TRUST_CHAT, TRUST_GIFT, TRUST_CAUGHT, TRUST_THREAT, TRUST_WITNESS, TRUST_HIT, TRUST_HELP, ROAD_WORD, GULLIBLE_TRUE, LIE_FIND_PER_DAY, BELIEF_SPREAD, PERSUADE_COOL_DAYS, THREAT_COMPLY_DAYS, NOTEBOOK_MAX, FOLK_MYTH_CHANCE, MISSING_MINUTES, MISSING_ASSUME_DAYS, DANGER_RADIUS, DANGER_SECS, GOSSIP_MIN_SECS, ZOMBIE_CONVERT_KEEP, EDU_TYPE, SCI_TYPE, EDU_VILLAGE_CHANCE, LAB_VILLAGE_CHANCE, SCI_BENCH_RANGE, SCI_BENCH_SECS, READ_WINDOWS, READ_CHANCE, READ_SECS, READ_STRESS, SCI_ASK_SECS, SCI_SAMPLE_BASE, SCI_REFUSE_COOL_DAYS, SCI_BENCH_WORK_SECS, SCI_TREAT_BASE, REMEDY_WAIT_DAYS, REMEDY_STAGE_CUT, REMEDY_HARM_STRESS, REMEDY_LOG_MAX, REMEDY_BASES, KIT_START, KIT_MAX, NEEDLE_RISK, NEEDLE_RISK_BY, RINSE_CLEAR, RINSE_CLEAR_BY, RINSE_LOAD, STERILE_FAIL_BY, SYRINGE_BREAK, KIT_LOSS_PER_DAY, KIT_ASK_DAYS, KIT_PAY, TEACH_STERILE_BASE, HECK_VILLAGE_CHANCE, HECK_TRUST, HECK_THREATS, HECK_LIES, HECK_FAILS, HECK_CRISIS, HECK_PERSUADE, HECK_EVERY_SECS, HECK_RANGE, HECK_MYTH, HECK_TRUST_HIT, HECK_STRESS, HECK_DRAG, SERUM_DAYS, PLAYER_BLOOD_BASE, CRITTER_TYPE, METEOR_CELL, METEOR_CELL_CHANCE, METEOR_DIST, METEOR_EDITS_PER_TICK, CRATER_R, SCORCH_R, DEBRIS, CAVERN_R, CRATER_DEPTH, TUNNELS, TUNNEL_LEN, CHAMBERS, CHAMBER_R, TUNNEL_DROP, TUNNEL_GAP, TUNNEL_VGAP, SITE_NOMOB_R, METEOR_WATER_CLEAR, METEOR_BIOME_DENY, METEOR_BIOME_BLOCKS, CRITTERS_PER_CHAMBER, CRITTER_WAKE_R, CRITTER_CALM_SECS, CRITTER_ROAM_CHANCE, CRITTER_ROAM_R, CRITTER_SEE_LIGHT, CRITTER_LIGHT_SITE_R, LIGHT_BLOCKS, RAGE_WINDUP_SECS, RAGE_PUSH, RAGE_DAMAGE, RAGE_GIVE_UP, RAGE_HARD_SECS, RAGE_AGONY_SECS, RAGE_SPRINT_SECS, RAGE_STALK_HEALTH, RAGE_BREAK_NIGHT_SECS, RAGE_STUCK_SECS, CHASE_BPS, SMASH_MAX_SECS, SMASH_COOLDOWN_SECS, SMASH_BREAKS_PER_SEC, LIGHT_SCAN_EVERY, LIGHT_FAR_R, HUNT_BPS, DESTROY_AFTER_SECS, DESTROY_MAX_SECS, DESTROY_BORED, DESTROY_FIND_R, DESTROY_SWEEP, DESTROY_VILLAGE_R, DESTROY_VILLAGE_MARGIN, DESTROY_VILLAGE_SECS, DESTROY_TRAVEL_R, LEDGE_HEIGHTS, LEDGE_TICKS, RAGE_NATIVE_R, RAGE_PREY_TAG, SMASH_SWING_TICKS, SMASH_DEPTH, SMASH_SHAKE, CRITTER_SEE_LIGHT_ROOFED, CRITTER_LIGHT_EVERY_SECS, RAGE_SWIPE_KNOCK, RAGE_STIR, GRAB_R, BREAK_SECS, PUNCH_REACH, WRECK_SPEED, PUNCH_SPLASH, SMALL_TYPE, CRITTERS_AT_SITE, CRITTER_CAP, CRITTER_SUN_SECS, CRITTER_SHADE_SECS, CRITTER_RETREAT_AT, CRITTER_PACK, CRITTER_BITE, CRITTER_ORE_EVERY_SECS, CRITTER_ORE_R, CRITTER_ORE_PER_HATCH, CRITTER_SPENT_COAL, HUSH_HEAR_R, HUSH_TRIES, HUSH_GAP_SECS, HUSH_FORGET_SECS, HUSH_STARE_R, HUSH_MUSIC_EVERY_SECS, HUSH_STEP_CHANCE, HUSH_TWIST_MAX, WHIMPER_CHANCE, WEEP_VOLUME, ROCK_BLOCKS, CRITTER_SUN_DAMAGE, ROCKS_CHAMBER, ROCKS_TUNNEL, ROCKS_PIT, ROCKS_SNEAK_VIBRATION, VAX_WATER_BOTTLES, VAX_GROW_DAYS, VAX_FEED_WINDOW, VAX_BOIL_SECS, VAX_EGG_DOSES, VAX_EGG_KIND, VAX_VIAL_MAX, VAX_SHELF, VAX_MAX_ADJUVANTS, VAX_EXEMPT, VAX_BASE, GORGE_SEEDS, GORGE_DAYS, GORGE_ITEMS, CRITTER_EGG_SECS, CRITTER_EGG_CAP, CRITTER_LAY_ANIM_SECS, CRITTER_JOIN_R, VAX_COLD_RATES, VAX_COLD_CHESTS, VAX_SCAN_SECS, VAX_COLD_CAP_DAYS, VAX_WEAK_BELOW, ADJUVANTS, DISTIL_BASES, FLASK_BASE, FLASK_HEAT, FLASK_MAX, FLASK_RADIUS, FLASK_BREW_SECS, DRINK_SICK_SECS, DRINK_SICK, PATHOGEN, RX, TEST_SYRINGES, LIGHT_REWAKE_SECS } from "./config.js";
+import { hollowPlanGen } from "./hollow.js";
+import { HOLLOW_CELL_CHANCE, HOLLOW_UNDER_METEOR, HOLLOW_CRITTERS, HOLLOW_CRITTER_CAP, HOLLOW_CAVE_CRITTERS, WEB_SLOW, MASS_BOUNCE, MASS_STICK_TICKS } from "./config.js";
 import { REGION_BY_MARK, REGIONS, PERSONALITIES, PERSONALITY_BITS, ELDER_BITS, BABBLE, SYMPTOMS, FOOD_WORDS, MYTHS, GOAL_MYTH, LIES, TRUST_WORDS, TALES, STORIES, CONF_TAILS, PERSON_DESC, REGION_TALK, PASTIMES } from "./talk_data.js";
 import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
 import { createHygiene } from "./hygiene.js";
@@ -92,6 +94,7 @@ let pathId = "minecraft:grass_path";
 let connCache = null;
 let cellsDirty = false;
 let roadsDirty = false;
+let wellsApi = null; // the village wells module (well.js); the self test asks it to scan
 
 system.run(() => {
   // wait until the world is ready
@@ -99,15 +102,16 @@ system.run(() => {
   loadSurfaces();
   hyg.load();
   hyg.start();
-  createVillageWells({
+  wellsApi = createVillageWells({
     stations: () => stations,
     villages: () => vil.v,
     vname: (v) => vname(v),
-    addWell: (dimId, x, y, z) => {
-      stations.push({ type: "well", dim: dimId, x, y, z, level: 6, q: WELL_QUALITY, viral: 0, bottles: 0, tpour: 0, tseep: nowTicks(), born: nowTicks() - 3 * DAY });
+    addWell: (dimId, x, y, z, q) => {
+      stations.push({ type: "well", dim: dimId, x, y, z, level: 6, q: q ?? WELL_QUALITY, viral: 0, bottles: 0, tpour: 0, tseep: nowTicks(), born: nowTicks() - 3 * DAY });
       saveStations();
     },
-  }).start();
+  });
+  wellsApi.start();
   loadPuddles();
   loadLarders();
   loadStations();
@@ -4486,6 +4490,15 @@ createSelfTest({
     while (!r.done);
     return r.value;
   },
+  planHollow: (opts, wet) => {
+    // a Critter Hollow over flat made-up ground (no world needed): the plan or null
+    const gen = hollowPlanGen(0, 0, 4242, () => 64, (x, y, z) => (wet && y === 64 ? "minecraft:water" : y <= 64 ? "minecraft:stone" : "minecraft:air"), opts);
+    let r;
+    do r = gen.next();
+    while (!r.done);
+    return r.value;
+  },
+  wellScan: (v) => (wellsApi ? wellsApi.scan(v) : null),
   siteBusy: () => !!meteorJob,
   siteProgress: () => (meteorJob ? (meteorJob.edits ? meteorJob.i + "/" + meteorJob.edits.length + (meteorJob.skipped ? " skipped " + meteorJob.skipped + " (last " + meteorJob.lastSkip + ")" : "") : "planning" + (meteorJob.gen ? " (running)" : " (waiting for ground)")) : "done"),
   perf: () => perfReport(8),
@@ -11929,7 +11942,8 @@ function meteorExplore() {
     if (meteorCells.has(key)) continue;
     meteorCells.add(key);
     saveSites();
-    if (Math.random() >= METEOR_CELL_CHANCE) continue;
+    const hollowRoll = Math.random() < HOLLOW_CELL_CHANCE; // a Critter Hollow instead (rare), hidden under whatever biome it is
+    if (!hollowRoll && Math.random() >= METEOR_CELL_CHANCE) continue;
     let back = 0;
     try {
       const v = p.getViewDirection();
@@ -11939,8 +11953,8 @@ function meteorExplore() {
     const d = METEOR_DIST[0] + Math.random() * (METEOR_DIST[1] - METEOR_DIST[0]);
     const x = Math.floor(l.x + Math.cos(a) * d);
     const z = Math.floor(l.z + Math.sin(a) * d);
-    if (loadSites().some((s) => Math.hypot(s.x - x, s.z - z) < 200)) continue;
-    startSite(x, z, Math.floor(Math.random() * 1e9));
+    if (loadSites().some((s) => Math.hypot(s.x - x, s.z - z) < (hollowRoll ? 260 : 200))) continue;
+    startSite(x, z, Math.floor(Math.random() * 1e9), hollowRoll ? { hollow: true } : undefined);
     return;
   }
 }
@@ -11948,6 +11962,7 @@ function startSite(x, z, seed, force) {
   const site = { d: "minecraft:overworld", x, y: 0, z, ch: [], b: 0, w: 0, L: [], sd: seed };
   meteorJob = { site, edits: null, i: 0, waited: 0, force };
   areaRun(site.d, "tickingarea add circle " + x + " 64 " + z + " 4 vc_meteor");
+  if (force && force.hollow) hollowAreas(site.d, x, z, true);
   return meteorJob;
 }
 // each game tick while a site is being laid down
@@ -11958,30 +11973,29 @@ function meteorTick() {
   if (!J.edits) {
     // the plan is worked out in slices (a few ms a tick); if the ground isn't loaded yet it starts again next tick
     if (!J.gen) {
-      J.gen = meteorPlanGen(
-        J.site.x,
-        J.site.z,
-        J.site.sd,
-        (x, z) => {
-          const t = dim.getTopmostBlock({ x, z });
-          if (!t) throw new Error("unloaded");
-          return t.y;
-        },
-        (x, y, z) => {
-          const b = dim.getBlock({ x, y, z });
-          if (!b) throw new Error("unloaded");
-          return b.typeId;
-        },
-        (x, z) => {
-          try {
-            const b = typeof dim.getBiome === "function" ? dim.getBiome({ x, y: 64, z }) : null;
-            return b && b.id ? b.id : "";
-          } catch (err) {
-            return "";
-          }
-        },
-        J.force
-      );
+      const topAt = (x, z) => {
+        const t = dim.getTopmostBlock({ x, z });
+        if (!t) throw new Error("unloaded");
+        return t.y;
+      };
+      const typeAt = (x, y, z) => {
+        const b = dim.getBlock({ x, y, z });
+        if (!b) throw new Error("unloaded");
+        return b.typeId;
+      };
+      const biomeAt = (x, z) => {
+        try {
+          const b = typeof dim.getBiome === "function" ? dim.getBiome({ x, y: 64, z }) : null;
+          return b && b.id ? b.id : "";
+        } catch (err) {
+          return "";
+        }
+      };
+      if (J.force && J.force.hollow) {
+        if (METEOR_BIOME_DENY.test(biomeAt(J.site.x, J.site.z))) return endSite(false); // no hollow under an ocean or a frozen river
+        J.gen = hollowPlanGen(J.site.x, J.site.z, J.site.sd, topAt, typeAt, { shaft: J.force.shaft });
+      } else if (J.phase2) J.gen = hollowPlanGen(J.phase2.x, J.phase2.z, J.site.sd ^ 0x7777, topAt, typeAt, { shaft: J.phase2.shaft });
+      else J.gen = meteorPlanGen(J.site.x, J.site.z, J.site.sd, topAt, typeAt, biomeAt, J.force);
     }
     let r;
     const t0 = Date.now();
@@ -11996,7 +12010,40 @@ function meteorTick() {
     if (!r.done) return;
     const plan = r.value;
     J.gen = null;
+    if (J.phase2) {
+      // the second half: a Critter Hollow under the pit, joined to it by a shaft that goes down and down
+      const P = J.phase2;
+      J.phase2 = null;
+      if (plan) {
+        J.edits = P.first.edits.concat(plan.edits);
+        J.site.ch = P.first.chambers.concat(plan.chambers);
+        J.site.kinds = P.first.kinds.concat(plan.kinds);
+        J.site.sp = P.first.spots.concat(plan.spots);
+        J.site.imp = "hollow+" + P.first.imp;
+        J.site.tph = plan.tp;
+        J.site.hl = { p: plan.hollow.pouch, f: plan.hollow.floorY };
+      } else J.edits = P.first.edits; // no room for one: just the meteor
+      return;
+    }
     if (!plan) return endSite(false); // water: no site here
+    if (plan.imp === "hollow") {
+      J.site.hl = { p: plan.hollow.pouch, f: plan.hollow.floorY };
+      J.site.tph = plan.tp;
+    } else if (!(J.force && (J.force.noHollow || J.force.kind)) && Math.random() < HOLLOW_UNDER_METEOR && plan.meteor) {
+      // a shaft from the bottom of the pit to a hollow just below it (planned next tick, in slices like everything else)
+      const m = plan.meteor;
+      J.phase2 = { first: plan, x: m[0] + 6 + Math.floor(Math.random() * 6), z: m[2] + Math.floor(Math.random() * 8) - 4, shaft: { x: m[0], y: m[1] - 3, z: m[2] } };
+      hollowAreas(J.site.d, J.phase2.x, J.phase2.z, true);
+      J.site.y = plan.y;
+      J.site.ch = plan.chambers;
+      J.site.kinds = plan.kinds;
+      J.site.sp = plan.spots;
+      J.site.m = plan.meteor;
+      J.site.R = plan.R;
+      J.site.imp = plan.imp;
+      J.site.tp = plan.tp;
+      return;
+    }
     J.edits = plan.edits;
     J.site.y = plan.y;
     J.site.ch = plan.chambers;
@@ -12005,12 +12052,15 @@ function meteorTick() {
     J.site.m = plan.meteor;
     J.site.R = plan.R;
     J.site.imp = plan.imp; // vertical | angled | steep | skid
-    J.site.tp = plan.tp; // where its Critters hatch (dropped once they have)
+    J.site.tp = plan.imp === "hollow" ? [] : plan.tp; // where its Critters hatch (dropped once they have)
     return;
   }
-  const end = Math.min(J.edits.length, J.i + METEOR_EDITS_PER_TICK);
-  for (; J.i < end; J.i++) {
-    const [x, y, z, id] = J.edits[J.i];
+  let cost = 0; // a column fill (a hollow is dug out in columns) counts for more than one block
+  for (; J.i < J.edits.length && cost < METEOR_EDITS_PER_TICK; J.i++) {
+    const ed = J.edits[J.i];
+    const [x, y, z, id] = ed;
+    const y1 = ed.length > 4 ? ed[4] : y;
+    cost += 1 + (y1 - y) / 16;
     if (y < -64 || y > 319) continue; // outside the world: nothing to place
     let b;
     try {
@@ -12027,7 +12077,11 @@ function meteorTick() {
     }
     J.stuck = 0;
     try {
-      if (id.includes("|")) {
+      if (y1 > y) fillColumn(dim, x, y, z, y1, id[0] === "~" ? id.slice(1) : id, id[0] === "~");
+      else if (id[0] === "~") {
+        // only water, lava and falling blocks are replaced (the wall and roof of a hollow, so nothing runs or drops in)
+        if (SOFT_RE.test(b.typeId)) b.setType(id.slice(1));
+      } else if (id.includes("|")) {
         // a pebble pile, turned: only on a floor that's still solid once the dig is done
         const [rid, dir] = id.split("|");
         const under = b.below();
@@ -12037,10 +12091,35 @@ function meteorTick() {
   }
   if (J.i >= J.edits.length) endSite(true);
 }
+const SOFT_RE = /^minecraft:(flowing_)?(water|lava)$|^minecraft:(gravel|sand|red_sand)$/;
+const SOFT_TYPES = ["minecraft:water", "minecraft:flowing_water", "minecraft:lava", "minecraft:flowing_lava", "minecraft:gravel", "minecraft:sand", "minecraft:red_sand"];
+// one column of a site in one go (fillBlocks), or block by block where the API does not have it; `only` = just water, lava and falling blocks
+function fillColumn(dim, x, y, z, y1, id, only) {
+  y = Math.max(y, -64);
+  y1 = Math.min(y1, 319);
+  if (y1 < y) return;
+  if (typeof dim.fillBlocks === "function") {
+    try {
+      dim.fillBlocks(new MC.BlockVolume({ x, y, z }, { x, y: y1, z }), id, only ? { blockFilter: { includeTypes: SOFT_TYPES }, ignoreChunkBoundErrors: true } : { ignoreChunkBoundErrors: true });
+      return;
+    } catch (err) {}
+  }
+  for (let yy = y; yy <= y1; yy++) {
+    const b = dim.getBlock({ x, y: yy, z });
+    if (!b) continue;
+    if (only ? SOFT_RE.test(b.typeId) : !SITE_KEEP.test(b.typeId) && b.typeId !== id) b.setType(id);
+  }
+}
+// a hollow is too wide for one ticking area (4 chunks is the most): four more round it
+const HOLLOW_AREAS = [[50, 50], [-50, 50], [50, -50], [-50, -50]];
+function hollowAreas(dimId, x, z, add) {
+  HOLLOW_AREAS.forEach(([dx, dz], i) => areaRun(dimId, add ? "tickingarea add circle " + (x + dx) + " 64 " + (z + dz) + " 4 vc_meteor" + (i + 1) : "tickingarea remove vc_meteor" + (i + 1)));
+}
 function endSite(ok) {
   const J = meteorJob;
   meteorJob = null;
   areaRun(J.site.d, "tickingarea remove vc_meteor");
+  hollowAreas(J.site.d, 0, 0, false);
   if (!ok || !J.site.ch.length) return;
   const sites = loadSites();
   sites.push(J.site);
@@ -12050,7 +12129,9 @@ function endSite(ok) {
   const R = mulberry(J.site.sd ^ 0x5eed);
   J.site.ch.forEach((c, ci) => {
     if ((J.site.kinds || [])[ci] && J.site.kinds[ci] !== "den") return; // only a den has critters in it: the others are empty
-    const n = CRITTERS_PER_CHAMBER[0] + Math.floor(R() * (CRITTERS_PER_CHAMBER[1] - CRITTERS_PER_CHAMBER[0] + 1));
+    const hollowCh = J.site.hl && ci === J.site.ch.length - 1; // the Critter Hollow's own chamber is always the last one
+    const cnt = hollowCh ? HOLLOW_CAVE_CRITTERS : CRITTERS_PER_CHAMBER;
+    const n = cnt[0] + Math.floor(R() * (cnt[1] - cnt[0] + 1));
     const nooks = ((J.site.sp || [])[ci] || []).slice();
     for (let k = 0; k < n; k++) {
       try {
@@ -12940,22 +13021,28 @@ function ledgeSpot(e, goal) {
   };
   const ga = Math.atan2(goal.z - p.z, goal.x - p.x);
   const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]].sort((a, b) => Math.abs(Math.atan2(Math.sin(Math.atan2(a[1], a[0]) - ga), Math.cos(Math.atan2(a[1], a[0]) - ga))) - Math.abs(Math.atan2(Math.sin(Math.atan2(b[1], b[0]) - ga), Math.cos(Math.atan2(b[1], b[0]) - ga))));
-  for (const [dx, dz] of dirs.slice(0, 2)) {
-    const lx = bx + dx;
-    const lz = bz + dz;
-    for (const h of LEDGE_HEIGHTS) {
-      try {
-        let wall = true;
-        for (let k = 0; k < h; k++) if (!solid(lx, by + k, lz)) wall = false;
-        if (!wall) continue;
-        // the ledge block and the next one on both have something to stand on and 2 blocks of air above
-        if (!solid(lx + dx, by + h - 1, lz + dz)) continue;
-        let ok = true;
-        for (const [cx2, cz2] of [[lx, lz], [lx + dx, lz + dz]]) for (let k = 0; k < 2; k++) if (!air(cx2, by + h + k, cz2)) ok = false;
-        // headroom to haul itself up where it stands
-        for (let y = by + 3; y <= by + h + 2 && ok; y++) if (!air(bx, y, bz)) ok = false; // it is 3 tall: room above its head to rise h
-        if (ok) return { x: lx + dx * 0.5 + 0.5, y: by + h, z: lz + dz * 0.5 + 0.5, h, dx, dz };
-      } catch (err) {}
+  for (const [dx, dz] of dirs.slice(0, 3)) {
+    // the wall may be right against it or a block away: a critter that stops short of the face (its hitbox is wide) still has to climb it
+    for (const r of [1, 2]) {
+      const lx = bx + dx * r;
+      const lz = bz + dz * r;
+      const ex = bx + dx * (r - 1); // the cell it hauls itself up in, against the wall
+      const ez = bz + dz * (r - 1);
+      for (const h of LEDGE_HEIGHTS) {
+        try {
+          let wall = true;
+          for (let k = 0; k < h; k++) if (!solid(lx, by + k, lz)) wall = false;
+          if (!wall) continue;
+          // the ledge block and the next one on both have something to stand on and 2 blocks of air above
+          if (!solid(lx + dx, by + h - 1, lz + dz)) continue;
+          let ok = true;
+          for (const [cx2, cz2] of [[lx, lz], [lx + dx, lz + dz]]) for (let k = 0; k < 2; k++) if (!air(cx2, by + h + k, cz2)) ok = false;
+          // headroom to haul itself up where it stands (and, a block short of the wall, in the cell between)
+          for (let y = by + 3; y <= by + h + 2 && ok; y++) if (!air(bx, y, bz) || !air(ex, y, ez)) ok = false; // it is 3 tall: room above its head to rise h
+          if (r > 1) for (let y = by; y < by + 3 && ok; y++) if (!air(ex, y, ez)) ok = false; // the gap cell is clear
+          if (ok) return { x: lx + dx * 0.5 + 0.5, y: by + h, z: lz + dz * 0.5 + 0.5, h, dx, dz, r };
+        } catch (err) {}
+      }
     }
   }
   return null;
@@ -12976,7 +13063,7 @@ function ledgeClimb(e, c, goal, real) {
   c.climbCool = real + T + 40;
   setProp(e, "vc:climbing", true);
   faceTo(e, from.x + L.dx * 5, from.z + L.dz * 5);
-  const edge = { x: Math.floor(from.x) + 0.5 + L.dx * 0.35, z: Math.floor(from.z) + 0.5 + L.dz * 0.35 };
+  const edge = { x: Math.floor(from.x) + 0.5 + L.dx * (L.r - 1 + 0.35), z: Math.floor(from.z) + 0.5 + L.dz * (L.r - 1 + 0.35) };
   let k = 0;
   const id = system.runInterval(() => {
     try {
@@ -13118,10 +13205,15 @@ function rageStep(e, c, now, real, night) {
   if (drv && c.nat) stopChase(e, c);
   if (!drv && !c.nat && dh <= RAGE_NATIVE_R) startChase(e, c, T);
   else if (c.nat && dh > RAGE_NATIVE_R + 10) stopChase(e, c);
-  const stalled = d > 2.8 && moved < 0.5;
+  // stuck = barely moving this second, or going nowhere over the last few seconds (pacing back and forth at a wall is stuck too)
+  const trail = (c.trail = c.trail || []);
+  trail.push({ x: p.x, z: p.z });
+  if (trail.length > 4) trail.shift();
+  const going = trail.length >= 4 && Math.hypot(p.x - trail[0].x, p.z - trail[0].z) < 1.5;
+  const stalled = d > 2.8 && (moved < 0.5 || going);
   c.stuck = stalled ? (c.stuck || 0) + 1 : 0;
   // up onto a ledge 2-3 blocks high when its prey is up there or out of reach (owner, Dec 15)
-  if ((c.stuck >= 1 || (dh < 6 && T.location.y - p.y >= 1.5)) && ledgeClimb(e, c, T.location, real)) return;
+  if ((c.stuck >= 1 || (dh < 10 && T.location.y - p.y >= 1.5)) && ledgeClimb(e, c, T.location, real)) return;
   // a wall in the way is smashed, after a few seconds (more by night); with room to move it never smashes
   if (c.stuck >= RAGE_STUCK_SECS && real >= c.breakAt && real >= (c.smashCool || 0) && real >= (c.noSmash || 0)) {
     const w = wallAhead(e, T, c.wide || 0);
@@ -15156,10 +15248,10 @@ function smallHurt(e, by) {
     c.tgt = null;
   }
 }
-function hatch(s, n) {
+function hatch(s, n, spots) {
   const dim = world.getDimension(s.d);
   const m = s.m || [s.x, s.y - 4, s.z];
-  const tp = s.tp && s.tp.length ? s.tp : null; // the first brood is spread through the tunnels, crowded towards the den
+  const tp = spots && spots.length ? spots : s.tp && s.tp.length ? s.tp : null; // the first brood is spread through the tunnels, crowded towards the den
   for (let k = 0; k < n; k++) {
     try {
       const at = tp ? tp[Math.floor(Math.random() * tp.length)] : null;
@@ -15209,8 +15301,10 @@ function smallStep(list, sites, now, real) {
     if (s.cr !== undefined || s.b !== 2) continue;
     if (!playerPos.some((p) => p.dim === s.d && Math.hypot(p.x - s.x, p.z - s.z) < 96)) continue;
     s.cr = 1;
-    hatch(s, CRITTERS_AT_SITE[0] + Math.floor(Math.random() * (CRITTERS_AT_SITE[1] - CRITTERS_AT_SITE[0] + 1)));
+    if (!s.hl || (s.tp && s.tp.length)) hatch(s, CRITTERS_AT_SITE[0] + Math.floor(Math.random() * (CRITTERS_AT_SITE[1] - CRITTERS_AT_SITE[0] + 1)));
+    if (s.hl && s.tph) hatch(s, HOLLOW_CRITTERS[0] + Math.floor(Math.random() * (HOLLOW_CRITTERS[1] - HOLLOW_CRITTERS[0] + 1)), s.tph); // "tons of Critters" at the bottom
     delete s.tp; // not kept: the saved sites must stay small
+    delete s.tph;
     saveSites();
   }
   const ragers = new Map(); // dimension id -> raging Cave Critter positions, looked up once per step
@@ -15305,7 +15399,7 @@ function smallStep(list, sites, now, real) {
           if (s) {
             s.ore = (s.ore || 0) + 1;
             const count = list.filter((x) => smallSiteOf(x) === s).length;
-            if (s.ore >= CRITTER_ORE_PER_HATCH && count < CRITTER_CAP) {
+            if (s.ore >= CRITTER_ORE_PER_HATCH && count < (s.hl ? HOLLOW_CRITTER_CAP : CRITTER_CAP)) {
               s.ore -= CRITTER_ORE_PER_HATCH;
               hatch(s, 1); // fed: one more hatches from the meteor
             }
@@ -15339,6 +15433,17 @@ function smallStep(list, sites, now, real) {
       continue;
     }
     if (real < c.next) continue;
+    if (s.hl) {
+      // a Critter Hollow: they crowd about the pouch (it draws them) and out across the floor
+      const a2 = Math.random() * Math.PI * 2;
+      const r2 = Math.pow(Math.random(), 1.5) * 24;
+      if (m < 0.6 && !night) continue;
+      c.m = "walk";
+      c.tgt = { x: s.hl.p[0] + Math.cos(a2) * r2 + 0.5, y: s.hl.f + 2, z: s.hl.p[2] + Math.sin(a2) * r2 + 0.5 };
+      c.until = real + 20 * 40;
+      c.w = {};
+      continue;
+    }
     const a = Math.random() * Math.PI * 2;
     const r = Math.random() < 0.5 ? 12 + Math.random() * 6 : Math.random() * 8; // the rim, or the pit floor
     const tx = Math.floor(s.x + Math.cos(a) * r);
@@ -15417,3 +15522,57 @@ system.runInterval(() => {
     meteorJob = null;
   }
 }, 1);
+
+// ---- Critter Hollow blocks (Dec 16, owner): Critter web holds you like a cobweb; a web mass is sticky and springy like slime and honey, only
+// not as high. Blocks have no such components, so this watches every player deep underground (hollows are always below y 70) every 3 ticks.
+const WEB_ID = "vc:critter_web";
+const MASS_ID = "vc:critter_web_mass";
+const massFall = new Map(); // player id -> { vy, t } falling onto a mass
+system.runInterval(() => {
+  const now = system.currentTick;
+  for (const pl of world.getPlayers()) {
+    try {
+      const p = pl.location;
+      if (p.y > 72 || pl.isFlying) continue;
+      const d = pl.dimension;
+      const bx = Math.floor(p.x);
+      const bz = Math.floor(p.z);
+      const by = Math.floor(p.y);
+      const feet = d.getBlock({ x: bx, y: by, z: bz });
+      const head = d.getBlock({ x: bx, y: by + 1, z: bz });
+      if ((feet && feet.typeId === WEB_ID) || (head && head.typeId === WEB_ID)) pl.addEffect("slowness", 8, { amplifier: WEB_SLOW, showParticles: false });
+      const v = pl.getVelocity();
+      let mass = false;
+      let near = false; // a mass within 3 blocks below
+      for (let k = 0; k <= 3; k++) {
+        const b = d.getBlock({ x: bx, y: Math.floor(p.y - 0.1) - k, z: bz });
+        if (b && b.typeId === MASS_ID) {
+          near = true;
+          if (k === 0) mass = true;
+          break;
+        }
+        if (b && !b.isAir && !b.isLiquid && b.typeId !== WEB_ID) break;
+      }
+      if (near && v.y < -0.45 && !pl.isSneaking) {
+        massFall.set(pl.id, { vy: v.y, t: now });
+        pl.addEffect("slow_falling", 10, { amplifier: 0, showParticles: false }); // a soft landing: no fall damage
+      }
+      const f = massFall.get(pl.id);
+      if (f && now - f.t > 40) massFall.delete(pl.id);
+      if (mass && pl.isOnGround) {
+        pl.addEffect("slowness", MASS_STICK_TICKS, { amplifier: 1, showParticles: false }); // it holds on to you a little
+        if (f && !pl.isSneaking) {
+          massFall.delete(pl.id);
+          const up = Math.min(0.9, Math.max(0.25, -f.vy * MASS_BOUNCE));
+          try {
+            pl.applyKnockback({ x: 0, z: 0 }, up);
+          } catch (err) {
+            try {
+              pl.applyKnockback(0, 0, 0, up);
+            } catch (err2) {}
+          }
+        }
+      }
+    } catch (err) {}
+  }
+}, 3);
