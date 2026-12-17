@@ -184,6 +184,36 @@ export function* hollowPlanGen(cx, cz, seed, topAt, typeAt, opts) {
   }
   yield;
 
+  // 4b. web film: thin silky sheets over the walls and roof (one face of the cell; the block_face state is the face of the wall it lies on)
+  let films = 0;
+  const FACE_OF = [[1, 0, "west"], [-1, 0, "east"], [0, 1, "north"], [0, -1, "south"]];
+  for (let i = 0; i < 3500; i++) {
+    const x = Math.round(cx + (R0() * 2 - 1) * Rx * 1.05), z = Math.round(cz + (R0() * 2 - 1) * Rz * 1.05);
+    const c = colAt(x, z);
+    if (!c || R0() > 0.55) continue;
+    const y = c[0] + 1 + Math.floor(R0() * (c[1] - c[0] - 2));
+    const k = x + "," + y + "," + z;
+    if (web.has(k) || taken.has(k)) continue;
+    for (const [dx, dz, face] of FACE_OF) {
+      if (colAt(x + dx, z + dz)) continue; // rock on that side: the cavity ends there
+      web.add(k);
+      E.push([x, y, z, "vc:web_film|" + face]);
+      films++;
+      break;
+    }
+  }
+  for (let i = 0; i < 700; i++) {
+    const x = Math.round(cx + (R0() * 2 - 1) * Rx), z = Math.round(cz + (R0() * 2 - 1) * Rz);
+    const c = colAt(x, z);
+    if (!c || R0() > 0.6) continue;
+    const k = x + "," + (c[1] - 1) + "," + z;
+    if (web.has(k) || taken.has(k)) continue;
+    web.add(k);
+    E.push([x, c[1] - 1, z, "vc:web_film|down"]); // hangs from the roof
+    films++;
+  }
+  yield;
+
   // 5. nests on the floor: a pile of depleted ore round a hollowed core that is full of web, a dry fan, web on top, and the egg
   const nests = [];
   const target = Math.round(rr(HOLLOW_NESTS));
@@ -296,6 +326,6 @@ export function* hollowPlanGen(cx, cz, seed, topAt, typeAt, opts) {
     imp: "hollow",
     tp,
     biome: "",
-    hollow: { pouch: [cx, py, cz], floorY, roofY: roofC, nests, veins, shaft, piles: piles.length, webs: web.size, Rx, Rz, H },
+    hollow: { pouch: [cx, py, cz], floorY, films, roofY: roofC, nests, veins, shaft, piles: piles.length, webs: web.size, Rx, Rz, H },
   };
 }

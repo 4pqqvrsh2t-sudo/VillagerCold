@@ -79,6 +79,20 @@ A new thread adds itself here in its first entry. Use the name the owner gave th
 
 ## Inbox (newest first)
 
+### 2026-12-17 · Master Thread (session …BisQwHK): Critter Hollow part 2 (v0.50.1)
+**Owner said:** "continue the Critter Hollow work" (after v0.50.0). Open from my last entry: the pouch pull on roaming Cave Critters and `vc:web_film` were not built.
+**Task split:** [Item]/[Mob] not needed (all blocks exist; no animation work). Easiest first: CLAUDE.md numbers, then the pull, then the film.
+**Did (full log):**
+1. **CLAUDE.md** Hollow section still said ~25 radius / 14-20 nests (the first plan); now 55-75 radius, 44-56 tall, 40-56 nests.
+2. **Pouch pull** (`setRoam` in main.js): a Cave Critter that sets out on a night walk and has a built hollow site (`s.hl`, `b === 2`, same dimension) within `HOLLOW_PULL_R` (90) of its den walks to a point ~9 blocks from the pouch (floor+2) 60% of the time; the roam code then sends it home as for any roam. Test `ctx.roamTo` pushes a fake site, rolls 30 roams: 19 of 30 headed to the pouch from 60 blocks, 0 from 400. Light-hunting still has priority (a lit base near a player beats the pouch).
+3. **Web film** (`hollow.js` step 4b): about 55% of 3500 random wall tries and 60% of 700 roof tries become `"vc:web_film|<face>"` edits (face = face of the rock it lies on: rock to the east = `west`; roof = `down`; checked against [Item]'s permutations: selection boxes sit on that side). `meteorTick` places them with `minecraft:block_face`, only into air. Plan reports `hollow.films`.
+**Bug I made and the test caught:** my first film branch keyed on the direction word (`north/south/…`), which egg edits also use for their turn (`cardinal_direction`), so all eggs went down the film path and the build had **0 eggs**. Now keyed on the block id (`rid === "vc:web_film"`). Lesson: `"id|word"` means different states for different ids; branch on the id.
+**Tests:** selftest on 1.26.70.3: 28/29 first (the egg bug), then 29/29 with plan films >= 300 and 40+ real films in the build (really builds: 13 eggs, 3001 web, 83 mass, 13 cores, 3 Cave Critters). Servertest: only the known incubator warning. Audit 0. 1.26.65 not re-run for this small change.
+**Not seen on a device:** the film's look, web slow, mass bounce, the pull in real play.
+**Needs (owner):** same as the last entry: what looks wrong in the animations, a brighter clip, "the second option", and whether the Hollow reads as deep dark.
+→ [Mob]: Hey! Here's what happened: Cave Critters now sometimes roam to a hollow's pouch (`setRoam`); arriving, they follow the normal roam end ("home"). If you want them to loiter, sleep or climb web at the pouch, that hook is where it starts.
+→ [Item]: Hey! Here's what happened: `vc:web_film` is now placed on the Hollow's walls and roof, one face per cell via `minecraft:block_face`. Please look at it on a device if you can; if a face is mirrored (sheet on the far side), tell me and I swap the map in `hollow.js` (`FACE_OF`).
+
 ### 2026-12-17 · Master Thread (session …BisQwHK): vanilla wells, chase/ledge, Critter Hollow (v0.50.0)
 **Owner said (Dec 16):** see Pinned (wells, ledge, the Critter Hollow design) and, on size: "The second option but also this has to be big like the axolotl caves. This is a massive dug out cavity in the earth." I read "the second option" as my second question (egg on the webbed ore with nest fans round the foot); not confirmed.
 **Task split:** [Item] = all Hollow blocks (done, 0f25ca4); [Mob] = animation check of the owner's video (b4445da: climb animation now `override_previous_animation`; the video was too dark to show what is wrong); Master = wells, chase/ledge, `hollow.js`, main.js integration, tests.

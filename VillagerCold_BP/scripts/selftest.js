@@ -293,6 +293,8 @@ export function createSelfTest(ctx) {
       if ((by["vc:critter_web_mass"] || 0) < 600) bad.push("web mass only " + by["vc:critter_web_mass"]);
       if ((by["vc:critter_web"] || 0) < 1500) bad.push("web only " + by["vc:critter_web"]);
       if (H.nests.length < 30) bad.push("nests " + H.nests.length);
+      if (!(H.films >= 300)) bad.push("web film only " + H.films);
+      if (p.edits.filter((e) => typeof e[3] === "string" && e[3].startsWith("vc:web_film|") && !["up", "down", "north", "south", "east", "west"].includes(e[3].slice(12))).length) bad.push("a web film has no face");
       if ((by["vc:critter_egg"] || 0) !== H.nests.length) bad.push("eggs " + by["vc:critter_egg"] + " vs nests " + H.nests.length);
       if ((by["vc:depleted_ore_webbed"] || 0) < H.nests.length) bad.push("webbed cores " + by["vc:depleted_ore_webbed"]);
       if (depleted < 3 * H.nests.length) bad.push("depleted ores " + depleted + " for " + H.nests.length + " nests");
@@ -338,6 +340,8 @@ export function createSelfTest(ctx) {
         if (web < 200) bad.push("web " + web);
         if (mass < 20) bad.push("mass " + mass);
         if (webbed < 8) bad.push("webbed cores " + webbed);
+        const film = count("vc:web_film");
+        if (film < 40) bad.push("web film " + film);
         const cc = dim.getEntities({ type: "vc:cave_critter", location: { x: px, y: py, z: pz }, maxDistance: 80 }).length;
         if (cc < 3) bad.push("cave critters " + cc);
         if (bad.length) return bad;
@@ -346,6 +350,17 @@ export function createSelfTest(ctx) {
       return { never: why };
     });
 
+    await check("critter hollow: its pouch draws a roaming Cave Critter", async () => {
+      const bx = PX + 20, bz = PZ + 30;
+      const e = dim.spawnEntity("vc:cave_critter", { x: bx + 0.5, y: Y, z: bz + 0.5 });
+      await wait(5);
+      const r = ctx.roamTo(e, [bx + 60, Y - 20, bz]);
+      const far = ctx.roamTo(e, [bx + 400, Y - 20, bz]); // out of reach: never pulled
+      try { e.remove(); } catch (er) {}
+      if (r.hits < 10) return { r, far };
+      if (far.hits > 0) return { r, far, why: "pulled from beyond HOLLOW_PULL_R" };
+      return "pulled " + r.hits + " of 30 roams (60 blocks away); none from 400 away";
+    });
     await check("cave critter ledge climb: 2-3 blocks with room, never 4 high or through a 1-block gap", async () => {
       const bx = PX + 20, bz = PZ + 30, y0 = Y;
       const out = [];
