@@ -100,6 +100,29 @@ def ground_blocks(lang, terrain):
         gh.dump(os.path.join(BP, "loot_tables/blocks", ident + ".json"), loot("vc:" + ident, base))
         lang.append("tile.vc:%s.name=%s" % (ident, label))
 
+# ---------------------------------------------------------------- 5: Critter Bow (the vanilla bow, dry chitin limbs and silk string)
+BOW_MAP = {(137, 103, 39): (152, 144, 136), (104, 78, 30): (118, 110, 104), (73, 54, 21): (86, 80, 78), (40, 30, 11): (38, 36, 44),
+           (68, 68, 68): (86, 96, 116), (107, 107, 107): (130, 142, 162), (150, 150, 150): (166, 178, 198), (177, 177, 177): (190, 200, 216),
+           (216, 216, 216): (222, 230, 242), (255, 255, 255): (240, 244, 250)}
+def bow_icon(name):
+    return [BOW_MAP.get(tuple(c[:3]), tuple(c[:3])) + (255,) if c[3] else (0, 0, 0, 0) for c in vt(name)]
+
+def bow(lang, items):
+    for tex, src in (("critter_bow", "item_bow"), ("critter_bow_pulling_0", "item_bow_pulling_0"), ("critter_bow_pulling_1", "item_bow_pulling_1"), ("critter_bow_pulling_2", "item_bow_pulling_2")):
+        gv.write_png(os.path.join(RP, "textures/items", tex + ".png"), 16, 16, bow_icon(src))
+        items["vc:" + tex] = {"textures": "textures/items/" + tex}
+    comp = {"minecraft:icon": "vc:critter_bow", "minecraft:display_name": {"value": "item.vc:critter_bow.name"}, "minecraft:max_stack_size": 1,
+            "minecraft:hand_equipped": True, "minecraft:durability": {"max_durability": 384},
+            "minecraft:enchantable": {"slot": "bow", "value": 1},
+            "minecraft:repairable": {"repair_items": [{"items": ["vc:critter_silk"], "repair_amount": "context.other->query.remaining_durability + 0.12 * context.other->query.max_durability"}]},
+            "minecraft:use_modifiers": {"use_duration": 3600, "movement_modifier": 0.35},
+            "minecraft:use_animation": "bow",
+            "minecraft:shooter": {"ammunition": [{"item": "minecraft:arrow", "use_offhand": True, "search_inventory": True, "use_in_creative": True}],
+                                  "max_draw_duration": 1.0, "scale_power_by_draw_duration": True, "charge_on_draw": True}}
+    gh.dump(os.path.join(BP, "items", "critter_bow.json"), {"format_version": "1.21.60", "minecraft:item": {"description": {"identifier": "vc:critter_bow", "menu_category": {"category": "equipment", "group": "minecraft:itemGroup.name.bow"}}, "components": comp}})
+    gh.dump(os.path.join(BP, "recipes", "critter_bow.json"), gh.recipe("shaped", "critter_bow", {"pattern": [" ts", "t s", " ts"], "key": {"t": {"item": "minecraft:stick"}, "s": {"item": "vc:critter_silk"}}}, "vc:critter_bow"))
+    lang.append("item.vc:critter_bow.name=Critter Bow")
+
 def main():
     lang, items, terrain = [], {}, {}
     # 2 silk
@@ -108,6 +131,7 @@ def main():
     write_item("critter_silk", {}, "Critter Silk")
     lang.append("item.vc:critter_silk.name=Critter Silk")
     ground_blocks(lang, terrain)
+    bow(lang, items)
     gh.ensure_json_keys(os.path.join(RP, "textures/item_texture.json"), "texture_data", items)
     gh.ensure_json_keys(os.path.join(RP, "textures/terrain_texture.json"), "texture_data", terrain)
     gh.ensure_lang(lang)

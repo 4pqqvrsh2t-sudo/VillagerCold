@@ -376,6 +376,18 @@
     },
     "vc:critter_silk": {
       "textures": "textures/items/critter_silk"
+    },
+    "vc:critter_bow": {
+      "textures": "textures/items/critter_bow"
+    },
+    "vc:critter_bow_pulling_0": {
+      "textures": "textures/items/critter_bow_pulling_0"
+    },
+    "vc:critter_bow_pulling_1": {
+      "textures": "textures/items/critter_bow_pulling_1"
+    },
+    "vc:critter_bow_pulling_2": {
+      "textures": "textures/items/critter_bow_pulling_2"
     }
   }
 }

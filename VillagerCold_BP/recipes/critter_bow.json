@@ -1,0 +1,33 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "vc:critter_bow"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      " ts",
+      "t s",
+      " ts"
+    ],
+    "key": {
+      "t": {
+        "item": "minecraft:stick"
+      },
+      "s": {
+        "item": "vc:critter_silk"
+      }
+    },
+    "result": {
+      "item": "vc:critter_bow",
+      "count": 1
+    },
+    "unlock": [
+      {
+        "item": "vc:critter_silk"
+      }
+    ]
+  }
+}
