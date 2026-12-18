@@ -115,10 +115,8 @@ def bow(lang, items):
             "minecraft:hand_equipped": True, "minecraft:durability": {"max_durability": 384},
             "minecraft:enchantable": {"slot": "bow", "value": 1},
             "minecraft:repairable": {"repair_items": [{"items": ["vc:critter_silk"], "repair_amount": "context.other->query.remaining_durability + 0.12 * context.other->query.max_durability"}]},
-            "minecraft:use_modifiers": {"use_duration": 3600, "movement_modifier": 0.35},
-            "minecraft:use_animation": "bow",
-            "minecraft:shooter": {"ammunition": [{"item": "minecraft:arrow", "use_offhand": True, "search_inventory": True, "use_in_creative": True}],
-                                  "max_draw_duration": 1.0, "scale_power_by_draw_duration": True, "charge_on_draw": True}}
+            "minecraft:use_modifiers": {"use_duration": 3.0, "movement_modifier": 0.35},
+            "minecraft:use_animation": "bow"}
     gh.dump(os.path.join(BP, "items", "critter_bow.json"), {"format_version": "1.21.60", "minecraft:item": {"description": {"identifier": "vc:critter_bow", "menu_category": {"category": "equipment", "group": "minecraft:itemGroup.name.bow"}}, "components": comp}})
     gh.dump(os.path.join(BP, "recipes", "critter_bow.json"), gh.recipe("shaped", "critter_bow", {"pattern": [" ts", "t s", " ts"], "key": {"t": {"item": "minecraft:stick"}, "s": {"item": "vc:critter_silk"}}}, "vc:critter_bow"))
     lang.append("item.vc:critter_bow.name=Critter Bow")

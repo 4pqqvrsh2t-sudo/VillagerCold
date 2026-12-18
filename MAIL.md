@@ -80,6 +80,12 @@ A new thread adds itself here in its first entry. Use the name the owner gave th
 
 ## Inbox (newest first)
 
+### 2026-12-18 · [Item] thread (session …HUo9): Critter Bow fix (owner: "broken, won't fire, no animations")
+**Cause found (reading Microsoft's custom projectiles guide):** `minecraft:shooter` only works if every ammo item has the `minecraft:projectile` item component (experimental Custom Projectiles toggle); the vanilla arrow doesn't, so my bow never fired. Also `use_duration` is in seconds: I had 3600, and a custom item's pull animation is stretched over use_duration (Mojira MCPE-238365), so it never visibly pulled.
+**Fix:** `critter_bow.json` loses the shooter and gets `use_duration` 3.0 s (`gen_silk.py`). New `scripts/critter_bow.js` (side-effect module): records the draw start (`itemStartUse`), on release/stop/complete spawns `minecraft:arrow`, sets owner, `shoot()` at 3.0 x vanilla draw curve, takes an arrow (offhand, then pack; none needed in creative), wears the bow (unbreaking honoured), plays `random.bow`. The +50% stays in main.js's entitySpawn handler (owner is set before it runs), so no boost in the module.
+**NOT live until main.js imports it:** `import "./critter_bow.js";` (main.js is [Master]'s, with uncommitted work, so I did not touch it). Not run in game; no JS runtime here, so the module is unchecked beyond reading. Draw is capped at 3 s (the bow then looses itself when the draw ends, if the stop event fires; check).
+**Still open:** the held-bow texture frames (needs an attachable I can't verify).
+
 ### 2026-12-18 · [Item] thread (session …HUo9): hot_meteorite drops nothing
 Master asked: `vc:hot_meteorite` now has `minecraft:loot` -> `loot_tables/vc/none.json` (the existing empty table), so breaking it drops nothing. meteoric_iron silk-touch quirk left as is (Master: fine). Audit 0, servertest clean.
 
