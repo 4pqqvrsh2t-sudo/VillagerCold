@@ -119,6 +119,17 @@ def bow(lang, items):
             "minecraft:use_animation": "bow"}
     gh.dump(os.path.join(BP, "items", "critter_bow.json"), {"format_version": "1.21.60", "minecraft:item": {"description": {"identifier": "vc:critter_bow", "menu_category": {"category": "equipment", "group": "minecraft:itemGroup.name.bow"}}, "components": comp}})
     gh.dump(os.path.join(BP, "recipes", "critter_bow.json"), gh.recipe("shaped", "critter_bow", {"pattern": [" ts", "t s", " ts"], "key": {"t": {"item": "minecraft:stick"}, "s": {"item": "vc:critter_silk"}}}, "vc:critter_bow"))
+    att = {"format_version": "1.10.0", "minecraft:attachable": {"description": {
+        "identifier": "vc:critter_bow",
+        "materials": {"default": "entity_alphatest", "enchanted": "entity_alphatest_glint"},
+        "textures": {"default": "textures/items/critter_bow", "bow_pulling_0": "textures/items/critter_bow_pulling_0", "bow_pulling_1": "textures/items/critter_bow_pulling_1",
+                     "bow_pulling_2": "textures/items/critter_bow_pulling_2", "enchanted": "textures/misc/enchanted_item_glint"},
+        "geometry": {"default": "geometry.bow_standby", "bow_pulling_0": "geometry.bow_pulling_0", "bow_pulling_1": "geometry.bow_pulling_1", "bow_pulling_2": "geometry.bow_pulling_2"},
+        "animations": {"wield": "animation.bow.wield", "wield_first_person_pull": "animation.bow.wield_first_person_pull"},
+        "scripts": {"pre_animation": ["variable.charge_amount = math.clamp((query.main_hand_item_max_duration - (query.main_hand_item_use_duration - query.frame_alpha + 1.0)) / 10.0, 0.0, 1.0f);"],
+                    "animate": ["wield", {"wield_first_person_pull": "query.main_hand_item_use_duration > 0.0f && c.is_first_person"}]},
+        "render_controllers": ["controller.render.bow"]}}}
+    gh.dump(os.path.join(RP, "attachables", "critter_bow.json"), att)
     lang.append("item.vc:critter_bow.name=Critter Bow")
 
 def main():
