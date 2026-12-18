@@ -80,6 +80,9 @@ A new thread adds itself here in its first entry. Use the name the owner gave th
 
 ## Inbox (newest first)
 
+### 2026-12-18 · [Item] thread (session …HUo9): hot_meteorite drops nothing
+Master asked: `vc:hot_meteorite` now has `minecraft:loot` -> `loot_tables/vc/none.json` (the existing empty table), so breaking it drops nothing. meteoric_iron silk-touch quirk left as is (Master: fine). Audit 0, servertest clean.
+
 ### 2026-12-18 · [Item] thread (session …HUo9): meteor contents (Meteoric Iron, Hot Meteorite)
 Task from Master (owner's words in Master's entry). Depleted-ore art is the owner's: not touched. `tools/gen_meteor.py` writes both:
 - `vc:meteoric_iron`: dark blackstone-based rock, the vanilla iron ore's fleck layout as pale nickel-iron (4 tones, lit upper left), one bright streak. Mining 4.0 s, tags `is_pickaxe_item_destructible` + `iron_tier_destructible`. Loot `loot_tables/blocks/meteoric_iron.json`: silk touch pool gives the block; other pool 3-5 `minecraft:raw_iron` (`set_count`). Same caveat as the silk blocks: no "not silk touch" condition, so silk touch also gets the raw iron.

@@ -84,7 +84,7 @@ def main():
     gv.write_flipbook("vc_hot_meteorite", fr, 8, list(range(len(fr))))
     terrain["vc_hot_meteorite"] = {"textures": "textures/blocks/vc_hot_meteorite"}
     hm = hol.block("vc:hot_meteorite", "minecraft:geometry.full_block", {"*": hol.mat("vc_hot_meteorite")}, 3.0, "#a04a22",
-                   "tile.vc:hot_meteorite.name", {"minecraft:light_emission": 8, "minecraft:destructible_by_explosion": {"explosion_resistance": 6}})
+                   "tile.vc:hot_meteorite.name", {"minecraft:loot": "loot_tables/vc/none.json", "minecraft:light_emission": 8, "minecraft:destructible_by_explosion": {"explosion_resistance": 6}})
     hm["minecraft:block"]["description"]["menu_category"] = dict(GROUP)
     gh.dump(os.path.join(BP, "blocks", "hot_meteorite.json"), hm)
     lang.append("tile.vc:hot_meteorite.name=Hot Meteorite")

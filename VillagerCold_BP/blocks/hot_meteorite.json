@@ -21,6 +21,7 @@
       },
       "minecraft:map_color": "#a04a22",
       "minecraft:display_name": "tile.vc:hot_meteorite.name",
+      "minecraft:loot": "loot_tables/vc/none.json",
       "minecraft:light_emission": 8,
       "minecraft:destructible_by_explosion": {
         "explosion_resistance": 6
