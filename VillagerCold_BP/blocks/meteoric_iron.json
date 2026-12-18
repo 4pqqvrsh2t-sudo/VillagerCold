@@ -1,0 +1,32 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:block": {
+    "description": {
+      "identifier": "vc:meteoric_iron",
+      "menu_category": {
+        "category": "nature",
+        "group": "vc:itemGroup.name.meteorite"
+      }
+    },
+    "components": {
+      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "vc_meteoric_iron",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 4.0
+      },
+      "minecraft:map_color": "#5a5660",
+      "minecraft:display_name": "tile.vc:meteoric_iron.name",
+      "minecraft:loot": "loot_tables/blocks/meteoric_iron.json",
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 6
+      },
+      "tag:minecraft:is_pickaxe_item_destructible": {},
+      "tag:minecraft:iron_tier_destructible": {}
+    }
+  }
+}

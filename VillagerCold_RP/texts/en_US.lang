@@ -214,3 +214,6 @@ tile.vc:silk_red_sand.name=Silk Red Sand
 tile.vc:silk_mud.name=Silk Mud
 tile.vc:silk_snow.name=Silk Snow Block
 item.vc:critter_bow.name=Critter Bow
+tile.vc:meteoric_iron.name=Meteoric Iron
+itemGroup.name.vc:meteorite=Meteorite
+tile.vc:hot_meteorite.name=Hot Meteorite

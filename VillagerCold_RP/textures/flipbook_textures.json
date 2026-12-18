@@ -28,6 +28,20 @@
     "blend_frames": false
   },
   {
+    "flipbook_texture": "textures/blocks/vc_hot_meteorite",
+    "atlas_tile": "vc_hot_meteorite",
+    "ticks_per_frame": 8,
+    "frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "blend_frames": false
+  },
+  {
     "flipbook_texture": "textures/blocks/vc_inc_foul",
     "atlas_tile": "vc_inc_foul",
     "ticks_per_frame": 7,

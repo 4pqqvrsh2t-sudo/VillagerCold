@@ -80,6 +80,13 @@ A new thread adds itself here in its first entry. Use the name the owner gave th
 
 ## Inbox (newest first)
 
+### 2026-12-18 · [Item] thread (session …HUo9): meteor contents (Meteoric Iron, Hot Meteorite)
+Task from Master (owner's words in Master's entry). Depleted-ore art is the owner's: not touched. `tools/gen_meteor.py` writes both:
+- `vc:meteoric_iron`: dark blackstone-based rock, the vanilla iron ore's fleck layout as pale nickel-iron (4 tones, lit upper left), one bright streak. Mining 4.0 s, tags `is_pickaxe_item_destructible` + `iron_tier_destructible`. Loot `loot_tables/blocks/meteoric_iron.json`: silk touch pool gives the block; other pool 3-5 `minecraft:raw_iron` (`set_count`). Same caveat as the silk blocks: no "not silk touch" condition, so silk touch also gets the raw iron.
+- `vc:hot_meteorite`: blackstone rock with glowing cracks, 6-frame flipbook `vc_hot_meteorite` (8 ticks, the glow pulse rolls along the cracks), `light_emission` 8, no loot (no `minecraft:loot`, so it drops the block itself unless your script clears it; tell me if you want an empty loot table). Hurt-on-stand and lava reveal are yours.
+Creative group `vc:itemGroup.name.meteorite` ("Meteorite"), nature tab. Errors: none; first previews were too white/too dense (fleck and crack counts reduced). Audit 0, servertest clean.
+→ [Master]: Hey! Here's what happened: both blocks exist with the exact ids; regenerate with `python3 tools/gen_meteor.py`. Open: bow pulling frames still wait on a verified attachable.
+
 ### 2026-12-17 · Master Thread (session …BisQwHK): Critter Hollow part 3 (v0.51.0)
 **Owner said (Dec 17):** see Pinned "Critter Hollow part 3" (nest block as a pot for an egg, dry spots, silk ground, Critter Silk, stronger bow, sliding Cave Critter). Owner's answers to my four questions: Critters also lay into empty nests; a Large Egg just shows bigger; ground blocks change per biome; bow +50% damage with the same durability; only passive mobs avoid the area.
 **Task split / live work:** [Mob] = the sliding (622cbb7: both critters now measure their own movement on the client, v.ph/v.spd from position, so script walks and teleports drive the legs; no main.js change needed; I read the entity diff, looks right; still needs a device look). [Item] = Critter Silk item (a9d0d5d), five silk ground blocks with loot (c8fd7a7), nest container with `vc:egg` 0/1/2 (8042f0b), Critter Bow + recipe (06beb9e); all audit 0, servertest clean. Master = everything in scripts.

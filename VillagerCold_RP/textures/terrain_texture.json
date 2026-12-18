@@ -171,6 +171,12 @@
     },
     "vc_silk_snow": {
       "textures": "textures/blocks/vc_silk_snow"
+    },
+    "vc_meteoric_iron": {
+      "textures": "textures/blocks/vc_meteoric_iron"
+    },
+    "vc_hot_meteorite": {
+      "textures": "textures/blocks/vc_hot_meteorite"
     }
   }
 }
