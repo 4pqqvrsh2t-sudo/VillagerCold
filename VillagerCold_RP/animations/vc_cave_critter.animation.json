@@ -317,14 +317,14 @@
           "rotation": [
             "-80 + (math.mod(q.anim_time, 2.6) < 0.7 ? math.sin(q.anim_time * 900) * 1.8 : 0)",
             0,
-            -30
+            30
           ]
         },
         "forearm0": {
           "rotation": [
             -140,
             0,
-            -45
+            45
           ]
         },
         "hand0": {
@@ -359,14 +359,14 @@
           "rotation": [
             "-80 - (math.mod(q.anim_time, 2.6) < 0.7 ? math.sin(q.anim_time * 900) * 1.8 : 0)",
             0,
-            30
+            -30
           ]
         },
         "forearm1": {
           "rotation": [
             -140,
             0,
-            45
+            -45
           ]
         },
         "hand1": {
@@ -961,49 +961,49 @@
       "bones": {
         "body": {
           "rotation": [
-            "math.sin(v.attack_time * 180) * 18",
+            "math.sin(v.at * 180) * 18",
             0,
             0
           ]
         },
         "arm0": {
           "rotation": [
-            "-math.sin(v.attack_time * 180) * 140",
+            "-math.sin(v.at * 180) * 140",
             0,
-            "math.sin(v.attack_time * 180) * 10"
+            "math.sin(v.at * 180) * 10"
           ]
         },
         "arm1": {
           "rotation": [
-            "-math.sin(math.clamp(v.attack_time * 1.3 - 0.3, 0, 1) * 180) * 120",
+            "-math.sin(math.clamp(v.at * 1.3 - 0.3, 0, 1) * 180) * 120",
             0,
-            "-math.sin(v.attack_time * 180) * 10"
+            "-math.sin(v.at * 180) * 10"
           ]
         },
         "forearm0": {
           "rotation": [
-            "-math.sin(v.attack_time * 180) * 30",
+            "-math.sin(v.at * 180) * 30",
             0,
             0
           ]
         },
         "forearm1": {
           "rotation": [
-            "-math.sin(v.attack_time * 180) * 30",
+            "-math.sin(v.at * 180) * 30",
             0,
             0
           ]
         },
         "jaw": {
           "rotation": [
-            "math.sin(v.attack_time * 180) * 35",
+            "math.sin(v.at * 180) * 35",
             0,
             0
           ]
         },
         "head": {
           "rotation": [
-            "-math.sin(v.attack_time * 180) * 15",
+            "-math.sin(v.at * 180) * 15",
             0,
             0
           ]
@@ -1191,7 +1191,7 @@
             "0.0": [
               -80,
               0,
-              -30
+              30
             ],
             "0.9": [
               -10,
@@ -1210,7 +1210,7 @@
             "0.0": [
               -80,
               0,
-              30
+              -30
             ],
             "0.9": [
               -10,
@@ -1229,7 +1229,7 @@
             "0.0": [
               -140,
               0,
-              -45
+              45
             ],
             "1.0": [
               -30,
@@ -1248,7 +1248,7 @@
             "0.0": [
               -140,
               0,
-              45
+              -45
             ],
             "1.0": [
               -30,
@@ -3219,6 +3219,271 @@
         }
       },
       "override_previous_animation": true
+    },
+    "animation.vc_cave_critter.attack_b": {
+      "loop": true,
+      "bones": {
+        "body": {
+          "rotation": [
+            "10 * math.sin(v.at * 180)",
+            "45 * math.sin(v.at * 360)",
+            0
+          ]
+        },
+        "head": {
+          "rotation": [
+            "-8 * math.sin(v.at * 180)",
+            "-30 * math.sin(v.at * 360)",
+            0
+          ]
+        },
+        "jaw": {
+          "rotation": [
+            "25 * math.sin(v.at * 180)",
+            0,
+            0
+          ]
+        },
+        "arm0": {
+          "rotation": [
+            "-85 * math.sin(v.at * 180)",
+            "-20 * math.sin(v.at * 360)",
+            0
+          ]
+        },
+        "arm1": {
+          "rotation": [
+            "-60 * math.sin(v.at * 180)",
+            0,
+            0
+          ]
+        },
+        "forearm0": {
+          "rotation": [
+            "-20 * math.sin(v.at * 180)",
+            0,
+            0
+          ]
+        },
+        "forearm1": {
+          "rotation": [
+            "-25 * math.sin(v.at * 180)",
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.vc_cave_critter.attack_c": {
+      "loop": true,
+      "bones": {
+        "body": {
+          "rotation": [
+            "30 * (math.clamp(v.at / 0.4, 0, 1) * (1 - math.clamp((v.at - 0.42) / 0.12, 0, 1))) - 18 * (math.clamp((v.at - 0.42) / 0.12, 0, 1) * (1 - math.clamp((v.at - 0.7) / 0.3, 0, 1)))",
+            0,
+            0
+          ]
+        },
+        "head": {
+          "rotation": [
+            "-25 * (math.clamp(v.at / 0.4, 0, 1) * (1 - math.clamp((v.at - 0.42) / 0.12, 0, 1))) + 20 * (math.clamp((v.at - 0.42) / 0.12, 0, 1) * (1 - math.clamp((v.at - 0.7) / 0.3, 0, 1)))",
+            0,
+            0
+          ]
+        },
+        "jaw": {
+          "rotation": [
+            "30 * (math.clamp(v.at / 0.4, 0, 1) * (1 - math.clamp((v.at - 0.42) / 0.12, 0, 1)))",
+            0,
+            0
+          ]
+        },
+        "arm0": {
+          "rotation": [
+            "-165 * (math.clamp(v.at / 0.4, 0, 1) * (1 - math.clamp((v.at - 0.42) / 0.12, 0, 1))) + 25 * (math.clamp((v.at - 0.42) / 0.12, 0, 1) * (1 - math.clamp((v.at - 0.7) / 0.3, 0, 1)))",
+            0,
+            0
+          ]
+        },
+        "arm1": {
+          "rotation": [
+            "-165 * (math.clamp(v.at / 0.4, 0, 1) * (1 - math.clamp((v.at - 0.42) / 0.12, 0, 1))) + 25 * (math.clamp((v.at - 0.42) / 0.12, 0, 1) * (1 - math.clamp((v.at - 0.7) / 0.3, 0, 1)))",
+            0,
+            0
+          ]
+        },
+        "forearm0": {
+          "rotation": [
+            "-30 * (math.clamp(v.at / 0.4, 0, 1) * (1 - math.clamp((v.at - 0.42) / 0.12, 0, 1)))",
+            0,
+            0
+          ]
+        },
+        "forearm1": {
+          "rotation": [
+            "-30 * (math.clamp(v.at / 0.4, 0, 1) * (1 - math.clamp((v.at - 0.42) / 0.12, 0, 1)))",
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.vc_cave_critter.attack_d": {
+      "loop": true,
+      "bones": {
+        "root": {
+          "position": [
+            0,
+            0,
+            "-6 * math.sin(v.at * 180)"
+          ]
+        },
+        "body": {
+          "rotation": [
+            "32 * math.sin(v.at * 180)",
+            0,
+            0
+          ]
+        },
+        "head": {
+          "rotation": [
+            "-14 * math.sin(v.at * 180)",
+            0,
+            0
+          ]
+        },
+        "jaw": {
+          "rotation": [
+            "40 * math.sin(v.at * 180)",
+            0,
+            0
+          ]
+        },
+        "leg0": {
+          "rotation": [
+            "-30 * math.sin(v.at * 180)",
+            0,
+            0
+          ]
+        },
+        "leg1": {
+          "rotation": [
+            "20 * math.sin(v.at * 180)",
+            0,
+            0
+          ]
+        },
+        "arm0": {
+          "rotation": [
+            "-110 * math.sin(math.clamp(v.at * 2, 0, 1) * 180)",
+            0,
+            0
+          ]
+        },
+        "arm1": {
+          "rotation": [
+            "-110 * math.sin(math.clamp(v.at * 2 - 0.6, 0, 1) * 180)",
+            0,
+            0
+          ]
+        },
+        "forearm0": {
+          "rotation": [
+            "-40 * math.sin(v.at * 180)",
+            0,
+            0
+          ]
+        },
+        "forearm1": {
+          "rotation": [
+            "-40 * math.sin(v.at * 180)",
+            0,
+            0
+          ]
+        },
+        "hand0": {
+          "rotation": [
+            "-40 * math.sin(v.at * 180)",
+            0,
+            0
+          ]
+        },
+        "hand1": {
+          "rotation": [
+            "-40 * math.sin(v.at * 180)",
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.vc_cave_critter.attack_e": {
+      "loop": true,
+      "bones": {
+        "body": {
+          "rotation": [
+            "22 * (math.clamp(v.at / 0.3, 0, 1) * (1 - math.clamp((v.at - 0.8) / 0.2, 0, 1))) + 8 * (math.sin(v.at * 1500) * math.clamp((v.at - 0.35) / 0.1, 0, 1) * (1 - math.clamp((v.at - 0.8) / 0.2, 0, 1)))",
+            0,
+            0
+          ]
+        },
+        "head": {
+          "rotation": [
+            "-10 * (math.clamp(v.at / 0.3, 0, 1) * (1 - math.clamp((v.at - 0.8) / 0.2, 0, 1))) + 14 * (math.sin(v.at * 1500) * math.clamp((v.at - 0.35) / 0.1, 0, 1) * (1 - math.clamp((v.at - 0.8) / 0.2, 0, 1)))",
+            "10 * (math.sin(v.at * 1500) * math.clamp((v.at - 0.35) / 0.1, 0, 1) * (1 - math.clamp((v.at - 0.8) / 0.2, 0, 1)))",
+            0
+          ]
+        },
+        "jaw": {
+          "rotation": [
+            "30 * (math.clamp(v.at / 0.3, 0, 1) * (1 - math.clamp((v.at - 0.8) / 0.2, 0, 1)))",
+            0,
+            0
+          ]
+        },
+        "arm0": {
+          "rotation": [
+            "-95 * (math.clamp(v.at / 0.3, 0, 1) * (1 - math.clamp((v.at - 0.8) / 0.2, 0, 1))) + 14 * (math.sin(v.at * 1500) * math.clamp((v.at - 0.35) / 0.1, 0, 1) * (1 - math.clamp((v.at - 0.8) / 0.2, 0, 1)))",
+            0,
+            0
+          ]
+        },
+        "arm1": {
+          "rotation": [
+            "-95 * (math.clamp(v.at / 0.3, 0, 1) * (1 - math.clamp((v.at - 0.8) / 0.2, 0, 1))) - 14 * (math.sin(v.at * 1500) * math.clamp((v.at - 0.35) / 0.1, 0, 1) * (1 - math.clamp((v.at - 0.8) / 0.2, 0, 1)))",
+            0,
+            0
+          ]
+        },
+        "forearm0": {
+          "rotation": [
+            "-30 * (math.clamp(v.at / 0.3, 0, 1) * (1 - math.clamp((v.at - 0.8) / 0.2, 0, 1)))",
+            0,
+            0
+          ]
+        },
+        "forearm1": {
+          "rotation": [
+            "-30 * (math.clamp(v.at / 0.3, 0, 1) * (1 - math.clamp((v.at - 0.8) / 0.2, 0, 1)))",
+            0,
+            0
+          ]
+        },
+        "hand0": {
+          "rotation": [
+            "-50 * (math.clamp(v.at / 0.3, 0, 1) * (1 - math.clamp((v.at - 0.8) / 0.2, 0, 1)))",
+            0,
+            0
+          ]
+        },
+        "hand1": {
+          "rotation": [
+            "-50 * (math.clamp(v.at / 0.3, 0, 1) * (1 - math.clamp((v.at - 0.8) / 0.2, 0, 1)))",
+            0,
+            0
+          ]
+        }
+      }
     }
   }
 }

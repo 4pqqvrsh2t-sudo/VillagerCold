@@ -37,7 +37,11 @@
         "strike": "animation.vc_cave_critter.strike",
         "punch_a": "animation.vc_cave_critter.punch_a",
         "punch_b": "animation.vc_cave_critter.punch_b",
-        "climb": "animation.vc_cave_critter.climb"
+        "climb": "animation.vc_cave_critter.climb",
+        "attack_b": "animation.vc_cave_critter.attack_b",
+        "attack_c": "animation.vc_cave_critter.attack_c",
+        "attack_d": "animation.vc_cave_critter.attack_d",
+        "attack_e": "animation.vc_cave_critter.attack_e"
       },
       "scripts": {
         "pre_animation": [
@@ -49,7 +53,12 @@
           "v.lz = q.position(2);",
           "v.d = math.min(math.sqrt(v.dx * v.dx + v.dz * v.dz), 0.6);",
           "v.ph = v.ph + v.d;",
-          "v.spd = math.lerp(v.spd, v.d / math.max(q.delta_time, 0.001), 0.1);"
+          "v.spd = math.lerp(v.spd, v.d / math.max(q.delta_time, 0.001), 0.1);",
+          "v.st0 = (q.property('vc:strike') && !v.sf) ? q.life_time : v.st0;",
+          "v.sf = q.property('vc:strike') ? 1 : 0;",
+          "v.at = v.sf ? math.clamp((q.life_time - v.st0) / 0.5, 0, 1) : v.attack_time;",
+          "v.var = (v.at > 0.001 && v.pat <= 0.001) ? math.floor(math.random(0, 5)) : v.var;",
+          "v.pat = v.at;"
         ],
         "animate": [
           "pose",
@@ -62,7 +71,12 @@
           "v.spd = 0;",
           "v.ph = 0;",
           "v.lx = q.position(0);",
-          "v.lz = q.position(2);"
+          "v.lz = q.position(2);",
+          "v.st0 = 0;",
+          "v.sf = 0;",
+          "v.at = 0;",
+          "v.pat = 0;",
+          "v.var = 0;"
         ]
       },
       "render_controllers": [

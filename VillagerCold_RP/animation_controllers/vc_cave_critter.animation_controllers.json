@@ -15,7 +15,21 @@
             {
               "run": "math.clamp((v.spd - 2.4) / 2.2, 0, 1)"
             },
-            "attack"
+            {
+              "attack": "v.var == 0"
+            },
+            {
+              "attack_b": "v.var == 1"
+            },
+            {
+              "attack_c": "v.var == 2"
+            },
+            {
+              "attack_d": "v.var == 3"
+            },
+            {
+              "attack_e": "v.var == 4"
+            }
           ],
           "transitions": [
             {
@@ -69,7 +83,21 @@
               "run": "math.clamp((v.spd - 2.4) / 2.2, 0, 1)"
             },
             "hostile",
-            "attack"
+            {
+              "attack": "v.var == 0"
+            },
+            {
+              "attack_b": "v.var == 1"
+            },
+            {
+              "attack_c": "v.var == 2"
+            },
+            {
+              "attack_d": "v.var == 3"
+            },
+            {
+              "attack_e": "v.var == 4"
+            }
           ],
           "transitions": [
             {
@@ -166,7 +194,21 @@
         },
         "strike": {
           "animations": [
-            "strike"
+            {
+              "strike": "v.var == 0"
+            },
+            {
+              "attack_b": "v.var == 1"
+            },
+            {
+              "attack_c": "v.var == 2"
+            },
+            {
+              "attack_d": "v.var == 3"
+            },
+            {
+              "attack_e": "v.var == 4"
+            }
           ],
           "transitions": [
             {
