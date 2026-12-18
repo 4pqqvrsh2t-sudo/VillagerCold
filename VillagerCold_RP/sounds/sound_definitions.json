@@ -43,60 +43,6 @@
         }
       ]
     },
-    "vc.cave_critter.weep": {
-      "category": "neutral",
-      "max_distance": 40,
-      "sounds": [
-        {
-          "name": "sounds/vc/weep_1",
-          "volume": 1.0
-        },
-        {
-          "name": "sounds/vc/weep_2",
-          "volume": 1.0
-        },
-        {
-          "name": "sounds/vc/weep_3",
-          "volume": 1.0
-        },
-        {
-          "name": "sounds/vc/weep_4",
-          "volume": 1.0
-        },
-        {
-          "name": "sounds/vc/weep_5",
-          "volume": 1.0
-        },
-        {
-          "name": "sounds/vc/weep_6",
-          "volume": 1.0
-        },
-        {
-          "name": "sounds/vc/weep_7",
-          "volume": 1.0
-        },
-        {
-          "name": "sounds/vc/weep_8",
-          "volume": 1.0
-        },
-        {
-          "name": "sounds/vc/weep_9",
-          "volume": 1.0
-        },
-        {
-          "name": "sounds/vc/weep_10",
-          "volume": 1.0
-        },
-        {
-          "name": "sounds/vc/weep_11",
-          "volume": 1.0
-        },
-        {
-          "name": "sounds/vc/weep_12",
-          "volume": 1.0
-        }
-      ]
-    },
     "vc.cave_critter.grind": {
       "category": "hostile",
       "max_distance": 48,
@@ -231,7 +177,7 @@
     },
     "vc.cave_critter.voice_help": {
       "category": "hostile",
-      "max_distance": 40,
+      "max_distance": 36,
       "sounds": [
         {
           "name": "sounds/vc/voice_help_1",
@@ -263,14 +209,6 @@
         },
         {
           "name": "sounds/vc/voice_help_8",
-          "volume": 1.0
-        },
-        {
-          "name": "sounds/vc/voice_help_9",
-          "volume": 1.0
-        },
-        {
-          "name": "sounds/vc/voice_help_10",
           "volume": 1.0
         }
       ]

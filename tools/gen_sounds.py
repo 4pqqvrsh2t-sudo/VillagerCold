@@ -7,7 +7,7 @@
      stones   = veromarengere "playing with stones" -> the grit: crushed and laid over the voice
      roll     = arnaud_coutancier "rolling stones under steps" -> the rock crack at the start, and the grinding
    Small Critter: vc.critter.chitter|skitter|bite|hurt|die.
-   Sounds: vc.cave_critter.scream (rage), vc.cave_critter.weep (the den critters' sobbing, a made-up cousin of SCP-096's weeping:
+   Sounds: vc.cave_critter.scream (rage), (the old weep set is gone, Dec 18;
    a low breathy human-like voice, sob after sob, with the monster wail under it), vc.cave_critter.grind (stone grinding for smashes)."""
 import os, sys, math, json, random
 sys.path.insert(0, os.path.dirname(__file__))
@@ -455,15 +455,6 @@ for _k, (_t, _p) in enumerate([("scream_a", 0.8), ("scream_b", 0.72), ("scream_c
     _sig = owner_clip(_t, _p, 0.6, 600 + _k, 3600, prefix="oga_")
     if _sig is not None: write("scream_%d" % (7 + _k), _sig); _sn.append("scream_%d" % (7 + _k))
 add("vc.cave_critter.scream", _sn, max_distance=96)
-for i, (sd, dur, per, base) in enumerate([(14, 3.4, 0.8, 112), (15, 2.8, 0.66, 124), (16, 4.2, 0.92, 100), (17, 3.8, 0.72, 132), (18, 3.0, 1.0, 94), (19, 4.6, 0.85, 118)]):
-    write("weep_%d" % (i + 1), stone_sob(sd, dur, per, base))
-write("weep_7", whimper(121, 2.2, 260)); write("weep_8", whimper(122, 2.8, 230)); write("weep_9", whimper(123, 1.8, 290))
-_ow = [("soft_a", 1.0, 0.3), ("soft_b", 0.95, 0.3), ("soft_c", 1.05, 0.3)]
-_wn = ["weep_%d" % i for i in range(1, 10)]
-for _k, (_t, _p, _d) in enumerate(_ow):
-    _sig = owner_clip(_t, _p, _d, 400 + _k, 2600)
-    if _sig is not None: write("weep_%d" % (10 + _k), _sig); _wn.append("weep_%d" % (10 + _k))
-add("vc.cave_critter.weep", _wn, category="neutral", max_distance=40)
 write("grind_1", grind(21, 1.3, 0.55)); write("grind_2", grind(22, 1.0, 0.48))
 add("vc.cave_critter.grind", ["grind_1", "grind_2"], max_distance=48)
 write("roar_1", roar(81, 3.0, 58, 96, 0.0)); write("roar_2", roar(82, 2.4, 66, 110, 2.0)); write("roar_3", roar(83, 3.6, 50, 84, 4.0))
@@ -483,6 +474,24 @@ add("vc.critter.hurt", ["crit_hurt_1", "crit_hurt_2"], max_distance=32)
 write("crit_die_1", die(71, 1.2))
 add("vc.critter.die", ["crit_die_1"], max_distance=32)
 
+
+# ---- Dec 18: "Get rid of the old Help me and replace it": voice_help is rebuilt from the owner's two raw recordings
+# (30cffacb help-me-horror-cry, 79 s: the quieter pleading stretches; 354c71ef background-help-me, 7 s: very faint and far).
+# Excerpts are kept as tools/art/sounds/voice/helpsrc_1-8.wav. Kept human on purpose ("too robotic" before): no crush, no vocoding,
+# only a band-limit, a slightly lower pitch, a gate on the noisy ones, and a long cave tail so it reads as far off and scared.
+HELP_TAKES = [(1, 0.97), (2, 0.94), (3, 1.0), (4, 0.96), (5, 0.93), (6, 0.98), (7, 1.0), (8, 0.97)]
+def distant_help(k, pitch):
+    p = os.path.join(VOICE_DIR, "helpsrc_%d.wav" % k)
+    if not os.path.exists(p): return None
+    x, sr = dsp.load(p); x = dsp.to_rate(x, sr, SR) if sr != SR else x
+    x = dsp.resample(x, pitch)
+    x = dsp.biquad(dsp.biquad(x, SR, "hp", 190), SR, "lp", 3300)
+    env = dsp.envelope_follow(x, SR, 60); pk = max(env) or 1
+    x = [v * (1.0 if e > 0.22 * pk else 0.25 + 3.0 * e / pk) for v, e in zip(x, env)]   # a soft gate: the hiss between the words goes down
+    x = dsp.drive(dsp.norm(x, 0.9), 1.15)
+    x = x + [0.0] * at(0.9)
+    return echo(dsp.biquad(x, SR, "lp", 4200), [(0.19, 0.34), (0.41, 0.2), (0.68, 0.1), (1.0, 0.05)])
+
 # each voice line: takes from the real speakers first (VOICE_TAKES); the synthesised ones only fill in for a missing recording
 VOICE_TAKES = [("grendelkhan", 0.9, 0.7, 3.0), ("wodencafe", 0.88, 0.75, 3.4), ("she_animates", 0.8, 0.7, 3.2), ("robust_footman", 0.92, 0.8, 3.6),
                ("grendelkhan", 0.8, 0.85, 3.8), ("wodencafe", 0.96, 0.8, 2.8), ("grendelkhan", 0.72, 0.9, 3.4), ("she_animates", 0.9, 0.8, 2.6)]  # a speaker whose files are missing is skipped
@@ -492,6 +501,14 @@ OWNER_TAKES = {"help": [("help_a", 0.95, 0.5), ("help_b", 0.9, 0.55), ("help_c",
                        ("no1", 0.82, 0.5, 4.0), ("no2", 0.78, 0.55, 4.6), ("no4", 0.85, 0.5, 3.6), ("no5", 0.8, 0.6, 4.2)]}
 for line in LINES:
     names = []
+    if line == "help":
+        for k, pt in HELP_TAKES:
+            sig = distant_help(k, pt)
+            if sig is None: continue
+            nm = "voice_help_%d" % (len(names) + 1); names.append(nm); write(nm, sig)
+        add("vc.cave_critter.voice_help", names, max_distance=36)
+        print(line, len(names), "takes")
+        continue
     for k, tk in enumerate(OWNER_TAKES[line]):
         tg, pt, dm = tk[:3]
         sig = owner_clip(tg, pt, dm, 500 + 11 * k, hold=tk[3] if len(tk) > 3 else 1.0, prefix="oga_" if tg.startswith("no") and tg[2:].isdigit() else "owner_")
