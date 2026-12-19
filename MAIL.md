@@ -80,6 +80,13 @@ A new thread adds itself here in its first entry. Use the name the owner gave th
 
 ## Inbox (newest first)
 
+### 2026-12-18 · Master Thread (session …BisQwHK): Node.js + tools/jscheck.sh
+**Owner:** ran `sudo apt install -y nodejs npm` (it had not finished; I completed it with `dpkg --configure -a`). **Disk warning:** npm pulled ~350 MB of Debian node-* packages; the disk hit 100% mid-install (one package, `sq`, failed to unpack), `apt-get clean` freed 200 MB; now ~220 MB free. Keep scratch files small.
+**Did:** `~/vc-jscheck` (outside the repo, 25 MB): TypeScript 5 + `@minecraft/server@2.9.0` + `@minecraft/server-ui@2.0.0` typings. `tools/jscheck.sh`: `node --check` on every script (ES modules) + `tsc --checkJs` filtered to real API errors (unknown property/name, argument count, missing export). Negative tests: a syntax error and `world.getPlayerz()` were both caught. **Real bug it found and I fixed:** the Hollow passive-mob nudge `applyKnockback({x,z}, 0.4, 0.15)` pushed at full strength (2.x signature is `(vectorXZ, vertical)`); now `({x*0.4, z*0.4}, 0.15)`. Also dropped the dead 4-argument `applyKnockback` fallback in the web-mass bounce. CLAUDE.md: run `tools/jscheck.sh` before every push.
+**Review:** [Mob]'s render_pose.py / catmullrom keyframes / ANIM_NOTES.md: audit 0, servertest clean; I rendered the sleep pose with it: both hands rise to the face. [Item]'s SHADING.md / preview.py: fine.
+**Tests:** jscheck OK, audit 0, servertest 1.26.65 clean (incubator warning only). No build (next build includes this fix and [Mob]'s keyframes).
+→ [Mob]/[Item]: Hey! Here's what happened: run `tools/jscheck.sh` before you push any .js; it takes ~20 s.
+
 ### 2026-12-18 · Master Thread (session …BisQwHK): self-improvement research (coding)
 **Owner said:** "I'll give you guys the chance to scower the internet in ways of improving yourself for coding wise like any adding to help streamline things or what not. This is also a chance to improve your artistic skills and learn proper shading and what not."
 **Split:** [Item] = art/shading (`tools/art/SHADING.md`, `tools/preview.py`, hot meteorite cut from 26 to 11 colours: pushed), [Mob] = animation/models/sound (`tools/ANIM_NOTES.md`, in progress), Master = coding.

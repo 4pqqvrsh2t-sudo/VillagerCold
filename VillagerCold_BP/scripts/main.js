@@ -15876,11 +15876,7 @@ system.runInterval(() => {
           const up = Math.min(0.9, Math.max(0.25, -f.vy * MASS_BOUNCE));
           try {
             pl.applyKnockback({ x: 0, z: 0 }, up);
-          } catch (err) {
-            try {
-              pl.applyKnockback(0, 0, 0, up);
-            } catch (err2) {}
-          }
+          } catch (err) {}
         }
       }
     } catch (err) {}
@@ -16035,12 +16031,8 @@ system.runInterval(() => {
           const dx = m.location.x - s.hl.p[0], dz = m.location.z - s.hl.p[2];
           const len = Math.hypot(dx, dz) || 1;
           try {
-            m.applyKnockback({ x: dx / len, z: dz / len }, 0.4, 0.15);
-          } catch (err) {
-            try {
-              m.applyKnockback(dx / len, dz / len, 0.4, 0.15);
-            } catch (e2) {}
-          }
+            m.applyKnockback({ x: (dx / len) * 0.4, z: (dz / len) * 0.4 }, 0.15); // 2.x: (horizontal force vector, vertical strength); the old 3-argument call pushed at full strength 1.0
+          } catch (err) {}
         }
       }
     }
