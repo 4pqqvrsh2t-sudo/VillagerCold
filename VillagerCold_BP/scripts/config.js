@@ -1068,17 +1068,13 @@ export const CRITTER_SPENT_COAL = "vc:spent_coal"; // what a coal ore becomes on
 // ---- The hush (v0.48): a sound in the cave silences the nest; every head twists round to stare at you
 export const HUSH_HEAR_R = 34; // blocks from a chamber centre (and roofed over) that count as "in the cave"
 // Dec 18 (owner: "copy and paste the way the warden hears into the Cave Critters"): the numbers are Mojang's warden.json (bedrock-samples
-// 1.27.0.22): default_annoyingness 35 per vibration, 10 for a projectile, angry_threshold 80, angry_boost 20 (the sniff), max_anger 150,
-// anger_decrement_interval 1 s; behavior.sniff: suspicion_radius_horizontal 6, vertical 20, cooldown 5-10 s; listening sound from anger 40.
+// 1.27.0.22): default_annoyingness 35 per vibration, 10 for a projectile, angry_threshold 80, max_anger 150,
+// anger_decrement_interval 1 s; listening sound from anger 40. The warden's sniff was removed (owner, Dec 18: "remove the whole sniffing thing").
 export const HUSH_ANNOY = 35; // anger added by each sound a player makes in earshot
 export const HUSH_ANNOY_PROJECTILE = 10; // an arrow or snowball landing
 export const HUSH_ANGRY_AT = 80; // at this much anger the nest wakes and hunts (two sounds stare, the third chases)
 export const HUSH_ANGER_MAX = 150;
 export const HUSH_ANGER_DECAY = 1; // anger lost per second
-export const HUSH_SNIFF_BOOST = 20; // a player this close is smelled whatever they do (sneaking doesn't help)
-export const HUSH_SNIFF_H = 6; // blocks horizontally
-export const HUSH_SNIFF_V = 20; // blocks vertically
-export const HUSH_SNIFF_SECS = [5, 10]; // between sniffs
 export const HUSH_LISTEN_ANGRY = 40; // from here a heard sound is answered with a growl
 export const HUSH_TRIES = 3; // more sounds after the first stare; the last of these starts the chase
 export const HUSH_GAP_SECS = 3; // sounds closer together than this count once
@@ -1245,12 +1241,43 @@ export const HOLLOW_CRITTERS = [30, 40]; // Critters hatched at a hollow ("tons 
 export const HOLLOW_CRITTER_CAP = 52;
 export const HOLLOW_CAVE_CRITTERS = [3, 4]; // sleeping Cave Critters
 export const HOLLOW_PULL_R = 90; // the pouch draws Critters and roaming Cave Critters from this far
+// The Hollow's rock frame (owner, Dec 18: "arch's and pillars of rock holding the Hollow together like they carved it out", "a few like random cliffs in
+// the rock arches. So instead of it going all the way to the top they kinda stop abruptly"): how many of each, [min, max]
+export const HOLLOW_PILLARS = [3, 5]; // floor to roof, wider at both ends
+export const HOLLOW_BRACES = [5, 8]; // slanted struts from the floor to the roof, crossing each other (the X shapes in the sketch)
+export const HOLLOW_ARCHES = [3, 5]; // floor to floor, high in the middle
+export const HOLLOW_CLIFFS = [3, 4]; // struts that curl up from the floor and stop short of the roof; the first holds the exposed pouch
+export const HOLLOW_POUCHES = [5, 8]; // pheromone pouches set inside the rock frame, hidden (plus the one exposed on a cliff)
+export const HOLLOW_SPIRALS = [12, 18]; // small spirals of Hollowed ore wound round the arches
+export const HOLLOW_FLOOR_VEINS = [26, 38]; // Hollowed ore veins in the floor, like ordinary ore veins
+// Biofilm (owner, Dec 18): faint blue-violet glow, "practically all over the place especially on the arches and a decent bit on the floor"
+export const BIOFILM_ON_FRAME = 0.5; // share of the rock frame's open faces it covers
+export const BIOFILM_WALL_TRIES = 5000; // random tries on the walls, roof and floor
+export const BIOFILM_NERVES = [34, 46]; // strips laid from the walls and floor to the nearest pouch (the way a signal runs)
+export const HOLLOW_WATER_CLEAR = 8; // no silk ground or dry spot within this of water (owner: "the dry spots can't and neither can the greyer blocks")
+// Biofilm as nerves (owner, Dec 18): a woken Cave Critter makes the Biofilm round it pulse a little brighter, and sends a pulse of light along it to the
+// nearest pouch. Pheromone builds up in the Hollow with every signal and fades over about 5 minutes; too much and the whole hive wakes
+// ("All of the Cave Critters have woken up and they know exactly where you are"). Any provoked signal may instead be yellow, and a yellow one always wakes it.
+export const BIOFILM_GLOW_R = 10; // Biofilm round a woken Cave Critter that pulses
+export const BIOFILM_GLOW_SECS = 40; // how long it keeps pulsing
+export const BIOFILM_GLOW_MAX = 90; // most Biofilm blocks lit at once round one critter (each one is a block change)
+export const SIGNAL_STEP_TICKS = 2; // a pulse moves one block this often
+export const SIGNAL_MAX_STEPS = 300;
+export const SIGNAL_YELLOW_CHANCE = 0.06; // chance a signal from a woken or killed Cave Critter is yellow (owner: "there's always a chance a signal causes the hive to wake up")
+export const HIVE_PH_WAKE = 1; // pheromone a Cave Critter's waking signal adds when it reaches a pouch
+export const HIVE_PH_KILL = 1.5; // and its dying signal
+export const HIVE_PH_DECAY = 2.5 / 300; // lost a second: one wake and kill fade in 5 minutes (owner: "wait 5 minutes in between so the pheromones go away")
+export const HIVE_PH_AT = 3.5; // the hive wakes at this much (a second wake and kill within a few minutes)
+export const BIOFILM_IDLE_CHANCE = 0.05; // a second, per Hollow with a player inside: a random pulse ("every now and then you'll see a random pulse")
+export const HOLLOW_AMBIENCE_TICKS = 700; // the eerie loop over the Hollow's ground (vc.hollow.ambience, 30 s) starts again this often
+export const HOT_SMOKE_PAD = 14; // a hot meteor's smoke fog reaches this far past its crater (owner: "smoky and kinda foggy like the nether ... but not too much")
+export const HOT_STEAM = 4; // steam puffs tried a second round a player near a hot meteorite
 export const WEB_SLOW = 4; // slowness amplifier while standing in Critter web (about a cobweb)
 export const MASS_BOUNCE = 0.55; // how much of a fall comes back off a web mass (a slime block is 1)
 export const MASS_STICK_TICKS = 14; // how long it holds you after you touch it
 export const CRITTER_BOW_BOOST = 0.5; // the Critter Bow's arrows get this much more speed (so damage): owner picked +50%
 export const SILK_STEP_SOUND = "mob.slime.small"; // the soft squish of silk underfoot; [Mob] may replace it with a custom sound
-export const SILK_MOTES = 3; // faint motes tried per player every half second above a hollow
+export const SILK_MOTES = 5; // faint motes tried per player every half second above a hollow
 
 
 // ---- What a meteorite holds (owner, Dec 18: "inside the Meteor's I'd like there to be stuff inside so either it's full of iron or meteoric iron which grants more iron per block ... a mixed meteor which has a bit of gold and iron ... an infested meteorite filled with Critters and silk ... still hot")

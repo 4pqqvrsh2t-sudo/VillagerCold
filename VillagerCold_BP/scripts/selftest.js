@@ -332,11 +332,20 @@ export function createSelfTest(ctx) {
       const depleted = Object.keys(by).filter((k) => k.startsWith("vc:depleted_") && k !== "vc:depleted_ore_webbed").reduce((a, k) => a + by[k], 0);
       const H = p.hollow;
       const bad = [];
-      if ((by["vc:pheromone_pouch"] || 0) < 800) bad.push("pouch only " + by["vc:pheromone_pouch"]);
-      if ((by["vc:critter_web_mass"] || 0) < 600) bad.push("web mass only " + by["vc:critter_web_mass"]);
+      if (!H.pouches || H.pouches.length < 4) bad.push("pouches " + (H.pouches || []).length);
+      if ((by["vc:pheromone_pouch"] || 0) < 30) bad.push("pouch blocks only " + by["vc:pheromone_pouch"]);
+      if ((by["vc:critter_web_mass"] || 0) < 300) bad.push("web mass only " + by["vc:critter_web_mass"]);
       if ((by["vc:critter_web"] || 0) < 1500) bad.push("web only " + by["vc:critter_web"]);
+      // the Dec 18 redesign: a rock frame (pillars, braces, arches, cliffs), Biofilm with nerves to the pouches, ore spirals and floor veins, a sealed shell
+      for (const k of ["pillar", "brace", "arch", "cliff"]) if (!(H.frame || []).includes(k)) bad.push("no " + k + " in the frame");
+      if (!(H.biofilm >= 4000)) bad.push("biofilm only " + H.biofilm);
+      if (!(H.nerves >= 20)) bad.push("nerves " + H.nerves);
+      if (!(H.spirals >= 6)) bad.push("ore spirals " + H.spirals);
+      if (!(H.floorVeins >= 15)) bad.push("floor veins " + H.floorVeins);
+      if (!p.edits.some((e) => e[3] === "^minecraft:deepslate")) bad.push("no sealed shell");
+      if (p.edits.filter((e) => typeof e[3] === "string" && e[3].startsWith("vc:biofilm|") && !["up", "down", "north", "south", "east", "west"].includes(e[3].slice(11))).length) bad.push("a biofilm has no face");
       if (H.nests.length < 30) bad.push("nests " + H.nests.length);
-      if (!(H.films >= 300)) bad.push("web film only " + H.films);
+      if (!(H.films >= 150)) bad.push("web film only " + H.films);
       if (!H.dry || H.dry.length < 1) bad.push("no dry spot on the surface");
       else for (const [dx, dtop, dz] of H.dry) {
         const has = (y, id) => p.edits.some((e) => e[0] === dx && e[1] === y && e[2] === dz && e[3] === id);
@@ -455,35 +464,71 @@ export function createSelfTest(ctx) {
         const [px, py, pz] = s.hl.p;
         const bad = [];
         const at = (x, y, z) => { try { return dim.getBlock({ x, y, z }).typeId; } catch (err) { return "unloaded"; } };
-        if (at(px, py, pz) !== "vc:pheromone_pouch") bad.push("centre is " + at(px, py, pz));
+        const pp = (s.hl.ps || [])[0] || [px, py, pz];
+        if (at(pp[0], pp[1], pp[2]) !== "vc:pheromone_pouch") bad.push("open pouch is " + at(pp[0], pp[1], pp[2]));
         const count = (id) => { let n = 0; try { for (const l of dim.getBlocks(new MC.BlockVolume({ x: px - 30, y: s.hl.f - 2, z: pz - 30 }, { x: px + 30, y: s.hl.f + 55, z: pz + 30 }), { includeTypes: [id] }, true).getBlockLocationIterator()) { n++; if (n > 3000) break; } } catch (err) {} return n; };
         let eggs = 0; // a nest block holding an egg: state vc:egg 1
         try { for (const l of dim.getBlocks(new MC.BlockVolume({ x: px - 30, y: s.hl.f - 2, z: pz - 30 }, { x: px + 30, y: s.hl.f + 55, z: pz + 30 }), { includeTypes: ["vc:critter_nest"] }, true).getBlockLocationIterator()) if (dim.getBlock(l).permutation.getState("vc:egg") === 1) eggs++; } catch (er) {}
-        const web = count("vc:critter_web"), mass = count("vc:critter_web_mass"), webbed = count("vc:depleted_ore_webbed");
+        let mass = 0; // the web mass piles are near the rim now (Dec 18), out of the ±30 box
+        try { for (const l of dim.getBlocks(new MC.BlockVolume({ x: px - 75, y: s.hl.f - 2, z: pz - 75 }, { x: px + 75, y: s.hl.f + 55, z: pz + 75 }), { includeTypes: ["vc:critter_web_mass"] }, true).getBlockLocationIterator()) { if (++mass > 50) break; } } catch (err) {}
+        const web = count("vc:critter_web"), webbed = count("vc:depleted_ore_webbed");
         if (eggs < 8) bad.push("eggs " + eggs);
         if (web < 200) bad.push("web " + web);
         if (mass < 20) bad.push("mass " + mass);
         if (webbed < 8) bad.push("webbed cores " + webbed);
-        for (const [dx, dtop, dz] of s.hl.dry || []) {
-          const a = at(dx, dtop, dz), b = at(dx, dtop - 1, dz), c = at(dx, dtop - 2, dz);
-          if (a !== "minecraft:coarse_dirt" || b !== "minecraft:dirt") bad.push("dry spot cap is " + a + "/" + b);
-          if (c !== "minecraft:air" && c !== "vc:critter_web") bad.push("below the cap is " + c + ", not the tunnel");
-        }
-        if (!(s.hl.dry || []).length) bad.push("no dry spot recorded");
         // the ground above turned to silk (a standalone hollow only)
         let silk = 0;
         try { for (const ty of ["vc:silk_grass", "vc:silk_sand", "vc:silk_red_sand", "vc:silk_mud", "vc:silk_snow"]) for (const l of dim.getBlocks(new MC.BlockVolume({ x: px - 80, y: 30, z: pz - 80 }, { x: px + 80, y: 140, z: pz + 80 }), { includeTypes: [ty] }, true).getBlockLocationIterator()) silk++; } catch (er) {}
         if (silk < 300) bad.push("silk ground only " + silk);
         const film = count("vc:web_film");
-        if (film < 40) bad.push("web film " + film);
+        if (film < 20) bad.push("web film " + film);
+        const bio = count("vc:biofilm");
+        if (bio < 300) bad.push("biofilm " + bio);
         const cc = dim.getEntities({ type: "vc:cave_critter", location: { x: px, y: py, z: pz }, maxDistance: 80 }).length;
         if (cc < 3) bad.push("cave critters " + cc);
+        // the dry spots last: waiting for their ground to load lets the middle unload
+        for (const [dx, dtop, dz] of s.hl.dry || []) {
+          try { dim.runCommand("tickingarea add circle " + dx + " " + dtop + " " + dz + " 1 vctest7"); } catch (err) {}
+          await wait(60);
+          const a = at(dx, dtop, dz), b = at(dx, dtop - 1, dz), c = at(dx, dtop - 2, dz);
+          if (a === "unloaded") { console.warn("[SELFTEST] ... dry spot at " + dx + "," + dz + " never loaded (no player here); its cap is checked in the plan test"); try { dim.runCommand("tickingarea remove vctest7"); } catch (err) {} continue; }
+          if (a !== "minecraft:coarse_dirt" || b !== "minecraft:dirt") bad.push("dry spot cap is " + a + "/" + b);
+          if (c !== "minecraft:air" && c !== "vc:critter_web") bad.push("below the cap is " + c + ", not the tunnel");
+          try { dim.runCommand("tickingarea remove vctest7"); } catch (err) {}
+        }
+        if (!(s.hl.dry || []).length) bad.push("no dry spot recorded");
         if (bad.length) return bad;
-        return "pouch at " + px + "," + py + "," + pz + ", " + eggs + " eggs, " + web + " web, " + mass + " mass, " + webbed + " nest cores, " + cc + " cave critters";
+        return bio + " biofilm, pouch at " + px + "," + py + "," + pz + ", " + eggs + " eggs, " + web + " web, " + mass + " mass, " + webbed + " nest cores, " + cc + " cave critters";
       }
       return { never: why };
     });
 
+    await check("biofilm: a signal runs along the strip to the pouch, lighting each cell; the glow pulses round a critter", async () => {
+      const bx = PX + 40, bz = PZ - 40;
+      try { dim.runCommand("tickingarea add circle " + (bx + 14) + " " + Y + " " + bz + " 2 vctest6"); } catch (err) {}
+      await wait(80);
+      dim.runCommand(`fill ${bx - 2} ${Y - 1} ${bz - 2} ${bx + 30} ${Y - 1} ${bz + 2} stone`);
+      dim.runCommand(`fill ${bx - 2} ${Y} ${bz - 2} ${bx + 30} ${Y + 3} ${bz + 2} air`);
+      for (let i = 0; i <= 24; i++) dim.getBlock({ x: bx + i, y: Y, z: bz }).setPermutation(MC.BlockPermutation.resolve("vc:biofilm", { "minecraft:block_face": "up" }));
+      dim.getBlock({ x: bx + 28, y: Y, z: bz }).setType("vc:pheromone_pouch");
+      const fake = { d: dim.id, x: bx, z: bz, hl: { p: [bx + 28, Y, bz], ps: [[bx + 28, Y, bz]], f: Y - 1, r: [40, 40], h: 20 } };
+      if (!ctx.biofilmSignal(dim, fake, { x: bx, y: Y, z: bz }, true)) return "no biofilm found to start on";
+      let lit = 0, yellow = 0;
+      for (let t = 0; t < 120 && ctx.biofilmPulses() > 0; t++) {
+        await wait(1);
+        for (let i = 0; i <= 24; i++) { const v = dim.getBlock({ x: bx + i, y: Y, z: bz }).permutation.getState("vc:lit"); if (v >= 2) lit = Math.max(lit, i); if (v === 3) yellow++; }
+      }
+      if (ctx.biofilmPulses() > 0) return { stillRunning: true, furthest: lit };
+      if (lit < 18) return { furthestLit: lit };
+      if (!yellow) return "a yellow signal never showed yellow (vc:lit 3)";
+      let left = 0;
+      for (let i = 0; i <= 24; i++) if (dim.getBlock({ x: bx + i, y: Y, z: bz }).permutation.getState("vc:lit") >= 2) left++;
+      if (left) return left + " cells left lit after the pulse passed";
+      const n = ctx.biofilmGlow(dim, { x: bx + 5, y: Y, z: bz });
+      if (n < 10) return "glow lit only " + n;
+      try { dim.runCommand("tickingarea remove vctest6"); } catch (err) {}
+      return "a yellow pulse ran " + lit + " cells to the pouch and every cell went back; the glow took " + n + " cells";
+    });
     await check("critter hollow: its pouch draws a roaming Cave Critter", async () => {
       const bx = PX + 20, bz = PZ + 30;
       const e = dim.spawnEntity("vc:cave_critter", { x: bx + 0.5, y: Y, z: bz + 0.5 });

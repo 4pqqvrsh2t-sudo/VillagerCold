@@ -23,7 +23,7 @@ rm -rf "$SRV/worlds/VC Test"
 "$REPO/tools/servertest.sh" --keep | sed -n '1,40p'
 echo "=== running vc:selftest ==="
 screen -S "$SESSION" -p 0 -X stuff 'scriptevent vc:selftest^M'
-for i in $(seq 1 300); do
+for i in $(seq 1 $(( ${SELFTEST_MINUTES:-25} * 12 ))); do  # SELFTEST_MINUTES: more time when the machine is slow
   sleep 5
   grep -aq "\[SELFTEST\] DONE\|\[SELFTEST\] crashed" "$OUT" && break
 done
