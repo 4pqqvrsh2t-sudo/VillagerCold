@@ -284,6 +284,30 @@
           "volume": 1.0
         }
       ]
+    },
+    "vc.cave_critter.hive_roar": {
+      "category": "hostile",
+      "max_distance": 128,
+      "sounds": [
+        {
+          "name": "sounds/vc/hive_roar_1",
+          "volume": 1.0
+        },
+        {
+          "name": "sounds/vc/hive_roar_2",
+          "volume": 1.0
+        }
+      ]
+    },
+    "vc.hollow.ambience": {
+      "category": "ambient",
+      "max_distance": 48,
+      "sounds": [
+        {
+          "name": "sounds/vc/hollow_ambience_1",
+          "volume": 1.0
+        }
+      ]
     }
   }
 }

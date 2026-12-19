@@ -525,6 +525,66 @@ for line in LINES:
     add("vc.cave_critter.voice_" + line, names, max_distance=40)
     print(line, len(names), "takes")
 
+# ---- Dec 18 (owner, via Master): two sounds for the Critter Hollow.
+# hive_roar: "the biofilm lights up and sparkles and the player hears a deafening roar. All of the Cave Critters have woken up and they know
+# exactly where you are". Four detuned roars (the real roar recipe, an octave or two down) in unison, the owner's scream recordings under them,
+# a sub boom and a stone crack on the attack, a long cave tail. 5.5 s, heard out to 128 blocks.
+def hive_roar(seed=900, dur=5.5):
+    n = at(dur); layers = []
+    for k, (f_lo, f_hi, mf) in enumerate([(46, 74, 0.0), (52, 86, 1.2), (40, 66, 2.4), (60, 98, 3.6)]):
+        r = roar(seed + k, dur - 0.4 - 0.1 * k, f_lo, f_hi, mf)
+        layers.append(dsp.gain(dsp.pad(r, n), 0.8))
+    wails = dsp.drive(tile(dsp.resample(WAIL, 0.55), n, at(0.5)), 5)                                   # the owner's wail, two octaves of dread down
+    wails = dsp.biquad(dsp.mul(wails, dsp.env(n, [(0, 0), (0.15, 1), (dur * 0.6, 0.8), (dur, 0)], SR)), SR, "lp", 3000)
+    mon = dsp.biquad(dsp.drive(tile(dsp.resample(MON_A, 0.45), n, at(0.0)), 4), SR, "lp", 2600)
+    mon = dsp.mul(mon, dsp.env(n, [(0, 0), (0.1, 1), (dur * 0.7, 0.8), (dur, 0)], SR))
+    boom = [math.sin(2 * math.pi * (34 + 16 * math.exp(-i / SR * 4)) * i / SR) * math.exp(-i / SR * 2.2) for i in range(at(2.5))]
+    crack = dsp.biquad(dsp.resample(ROLL[at(1.35):at(2.2)], 0.55), SR, "lp", 3200)
+    crack = dsp.mul(crack, dsp.env(len(crack), [(0, 1), (0.3, 0.5), (0.8, 0)], SR))
+    s = dsp.mix(*layers, dsp.gain(wails, 0.7), dsp.gain(mon, 0.6), dsp.gain(dsp.pad(boom, n), 1.2), dsp.gain(dsp.pad(crack, n), 0.9))
+    s = dsp.fold(dsp.norm(s, 0.9), 1.25)
+    s = dsp.biquad(s, SR, "lp", 7000)
+    tail = [random.Random(seed).random() for _ in range(0)]
+    return echo(s, [(0.11, 0.3), (0.23, 0.22), (0.41, 0.16), (0.7, 0.1), (1.1, 0.06), (1.6, 0.03)])
+
+# hollow ambience: "something eerie like something's wrong but it's still in the background like deafening silence". 34 s, very quiet and sparse:
+# a low beating drone (two sines a few hertz apart under a slow breathing swell), a thin band of air, a few glassy notes that are wrong (a
+# minor second or a tritone against the drone, slightly flat and sliding down), and now and then a distant stone tick. The long silences ARE the sound.
+def hollow_ambience(seed=700, dur=34.0):
+    R = random.Random(seed); n = at(dur)
+    t = [i / SR for i in range(n)]
+    drone = [(math.sin(2 * math.pi * 43.0 * x) + 0.8 * math.sin(2 * math.pi * 46.3 * x) + 0.35 * math.sin(2 * math.pi * 86.5 * x + 1)) for x in t]
+    swell = [0.55 + 0.45 * math.sin(2 * math.pi * x / 11.0 - 1.2) for x in t]
+    drone = dsp.biquad(dsp.mul(drone, swell), SR, "lp", 220)
+    air = dsp.biquad(dsp.biquad(dsp.noise(n, seed + 1), SR, "bp", 1400, 0.4), SR, "lp", 3000)
+    air = dsp.mul(air, [0.05 * (0.3 + 0.7 * max(0.0, math.sin(2 * math.pi * x / 7.3 + 2))) for x in t])
+    notes = [0.0] * n
+    base = 138.6                                                              # C#3, the drone's neighbour
+    for k, (t0, ratio, ln) in enumerate([(5.0, 1.0595, 6.0), (13.5, 1.4142, 7.0), (20.5, 1.0595 * 2, 6.5), (27.0, 1.4142 * 1.0, 5.5)]):
+        f0 = base * ratio * (1 + R.uniform(-0.01, 0.01)); m = at(ln); i0 = at(t0 + R.uniform(-0.8, 0.8))
+        glass = []
+        for i in range(m):
+            x = i / SR; f = f0 * (1 - 0.012 * x / ln)                          # sliding a little flat as it dies
+            glass.append(math.sin(2 * math.pi * f * x) + 0.4 * math.sin(2 * math.pi * f * 2.76 * x) + 0.2 * math.sin(2 * math.pi * f * 5.4 * x))
+        glass = dsp.mul(glass, dsp.env(m, [(0, 0), (1.6, 1), (ln * 0.5, 0.4), (ln, 0)], SR))
+        for i, v in enumerate(glass):
+            if i0 + i < n: notes[i0 + i] += v * 0.18
+    ticks = [0.0] * n
+    for t0 in (9.2, 17.9, 24.3, 31.1):
+        i0 = at(t0 + R.uniform(-0.5, 0.5)); tk = dsp.biquad(dsp.noise(at(0.06), R.randrange(99999)), SR, "bp", 900, 1.2)
+        tk = dsp.mul(tk, dsp.env(len(tk), [(0, 1), (0.02, 0.3), (0.06, 0)], SR))
+        for i, v in enumerate(tk):
+            if i0 + i < n: ticks[i0 + i] += v * 0.35
+    s = dsp.mix(dsp.gain(drone, 0.9), air, dsp.gain(dsp.biquad(notes, SR, "hp", 90), 1.0), ticks)
+    s = echo(s, [(0.37, 0.35), (0.83, 0.22), (1.4, 0.12)])[:n]
+    return dsp.mul(s, dsp.env(n, [(0, 0), (2.5, 1), (dur - 2.5, 1), (dur, 0)], SR))
+
+write("hive_roar_1", hive_roar(900, 5.5)); write("hive_roar_2", hive_roar(950, 6.2))
+add("vc.cave_critter.hive_roar", ["hive_roar_1", "hive_roar_2"], max_distance=128)
+_amb = dsp.fade(hollow_ambience(700, 30.0), SR, 0.01, 0.01)   # baked quiet: a background bed, peak 0.22
+dsp.write(os.path.join(OUT, "hollow_ambience_1.wav"), _amb, SR, peak=0.22); print("hollow_ambience_1 %.1fs" % (len(_amb) / SR))
+add("vc.hollow.ambience", ["hollow_ambience_1"], category="ambient", max_distance=48)
+
 sd = os.path.join(ROOT, "VillagerCold_RP/sounds/sound_definitions.json")
 json.dump({"format_version": "1.14.0", "sound_definitions": defs}, open(sd, "w"), indent=2)
 print("wrote", sd)
