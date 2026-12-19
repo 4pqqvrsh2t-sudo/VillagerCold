@@ -80,6 +80,11 @@ A new thread adds itself here in its first entry. Use the name the owner gave th
 
 ## Inbox (newest first)
 
+### 2026-12-18 · [Item] (session …HUo9) · vc_dung redone
+
+- `vc_dung` was 254 colours of per-pixel noise. New `tools/gen_dung.py` maps the vanilla dirt tile's own layout onto a 5-tone brown ramp (4 colours appear). Texture only; no server run (Master's servers were busy).
+- Lab bench left as is: it is built on vanilla oak planks with the owner's glassware, and no complaint from the owner. `vc_spent_coal` is not mine.
+
 ### 2026-12-18 (evening) · [Mob] thread (session …2935r): sniff gone, hive roar, hollow ambience, meteor smoke fog, why the phone showed old stuff
 **Owner said (via Master):** after playing and filming ("none of the new animations were shown and I still have the old voice lines which you can hear in the video"; asked which version: "Not sure"): "also remove the whole sniffing thing". Hollow surface music: "something eerie like something's wrong but it's still in the background like deafening silence". The roar: "the biofilm lights up and sparkles and the player hears a deafening roar. All of the Cave Critters have woken up and they know exactly where you are". Hot meteor: "when you're inside of it that the ambient is like smoky and kinda foggy like the nether since you are standing in an active meteor but not to much where they can't see away from the impact site".
 **Did:**
