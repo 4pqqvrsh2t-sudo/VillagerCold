@@ -24,6 +24,7 @@
         "hurt": "animation.vc_critter.hurt",
         "gnaw": "animation.vc_critter.gnaw",
         "lay": "animation.vc_critter.lay",
+        "hollow": "animation.vc_critter.hollow",
         "burn": "animation.vc_critter.burn",
         "death": "animation.vc_critter.death",
         "pose": "controller.animation.vc_critter.pose",

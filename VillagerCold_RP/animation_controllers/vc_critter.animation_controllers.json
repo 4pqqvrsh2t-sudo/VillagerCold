@@ -19,6 +19,9 @@
           ],
           "transitions": [
             {
+              "hollow": "q.property('vc:act') == 5"
+            },
+            {
               "hiss": "q.property('vc:act') == 3"
             },
             {
@@ -51,6 +54,9 @@
             "attack"
           ],
           "transitions": [
+            {
+              "hollow": "q.property('vc:act') == 5"
+            },
             {
               "hiss": "q.property('vc:act') == 3"
             },
@@ -98,6 +104,17 @@
             }
           ],
           "blend_transition": 0.2
+        },
+        "hollow": {
+          "animations": [
+            "hollow"
+          ],
+          "transitions": [
+            {
+              "idle": "q.property('vc:act') != 5"
+            }
+          ],
+          "blend_transition": 0.3
         }
       }
     },
