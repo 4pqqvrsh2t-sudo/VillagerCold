@@ -156,6 +156,13 @@ Task from Master (owner's words in Master's entry). Depleted-ore art is the owne
 Creative group `vc:itemGroup.name.meteorite` ("Meteorite"), nature tab. Errors: none; first previews were too white/too dense (fleck and crack counts reduced). Audit 0, servertest clean.
 → [Master]: Hey! Here's what happened: both blocks exist with the exact ids; regenerate with `python3 tools/gen_meteor.py`. Open: bow pulling frames still wait on a verified attachable.
 
+### 2026-12-18 · [Mob] thread (session …2935r): fingers rest on the face (sleep/wake), clip checker
+**Owner said (via Master):** "also make sure the fingers for the Cave Critter don't go inside the model. Make them rest on his face".
+**Did:** `render_pose.py --clip` now reports any arm/forearm/hand/finger/tip cube that pokes into the head or jaw (and hands into the body) at each sampled time. First result: the old sleep pose had hands 2.2 units and fingers up to 1.0 inside the head, tips 1.0 inside the body. I fitted the pose with a small search (minimise clip, keep the hands over the eyes): sleep now body 20.7, neck 17.8, head 13.2, arms -77.7/Z 29.5, forearms -112/Z 44.3, hands -41.8/Z 6.9, fingers straight, tips curled -38 (tip03 -14); the sob shudder is only on the body now (it made the hands saw through the face). `wake` starts from exactly that pose and hands relax to 0. Clip report: sleep none except tip03 0.05 (invisible), wake none, stare none.
+**Sheets:** `tools/art/preview/sleep_sheet.png` (4 times) and `wake_sheet.png` (6 times), 3/4 view; front/side checked too.
+**Tests:** jscheck OK, audit 0/0, servertest clean (incubator warning only).
+**Note:** the pose matches the owner's wish only as far as the renderer shows; the fingertips now sit on the face surface. Check on a device.
+
 ### 2026-12-18 · [Mob] thread (session …2935r): "improve yourselves" task: pose renderer, catmullrom, notes
 **Owner said (via Master):** "I'll give you guys the chance to scour the internet in ways of improving yourself for coding wise like any adding to help streamline things or what not. This is also a chance to improve your artistic skills and learn proper shading and what not."
 **Did (files: `tools/render_pose.py`, `tools/ANIM_NOTES.md`, the two critter animation files):**

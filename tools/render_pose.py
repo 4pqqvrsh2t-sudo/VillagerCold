@@ -243,6 +243,39 @@ def xform(pt, stack):
         pt = rotate(pt, pv, r); pt = [pt[i] + pos[i] for i in range(3)]
     return pt
 
+def inv_xform(pt, stack):
+    """world point -> the bone's local frame (undoes xform: translate, rotate, scale, from the root down)"""
+    for pv, r, pos, sc in reversed(stack):
+        pt = [pt[i] - pos[i] for i in range(3)]
+        x, y, z = pt[0] - pv[0], pt[1] - pv[1], pt[2] - pv[2]
+        a = -math.radians(r[2]); x, y = x * math.cos(a) + y * math.sin(a), y * math.cos(a) - x * math.sin(a)
+        a = -math.radians(r[1]); x, z = x * math.cos(a) - z * math.sin(a), z * math.cos(a) + x * math.sin(a)
+        a = -math.radians(r[0]); y, z = y * math.cos(a) + z * math.sin(a), z * math.cos(a) - y * math.sin(a)
+        pt = [pv[0] + x / (sc[0] or 1), pv[1] + y / (sc[1] or 1), pv[2] + z / (sc[2] or 1)]
+    return pt
+
+def clip_report(bones, posed, victims=("head", "jaw"), movers=("arm", "forearm", "hand", "finger", "tip", "thumb"), shrink=0.25):
+    """points on every mover cube (corners, edge and face centres) that lie inside a victim bone's cubes: [(mover bone, victim, depth)]"""
+    found = {}
+    for vn in [n for n in bones if n in victims]:
+        vst = world_chain(bones, vn, posed)
+        for mn, mb in bones.items():
+            if not mb.cubes or not mn.startswith(movers) or mn == vn: continue
+            mst = world_chain(bones, mn, posed)
+            for c in mb.cubes:
+                o, sz = c["origin"], c["size"]
+                for fx in (0, .5, 1):
+                    for fy in (0, .5, 1):
+                        for fz in (0, .5, 1):
+                            w = xform([o[0] + sz[0] * fx, o[1] + sz[1] * fy, o[2] + sz[2] * fz], mst)
+                            l = inv_xform(w, vst)
+                            for vc in bones[vn].cubes:
+                                vo, vs = vc["origin"], vc["size"]
+                                d = min(min(l[i] - vo[i] - shrink, vo[i] + vs[i] - shrink - l[i]) for i in range(3))
+                                if d > 0:
+                                    k = (mn, vn); found[k] = max(found.get(k, 0), round(d, 2))
+    return sorted((m, v, d) for (m, v), d in found.items())
+
 def build_tris(bones, posed, tex, tw, th):
     sx_, sy_ = tex[0] / tw, tex[1] / th; tris = []
     hidden = ()
@@ -329,7 +362,7 @@ def main():
     ap.add_argument("--mob", default="cave_critter"); ap.add_argument("--anim", default="")
     ap.add_argument("--t", type=float, default=0.0); ap.add_argument("--vars", default=""); ap.add_argument("--q", default=""); ap.add_argument("--props", default="")
     ap.add_argument("--views", default="front,side,three"); ap.add_argument("--size", type=int, default=240); ap.add_argument("--sheet", default="")
-    ap.add_argument("--skin", default=""); ap.add_argument("--enraged", action="store_true", help="enraged skin and the stone shards"); ap.add_argument("--out", default="pose.png"); ap.add_argument("--list", action="store_true")
+    ap.add_argument("--skin", default=""); ap.add_argument("--enraged", action="store_true", help="enraged skin and the stone shards"); ap.add_argument("--out", default="pose.png"); ap.add_argument("--list", action="store_true"); ap.add_argument("--clip", action="store_true", help="report hand/finger/arm cubes that poke into the head or body at each time")
     a = ap.parse_args()
     bones, gw, gh = load_geo(os.path.join(RP, "models/entity/vc_%s.geo.json" % a.mob))
     adefs = json.load(open(os.path.join(RP, "animations/vc_%s.animation.json" % a.mob)))["animations"]
@@ -353,6 +386,9 @@ def main():
     for t in times:
         q = {"anim_time": t, "life_time": t}; q.update(kv(a.q))
         posed = pose(bones, anims, {"v": dict(vv), "q": q, "props": props})
+        if a.clip:
+            rep = clip_report(bones, posed, ("head", "jaw")) + clip_report(bones, posed, ("body",), movers=("hand", "finger", "tip", "thumb", "forearm"))
+            print("t=%.2f clip: %s" % (t, "none" if not rep else "; ".join("%s in %s by %.2f" % r for r in rep)))
         tris = build_tris(bones, posed, tex, gw, gh)
         for vn in (a.sheet and ["three"] or [v for v in a.views.split(",") if v]):
             yaw, pitch = views[vn]

@@ -266,23 +266,23 @@
         },
         "body": {
           "rotation": [
-            "30 + math.sin(q.anim_time * 150) * 7 + (math.mod(q.anim_time, 2.6) < 0.7 ? math.sin(q.anim_time * 900) * 1.8 : 0)",
+            "20.7 + math.sin(q.anim_time * 150) * 7 + (math.mod(q.anim_time, 2.6) < 0.7 ? math.sin(q.anim_time * 900) * 1.8 : 0)",
             0,
             0
           ]
         },
         "neck": {
           "rotation": [
-            "25 + math.sin(q.anim_time * 150 - 40) * 3",
+            17.8,
             0,
             0
           ]
         },
         "head": {
           "rotation": [
-            "45 + (math.mod(q.anim_time, 2.6) < 0.7 ? math.sin(q.anim_time * 900) * 1.8 : 0)",
+            13.2,
             0,
-            "6 + math.sin(q.anim_time * 90) * 3"
+            2
           ]
         },
         "jaw": {
@@ -315,23 +315,23 @@
         },
         "arm0": {
           "rotation": [
-            "-80 + (math.mod(q.anim_time, 2.6) < 0.7 ? math.sin(q.anim_time * 900) * 1.8 : 0)",
+            -77.7,
             0,
-            30
+            29.5
           ]
         },
         "forearm0": {
           "rotation": [
-            -140,
+            -112,
             0,
-            45
+            44.3
           ]
         },
         "hand0": {
           "rotation": [
-            -30,
+            -41.8,
             0,
-            0
+            6.9
           ]
         },
         "leg1": {
@@ -357,77 +357,133 @@
         },
         "arm1": {
           "rotation": [
-            "-80 - (math.mod(q.anim_time, 2.6) < 0.7 ? math.sin(q.anim_time * 900) * 1.8 : 0)",
+            -77.7,
             0,
-            -30
+            -29.5
           ]
         },
         "forearm1": {
           "rotation": [
-            -140,
+            -112,
             0,
-            -45
+            -44.3
           ]
         },
         "hand1": {
           "rotation": [
-            -30,
+            -41.8,
             0,
-            0
+            -6.9
           ]
         },
         "tip00": {
           "rotation": [
-            "-38 + math.sin(q.anim_time * 60 + 0) * 6",
+            "-30 + math.sin(q.anim_time * 60 + 0) * 2.5",
             0,
             0
           ]
         },
         "tip01": {
           "rotation": [
-            "-38 + math.sin(q.anim_time * 60 + 40) * 6",
+            "-30 + math.sin(q.anim_time * 60 + 40) * 2.5",
             0,
             0
           ]
         },
         "tip02": {
           "rotation": [
-            "-38 + math.sin(q.anim_time * 60 + 80) * 6",
+            "-30 + math.sin(q.anim_time * 60 + 80) * 2.5",
             0,
             0
           ]
         },
         "tip03": {
           "rotation": [
-            "-38 + math.sin(q.anim_time * 60 + 120) * 6",
+            "-14 + math.sin(q.anim_time * 60 + 120) * 2",
             0,
             0
           ]
         },
         "tip10": {
           "rotation": [
-            "-38 + math.sin(q.anim_time * 60 + 160) * 6",
+            "-30 + math.sin(q.anim_time * 60 + 400) * 2.5",
             0,
             0
           ]
         },
         "tip11": {
           "rotation": [
-            "-38 + math.sin(q.anim_time * 60 + 200) * 6",
+            "-30 + math.sin(q.anim_time * 60 + 440) * 2.5",
             0,
             0
           ]
         },
         "tip12": {
           "rotation": [
-            "-38 + math.sin(q.anim_time * 60 + 240) * 6",
+            "-30 + math.sin(q.anim_time * 60 + 480) * 2.5",
             0,
             0
           ]
         },
         "tip13": {
           "rotation": [
-            "-38 + math.sin(q.anim_time * 60 + 280) * 6",
+            "-30 + math.sin(q.anim_time * 60 + 520) * 2.5",
+            0,
+            0
+          ]
+        },
+        "finger00": {
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        "finger01": {
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        "finger02": {
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        "finger03": {
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        "finger10": {
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        "finger11": {
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        "finger12": {
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        "finger13": {
+          "rotation": [
+            0,
             0,
             0
           ]
@@ -1163,14 +1219,11 @@
         },
         "body": {
           "rotation": {
-            "0.0": {
-              "post": [
-                30,
-                0,
-                0
-              ],
-              "lerp_mode": "catmullrom"
-            },
+            "0.0": [
+              20.7,
+              0,
+              0
+            ],
             "1.0": {
               "post": [
                 20,
@@ -1199,14 +1252,11 @@
         },
         "head": {
           "rotation": {
-            "0.0": {
-              "post": [
-                30,
-                0,
-                8
-              ],
-              "lerp_mode": "catmullrom"
-            },
+            "0.0": [
+              13.2,
+              0,
+              2
+            ],
             "1.0": {
               "post": [
                 10,
@@ -1253,9 +1303,9 @@
           "rotation": {
             "0.0": {
               "post": [
-                -80,
+                -77.7,
                 0,
-                30
+                29.5
               ],
               "lerp_mode": "catmullrom"
             },
@@ -1281,9 +1331,9 @@
           "rotation": {
             "0.0": {
               "post": [
-                -80,
+                -77.7,
                 0,
-                -30
+                -29.5
               ],
               "lerp_mode": "catmullrom"
             },
@@ -1309,9 +1359,9 @@
           "rotation": {
             "0.0": {
               "post": [
-                -140,
+                -112,
                 0,
-                45
+                44.3
               ],
               "lerp_mode": "catmullrom"
             },
@@ -1337,9 +1387,9 @@
           "rotation": {
             "0.0": {
               "post": [
-                -140,
+                -112,
                 0,
-                -45
+                -44.3
               ],
               "lerp_mode": "catmullrom"
             },
@@ -1392,6 +1442,66 @@
               "lerp_mode": "catmullrom"
             },
             "1.2": {
+              "post": [
+                0,
+                0,
+                0
+              ],
+              "lerp_mode": "catmullrom"
+            }
+          }
+        },
+        "hand0": {
+          "rotation": {
+            "0.0": {
+              "post": [
+                -41.8,
+                0,
+                6.9
+              ],
+              "lerp_mode": "catmullrom"
+            },
+            "0.9": {
+              "post": [
+                0,
+                0,
+                0
+              ],
+              "lerp_mode": "catmullrom"
+            }
+          }
+        },
+        "hand1": {
+          "rotation": {
+            "0.0": {
+              "post": [
+                -41.8,
+                0,
+                -6.9
+              ],
+              "lerp_mode": "catmullrom"
+            },
+            "0.9": {
+              "post": [
+                0,
+                0,
+                0
+              ],
+              "lerp_mode": "catmullrom"
+            }
+          }
+        },
+        "neck": {
+          "rotation": {
+            "0.0": {
+              "post": [
+                17.8,
+                0,
+                0
+              ],
+              "lerp_mode": "catmullrom"
+            },
+            "1.0": {
               "post": [
                 0,
                 0,
