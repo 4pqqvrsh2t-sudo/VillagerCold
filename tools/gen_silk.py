@@ -31,7 +31,7 @@ def write_item(ident, comp_extra, name, group=None, stack=64, category="items", 
     desc = {"identifier": "vc:" + ident, "menu_category": {"category": category}}
     gh.dump(os.path.join(BP, "items", ident + ".json"), {"format_version": "1.21.60", "minecraft:item": {"description": desc, "components": comp}})
 
-# ---------------------------------------------------------------- 3+4: silk ground blocks (vanilla tile, greyer and drier, silk strands laid on it)
+# ---------------------------------------------------------------- 3+4: silk ground blocks (the vanilla tile with grey silk specks scattered on it)
 S_LIGHT, S_BASE, S_DARK = hol.S_LIGHT, hol.S_BASE, (92, 100, 116)
 
 def strands(px, seed, n=3, dark=True):
@@ -45,28 +45,34 @@ def strands(px, seed, n=3, dark=True):
             if dark and i % 2: put(px, x + i * dx, y + i * dy + 1, S_DARK) if px[(y + i * dy + 1) * 16 + min(15, x + i * dx)][:3] != S_LIGHT else None
     return px
 
-def greyer(c, k):   # drained: pull toward grey, then scale
-    g = (c[0] + c[1] + c[2]) / 3
-    return (clamp((c[0] * 0.55 + g * 0.45) * k), clamp((c[1] * 0.55 + g * 0.45) * k), clamp((c[2] * 0.55 + g * 0.45) * k), 255)
+GREYS = [(176, 178, 182), (146, 148, 154), (118, 120, 128), (92, 94, 102)]   # silk grey specks: light .. dark
+
+def speck(tile, seed, dirt_p, grass_p=0.0, tone=1.0):
+    """Keep the vanilla tile as it is and scatter grey silk specks over it (owner: keep the green, a good amount of grey in the dirt).
+    Specks follow the tile's own light and dark (a dark dirt pixel gets a dark grey), a few pair up into short strands."""
+    out = list(tile)
+    for i, c in enumerate(tile):
+        x, y = i % 16, i // 16
+        green = c[1] > c[0] + 14 and c[1] > c[2] + 14
+        p = grass_p if green else dirt_p
+        if h(x, y, seed) < p:
+            lum = (c[0] + c[1] + c[2]) / 3
+            g = GREYS[0] if lum > 120 else GREYS[1] if lum > 95 else GREYS[2] if lum > 70 else GREYS[3]
+            out[i] = (clamp(g[0] * tone), clamp(g[1] * tone), clamp(g[2] * tone), 255)
+            if x < 15 and h(x, y, seed + 1) < 0.22 and (i + 1) < 256 and h(x + 1, y, seed) > p:   # a short thread
+                out[i + 1] = (clamp(GREYS[2][0] * tone), clamp(GREYS[2][1] * tone), clamp(GREYS[2][2] * tone), 255)
+    return out
 
 def grass_top():
-    return strands([(clamp(c[0] * 0.92), clamp(c[1] * 0.94), clamp(c[2] * 0.84), 255) for c in vt("grass_block_top")], 31, 4)
-
-def grass_side():
-    out = []
-    for c in vt("grass_block_side"):
-        if c[1] > c[0] + 20 and c[1] > c[2] + 20:   # the baked green fringe becomes dry grey-olive
-            v = c[1] * 0.82
-            out.append((clamp(v * 0.92), clamp(v * 0.94), clamp(v * 0.84), 255))
-        else:
-            out.append(greyer(c, 0.97))
-    return strands(out, 33, 2)
-
-def silk_dirt(): return strands([greyer(c, 0.95) for c in vt("dirt")], 35, 2)
-def silk_sand(): return strands([greyer(c, 0.97) for c in vt("sand")], 37, 4)
-def silk_red_sand(): return strands([greyer(c, 0.95) for c in vt("red_sand")], 39, 4)
-def silk_mud(): return strands([(clamp(c[0] * 1.05), clamp(c[1] * 1.08), clamp(c[2] * 1.15), 255) for c in vt("mud")], 41, 3)
-def silk_snow(): return strands([(clamp(c[0] * 0.9), clamp(c[1] * 0.93), clamp(c[2] * 0.97), 255) for c in vt("snow")], 43, 3)
+    # vanilla's top tile is grey (the game tints it by biome); tint it with the same plains green the side fringe is baked in
+    t = [(clamp(c[0] * 0.75), clamp(c[1] * 1.18), clamp(c[2] * 0.48), 255) for c in vt("grass_block_top")]
+    return speck(t, 31, 0.0, 0.05)
+def grass_side(): return speck(vt("grass_block_side"), 33, 0.24, 0.04)
+def silk_dirt(): return speck(vt("dirt"), 35, 0.24)
+def silk_sand(): return speck(vt("sand"), 37, 0.12, tone=1.05)
+def silk_red_sand(): return speck(vt("red_sand"), 39, 0.14)
+def silk_mud(): return speck(vt("mud"), 41, 0.2, tone=0.8)
+def silk_snow(): return speck(vt("snow"), 43, 0.1, tone=1.15)
 
 # block id -> (label, name used for the loot (what it drops), face textures: {material key: tile function}, map colour)
 SILK_GROUND = {
@@ -128,7 +134,17 @@ def bow(lang, items):
         "animations": {"wield": "animation.bow.wield", "wield_first_person_pull": "animation.bow.wield_first_person_pull"},
         "scripts": {"pre_animation": ["variable.charge_amount = math.clamp((query.main_hand_item_max_duration - (query.main_hand_item_use_duration - query.frame_alpha + 1.0)) / 10.0, 0.0, 1.0f);"],
                     "animate": ["wield", {"wield_first_person_pull": "query.main_hand_item_use_duration > 0.0f && c.is_first_person"}]},
-        "render_controllers": ["controller.render.bow"]}}}
+        "render_controllers": ["controller.render.vc_critter_bow"]}}}
+    # a custom item gets no vanilla pull frames (get_animation_frame is the vanilla bow's), so our own controller picks the frame from the draw time
+    sc = att["minecraft:attachable"]["description"]["scripts"]
+    sc["pre_animation"].append("variable.vc_pull = query.main_hand_item_use_duration > 0.0 ? math.clamp((query.main_hand_item_max_duration - (query.main_hand_item_use_duration - query.frame_alpha + 1.0)) / 20.0, 0.0, 1.0) : 0.0;")
+    sc["pre_animation"].append("variable.vc_pull_frame = query.main_hand_item_use_duration > 0.0 ? (variable.vc_pull < 0.34 ? 1 : (variable.vc_pull < 0.67 ? 2 : 3)) : 0;")
+    fr = "math.max(query.get_animation_frame, variable.vc_pull_frame)"
+    gh.dump(os.path.join(RP, "render_controllers", "critter_bow.render_controllers.json"), {"format_version": "1.10", "render_controllers": {"controller.render.vc_critter_bow": {
+        "arrays": {"textures": {"array.bow_texture_frames": ["texture.default", "texture.bow_pulling_0", "texture.bow_pulling_1", "texture.bow_pulling_2"]},
+                   "geometries": {"array.bow_geo_frames": ["geometry.default", "geometry.bow_pulling_0", "geometry.bow_pulling_1", "geometry.bow_pulling_2"]}},
+        "geometry": "array.bow_geo_frames[%s]" % fr, "materials": [{"*": "variable.is_enchanted ? material.enchanted : material.default"}],
+        "textures": ["array.bow_texture_frames[%s]" % fr, "texture.enchanted"]}}})
     gh.dump(os.path.join(RP, "attachables", "critter_bow.json"), att)
     lang.append("item.vc:critter_bow.name=Critter Bow")
 

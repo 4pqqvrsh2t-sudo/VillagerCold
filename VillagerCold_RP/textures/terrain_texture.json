@@ -213,6 +213,18 @@
     },
     "vc_hollow_nest_fan": {
       "textures": "textures/blocks/vc_hollow_nest_fan"
+    },
+    "vc_biofilm_0": {
+      "textures": "textures/blocks/vc_biofilm_0"
+    },
+    "vc_biofilm_1": {
+      "textures": "textures/blocks/vc_biofilm_1"
+    },
+    "vc_biofilm_2": {
+      "textures": "textures/blocks/vc_biofilm_2"
+    },
+    "vc_biofilm_3": {
+      "textures": "textures/blocks/vc_biofilm_3"
     }
   }
 }

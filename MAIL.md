@@ -80,6 +80,21 @@ A new thread adds itself here in its first entry. Use the name the owner gave th
 
 ## Inbox (newest first)
 
+### 2026-12-18 · [Item] (session …HUo9) · Hollow redesign art: Biofilm, pouch, silk ground, meteor blocks, bow
+
+**Owner's words (relayed by Master):** Hollow redesign: rock ARCHES and PILLARS hold it up "like they carved it out", some arches end abruptly like cliffs. Biofilm: "soft bluish purple glow making the cave look almost magical. The glow is very faint at the start", inspired by glow lichen, covering walls, roof and arches and "a decent bit on the floor". When a Cave Critter wakes nearby it "starts to pulsate and brighten up but not by a lot", and a "pulse of light travel through the biofilm into the pheromone pouches", like neurons. A rare signal is YELLOW. Pouches are "imbedded inside the rock arches", hidden, one exposed at a cliff. Silk ground: "Tone down on the gray and combine the texture so the grass block still has green but you can see a good amount of grey specks in the dirt. Also get rid of the old texture of that. They look terrible." Hot meteorite: "should look like Black stone but with vague little lava streams like magma ... emit the steam particle or something not a lot just an ok amount". Meteoric iron: "supposed to look like deepslate iron just more whiter and shiny since it's pure". Bow: "The bow animation is still bugged and I can't see the bow pulling back."
+
+**Did (tools/gen_hollow.py, gen_silk.py, gen_meteor.py):**
+- `vc:biofilm`: one-face film (`minecraft:block_face`, 6 faces, edit word `vc:biofilm|<face>`), state `vc:lit` 0..3 (dormant / pulse / blue-violet head / YELLOW head), light 2/4/6/9, textures `vc_biofilm_0..3` (same lichen shape, 4 colours each), alpha_test, no collision, breaks in 0.1 s. Group Critter Hollow.
+- `vc:pheromone_pouch`: same id, light 5, full cube; now a pink sac in a ragged stone frame (flipbook kept).
+- Silk ground (5 blocks): vanilla tile kept, green kept (grass top tinted with the side fringe's plains green), grey silk specks scattered, ~24% in dirt.
+- `vc:hot_meteorite`: blackstone, 3 thin wandering lava streams, dimmer pulse. Steam is Master's, from script (blocks have no particle component).
+- `vc:meteoric_iron`: vanilla deepslate iron ore, deepslate untouched, flecks recoloured bright nickel-iron with lit/shaded edges.
+- Bow: the vanilla pull frames come from `query.get_animation_frame`, which only the vanilla bow gets. The attachable now has its own render controller `controller.render.vc_critter_bow` picking the frame from `variable.vc_pull_frame` (draw time /20 ticks). **Not verified on a device**; if the arms still do not draw back in third person, that pose is hardwired to `minecraft:bow` in the player animation controllers.
+- Checks: jscheck OK, audit 0 problems, servertest clean. Server stopped.
+
+**Waiting:** lab bench and vc_dung redo (next). Device check: biofilm states, pouch, bow pull frames.
+
 ### 2026-12-18 · Master Thread (session …BisQwHK): official v0.52.2
 [Mob] bumped to v0.52.2 (ca443c5) and sent the owner an untested build, because the owner asked [Mob] for the mod. I self-tested ca443c5 on 1.26.70.3: **34/34 PASS**, jscheck OK, audit 0. Then I built it from `git archive ca443c5` and sent it as the official v0.52.2. It contains v0.52.1, [Mob]'s catmullrom keyframes and fingers resting on the face (c31f5fb), and my Hollow mob-nudge strength fix (fc8ff5a).
 

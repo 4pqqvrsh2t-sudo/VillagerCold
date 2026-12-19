@@ -1,0 +1,646 @@
+{
+  "format_version": "1.21.60",
+  "minecraft:block": {
+    "description": {
+      "identifier": "vc:biofilm",
+      "menu_category": {
+        "category": "nature",
+        "group": "vc:itemGroup.name.critter_hollow"
+      },
+      "traits": {
+        "minecraft:placement_position": {
+          "enabled_states": [
+            "minecraft:block_face"
+          ]
+        }
+      },
+      "states": {
+        "vc:lit": [
+          0,
+          1,
+          2,
+          3
+        ]
+      }
+    },
+    "components": {
+      "minecraft:geometry": "geometry.vc_biofilm_up",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "vc_biofilm_0",
+          "render_method": "alpha_test"
+        }
+      },
+      "minecraft:collision_box": false,
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0.1
+      },
+      "minecraft:light_dampening": 0,
+      "minecraft:map_color": "#4e4890",
+      "minecraft:display_name": "tile.vc:biofilm.name",
+      "minecraft:light_emission": 2
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('minecraft:block_face') == 'down' && q.block_state('vc:lit') == 0",
+        "components": {
+          "minecraft:geometry": "geometry.vc_biofilm_down",
+          "minecraft:light_emission": 2,
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "vc_biofilm_0",
+              "render_method": "alpha_test"
+            }
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              15,
+              -8
+            ],
+            "size": [
+              16,
+              1,
+              16
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:block_face') == 'down' && q.block_state('vc:lit') == 1",
+        "components": {
+          "minecraft:geometry": "geometry.vc_biofilm_down",
+          "minecraft:light_emission": 4,
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "vc_biofilm_1",
+              "render_method": "alpha_test"
+            }
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              15,
+              -8
+            ],
+            "size": [
+              16,
+              1,
+              16
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:block_face') == 'down' && q.block_state('vc:lit') == 2",
+        "components": {
+          "minecraft:geometry": "geometry.vc_biofilm_down",
+          "minecraft:light_emission": 6,
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "vc_biofilm_2",
+              "render_method": "alpha_test"
+            }
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              15,
+              -8
+            ],
+            "size": [
+              16,
+              1,
+              16
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:block_face') == 'down' && q.block_state('vc:lit') == 3",
+        "components": {
+          "minecraft:geometry": "geometry.vc_biofilm_down",
+          "minecraft:light_emission": 9,
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "vc_biofilm_3",
+              "render_method": "alpha_test"
+            }
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              15,
+              -8
+            ],
+            "size": [
+              16,
+              1,
+              16
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:block_face') == 'up' && q.block_state('vc:lit') == 0",
+        "components": {
+          "minecraft:geometry": "geometry.vc_biofilm_up",
+          "minecraft:light_emission": 2,
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "vc_biofilm_0",
+              "render_method": "alpha_test"
+            }
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              1,
+              16
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:block_face') == 'up' && q.block_state('vc:lit') == 1",
+        "components": {
+          "minecraft:geometry": "geometry.vc_biofilm_up",
+          "minecraft:light_emission": 4,
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "vc_biofilm_1",
+              "render_method": "alpha_test"
+            }
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              1,
+              16
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:block_face') == 'up' && q.block_state('vc:lit') == 2",
+        "components": {
+          "minecraft:geometry": "geometry.vc_biofilm_up",
+          "minecraft:light_emission": 6,
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "vc_biofilm_2",
+              "render_method": "alpha_test"
+            }
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              1,
+              16
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:block_face') == 'up' && q.block_state('vc:lit') == 3",
+        "components": {
+          "minecraft:geometry": "geometry.vc_biofilm_up",
+          "minecraft:light_emission": 9,
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "vc_biofilm_3",
+              "render_method": "alpha_test"
+            }
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              1,
+              16
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:block_face') == 'north' && q.block_state('vc:lit') == 0",
+        "components": {
+          "minecraft:geometry": "geometry.vc_biofilm_north",
+          "minecraft:light_emission": 2,
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "vc_biofilm_0",
+              "render_method": "alpha_test"
+            }
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              7
+            ],
+            "size": [
+              16,
+              16,
+              1
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:block_face') == 'north' && q.block_state('vc:lit') == 1",
+        "components": {
+          "minecraft:geometry": "geometry.vc_biofilm_north",
+          "minecraft:light_emission": 4,
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "vc_biofilm_1",
+              "render_method": "alpha_test"
+            }
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              7
+            ],
+            "size": [
+              16,
+              16,
+              1
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:block_face') == 'north' && q.block_state('vc:lit') == 2",
+        "components": {
+          "minecraft:geometry": "geometry.vc_biofilm_north",
+          "minecraft:light_emission": 6,
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "vc_biofilm_2",
+              "render_method": "alpha_test"
+            }
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              7
+            ],
+            "size": [
+              16,
+              16,
+              1
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:block_face') == 'north' && q.block_state('vc:lit') == 3",
+        "components": {
+          "minecraft:geometry": "geometry.vc_biofilm_north",
+          "minecraft:light_emission": 9,
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "vc_biofilm_3",
+              "render_method": "alpha_test"
+            }
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              7
+            ],
+            "size": [
+              16,
+              16,
+              1
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:block_face') == 'south' && q.block_state('vc:lit') == 0",
+        "components": {
+          "minecraft:geometry": "geometry.vc_biofilm_south",
+          "minecraft:light_emission": 2,
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "vc_biofilm_0",
+              "render_method": "alpha_test"
+            }
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              1
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:block_face') == 'south' && q.block_state('vc:lit') == 1",
+        "components": {
+          "minecraft:geometry": "geometry.vc_biofilm_south",
+          "minecraft:light_emission": 4,
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "vc_biofilm_1",
+              "render_method": "alpha_test"
+            }
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              1
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:block_face') == 'south' && q.block_state('vc:lit') == 2",
+        "components": {
+          "minecraft:geometry": "geometry.vc_biofilm_south",
+          "minecraft:light_emission": 6,
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "vc_biofilm_2",
+              "render_method": "alpha_test"
+            }
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              1
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:block_face') == 'south' && q.block_state('vc:lit') == 3",
+        "components": {
+          "minecraft:geometry": "geometry.vc_biofilm_south",
+          "minecraft:light_emission": 9,
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "vc_biofilm_3",
+              "render_method": "alpha_test"
+            }
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              16,
+              16,
+              1
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:block_face') == 'west' && q.block_state('vc:lit') == 0",
+        "components": {
+          "minecraft:geometry": "geometry.vc_biofilm_west",
+          "minecraft:light_emission": 2,
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "vc_biofilm_0",
+              "render_method": "alpha_test"
+            }
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              7,
+              0,
+              -8
+            ],
+            "size": [
+              1,
+              16,
+              16
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:block_face') == 'west' && q.block_state('vc:lit') == 1",
+        "components": {
+          "minecraft:geometry": "geometry.vc_biofilm_west",
+          "minecraft:light_emission": 4,
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "vc_biofilm_1",
+              "render_method": "alpha_test"
+            }
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              7,
+              0,
+              -8
+            ],
+            "size": [
+              1,
+              16,
+              16
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:block_face') == 'west' && q.block_state('vc:lit') == 2",
+        "components": {
+          "minecraft:geometry": "geometry.vc_biofilm_west",
+          "minecraft:light_emission": 6,
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "vc_biofilm_2",
+              "render_method": "alpha_test"
+            }
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              7,
+              0,
+              -8
+            ],
+            "size": [
+              1,
+              16,
+              16
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:block_face') == 'west' && q.block_state('vc:lit') == 3",
+        "components": {
+          "minecraft:geometry": "geometry.vc_biofilm_west",
+          "minecraft:light_emission": 9,
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "vc_biofilm_3",
+              "render_method": "alpha_test"
+            }
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              7,
+              0,
+              -8
+            ],
+            "size": [
+              1,
+              16,
+              16
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:block_face') == 'east' && q.block_state('vc:lit') == 0",
+        "components": {
+          "minecraft:geometry": "geometry.vc_biofilm_east",
+          "minecraft:light_emission": 2,
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "vc_biofilm_0",
+              "render_method": "alpha_test"
+            }
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              1,
+              16,
+              16
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:block_face') == 'east' && q.block_state('vc:lit') == 1",
+        "components": {
+          "minecraft:geometry": "geometry.vc_biofilm_east",
+          "minecraft:light_emission": 4,
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "vc_biofilm_1",
+              "render_method": "alpha_test"
+            }
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              1,
+              16,
+              16
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:block_face') == 'east' && q.block_state('vc:lit') == 2",
+        "components": {
+          "minecraft:geometry": "geometry.vc_biofilm_east",
+          "minecraft:light_emission": 6,
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "vc_biofilm_2",
+              "render_method": "alpha_test"
+            }
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              1,
+              16,
+              16
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:block_face') == 'east' && q.block_state('vc:lit') == 3",
+        "components": {
+          "minecraft:geometry": "geometry.vc_biofilm_east",
+          "minecraft:light_emission": 9,
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "vc_biofilm_3",
+              "render_method": "alpha_test"
+            }
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              0,
+              -8
+            ],
+            "size": [
+              1,
+              16,
+              16
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

@@ -26,7 +26,9 @@
       },
       "scripts": {
         "pre_animation": [
-          "variable.charge_amount = math.clamp((query.main_hand_item_max_duration - (query.main_hand_item_use_duration - query.frame_alpha + 1.0)) / 10.0, 0.0, 1.0f);"
+          "variable.charge_amount = math.clamp((query.main_hand_item_max_duration - (query.main_hand_item_use_duration - query.frame_alpha + 1.0)) / 10.0, 0.0, 1.0f);",
+          "variable.vc_pull = query.main_hand_item_use_duration > 0.0 ? math.clamp((query.main_hand_item_max_duration - (query.main_hand_item_use_duration - query.frame_alpha + 1.0)) / 20.0, 0.0, 1.0) : 0.0;",
+          "variable.vc_pull_frame = query.main_hand_item_use_duration > 0.0 ? (variable.vc_pull < 0.34 ? 1 : (variable.vc_pull < 0.67 ? 2 : 3)) : 0;"
         ],
         "animate": [
           "wield",
@@ -36,7 +38,7 @@
         ]
       },
       "render_controllers": [
-        "controller.render.bow"
+        "controller.render.vc_critter_bow"
       ]
     }
   }

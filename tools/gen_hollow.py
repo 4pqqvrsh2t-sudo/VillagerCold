@@ -232,6 +232,7 @@ def veins(seed):
     return v
 
 def pouch_frames(n=8):
+    rock = vt("stone")
     vs = veins(5)
     drips = [(3, 0.0), (9, 0.35), (13, 0.7)]
     frames = []
@@ -261,8 +262,54 @@ def pouch_frames(n=8):
             if 0 <= top + 4 < 16:
                 put(px, x0, top + 4, OOZE)
                 put(px, x0 - 1 if x0 > 0 else x0, top + 3, OOZE_D) if top + 3 >= 0 and top + 3 < 16 else None
+        # set into rock: a stone frame with a ragged lip round the sac (the sac is a hole in the arch's stone)
+        for y in range(16):
+            for x in range(16):
+                dx, dy = (x - 7.5) / 7.5, (y - 7.5) / 6.8
+                d = dx * dx + dy * dy + (h(x, y, 31) - 0.5) * 0.55
+                if d > 0.78:
+                    rc = rock[y * 16 + x]
+                    px[y * 16 + x] = (rc[0], rc[1], rc[2], 255)
+                elif d > 0.62:   # shadowed lip where the sac meets the stone
+                    c = px[y * 16 + x]
+                    px[y * 16 + x] = (c[0] * 6 // 10, c[1] * 6 // 10, c[2] * 6 // 10, 255)
         frames.append(px)
     return frames
+
+# ------------------------------------------------------------ biofilm (glow-lichen-like film, blue-violet; yellow rare signal)
+BIO = {  # lit state -> (light, base, mid, dark)
+    0: ((104, 98, 176), (78, 72, 144), (54, 50, 106), (36, 32, 74)),
+    1: ((150, 140, 232), (112, 104, 202), (80, 74, 160), (52, 48, 116)),
+    2: ((214, 208, 255), (160, 150, 244), (118, 108, 214), (78, 70, 164)),
+    3: ((255, 238, 140), (236, 200, 70), (190, 148, 40), (130, 94, 30)),
+}
+BIO_LIGHT = {0: 2, 1: 4, 2: 6, 3: 9}
+
+def biofilm_mask():
+    """Lichen-like patches: ~40% of the tile, blobs with ragged edges, a few lone specks. Same shape for every lit state."""
+    m = {}
+    for y in range(16):
+        for x in range(16):
+            v = 0.55 * h(x // 4, y // 4, 3) + 0.30 * h(x // 2, y // 2, 8) + 0.15 * h(x, y, 5)
+            if v > 0.50: m[(x, y)] = True
+    for (x, y) in list(m):   # no lone specks
+        if not any(((x + a, y + b) in m) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))): del m[(x, y)]
+    return m
+
+def biofilm_tile(state):
+    L, B, M, D = BIO[state]
+    m = biofilm_mask()
+    px = blank()
+    for (x, y) in m:
+        up, lf = (x, y - 1) in m, (x - 1, y) in m
+        dn, rt = (x, y + 1) in m, (x + 1, y) in m
+        r = h(x, y, 17)
+        if not up and not lf: c = L           # lit top-left edge
+        elif not dn or not rt: c = D if r > 0.35 else M   # shaded lower-right edge
+        else: c = B if r > 0.3 else M
+        if up and lf and dn and rt and r > 0.93: c = L   # a bright glint in the body
+        put(px, x, y, c)
+    return px
 
 # ------------------------------------------------------------ geometry
 def cube(o, s, mat, uvsize=None):
@@ -377,6 +424,25 @@ def main():
     nb["minecraft:block"]["permutations"] = [{"condition": "q.block_state('vc:egg') == %d" % n, "components": {"minecraft:geometry": "geometry.vc_critter_nest_%d" % n}} for n in (1, 2)]
     gh.dump(os.path.join(BP, "blocks", "critter_nest.json"), nb)
     lang.append("tile.vc:critter_nest.name=Critter Nest")
+    # 5b biofilm: one-face film like web_film, state vc:lit 0..3 (dormant, pulse, signal head, yellow signal head)
+    for st in range(4):
+        tile("vc_biofilm_%d" % st, biofilm_tile(st))
+    gh.dump(os.path.join(RP, "models/blocks", "biofilm.geo.json"), gh.panel_geometry("geometry.vc_biofilm", 0.2))
+    bf = gh.panel_block_json("vc:biofilm", "geometry.vc_biofilm", "vc_biofilm_0", "alpha_test", 0.1, 0.2, "tile.vc:biofilm.name", "#4e4890")
+    bd = bf["minecraft:block"]
+    bd["description"]["menu_category"] = dict(GROUP)
+    bd["description"]["states"] = {"vc:lit": [0, 1, 2, 3]}
+    bd["components"]["minecraft:light_emission"] = BIO_LIGHT[0]
+    perms = []
+    for f in gh.FACES6:
+        for st in range(4):
+            perms.append({"condition": "q.block_state('minecraft:block_face') == '%s' && q.block_state('vc:lit') == %d" % (f, st),
+                          "components": {"minecraft:geometry": "geometry.vc_biofilm_" + f, "minecraft:light_emission": BIO_LIGHT[st],
+                                         "minecraft:material_instances": {"*": {"texture": "vc_biofilm_%d" % st, "render_method": "alpha_test"}},
+                                         "minecraft:selection_box": dict(zip(("origin", "size"), gh.panel_box(f, 1)))}})
+    bd["permutations"] = perms
+    gh.dump(os.path.join(BP, "blocks", "biofilm.json"), bf)
+    lang.append("tile.vc:biofilm.name=Biofilm")
     # 6 pheromone pouch (animated, glows a little)
     fr = pouch_frames()
     gv.write_flipbook("vc_hollow_pouch", fr, 6, list(range(len(fr))))
