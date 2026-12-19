@@ -2,7 +2,7 @@
 
 A Minecraft Bedrock add-on for mobile, built on the Script API. Villagers catch realistic illnesses that spread through village life. Players can't catch anything yet.
 
-*Current version: v0.52.1 (December 18, 2026).*
+*Current version: v0.52.2 (December 18, 2026).*
 
 ## Git workflow (permanent rules)
 
