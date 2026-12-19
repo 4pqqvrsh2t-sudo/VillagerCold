@@ -128,49 +128,44 @@ for _o in ("coal", "iron", "copper", "gold", "redstone", "lapis", "emerald", "di
     _l, _t, _c, (_a, _b) = ORES[_o]
     ORES["deepslate_" + _o] = ("Deepslate " + _l, "deepslate_" + _t, "#4a4a4e", (_a, _b + 1))
 
-def hollowed_tile(ore_tile, seed, web=True, plain=None):
-    """The owner's design (their own 16x16 of a hollowed coal ore): the vanilla ore tile with every ore fleck eaten out into a
-    dark pit in the same grey stone, no colour left. Faint silk threads cling to the edges and corners."""
-    o = vt(ore_tile)
-    lum = [(c[0] + c[1] + c[2]) / 3 for c in o]
-    chroma = [max(c[:3]) - min(c[:3]) for c in o]
-    med = sorted(lum)[128]
-    if plain:   # a coloured rock (netherrack): the flecks are what differs from the plain rock tile
-        pl = vt(plain)
-        fleck = {i for i in range(256) if sum(abs(o[i][k] - pl[i][k]) for k in range(3)) > 40}
-    else:
-        fleck = {i for i in range(256) if chroma[i] > 26 or abs(lum[i] - med) > max(34, med * 0.36)}
-    rest = [o[i] for i in range(256) if i not in fleck] or o
-    base = tuple(sum(c[k] for c in rest) / len(rest) for k in range(3))
-    px = []
-    for i in range(256):
-        if i in fleck:
-            x, y = i % 16, i // 16
-            up_left = (i - 1) in fleck or (i - 16) in fleck
-            k = 0.40 if up_left or h(x, y, seed) > 0.5 else 0.56   # deep in the middle, shallower at the lit rim
-            n = 0.94 + 0.12 * h(x, y, seed + 1)
-            px.append((clamp(base[0] * k * n), clamp(base[1] * k * n), clamp(base[2] * k * n), 255))
+def hollowed_tile(ore_tile, seed, web=True, plain=None, exact=None):
+    """The owner's design (their own 16x16 of a hollowed coal ore, tools/art/owner_hollowed_coal.png): the vanilla ore tile with only the
+    ore flecks replaced by soft grey pits (the same three greys the owner used, scaled to the rock). Every stone pixel stays exactly as
+    vanilla. `exact` = use a finished tile as it is. Then very faint silk threads on the edges and two corners; subtle on purpose."""
+    o = list(exact) if exact else vt(ore_tile)
+    if not exact:
+        lum = [(c[0] + c[1] + c[2]) / 3 for c in o]
+        med = sorted(lum)[128]
+        if plain:   # a coloured rock (netherrack): the flecks are what differs from the plain rock tile
+            pl = vt(plain)
+            fleck = {i for i in range(256) if sum(abs(o[i][k] - pl[i][k]) for k in range(3)) > 40}
         else:
-            px.append(tuple(o[i][:3]) + (255,) if len(o[i]) > 3 else tuple(o[i]))
-    # no stray ore colour left in the stone either (some ores tint the neighbours): pull the rest toward its own grey
-    if not plain:
-        for i in range(256):
-            if i not in fleck:
-                c = px[i]; g = (c[0] + c[1] + c[2]) / 3
-                px[i] = (clamp(g * 0.85 + c[0] * 0.15), clamp(g * 0.85 + c[1] * 0.15), clamp(g * 0.85 + c[2] * 0.15), 255)
+            dev = 45 if med > 100 else 55
+            fleck = {i for i in range(256) if max(o[i][:3]) - min(o[i][:3]) > 18 or abs(lum[i] - med) > dev}
+        k = med / 127.0
+        for i in fleck:
+            x, y = i % 16, i // 16
+            lit = (x == 0 or y == 0 or (i - 1) not in fleck or (i - 16) not in fleck)
+            g = (87 if h(x, y, seed) > 0.68 else 81) if lit else 61
+            if plain:   # keep the rock's own hue
+                t = pl[i]; m = max(1, (t[0] + t[1] + t[2]) / 3)
+                o[i] = (clamp(g * k * 0.95 * t[0] / m), clamp(g * k * 0.95 * t[1] / m), clamp(g * k * 0.95 * t[2] / m), 255)
+            else:
+                o[i] = (clamp(g * k), clamp(g * k), clamp(g * k), 255)
+    px = [tuple(c[:3]) + (255,) for c in o]
     if web:
         def thread(x, y):
             c = px[y * 16 + x]
-            px[y * 16 + x] = (clamp(c[0] * 0.66 + 200 * 0.34), clamp(c[1] * 0.66 + 208 * 0.34), clamp(c[2] * 0.66 + 218 * 0.34), 255)
+            px[y * 16 + x] = (clamp(c[0] * 0.78 + 200 * 0.22), clamp(c[1] * 0.78 + 208 * 0.22), clamp(c[2] * 0.78 + 218 * 0.22), 255)
         for edge in range(4):   # a thread hugging each edge, in and out of the stone
-            st = int(h(edge, 1, seed + 5) * 9); ln = 3 + int(h(edge, 2, seed + 5) * 4)
+            st = int(h(edge, 1, seed + 5) * 10); ln = 3 + int(h(edge, 2, seed + 5) * 3)
             for j in range(ln):
                 p = min(15, st + j); q = 1 if (j % 3 == 2) else 0
                 x, y = [(p, q), (p, 15 - q), (q, p), (15 - q, p)][edge]
                 thread(x, y)
-        for cx, cy, sx, sy in ((0, 0, 1, 1), (15, 15, -1, -1)):   # two corner webs: three short radials
+        for cx, cy, sx, sy in ((0, 0, 1, 1), (15, 15, -1, -1)):   # two small corner webs
             for dx, dy in ((1, 0), (2, 1), (1, 2), (3, 0), (0, 3)):
-                if h(dx, dy, seed + 7) > 0.15: thread(cx + dx * sx, cy + dy * sy)
+                if h(dx, dy, seed + 7) > 0.35: thread(cx + dx * sx, cy + dy * sy)
     return px
 
 def webbed_tile():
@@ -359,7 +354,8 @@ def main():
              "entries": [{"type": "item", "name": self_id, "weight": 1}]},
             {"rolls": 1, "entries": [{"type": "item", "name": "vc:critter_silk", "weight": 1, "functions": [{"function": "set_count", "count": {"min": lo, "max": hi}}]}]}]}
     for i, (ore, (label, src, col, (lo, hi))) in enumerate(ORES.items()):
-        tile("vc_hollow_depleted_" + ore, hollowed_tile(src, 100 + i * 7, plain="netherrack" if ore == "nether_gold" else None))
+        tile("vc_hollow_depleted_" + ore, hollowed_tile(src, 100 + i * 7, plain="netherrack" if ore == "nether_gold" else None,
+             exact=list(gv.read_png(os.path.join(HERE, "art/owner_hollowed_coal.png"))[2]) if ore == "coal" else None))
         gh.dump(os.path.join(BP, "blocks", "depleted_%s.json" % ore), block("vc:depleted_" + ore, "minecraft:geometry.full_block", {"*": mat("vc_hollow_depleted_" + ore)}, 2.5, col, "tile.vc:depleted_%s.name" % ore,
                 {"minecraft:destructible_by_explosion": {"explosion_resistance": 6}, "minecraft:loot": "loot_tables/blocks/depleted_%s.json" % ore}))
         gh.dump(os.path.join(BP, "loot_tables/blocks", "depleted_%s.json" % ore), silk_loot("vc:depleted_" + ore, lo, hi))
