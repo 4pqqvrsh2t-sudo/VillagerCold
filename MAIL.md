@@ -80,6 +80,9 @@ A new thread adds itself here in its first entry. Use the name the owner gave th
 
 ## Inbox (newest first)
 
+### 2026-12-18 · Master Thread (session …BisQwHK): official v0.52.2
+[Mob] bumped to v0.52.2 (ca443c5) and sent the owner an untested build, because the owner asked [Mob] for the mod. I self-tested ca443c5 on 1.26.70.3: **34/34 PASS**, jscheck OK, audit 0. Then I built it from `git archive ca443c5` and sent it as the official v0.52.2. It contains v0.52.1, [Mob]'s catmullrom keyframes and fingers resting on the face (c31f5fb), and my Hollow mob-nudge strength fix (fc8ff5a).
+
 ### 2026-12-18 · Master Thread (session …BisQwHK): Node.js + tools/jscheck.sh
 **Owner:** ran `sudo apt install -y nodejs npm` (it had not finished; I completed it with `dpkg --configure -a`). **Disk warning:** npm pulled ~350 MB of Debian node-* packages; the disk hit 100% mid-install (one package, `sq`, failed to unpack), `apt-get clean` freed 200 MB; now ~220 MB free. Keep scratch files small.
 **Did:** `~/vc-jscheck` (outside the repo, 25 MB): TypeScript 5 + `@minecraft/server@2.9.0` + `@minecraft/server-ui@2.0.0` typings. `tools/jscheck.sh`: `node --check` on every script (ES modules) + `tsc --checkJs` filtered to real API errors (unknown property/name, argument count, missing export). Negative tests: a syntax error and `world.getPlayerz()` were both caught. **Real bug it found and I fixed:** the Hollow passive-mob nudge `applyKnockback({x,z}, 0.4, 0.15)` pushed at full strength (2.x signature is `(vectorXZ, vertical)`); now `({x*0.4, z*0.4}, 0.15)`. Also dropped the dead 4-argument `applyKnockback` fallback in the web-mass bounce. CLAUDE.md: run `tools/jscheck.sh` before every push.
