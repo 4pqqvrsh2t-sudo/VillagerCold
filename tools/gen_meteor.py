@@ -35,6 +35,7 @@ def meteoric_tile():
         for j in range(3 + k): put(px, x + j, y + (j > 1), NI[1] if j else NI[0])
     return px
 
+RIM_WARM, RIM_HOT = (92, 44, 34), (128, 62, 36)
 HOT_L, HOT_B, HOT_D = (255, 214, 96), (246, 120, 30), (176, 48, 22)
 def crack_cells():
     """A fixed crack network (pixel-walks), so every frame glows in the same places."""
@@ -62,7 +63,7 @@ def hot_frames(n=6):
             for dx, dy in ((1, 0), (0, 1)):   # warm rim lighting the rock beside a crack
                 q = px[min(255, (y + dy) * 16 + min(15, x + dx))]
                 if (x + dx, y + dy) not in cells and 0 <= y + dy < 16 and x + dx < 16:
-                    put(px, x + dx, y + dy, (clamp(q[0] * 1.0 + 60 * lvl), clamp(q[1] + 18 * lvl), clamp(q[2] + 4)))
+                    if lvl > 0.35: put(px, x + dx, y + dy, RIM_HOT if lvl > 0.8 else RIM_WARM)   # two fixed warm tones, no per-pixel blends
         frames.append(px)
     return frames
 
