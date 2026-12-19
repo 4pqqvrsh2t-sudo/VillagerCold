@@ -118,49 +118,69 @@ def mass_tile():
         put(px, x, y, (96, 120, 140))
     return px
 
-# ------------------------------------------------------------ depleted ores
-ORES = {"coal": ("Coal", "coal_ore", "#4a4a4a"), "iron": ("Iron", "iron_ore", "#7a6a5a"), "copper": ("Copper", "copper_ore", "#6a6a58"),
-        "gold": ("Gold", "gold_ore", "#7a7258"), "redstone": ("Redstone", "redstone_ore", "#6a5654"), "diamond": ("Diamond", "diamond_ore", "#586a6a")}
-DRY = (0.93, 0.86, 0.76)   # grey-brown, dry
+# ------------------------------------------------------------ hollowed ores (ids stay vc:depleted_*; the owner's name is "Hollowed")
+# id suffix -> (label, vanilla ore tile, map colour, silk drop min/max: rarer ore, more silk)
+ORES = {"coal": ("Coal", "coal_ore", "#555555", (2, 3)), "iron": ("Iron", "iron_ore", "#6b6b6b", (2, 4)), "copper": ("Copper", "copper_ore", "#656565", (2, 3)),
+        "gold": ("Gold", "gold_ore", "#6e6e6e", (3, 5)), "redstone": ("Redstone", "redstone_ore", "#666666", (3, 4)), "lapis": ("Lapis", "lapis_ore", "#656565", (2, 4)),
+        "emerald": ("Emerald", "emerald_ore", "#666666", (4, 6)), "diamond": ("Diamond", "diamond_ore", "#686868", (4, 6)),
+        "nether_gold": ("Nether Gold", "nether_gold_ore", "#5a3a3a", (3, 5))}
+for _o in ("coal", "iron", "copper", "gold", "redstone", "lapis", "emerald", "diamond"):   # deepslate twins: a little more silk
+    _l, _t, _c, (_a, _b) = ORES[_o]
+    ORES["deepslate_" + _o] = ("Deepslate " + _l, "deepslate_" + _t, "#4a4a4e", (_a, _b + 1))
 
-def depleted_tile(ore, seed):
-    st = vt("stone")
-    orep = vt(ORES[ore][1])
+def hollowed_tile(ore_tile, seed, web=True, plain=None):
+    """The owner's design (their own 16x16 of a hollowed coal ore): the vanilla ore tile with every ore fleck eaten out into a
+    dark pit in the same grey stone, no colour left. Faint silk threads cling to the edges and corners."""
+    o = vt(ore_tile)
+    lum = [(c[0] + c[1] + c[2]) / 3 for c in o]
+    chroma = [max(c[:3]) - min(c[:3]) for c in o]
+    med = sorted(lum)[128]
+    if plain:   # a coloured rock (netherrack): the flecks are what differs from the plain rock tile
+        pl = vt(plain)
+        fleck = {i for i in range(256) if sum(abs(o[i][k] - pl[i][k]) for k in range(3)) > 40}
+    else:
+        fleck = {i for i in range(256) if chroma[i] > 26 or abs(lum[i] - med) > max(34, med * 0.36)}
+    rest = [o[i] for i in range(256) if i not in fleck] or o
+    base = tuple(sum(c[k] for c in rest) / len(rest) for k in range(3))
     px = []
     for i in range(256):
-        c = st[i]
-        px.append((clamp(c[0] * DRY[0] * 0.86), clamp(c[1] * DRY[1] * 0.86), clamp(c[2] * DRY[2] * 0.86), 255))
-    flecks = [i for i in range(256) if sum(abs(orep[i][k] - st[i][k]) for k in range(3)) > 70]
-    for n, i in enumerate(flecks):
-        x, y = i % 16, i // 16
-        r = h(x, y, seed)
-        if r < 0.55:   # eaten out: a pit, dark with a lit lower-right lip
-            put(px, x, y, (50, 42, 36))
-            if h(x + 1, y, seed) > 0.4: put(px, x + 1, y, (58, 50, 44))
-            lip = px[min(255, (y + 1) * 16 + x)] if y < 15 else None
-            if y < 15: put(px, x, y + 1, tone(st[(y + 1) * 16 + x], 0.98))
-        else:          # a dull remnant: the ore colour drained
-            o = orep[i]
-            g = (o[0] + o[1] + o[2]) / 3
-            put(px, x, y, (clamp(g * 0.55 + o[0] * 0.2), clamp(g * 0.5 + o[1] * 0.2), clamp(g * 0.45 + o[2] * 0.2)))
-    for k in range(3):   # extra weathering pits and cracks in the stone itself
-        x, y = int(h(k, 1, seed + 9) * 15), int(h(k, 2, seed + 9) * 15)
-        put(px, x, y, (44, 38, 32)); put(px, x + 1, y + 1, tone(st[min(255, (y + 1) * 16 + x + 1)], 0.95))
-    for x in range(16):   # dry, dusty highlights on the top-left of rough spots
-        for y in range(16):
-            if h(x, y, seed + 2) > 0.94: put(px, x, y, (150, 138, 120))
+        if i in fleck:
+            x, y = i % 16, i // 16
+            up_left = (i - 1) in fleck or (i - 16) in fleck
+            k = 0.40 if up_left or h(x, y, seed) > 0.5 else 0.56   # deep in the middle, shallower at the lit rim
+            n = 0.94 + 0.12 * h(x, y, seed + 1)
+            px.append((clamp(base[0] * k * n), clamp(base[1] * k * n), clamp(base[2] * k * n), 255))
+        else:
+            px.append(tuple(o[i][:3]) + (255,) if len(o[i]) > 3 else tuple(o[i]))
+    # no stray ore colour left in the stone either (some ores tint the neighbours): pull the rest toward its own grey
+    if not plain:
+        for i in range(256):
+            if i not in fleck:
+                c = px[i]; g = (c[0] + c[1] + c[2]) / 3
+                px[i] = (clamp(g * 0.85 + c[0] * 0.15), clamp(g * 0.85 + c[1] * 0.15), clamp(g * 0.85 + c[2] * 0.15), 255)
+    if web:
+        def thread(x, y):
+            c = px[y * 16 + x]
+            px[y * 16 + x] = (clamp(c[0] * 0.66 + 200 * 0.34), clamp(c[1] * 0.66 + 208 * 0.34), clamp(c[2] * 0.66 + 218 * 0.34), 255)
+        for edge in range(4):   # a thread hugging each edge, in and out of the stone
+            st = int(h(edge, 1, seed + 5) * 9); ln = 3 + int(h(edge, 2, seed + 5) * 4)
+            for j in range(ln):
+                p = min(15, st + j); q = 1 if (j % 3 == 2) else 0
+                x, y = [(p, q), (p, 15 - q), (q, p), (15 - q, p)][edge]
+                thread(x, y)
+        for cx, cy, sx, sy in ((0, 0, 1, 1), (15, 15, -1, -1)):   # two corner webs: three short radials
+            for dx, dy in ((1, 0), (2, 1), (1, 2), (3, 0), (0, 3)):
+                if h(dx, dy, seed + 7) > 0.15: thread(cx + dx * sx, cy + dy * sy)
     return px
 
 def webbed_tile():
-    """The nest shell: a depleted ore block hollowed out, a dark cavity with silk strung across it."""
-    px = depleted_tile("iron", 77)
+    """The nest shell: a hollowed ore block opened up, a dark cavity with silk strung across it."""
+    px = hollowed_tile("iron_ore", 77, web=False)
     for y in range(3, 13):
         for x in range(3, 13):
             d = max(abs(x - 7.5), abs(y - 7.5))
             if d < 5 - h(x, y, 5) * 1.2:
                 put(px, x, y, (20, 18, 22) if d > 3 else (12, 12, 16))
-    for x in range(3, 13):   # lit rim on the lower-right inside edge
-        put(px, x, 12, tone(px[12 * 16 + x][:3], 1.15)) if h(x, 12, 3) > 0.5 else None
     for (a, b, c, d) in ((3, 4, 12, 11), (3, 11, 12, 4), (3, 8, 12, 8), (8, 3, 8, 12)):
         line(px, a, b, c, d, S_BASE)
     for i in range(256):
@@ -169,34 +189,36 @@ def webbed_tile():
     put(px, 7, 8, S_LIGHT); put(px, 8, 8, S_LIGHT)
     return px
 
-# ------------------------------------------------------------ nest (dead, dry coral-fan look)
-N_L, N_B, N_M, N_D, N_O = (150, 134, 116), (118, 104, 90), (92, 80, 70), (66, 57, 50), (40, 34, 30)
+# ------------------------------------------------------------ nest: the real vanilla dead coral fan, a little darker and drier
+def fan_sprite():
+    """vanilla dead brain coral fan, 16x16 with transparency, darkened and dried (and a hair greyer)."""
+    out = []
+    for c in vt("dead_brain_coral_fan"):
+        if c[3] == 0: out.append((0, 0, 0, 0)); continue
+        out.append((clamp(c[0] * 0.8), clamp(c[1] * 0.78), clamp(c[2] * 0.76), 255))
+    return out
 
-def nest_rib_tile():
-    """Top of the nest: a ribbed fan seen from above: ribs radiate from the bottom middle, brittle, dry, dark."""
+def fan_floor():
+    """Opaque tile for the nest floor: the fan's own tones, laid in ribs radiating from the bottom middle like the fan itself."""
+    cols = [c for c in fan_sprite() if c[3]]
+    cols.sort(key=lambda c: c[0] + c[1] + c[2])
     px = blank()
-    cx, cy = 8, 17
     for y in range(16):
         for x in range(16):
-            a = math.atan2(x - cx + 0.5, cy - y)
-            d = math.hypot(x - cx + 0.5, cy - y)
-            rib = math.sin(a * 11) > 0.1
-            c = (N_L if (rib and (x + y) % 5 == 0) else N_B) if rib else N_D
-            if d > 14.5 + h(x, y, 8) * 1.5: c = N_O
-            if h(x, y, 1) > 0.93: c = N_M
+            a = math.atan2(x - 7.5, 16 - y)
+            rib = int((a + 1.6) * 5.2)
+            r = h(rib, y // 3, 6)
+            c = cols[int(min(0.99, r * 0.7 + (y / 16.0) * 0.25) * len(cols))]
             put(px, x, y, c)
-    for k in range(6):   # broken, brittle rib tips
-        put(px, int(h(k, 4, 2) * 16), int(h(k, 6, 2) * 6), N_O)
     return px
 
-def nest_side_tile():
+def fan_side():
+    """Rim of the nest: the same fan colours as vertical grain."""
+    cols = sorted([c for c in fan_sprite() if c[3]], key=lambda c: c[0] + c[1] + c[2])
     px = blank()
     for y in range(16):
         for x in range(16):
-            c = N_B if h(x, y, 3) > 0.35 else N_M
-            if y < 2: c = N_L if h(x, y, 4) > 0.5 else N_B
-            if y > 12: c = N_D
-            if x % 4 == 0 and h(x, y, 6) > 0.3: c = N_D   # vertical ribs
+            c = cols[int(min(0.99, h(x, y // 4, 9) * 0.8) * len(cols))]
             put(px, x, y, c)
     return px
 
@@ -261,14 +283,20 @@ def cross_geometry():
             "bones": [{"name": "web", "pivot": [0, 0, 0], "cubes": [c1, c2]}]}]}
 
 def nest_geometry():
-    """Three geometries by state vc:egg: 0 empty fan, 1 Cave Critter Egg in it, 2 Large Egg (bigger, creamier). A ribbed fan floor with
-    four dried-fan petals splayed round the rim, a little web on the floor, and the egg (the incubator's egg cubes) in the middle."""
+    """Three geometries by state vc:egg: 0 empty fan, 1 Cave Critter Egg in it, 2 Large Egg (bigger, creamier). A dried coral fan floor,
+    and four real dead-coral-fan sprites standing round the rim, leaning outward like a bowl; the egg (the incubator's cubes) in the middle."""
     def base():
-        c = [cube([-7, 0, -7], [14, 1, 14], "side"), cube([-6, 1, -6], [12, 1, 12], "rib"), cube([-5, 2, -5], [10, 0.5, 10], "rib")]
-        for (o, sz, piv, rot) in (([-6, 2.5, -7], [12, 4, 0.8], [0, 2.5, -7], [-16, 0, 0]), ([-6, 2.5, 6.2], [12, 4, 0.8], [0, 2.5, 7], [16, 0, 0]),
-                                  ([-7, 2.5, -6], [0.8, 4, 12], [-7, 2.5, 0], [0, 0, 16]), ([6.2, 2.5, -6], [0.8, 4, 12], [7, 2.5, 0], [0, 0, -16])):
-            d = cube(o, sz, "rib"); d["pivot"] = piv; d["rotation"] = rot; c.append(d)
-        c.append(cube([-4, 2.5, -4.5], [3, 0.1, 5], "web"))
+        c = [cube([-7, 0, -7], [14, 1, 14], "side"), cube([-6, 1, -6], [12, 1.5, 12], "rib")]
+        def petal(o, sz, piv, rot):
+            f = {"uv": [0, 0], "uv_size": [16, 16], "material_instance": "fan"}
+            return {"origin": o, "size": sz, "pivot": piv, "rotation": rot, "uv": {"north": dict(f), "south": dict(f)}}
+        c.append(petal([-6, 2.5, -6.9], [12, 9, 0.1], [0, 2.5, -6.9], [-18, 0, 0]))
+        c.append(petal([-6, 2.5, 6.8], [12, 9, 0.1], [0, 2.5, 6.9], [18, 0, 0]))
+        c.append(petal([-6.9, 2.5, -6], [0.1, 9, 12], [-6.9, 2.5, 0], [0, 0, 18]))
+        c[-1]["uv"] = {"east": c[-1]["uv"]["north"], "west": c[-1]["uv"]["south"]}
+        c.append(petal([6.8, 2.5, -6], [0.1, 9, 12], [6.9, 2.5, 0], [0, 0, -18]))
+        c[-1]["uv"] = {"east": c[-1]["uv"]["north"], "west": c[-1]["uv"]["south"]}
+        c.append(cube([-4, 2.55, -4.5], [3, 0.1, 5], "web"))
         return c
     def geo(ident, extra):
         return {"description": {"identifier": ident, "texture_width": 16, "texture_height": 16},
@@ -286,6 +314,20 @@ def block(ident, geometry, mats, secs, color, name_key, extra=None, collision=Tr
     return {"format_version": "1.21.60", "minecraft:block": {"description": {"identifier": ident, "menu_category": dict(GROUP)}, "components": comp}}
 
 def mat(tex, render="opaque"): return {"texture": tex, "render_method": render}
+
+def set_lang(lines):
+    """Add or update lang lines (the owner renamed Depleted to Hollowed, so existing keys must change)."""
+    path = os.path.join(RP, "texts/en_US.lang")
+    txt = open(path, encoding="utf-8").read().split("\n")
+    for l in lines:
+        k = l.split("=", 1)[0]
+        for i, old in enumerate(txt):
+            if old.split("=", 1)[0] == k:
+                txt[i] = l; break
+        else:
+            if txt and txt[-1] == "": txt.insert(len(txt) - 1, l)
+            else: txt.append(l)
+    open(path, "w", encoding="utf-8").write("\n".join(txt))
 
 def main():
     terrain, lang = {}, []
@@ -310,21 +352,28 @@ def main():
     wf["minecraft:block"]["description"]["menu_category"] = dict(GROUP)
     gh.dump(os.path.join(BP, "blocks", "web_film.json"), wf)
     lang.append("tile.vc:web_film.name=Web Film")
-    # 4 depleted ores
-    for i, (ore, (label, _src, col)) in enumerate(ORES.items()):
-        tile("vc_hollow_depleted_" + ore, depleted_tile(ore, 100 + i * 7))
+    # 4 hollowed ores (ids stay vc:depleted_*; every ore except quartz and ancient debris)
+    def silk_loot(self_id, lo, hi):
+        return {"pools": [
+            {"rolls": 1, "conditions": [{"condition": "match_tool", "enchantments": [{"enchantments": "silk_touch", "levels": {"min": 1}}]}],
+             "entries": [{"type": "item", "name": self_id, "weight": 1}]},
+            {"rolls": 1, "entries": [{"type": "item", "name": "vc:critter_silk", "weight": 1, "functions": [{"function": "set_count", "count": {"min": lo, "max": hi}}]}]}]}
+    for i, (ore, (label, src, col, (lo, hi))) in enumerate(ORES.items()):
+        tile("vc_hollow_depleted_" + ore, hollowed_tile(src, 100 + i * 7, plain="netherrack" if ore == "nether_gold" else None))
         gh.dump(os.path.join(BP, "blocks", "depleted_%s.json" % ore), block("vc:depleted_" + ore, "minecraft:geometry.full_block", {"*": mat("vc_hollow_depleted_" + ore)}, 2.5, col, "tile.vc:depleted_%s.name" % ore,
-                {"minecraft:destructible_by_explosion": {"explosion_resistance": 6}}))
-        lang.append("tile.vc:depleted_%s.name=Depleted %s Ore" % (ore, label))
+                {"minecraft:destructible_by_explosion": {"explosion_resistance": 6}, "minecraft:loot": "loot_tables/blocks/depleted_%s.json" % ore}))
+        gh.dump(os.path.join(BP, "loot_tables/blocks", "depleted_%s.json" % ore), silk_loot("vc:depleted_" + ore, lo, hi))
+        lang.append("tile.vc:depleted_%s.name=Hollowed %s Ore" % (ore, label))
     tile("vc_hollow_depleted_webbed", webbed_tile())
     gh.dump(os.path.join(BP, "blocks", "depleted_ore_webbed.json"), block("vc:depleted_ore_webbed", "minecraft:geometry.full_block", {"*": mat("vc_hollow_depleted_webbed")}, 2.0, "#4a4440", "tile.vc:depleted_ore_webbed.name",
-            {"minecraft:destructible_by_explosion": {"explosion_resistance": 4}}))
-    lang.append("tile.vc:depleted_ore_webbed.name=Webbed Hollow Ore")
+            {"minecraft:destructible_by_explosion": {"explosion_resistance": 4}, "minecraft:loot": "loot_tables/blocks/depleted_ore_webbed.json"}))
+    gh.dump(os.path.join(BP, "loot_tables/blocks", "depleted_ore_webbed.json"), silk_loot("vc:depleted_ore_webbed", 2, 3))
+    lang.append("tile.vc:depleted_ore_webbed.name=Webbed Hollowed Ore")
     # 5 nest
-    tile("vc_hollow_nest_rib", nest_rib_tile()); tile("vc_hollow_nest_side", nest_side_tile())
+    tile("vc_hollow_nest_rib", fan_floor()); tile("vc_hollow_nest_side", fan_side()); tile("vc_hollow_nest_fan", fan_sprite())
     gh.dump(os.path.join(RP, "models/blocks", "critter_nest.geo.json"), nest_geometry())
     gh.dump(os.path.join(BP, "blocks", "critter_nest.json"), block("vc:critter_nest", "geometry.vc_critter_nest",
-            {"*": mat("vc_hollow_nest_side", "alpha_test"), "side": mat("vc_hollow_nest_side", "alpha_test"), "rib": mat("vc_hollow_nest_rib", "alpha_test"), "web": mat("vc_hollow_web_film", "alpha_test"),
+            {"*": mat("vc_hollow_nest_side", "alpha_test"), "side": mat("vc_hollow_nest_side", "alpha_test"), "rib": mat("vc_hollow_nest_rib", "alpha_test"), "fan": mat("vc_hollow_nest_fan", "alpha_test"), "web": mat("vc_hollow_web_film", "alpha_test"),
              "critter": mat("vc_inc_critter", "alpha_test"), "critter_pit": mat("vc_inc_critter_pit", "alpha_test"), "egg_large": mat("vc_inc_egg_large", "alpha_test")}, 0.8, "#766a5c", "tile.vc:critter_nest.name",
             {"minecraft:collision_box": {"origin": [-8, 0, -8], "size": [16, 3, 16]}, "minecraft:selection_box": {"origin": [-8, 0, -8], "size": [16, 6, 16]}, "minecraft:light_dampening": 0}))
     nb = json.load(open(os.path.join(BP, "blocks", "critter_nest.json")))
@@ -340,7 +389,7 @@ def main():
             {"minecraft:light_emission": 5, "minecraft:destructible_by_explosion": {"explosion_resistance": 1}}))
     lang.append("tile.vc:pheromone_pouch.name=Pheromone Pouch")
     gh.ensure_json_keys(os.path.join(RP, "textures/terrain_texture.json"), "texture_data", terrain)
-    gh.ensure_lang(lang)
+    set_lang(lang)
     print("wrote", len(terrain), "tiles,", len(lang), "names")
 
 if __name__ == "__main__":

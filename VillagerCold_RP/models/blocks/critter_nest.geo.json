@@ -104,7 +104,7 @@
               ],
               "size": [
                 12,
-                1,
+                1.5,
                 12
               ],
               "uv": {
@@ -115,7 +115,7 @@
                   ],
                   "uv_size": [
                     12,
-                    1
+                    1.5
                   ],
                   "material_instance": "rib"
                 },
@@ -126,7 +126,7 @@
                   ],
                   "uv_size": [
                     12,
-                    1
+                    1.5
                   ],
                   "material_instance": "rib"
                 },
@@ -137,7 +137,7 @@
                   ],
                   "uv_size": [
                     12,
-                    1
+                    1.5
                   ],
                   "material_instance": "rib"
                 },
@@ -148,7 +148,7 @@
                   ],
                   "uv_size": [
                     12,
-                    1
+                    1.5
                   ],
                   "material_instance": "rib"
                 },
@@ -178,14 +178,24 @@
             },
             {
               "origin": [
-                -5,
-                2,
-                -5
+                -6,
+                2.5,
+                -6.9
               ],
               "size": [
-                10,
-                0.5,
-                10
+                12,
+                9,
+                0.1
+              ],
+              "pivot": [
+                0,
+                2.5,
+                -6.9
+              ],
+              "rotation": [
+                -18,
+                0,
+                0
               ],
               "uv": {
                 "north": {
@@ -194,10 +204,10 @@
                     0
                   ],
                   "uv_size": [
-                    10,
-                    0.5
+                    16,
+                    16
                   ],
-                  "material_instance": "rib"
+                  "material_instance": "fan"
                 },
                 "south": {
                   "uv": [
@@ -205,54 +215,10 @@
                     0
                   ],
                   "uv_size": [
-                    10,
-                    0.5
+                    16,
+                    16
                   ],
-                  "material_instance": "rib"
-                },
-                "east": {
-                  "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
-                    10,
-                    0.5
-                  ],
-                  "material_instance": "rib"
-                },
-                "west": {
-                  "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
-                    10,
-                    0.5
-                  ],
-                  "material_instance": "rib"
-                },
-                "up": {
-                  "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
-                    10,
-                    10
-                  ],
-                  "material_instance": "rib"
-                },
-                "down": {
-                  "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
-                    10,
-                    10
-                  ],
-                  "material_instance": "rib"
+                  "material_instance": "fan"
                 }
               }
             },
@@ -260,12 +226,22 @@
               "origin": [
                 -6,
                 2.5,
-                -7
+                6.8
               ],
               "size": [
                 12,
-                4,
-                0.8
+                9,
+                0.1
+              ],
+              "pivot": [
+                0,
+                2.5,
+                6.9
+              ],
+              "rotation": [
+                18,
+                0,
+                0
               ],
               "uv": {
                 "north": {
@@ -274,10 +250,10 @@
                     0
                   ],
                   "uv_size": [
-                    12,
-                    4
+                    16,
+                    16
                   ],
-                  "material_instance": "rib"
+                  "material_instance": "fan"
                 },
                 "south": {
                   "uv": [
@@ -285,201 +261,45 @@
                     0
                   ],
                   "uv_size": [
-                    12,
-                    4
+                    16,
+                    16
                   ],
-                  "material_instance": "rib"
-                },
-                "east": {
-                  "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
-                    0.8,
-                    4
-                  ],
-                  "material_instance": "rib"
-                },
-                "west": {
-                  "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
-                    0.8,
-                    4
-                  ],
-                  "material_instance": "rib"
-                },
-                "up": {
-                  "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
-                    12,
-                    0.8
-                  ],
-                  "material_instance": "rib"
-                },
-                "down": {
-                  "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
-                    12,
-                    0.8
-                  ],
-                  "material_instance": "rib"
+                  "material_instance": "fan"
                 }
-              },
-              "pivot": [
-                0,
-                2.5,
-                -7
-              ],
-              "rotation": [
-                -16,
-                0,
-                0
-              ]
+              }
             },
             {
               "origin": [
-                -6,
-                2.5,
-                6.2
-              ],
-              "size": [
-                12,
-                4,
-                0.8
-              ],
-              "uv": {
-                "north": {
-                  "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
-                    12,
-                    4
-                  ],
-                  "material_instance": "rib"
-                },
-                "south": {
-                  "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
-                    12,
-                    4
-                  ],
-                  "material_instance": "rib"
-                },
-                "east": {
-                  "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
-                    0.8,
-                    4
-                  ],
-                  "material_instance": "rib"
-                },
-                "west": {
-                  "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
-                    0.8,
-                    4
-                  ],
-                  "material_instance": "rib"
-                },
-                "up": {
-                  "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
-                    12,
-                    0.8
-                  ],
-                  "material_instance": "rib"
-                },
-                "down": {
-                  "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
-                    12,
-                    0.8
-                  ],
-                  "material_instance": "rib"
-                }
-              },
-              "pivot": [
-                0,
-                2.5,
-                7
-              ],
-              "rotation": [
-                16,
-                0,
-                0
-              ]
-            },
-            {
-              "origin": [
-                -7,
+                -6.9,
                 2.5,
                 -6
               ],
               "size": [
-                0.8,
-                4,
+                0.1,
+                9,
                 12
               ],
+              "pivot": [
+                -6.9,
+                2.5,
+                0
+              ],
+              "rotation": [
+                0,
+                0,
+                18
+              ],
               "uv": {
-                "north": {
-                  "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
-                    0.8,
-                    4
-                  ],
-                  "material_instance": "rib"
-                },
-                "south": {
-                  "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
-                    0.8,
-                    4
-                  ],
-                  "material_instance": "rib"
-                },
                 "east": {
                   "uv": [
                     0,
                     0
                   ],
                   "uv_size": [
-                    12,
-                    4
+                    16,
+                    16
                   ],
-                  "material_instance": "rib"
+                  "material_instance": "fan"
                 },
                 "west": {
                   "uv": [
@@ -487,89 +307,45 @@
                     0
                   ],
                   "uv_size": [
-                    12,
-                    4
+                    16,
+                    16
                   ],
-                  "material_instance": "rib"
-                },
-                "up": {
-                  "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
-                    0.8,
-                    12
-                  ],
-                  "material_instance": "rib"
-                },
-                "down": {
-                  "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
-                    0.8,
-                    12
-                  ],
-                  "material_instance": "rib"
+                  "material_instance": "fan"
                 }
-              },
-              "pivot": [
-                -7,
-                2.5,
-                0
-              ],
-              "rotation": [
-                0,
-                0,
-                16
-              ]
+              }
             },
             {
               "origin": [
-                6.2,
+                6.8,
                 2.5,
                 -6
               ],
               "size": [
-                0.8,
-                4,
+                0.1,
+                9,
                 12
               ],
+              "pivot": [
+                6.9,
+                2.5,
+                0
+              ],
+              "rotation": [
+                0,
+                0,
+                -18
+              ],
               "uv": {
-                "north": {
-                  "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
-                    0.8,
-                    4
-                  ],
-                  "material_instance": "rib"
-                },
-                "south": {
-                  "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
-                    0.8,
-                    4
-                  ],
-                  "material_instance": "rib"
-                },
                 "east": {
                   "uv": [
                     0,
                     0
                   ],
                   "uv_size": [
-                    12,
-                    4
+                    16,
+                    16
                   ],
-                  "material_instance": "rib"
+                  "material_instance": "fan"
                 },
                 "west": {
                   "uv": [
@@ -577,49 +353,17 @@
                     0
                   ],
                   "uv_size": [
-                    12,
-                    4
+                    16,
+                    16
                   ],
-                  "material_instance": "rib"
-                },
-                "up": {
-                  "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
-                    0.8,
-                    12
-                  ],
-                  "material_instance": "rib"
-                },
-                "down": {
-                  "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
-                    0.8,
-                    12
-                  ],
-                  "material_instance": "rib"
+                  "material_instance": "fan"
                 }
-              },
-              "pivot": [
-                7,
-                2.5,
-                0
-              ],
-              "rotation": [
-                0,
-                0,
-                -16
-              ]
+              }
             },
             {
               "origin": [
                 -4,
-                2.5,
+                2.55,
                 -4.5
               ],
               "size": [
@@ -803,7 +547,7 @@
               ],
               "size": [
                 12,
-                1,
+                1.5,
                 12
               ],
               "uv": {
@@ -814,7 +558,7 @@
                   ],
                   "uv_size": [
                     12,
-                    1
+                    1.5
                   ],
                   "material_instance": "rib"
                 },
@@ -825,7 +569,7 @@
                   ],
                   "uv_size": [
                     12,
-                    1
+                    1.5
                   ],
                   "material_instance": "rib"
                 },
@@ -836,7 +580,7 @@
                   ],
                   "uv_size": [
                     12,
-                    1
+                    1.5
                   ],
                   "material_instance": "rib"
                 },
@@ -847,7 +591,7 @@
                   ],
                   "uv_size": [
                     12,
-                    1
+                    1.5
                   ],
                   "material_instance": "rib"
                 },
@@ -877,14 +621,24 @@
             },
             {
               "origin": [
-                -5,
-                2,
-                -5
+                -6,
+                2.5,
+                -6.9
               ],
               "size": [
-                10,
-                0.5,
-                10
+                12,
+                9,
+                0.1
+              ],
+              "pivot": [
+                0,
+                2.5,
+                -6.9
+              ],
+              "rotation": [
+                -18,
+                0,
+                0
               ],
               "uv": {
                 "north": {
@@ -893,10 +647,10 @@
                     0
                   ],
                   "uv_size": [
-                    10,
-                    0.5
+                    16,
+                    16
                   ],
-                  "material_instance": "rib"
+                  "material_instance": "fan"
                 },
                 "south": {
                   "uv": [
@@ -904,54 +658,10 @@
                     0
                   ],
                   "uv_size": [
-                    10,
-                    0.5
+                    16,
+                    16
                   ],
-                  "material_instance": "rib"
-                },
-                "east": {
-                  "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
-                    10,
-                    0.5
-                  ],
-                  "material_instance": "rib"
-                },
-                "west": {
-                  "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
-                    10,
-                    0.5
-                  ],
-                  "material_instance": "rib"
-                },
-                "up": {
-                  "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
-                    10,
-                    10
-                  ],
-                  "material_instance": "rib"
-                },
-                "down": {
-                  "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
-                    10,
-                    10
-                  ],
-                  "material_instance": "rib"
+                  "material_instance": "fan"
                 }
               }
             },
@@ -959,12 +669,22 @@
               "origin": [
                 -6,
                 2.5,
-                -7
+                6.8
               ],
               "size": [
                 12,
-                4,
-                0.8
+                9,
+                0.1
+              ],
+              "pivot": [
+                0,
+                2.5,
+                6.9
+              ],
+              "rotation": [
+                18,
+                0,
+                0
               ],
               "uv": {
                 "north": {
@@ -973,10 +693,10 @@
                     0
                   ],
                   "uv_size": [
-                    12,
-                    4
+                    16,
+                    16
                   ],
-                  "material_instance": "rib"
+                  "material_instance": "fan"
                 },
                 "south": {
                   "uv": [
@@ -984,201 +704,45 @@
                     0
                   ],
                   "uv_size": [
-                    12,
-                    4
+                    16,
+                    16
                   ],
-                  "material_instance": "rib"
-                },
-                "east": {
-                  "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
-                    0.8,
-                    4
-                  ],
-                  "material_instance": "rib"
-                },
-                "west": {
-                  "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
-                    0.8,
-                    4
-                  ],
-                  "material_instance": "rib"
-                },
-                "up": {
-                  "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
-                    12,
-                    0.8
-                  ],
-                  "material_instance": "rib"
-                },
-                "down": {
-                  "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
-                    12,
-                    0.8
-                  ],
-                  "material_instance": "rib"
+                  "material_instance": "fan"
                 }
-              },
-              "pivot": [
-                0,
-                2.5,
-                -7
-              ],
-              "rotation": [
-                -16,
-                0,
-                0
-              ]
+              }
             },
             {
               "origin": [
-                -6,
-                2.5,
-                6.2
-              ],
-              "size": [
-                12,
-                4,
-                0.8
-              ],
-              "uv": {
-                "north": {
-                  "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
-                    12,
-                    4
-                  ],
-                  "material_instance": "rib"
-                },
-                "south": {
-                  "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
-                    12,
-                    4
-                  ],
-                  "material_instance": "rib"
-                },
-                "east": {
-                  "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
-                    0.8,
-                    4
-                  ],
-                  "material_instance": "rib"
-                },
-                "west": {
-                  "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
-                    0.8,
-                    4
-                  ],
-                  "material_instance": "rib"
-                },
-                "up": {
-                  "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
-                    12,
-                    0.8
-                  ],
-                  "material_instance": "rib"
-                },
-                "down": {
-                  "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
-                    12,
-                    0.8
-                  ],
-                  "material_instance": "rib"
-                }
-              },
-              "pivot": [
-                0,
-                2.5,
-                7
-              ],
-              "rotation": [
-                16,
-                0,
-                0
-              ]
-            },
-            {
-              "origin": [
-                -7,
+                -6.9,
                 2.5,
                 -6
               ],
               "size": [
-                0.8,
-                4,
+                0.1,
+                9,
                 12
               ],
+              "pivot": [
+                -6.9,
+                2.5,
+                0
+              ],
+              "rotation": [
+                0,
+                0,
+                18
+              ],
               "uv": {
-                "north": {
-                  "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
-                    0.8,
-                    4
-                  ],
-                  "material_instance": "rib"
-                },
-                "south": {
-                  "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
-                    0.8,
-                    4
-                  ],
-                  "material_instance": "rib"
-                },
                 "east": {
                   "uv": [
                     0,
                     0
                   ],
                   "uv_size": [
-                    12,
-                    4
+                    16,
+                    16
                   ],
-                  "material_instance": "rib"
+                  "material_instance": "fan"
                 },
                 "west": {
                   "uv": [
@@ -1186,89 +750,45 @@
                     0
                   ],
                   "uv_size": [
-                    12,
-                    4
+                    16,
+                    16
                   ],
-                  "material_instance": "rib"
-                },
-                "up": {
-                  "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
-                    0.8,
-                    12
-                  ],
-                  "material_instance": "rib"
-                },
-                "down": {
-                  "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
-                    0.8,
-                    12
-                  ],
-                  "material_instance": "rib"
+                  "material_instance": "fan"
                 }
-              },
-              "pivot": [
-                -7,
-                2.5,
-                0
-              ],
-              "rotation": [
-                0,
-                0,
-                16
-              ]
+              }
             },
             {
               "origin": [
-                6.2,
+                6.8,
                 2.5,
                 -6
               ],
               "size": [
-                0.8,
-                4,
+                0.1,
+                9,
                 12
               ],
+              "pivot": [
+                6.9,
+                2.5,
+                0
+              ],
+              "rotation": [
+                0,
+                0,
+                -18
+              ],
               "uv": {
-                "north": {
-                  "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
-                    0.8,
-                    4
-                  ],
-                  "material_instance": "rib"
-                },
-                "south": {
-                  "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
-                    0.8,
-                    4
-                  ],
-                  "material_instance": "rib"
-                },
                 "east": {
                   "uv": [
                     0,
                     0
                   ],
                   "uv_size": [
-                    12,
-                    4
+                    16,
+                    16
                   ],
-                  "material_instance": "rib"
+                  "material_instance": "fan"
                 },
                 "west": {
                   "uv": [
@@ -1276,49 +796,17 @@
                     0
                   ],
                   "uv_size": [
-                    12,
-                    4
+                    16,
+                    16
                   ],
-                  "material_instance": "rib"
-                },
-                "up": {
-                  "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
-                    0.8,
-                    12
-                  ],
-                  "material_instance": "rib"
-                },
-                "down": {
-                  "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
-                    0.8,
-                    12
-                  ],
-                  "material_instance": "rib"
+                  "material_instance": "fan"
                 }
-              },
-              "pivot": [
-                7,
-                2.5,
-                0
-              ],
-              "rotation": [
-                0,
-                0,
-                -16
-              ]
+              }
             },
             {
               "origin": [
                 -4,
-                2.5,
+                2.55,
                 -4.5
               ],
               "size": [
@@ -1902,7 +1390,7 @@
               ],
               "size": [
                 12,
-                1,
+                1.5,
                 12
               ],
               "uv": {
@@ -1913,7 +1401,7 @@
                   ],
                   "uv_size": [
                     12,
-                    1
+                    1.5
                   ],
                   "material_instance": "rib"
                 },
@@ -1924,7 +1412,7 @@
                   ],
                   "uv_size": [
                     12,
-                    1
+                    1.5
                   ],
                   "material_instance": "rib"
                 },
@@ -1935,7 +1423,7 @@
                   ],
                   "uv_size": [
                     12,
-                    1
+                    1.5
                   ],
                   "material_instance": "rib"
                 },
@@ -1946,7 +1434,7 @@
                   ],
                   "uv_size": [
                     12,
-                    1
+                    1.5
                   ],
                   "material_instance": "rib"
                 },
@@ -1976,14 +1464,24 @@
             },
             {
               "origin": [
-                -5,
-                2,
-                -5
+                -6,
+                2.5,
+                -6.9
               ],
               "size": [
-                10,
-                0.5,
-                10
+                12,
+                9,
+                0.1
+              ],
+              "pivot": [
+                0,
+                2.5,
+                -6.9
+              ],
+              "rotation": [
+                -18,
+                0,
+                0
               ],
               "uv": {
                 "north": {
@@ -1992,10 +1490,10 @@
                     0
                   ],
                   "uv_size": [
-                    10,
-                    0.5
+                    16,
+                    16
                   ],
-                  "material_instance": "rib"
+                  "material_instance": "fan"
                 },
                 "south": {
                   "uv": [
@@ -2003,54 +1501,10 @@
                     0
                   ],
                   "uv_size": [
-                    10,
-                    0.5
+                    16,
+                    16
                   ],
-                  "material_instance": "rib"
-                },
-                "east": {
-                  "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
-                    10,
-                    0.5
-                  ],
-                  "material_instance": "rib"
-                },
-                "west": {
-                  "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
-                    10,
-                    0.5
-                  ],
-                  "material_instance": "rib"
-                },
-                "up": {
-                  "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
-                    10,
-                    10
-                  ],
-                  "material_instance": "rib"
-                },
-                "down": {
-                  "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
-                    10,
-                    10
-                  ],
-                  "material_instance": "rib"
+                  "material_instance": "fan"
                 }
               }
             },
@@ -2058,12 +1512,22 @@
               "origin": [
                 -6,
                 2.5,
-                -7
+                6.8
               ],
               "size": [
                 12,
-                4,
-                0.8
+                9,
+                0.1
+              ],
+              "pivot": [
+                0,
+                2.5,
+                6.9
+              ],
+              "rotation": [
+                18,
+                0,
+                0
               ],
               "uv": {
                 "north": {
@@ -2072,10 +1536,10 @@
                     0
                   ],
                   "uv_size": [
-                    12,
-                    4
+                    16,
+                    16
                   ],
-                  "material_instance": "rib"
+                  "material_instance": "fan"
                 },
                 "south": {
                   "uv": [
@@ -2083,201 +1547,45 @@
                     0
                   ],
                   "uv_size": [
-                    12,
-                    4
+                    16,
+                    16
                   ],
-                  "material_instance": "rib"
-                },
-                "east": {
-                  "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
-                    0.8,
-                    4
-                  ],
-                  "material_instance": "rib"
-                },
-                "west": {
-                  "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
-                    0.8,
-                    4
-                  ],
-                  "material_instance": "rib"
-                },
-                "up": {
-                  "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
-                    12,
-                    0.8
-                  ],
-                  "material_instance": "rib"
-                },
-                "down": {
-                  "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
-                    12,
-                    0.8
-                  ],
-                  "material_instance": "rib"
+                  "material_instance": "fan"
                 }
-              },
-              "pivot": [
-                0,
-                2.5,
-                -7
-              ],
-              "rotation": [
-                -16,
-                0,
-                0
-              ]
+              }
             },
             {
               "origin": [
-                -6,
-                2.5,
-                6.2
-              ],
-              "size": [
-                12,
-                4,
-                0.8
-              ],
-              "uv": {
-                "north": {
-                  "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
-                    12,
-                    4
-                  ],
-                  "material_instance": "rib"
-                },
-                "south": {
-                  "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
-                    12,
-                    4
-                  ],
-                  "material_instance": "rib"
-                },
-                "east": {
-                  "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
-                    0.8,
-                    4
-                  ],
-                  "material_instance": "rib"
-                },
-                "west": {
-                  "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
-                    0.8,
-                    4
-                  ],
-                  "material_instance": "rib"
-                },
-                "up": {
-                  "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
-                    12,
-                    0.8
-                  ],
-                  "material_instance": "rib"
-                },
-                "down": {
-                  "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
-                    12,
-                    0.8
-                  ],
-                  "material_instance": "rib"
-                }
-              },
-              "pivot": [
-                0,
-                2.5,
-                7
-              ],
-              "rotation": [
-                16,
-                0,
-                0
-              ]
-            },
-            {
-              "origin": [
-                -7,
+                -6.9,
                 2.5,
                 -6
               ],
               "size": [
-                0.8,
-                4,
+                0.1,
+                9,
                 12
               ],
+              "pivot": [
+                -6.9,
+                2.5,
+                0
+              ],
+              "rotation": [
+                0,
+                0,
+                18
+              ],
               "uv": {
-                "north": {
-                  "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
-                    0.8,
-                    4
-                  ],
-                  "material_instance": "rib"
-                },
-                "south": {
-                  "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
-                    0.8,
-                    4
-                  ],
-                  "material_instance": "rib"
-                },
                 "east": {
                   "uv": [
                     0,
                     0
                   ],
                   "uv_size": [
-                    12,
-                    4
+                    16,
+                    16
                   ],
-                  "material_instance": "rib"
+                  "material_instance": "fan"
                 },
                 "west": {
                   "uv": [
@@ -2285,89 +1593,45 @@
                     0
                   ],
                   "uv_size": [
-                    12,
-                    4
+                    16,
+                    16
                   ],
-                  "material_instance": "rib"
-                },
-                "up": {
-                  "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
-                    0.8,
-                    12
-                  ],
-                  "material_instance": "rib"
-                },
-                "down": {
-                  "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
-                    0.8,
-                    12
-                  ],
-                  "material_instance": "rib"
+                  "material_instance": "fan"
                 }
-              },
-              "pivot": [
-                -7,
-                2.5,
-                0
-              ],
-              "rotation": [
-                0,
-                0,
-                16
-              ]
+              }
             },
             {
               "origin": [
-                6.2,
+                6.8,
                 2.5,
                 -6
               ],
               "size": [
-                0.8,
-                4,
+                0.1,
+                9,
                 12
               ],
+              "pivot": [
+                6.9,
+                2.5,
+                0
+              ],
+              "rotation": [
+                0,
+                0,
+                -18
+              ],
               "uv": {
-                "north": {
-                  "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
-                    0.8,
-                    4
-                  ],
-                  "material_instance": "rib"
-                },
-                "south": {
-                  "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
-                    0.8,
-                    4
-                  ],
-                  "material_instance": "rib"
-                },
                 "east": {
                   "uv": [
                     0,
                     0
                   ],
                   "uv_size": [
-                    12,
-                    4
+                    16,
+                    16
                   ],
-                  "material_instance": "rib"
+                  "material_instance": "fan"
                 },
                 "west": {
                   "uv": [
@@ -2375,49 +1639,17 @@
                     0
                   ],
                   "uv_size": [
-                    12,
-                    4
+                    16,
+                    16
                   ],
-                  "material_instance": "rib"
-                },
-                "up": {
-                  "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
-                    0.8,
-                    12
-                  ],
-                  "material_instance": "rib"
-                },
-                "down": {
-                  "uv": [
-                    0,
-                    0
-                  ],
-                  "uv_size": [
-                    0.8,
-                    12
-                  ],
-                  "material_instance": "rib"
+                  "material_instance": "fan"
                 }
-              },
-              "pivot": [
-                7,
-                2.5,
-                0
-              ],
-              "rotation": [
-                0,
-                0,
-                -16
-              ]
+              }
             },
             {
               "origin": [
                 -4,
-                2.5,
+                2.55,
                 -4.5
               ],
               "size": [

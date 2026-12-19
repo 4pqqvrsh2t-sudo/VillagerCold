@@ -19,11 +19,12 @@
       "minecraft:destructible_by_mining": {
         "seconds_to_destroy": 2.5
       },
-      "minecraft:map_color": "#6a5654",
+      "minecraft:map_color": "#666666",
       "minecraft:display_name": "tile.vc:depleted_redstone.name",
       "minecraft:destructible_by_explosion": {
         "explosion_resistance": 6
-      }
+      },
+      "minecraft:loot": "loot_tables/blocks/depleted_redstone.json"
     }
   }
 }

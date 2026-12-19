@@ -177,6 +177,42 @@
     },
     "vc_hot_meteorite": {
       "textures": "textures/blocks/vc_hot_meteorite"
+    },
+    "vc_hollow_depleted_lapis": {
+      "textures": "textures/blocks/vc_hollow_depleted_lapis"
+    },
+    "vc_hollow_depleted_emerald": {
+      "textures": "textures/blocks/vc_hollow_depleted_emerald"
+    },
+    "vc_hollow_depleted_nether_gold": {
+      "textures": "textures/blocks/vc_hollow_depleted_nether_gold"
+    },
+    "vc_hollow_depleted_deepslate_coal": {
+      "textures": "textures/blocks/vc_hollow_depleted_deepslate_coal"
+    },
+    "vc_hollow_depleted_deepslate_iron": {
+      "textures": "textures/blocks/vc_hollow_depleted_deepslate_iron"
+    },
+    "vc_hollow_depleted_deepslate_copper": {
+      "textures": "textures/blocks/vc_hollow_depleted_deepslate_copper"
+    },
+    "vc_hollow_depleted_deepslate_gold": {
+      "textures": "textures/blocks/vc_hollow_depleted_deepslate_gold"
+    },
+    "vc_hollow_depleted_deepslate_redstone": {
+      "textures": "textures/blocks/vc_hollow_depleted_deepslate_redstone"
+    },
+    "vc_hollow_depleted_deepslate_lapis": {
+      "textures": "textures/blocks/vc_hollow_depleted_deepslate_lapis"
+    },
+    "vc_hollow_depleted_deepslate_emerald": {
+      "textures": "textures/blocks/vc_hollow_depleted_deepslate_emerald"
+    },
+    "vc_hollow_depleted_deepslate_diamond": {
+      "textures": "textures/blocks/vc_hollow_depleted_deepslate_diamond"
+    },
+    "vc_hollow_nest_fan": {
+      "textures": "textures/blocks/vc_hollow_nest_fan"
     }
   }
 }

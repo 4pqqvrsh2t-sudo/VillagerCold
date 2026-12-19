@@ -30,6 +30,10 @@
           "texture": "vc_hollow_nest_rib",
           "render_method": "alpha_test"
         },
+        "fan": {
+          "texture": "vc_hollow_nest_fan",
+          "render_method": "alpha_test"
+        },
         "web": {
           "texture": "vc_hollow_web_film",
           "render_method": "alpha_test"

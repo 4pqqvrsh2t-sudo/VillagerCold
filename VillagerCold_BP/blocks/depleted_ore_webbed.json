@@ -23,7 +23,8 @@
       "minecraft:display_name": "tile.vc:depleted_ore_webbed.name",
       "minecraft:destructible_by_explosion": {
         "explosion_resistance": 4
-      }
+      },
+      "minecraft:loot": "loot_tables/blocks/depleted_ore_webbed.json"
     }
   }
 }
