@@ -677,6 +677,24 @@ export function createSelfTest(ctx) {
       return ok ? r + ": " + (before - after) + " of " + before + " planks punched out" : { r, before, after };
     });
 
+    await check("hearing like a warden: 35 anger a sound, stare at 35 and 70, hunt at 105, drains 1 a second", async () => {
+      const cx = PX + 20.5, cz = PZ + 8.5;
+      const e = dim.spawnEntity("vc:cave_critter", { x: cx, y: Y, z: cz });
+      await wait(20);
+      ctx.critterTick();
+      const fake = { id: "vc_selftest_listener", typeId: "minecraft:player", dimension: dim, location: { x: cx + 12, y: Y, z: cz }, onScreenDisplay: { setActionBar() {} } };
+      const a1 = ctx.hushTest(fake, fake.location, "block");
+      await wait(70);
+      const a2 = ctx.hushTest(fake, fake.location, "block");
+      await wait(70);
+      const a3 = ctx.hushTest(fake, fake.location, "projectile"); // 80 anger: the 10 for a projectile makes it 80, the nest wakes
+      try { e.remove(); } catch (err) {}
+      if (a1 !== 35) return { a1 };
+      if (a2 < 60 || a2 > 70) return { a2 };
+      if (a3 !== null) return { a3, note: "anger 70 + a projectile (10) = 80 should have woken the nest" };
+      return "35, then " + a2 + " (stare), then woke at 80 (a projectile adds 10)";
+    });
+
     await check("critter sounds: hurt, bite and death run without errors", async () => {
       const c = dim.spawnEntity("vc:critter", { x: PX + 6.5, y: Y, z: PZ + 44.5 });
       await wait(10);

@@ -1067,6 +1067,19 @@ export const CRITTER_SPENT_COAL = "vc:spent_coal"; // what a coal ore becomes on
 
 // ---- The hush (v0.48): a sound in the cave silences the nest; every head twists round to stare at you
 export const HUSH_HEAR_R = 34; // blocks from a chamber centre (and roofed over) that count as "in the cave"
+// Dec 18 (owner: "copy and paste the way the warden hears into the Cave Critters"): the numbers are Mojang's warden.json (bedrock-samples
+// 1.27.0.22): default_annoyingness 35 per vibration, 10 for a projectile, angry_threshold 80, angry_boost 20 (the sniff), max_anger 150,
+// anger_decrement_interval 1 s; behavior.sniff: suspicion_radius_horizontal 6, vertical 20, cooldown 5-10 s; listening sound from anger 40.
+export const HUSH_ANNOY = 35; // anger added by each sound a player makes in earshot
+export const HUSH_ANNOY_PROJECTILE = 10; // an arrow or snowball landing
+export const HUSH_ANGRY_AT = 80; // at this much anger the nest wakes and hunts (two sounds stare, the third chases)
+export const HUSH_ANGER_MAX = 150;
+export const HUSH_ANGER_DECAY = 1; // anger lost per second
+export const HUSH_SNIFF_BOOST = 20; // a player this close is smelled whatever they do (sneaking doesn't help)
+export const HUSH_SNIFF_H = 6; // blocks horizontally
+export const HUSH_SNIFF_V = 20; // blocks vertically
+export const HUSH_SNIFF_SECS = [5, 10]; // between sniffs
+export const HUSH_LISTEN_ANGRY = 40; // from here a heard sound is answered with a growl
 export const HUSH_TRIES = 3; // more sounds after the first stare; the last of these starts the chase
 export const HUSH_GAP_SECS = 3; // sounds closer together than this count once
 export const HUSH_FORGET_SECS = 60; // silent this long (or gone) and they go back to whimpering; the count resets
