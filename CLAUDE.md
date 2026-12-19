@@ -2,7 +2,7 @@
 
 A Minecraft Bedrock add-on for mobile, built on the Script API. Villagers catch realistic illnesses that spread through village life. Players can't catch anything yet.
 
-*Current version: v0.52.0 (December 18, 2026).*
+*Current version: v0.52.1 (December 18, 2026).*
 
 ## Git workflow (permanent rules)
 
@@ -202,11 +202,10 @@ The uncommon tier teaches advanced prevention: copper's antimicrobial surface, s
   - **Body update** (Dec 4): bulkier, with a broad chest wider than the waist. Four jointed, hooked fingers and a thumb per hand. The skin is pale calcite over grey stone, with near-black cracks that keep a pale lip so they never blend in.
 - **The hush** (Dec 4, `hushStep`/`caveNoise` in main.js, `HUSH_*` in config.js):
   - **No calm weeping any more** (owner, Dec 18). Instead a calm Cave Critter now and then calls "Help me!" (`vc.cave_critter.voice_help`, 8 new takes, 4.6 s) like a lure when a player is within `LURE_R`: rare (`LURE_CHANCE`, once per player per `LURE_GAP_SECS`, never during a stare). It is also still said at the start of a rage.
-  - Walking into a chamber no longer wakes them; sounds in the cave do. The cave is a roofed spot within `HUSH_HEAR_R` of a chamber.
+  - Walking into a chamber doesn't wake them by itself; sounds in the cave (and the sniff) do. The cave is a roofed spot within `HUSH_HEAR_R` of a chamber.
   - Sounds are placing a block, or walking on rock without sneaking (sprinting always counts).
-  - The first sound stops the whimpering, stops music and sounds for players in the cave, and freezes every critter. Each one twists its head (neck plus head, up to 225°, the long way round when you're behind it) to stare (`vc:staring`, `vc:stare_yaw`, `vc:stare_pitch`).
-  - The `HUSH_TRIES`-th further sound starts the chase. A light placed in the cave starts the chase at once.
-  - Silent for `HUSH_FORGET_SECS`: they go back to sleep and the count resets.
+  - **Anger meter, the way a warden hears** (owner, Dec 18: "copy and paste the way the warden hears into the Cave Critters"; [Mob], 903a675, numbers from Mojang's `warden.json` in `~/bedrock-samples-ref`): each sound in earshot adds `HUSH_ANNOY` (35), a player's projectile landing `HUSH_ANNOY_PROJECTILE` (10), a player hurting anything 35; a player within `HUSH_SNIFF_H`/`HUSH_SNIFF_V` (6/20) is sniffed every `HUSH_SNIFF_SECS` (5-10 s) for `HUSH_SNIFF_BOOST` (20), sneaking or not. Anger drains `HUSH_ANGER_DECAY` (1) a second, caps at `HUSH_ANGER_MAX` (150); from `HUSH_LISTEN_ANGRY` (40) a heard sound gets a growl, and at `HUSH_ANGRY_AT` (80) the nest wakes and hunts. The first sound still stops music for players in the cave and freezes every critter into the head-twisting stare (`vc:staring`, `vc:stare_yaw`, `vc:stare_pitch`, up to 225°). A light placed in the cave starts the chase at once. `HUSH_TRIES` is no longer the rule.
+  - Silent long enough for the anger to drain (and `HUSH_FORGET_SECS`), they go back to sleep.
 - **Item art bases** (`tools/art/`, Dec 4): the owner's `base_bottle.png` and `base_bowl.png` are the base for **every** bottle and bowl icon (vials, culture bottle, contagion flask, all remedies). `raw_vaccine` and `foul_vaccine` are the owner's own art (`.ase` sources kept beside them). `gen_vaccine.py`/`gen_remedies.py` only fill these bases: shaded liquid (light left/top, dark right/bottom, a glint), vanilla-style liquid (the potion overlay method: a 4-tone mask times the colour, glass showing through, a right-side glint), vanilla stew layout in the bowl (3 tones, pale middle band) with chunks, and a metal collar on the rim for the iron/copper vials. The Live Culture is the owner's syringe with its fluid recoloured. New art must look vanilla and be shaded: study the vanilla textures at https://mcasset.cloud/26.3/assets/minecraft/textures/item (raw files on assets.mcasset.cloud). The Large Egg is the vanilla egg redrawn bigger in its own palette.
 - **Owner art in use** (Dec 7, `tools/art/` as `.ase` + `.png`): `copper_plate_face` is the Copper Plate item icon and sets the copper palette of the plated tiles (copper is the only plating metal, so no recolours); `clean_cloth` is the Cloth icon, and Antiseptic (soaked) and Dirty Cloth are recolours of it (`gen_hygiene.py`); `base_empty_virus_syringe` is recoloured per circle for the test syringes. **Not used yet:** `empty_large_syringe`, a bigger syringe type that holds more (capacity and uses not decided).
 - A distinct notebook icon (it's currently a copy of the clipboard).
