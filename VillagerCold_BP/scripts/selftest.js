@@ -281,6 +281,49 @@ export function createSelfTest(ctx) {
       return out.join("; ");
     });
 
+    await check("meteor types: plan (iron, meteoric iron, mixed, infested, hot with lava ponds over meteoric iron)", async () => {
+      const out = [];
+      for (const type of ["iron", "meteoric", "mixed", "infested", "hot"]) {
+        const p = ctx.planSite("vertical", null, type);
+        if (!p) return { type, plan: null };
+        if (p.mtype !== type) return { type, got: p.mtype };
+        const n = {};
+        const byPos = new Map();
+        for (const [x, y, z, id] of p.edits) {
+          n[id] = (n[id] || 0) + 1;
+          byPos.set(x + "," + y + "," + z, id);
+        }
+        const c = (re) => Object.keys(n).filter((k) => re.test(k)).reduce((a, k) => a + n[k], 0);
+        if (type === "iron" && c(/iron_ore|raw_iron_block/) < 40) return { type, iron: c(/iron_ore|raw_iron_block/) };
+        if (type === "meteoric" && (n["vc:meteoric_iron"] || 0) < 40) return { type, meteoric: n["vc:meteoric_iron"] };
+        if (type === "mixed" && (c(/gold_ore|raw_gold_block/) < 5 || c(/iron_ore|raw_iron_block/) < 5)) return { type, gold: c(/gold/), iron: c(/iron_ore|raw_iron_block/) };
+        if (type === "infested") {
+          if ((n["vc:critter_web"] || 0) < 10) return { type, web: n["vc:critter_web"] };
+          if (c(/^vc:critter_nest\|/) < 3) return { type, nests: c(/^vc:critter_nest\|/) };
+          if (!p.tpm || p.tpm.length < 3) return { type, brood: p.tpm && p.tpm.length };
+          out.push("infested: " + (n["vc:critter_web"] || 0) + " web, " + c(/^vc:critter_nest\|/) + " nests, " + p.tpm.length + " brood spots");
+          continue;
+        }
+        if (type === "hot") {
+          if ((n["vc:hot_meteorite"] || 0) < 40) return { type, crust: n["vc:hot_meteorite"] };
+          let pond = 0;
+          let bad = 0;
+          for (const [x, y, z, id] of p.edits) {
+            if (id !== "minecraft:lava" || Math.hypot(x - p.meteor[0], z - p.meteor[2]) < 7) continue;
+            pond++;
+            if (byPos.get(x + "," + (y - 1) + "," + z) !== "vc:meteoric_iron") bad++;
+          }
+          if (pond < 30 || bad > 0) return { type, pond, withoutIron: bad };
+          if (c(/lava/) < 60) return { type, lava: c(/lava/) };
+          out.push("hot: " + pond + " pond/river lava blocks over meteoric iron, " + (n["vc:hot_meteorite"] || 0) + " hot crust, " + p.hotCells + " cells");
+          continue;
+        }
+        out.push(type + ": " + Object.keys(n).filter((k) => /iron|gold|meteoric/.test(k)).map((k) => k.replace("minecraft:", "") + " " + n[k]).join(", "));
+        await wait(1);
+      }
+      return out.join("; ");
+    });
+
     await check("critter hollow: plan (pouch, web, piles, nests with 3+ depleted ores and an egg, brood spots, shaft, no water)", async () => {
       const p = ctx.planHollow({});
       if (!p) return "no plan";
@@ -316,6 +359,78 @@ export function createSelfTest(ctx) {
       if (ctx.planHollow({}, true)) bad.push("planned under water");
       if (bad.length) return bad;
       return H.Rx + "x" + H.Rz + ", " + (H.roofY - H.floorY) + " tall, floor y " + H.floorY + ", " + H.nests.length + " nests, " + by["vc:critter_web"] + " web, " + by["vc:critter_web_mass"] + " mass, " + p.tp.length + " brood spots, " + p.edits.length + " edits";
+    });
+
+    await check("meteor types: a hot one and an infested one really build (lava stays put, iron under it; eggs, web and a brood inside)", async () => {
+      const out = [];
+      for (const [k, type] of [[0, "hot"], [1, "infested"]]) {
+        let site = null;
+        for (let attempt = 0; attempt < 3 && !site; attempt++) {
+          const sx = PX + 1000 + k * 200 + attempt * 160;
+          const sz = PZ + 700;
+          const before = ctx.sites().length;
+          try { dim.runCommand("tickingarea add circle " + sx + " 64 " + sz + " 4 vctest4"); } catch (err) {}
+          await wait(100);
+          ctx.startSite(sx, sz, 777 + k * 31 + attempt, { kind: "vertical", type, noHollow: true });
+          for (let i = 0; i < 1500; i++) {
+            await wait(20);
+            if (!ctx.siteBusy()) break;
+          }
+          try { dim.runCommand("tickingarea remove vctest4"); } catch (err) {}
+          if (ctx.siteBusy()) return type + ": still building: " + ctx.siteProgress();
+          if (ctx.sites().length > before) site = ctx.sites()[ctx.sites().length - 1];
+        }
+        if (!site) return type + ": no site recorded";
+        if (site.mt !== type) return { type, recorded: site.mt };
+        const [mx, my, mz] = site.m;
+        try { dim.runCommand("tickingarea add circle " + mx + " 64 " + mz + " 3 vctest5"); } catch (err) {}
+        await wait(100); // the site's own area is gone by now: keep the meteorite loaded while it is read
+        let lava = 0, iron = 0, hot = 0, nests = 0, web = 0;
+        for (let dx = -45; dx <= 45; dx += 1)
+          for (let dz = -45; dz <= 45; dz += 1) {
+            if (Math.abs(dx) > 8 && Math.abs(dz) > 8 && type === "infested") continue;
+            let top;
+            try { top = dim.getTopmostBlock({ x: mx + dx, z: mz + dz }); } catch (err) { continue; }
+            if (!top) continue;
+            if (type === "hot") {
+              const id = top.typeId;
+              if (id === "minecraft:lava") {
+                lava++;
+                const below = dim.getBlock({ x: top.x, y: top.y - 1, z: top.z });
+                if (below && below.typeId === "vc:meteoric_iron") iron++;
+              } else if (id === "vc:meteoric_iron") {
+                // getTopmostBlock may skip liquids: the lava is the block just above
+                const above = dim.getBlock({ x: top.x, y: top.y + 1, z: top.z });
+                if (above && above.typeId === "minecraft:lava") { lava++; iron++; }
+              } else if (id === "vc:hot_meteorite") hot++;
+            }
+          }
+        if (type === "hot") {
+          const crust = (() => { let c = 0; for (let dx = -5; dx <= 5; dx++) for (let dz = -5; dz <= 5; dz++) for (let dy = -3; dy <= 5; dy++) { const b = dim.getBlock({ x: mx + dx, y: my + dy, z: mz + dz }); if (b && b.typeId === "vc:hot_meteorite") c++; } return c; })();
+          try { dim.runCommand("tickingarea remove vctest5"); } catch (err) {}
+          if (crust < 40) return { type, crust };
+          if (lava < 20 || iron < lava * 0.8) return { type, lava, iron, hot, why: "lava ponds missing, or not on meteoric iron" };
+          out.push("hot: " + lava + " lava surface blocks, " + iron + " over meteoric iron, " + crust + " crust blocks in the meteorite");
+        } else {
+          for (let dx = -5; dx <= 5; dx++) for (let dz = -5; dz <= 5; dz++) for (let dy = -3; dy <= 5; dy++) {
+            const b = dim.getBlock({ x: mx + dx, y: my + dy, z: mz + dz });
+            if (!b) continue;
+            if (b.typeId === "vc:critter_nest" && b.permutation.getState("vc:egg") > 0) nests++;
+            else if (b.typeId === "vc:critter_web" || b.typeId === "vc:critter_web_mass") web++;
+          }
+          await wait(200);
+          const cr = dim.getEntities({ type: "vc:critter", location: { x: mx, y: my, z: mz }, maxDistance: 12 }).length;
+          if (nests < 3 || web < 10) {
+            const hist = {};
+            for (let dx = -5; dx <= 5; dx++) for (let dz = -5; dz <= 5; dz++) for (let dy = -3; dy <= 5; dy++) { const b = dim.getBlock({ x: mx + dx, y: my + dy, z: mz + dz }); if (b) hist[b.typeId.replace("minecraft:", "")] = (hist[b.typeId.replace("minecraft:", "")] || 0) + 1; }
+            try { dim.runCommand("tickingarea remove vctest5"); } catch (err) {}
+            return { type, nests, web, at: [mx, my, mz], y: site.y, imp: site.imp, hist };
+          }
+          try { dim.runCommand("tickingarea remove vctest5"); } catch (err) {}
+          out.push("infested: " + nests + " nests with eggs, " + web + " web blocks, " + cr + " Critters within 12 blocks (they hatch when a player is near)");
+        }
+      }
+      return out.join("; ");
     });
 
     await check("critter hollow: really builds (pouch, eggs, web, cave critters)", async () => {
@@ -397,6 +512,33 @@ export function createSelfTest(ctx) {
       try { e.remove(); } catch (er) {}
       if (!laid || st !== 1) return { laid, st };
       return "an empty nest took an egg from a Critter (state 1); a large egg keeps state 2";
+    });
+
+    await check("critter hollows an ore into its Hollowed twin and holds the egg until a nest is in reach", async () => {
+      const bx = PX + 24, bz = PZ + 24;
+      dim.runCommand(`fill ${bx - 8} ${Y} ${bz - 8} ${bx + 8} ${Y + 4} ${bz + 8} air`);
+      dim.runCommand(`fill ${bx - 8} ${Y - 1} ${bz - 8} ${bx + 8} ${Y - 1} ${bz + 8} stone`);
+      dim.runCommand(`setblock ${bx + 2} ${Y} ${bz} coal_ore`);
+      dim.runCommand(`setblock ${bx + 3} ${Y} ${bz + 2} deepslate_diamond_ore`);
+      dim.runCommand(`setblock ${bx + 4} ${Y} ${bz + 3} quartz_ore`);
+      const e = dim.spawnEntity("vc:critter", { x: bx + 0.5, y: Y, z: bz + 0.5 });
+      await wait(5);
+      const r1 = ctx.hollowOre(e, { x: bx + 2, y: Y, z: bz });
+      if (!r1.hollowed || r1.type !== "vc:depleted_coal") { try { e.remove(); } catch (er) {} return { coal: r1 }; }
+      const r2 = ctx.hollowOre(e, { x: bx + 3, y: Y, z: bz + 2 });
+      if (!r2.hollowed || r2.type !== "vc:depleted_deepslate_diamond") { try { e.remove(); } catch (er) {} return { diamond: r2 }; }
+      const q = ctx.hollowOre(e, { x: bx + 4, y: Y, z: bz + 3 });
+      if (q.hollowed) { try { e.remove(); } catch (er) {} return { quartzWasHollowed: q }; }
+      if (!ctx.holding(e)) { try { e.remove(); } catch (er) {} return "no egg held after hollowing"; }
+      if (ctx.holdLay(e)) { try { e.remove(); } catch (er) {} return "laid with no nest in reach"; }
+      if (!ctx.holding(e)) { try { e.remove(); } catch (er) {} return "the held egg was lost with no nest"; }
+      dim.runCommand(`setblock ${bx - 5} ${Y} ${bz} vc:critter_nest`);
+      const laid = ctx.holdLay(e);
+      const st = dim.getBlock({ x: bx - 5, y: Y, z: bz }).permutation.getState("vc:egg");
+      const still = ctx.holding(e);
+      try { e.remove(); } catch (er) {}
+      if (!laid || st !== 1 || still) return { laid, st, still };
+      return "coal and deepslate diamond became Hollowed twins, quartz was left alone, the egg was held with no nest and laid (state 1) once an empty nest was within reach";
     });
 
     await check("cave critter ledge climb: 2-3 blocks with room, never 4 high or through a 1-block gap", async () => {

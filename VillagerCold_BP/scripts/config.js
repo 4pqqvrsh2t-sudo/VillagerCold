@@ -957,6 +957,7 @@ export const METEOR_CELL = 512; // the world is split into cells this wide; each
 export const METEOR_CELL_CHANCE = 0.3; // a cell has a meteor site
 export const METEOR_DIST = [110, 170]; // placed this far from the player who found the cell, behind them: it was always there
 export const METEOR_EDITS_PER_TICK = 300; // block edits per game tick while a site is being laid down
+export const METEOR_BUDGET_MS = 8; // ...and at most this many milliseconds of a tick (at least 12 edits), so slow devices keep running smoothly while it builds
 export const CRATER_R = [16, 22]; // pit radius: a wide impact bowl
 export const SCORCH_R = 12; // the land is scorched and the trees are gone this far beyond the rim
 export const DEBRIS = 22; // boulders flung across the land around the crater
@@ -1073,8 +1074,11 @@ export const HUSH_STARE_R = 60; // critters this close to the sound turn to star
 export const HUSH_MUSIC_EVERY_SECS = 8; // music and sounds are stopped again this often while they stare
 export const HUSH_STEP_CHANCE = 0.55; // per second of walking on rock (sprinting always makes noise; sneaking never does)
 export const HUSH_TWIST_MAX = 225; // degrees the head can twist past the body
-export const WEEP_VOLUME = 0.22; // the weeping is soft (owner, Dec 15: "whimpering has to be soft not loud")
-export const WHIMPER_CHANCE = 0.3; // per second, per sleeping critter with a player near
+// The calm weeping is gone (owner, Dec 18: "get rid of the old whimpering/crying effects for when the Cave Critter is calm"). In its place a calm Cave
+// Critter now and then calls "Help me!" like a lure, rarely, when a player is near ("so when the player is nearby one of them says it to get their attention").
+export const LURE_CHANCE = 0.01; // per second, per calm Cave Critter with a player within LURE_R (about once every 100 s each)
+export const LURE_R = 32; // a player this close can be lured
+export const LURE_GAP_SECS = 75; // after one calls, no critter calls to that player again for this long
 export const ROCK_BLOCKS = ["minecraft:stone", "minecraft:cobblestone", "minecraft:mossy_cobblestone", "minecraft:gravel", "minecraft:tuff", "minecraft:deepslate", "minecraft:cobbled_deepslate", "minecraft:andesite", "minecraft:diorite", "minecraft:granite", "minecraft:calcite", "minecraft:blackstone", "minecraft:basalt", "minecraft:smooth_basalt", "minecraft:bone_block", "minecraft:dripstone_block", "minecraft:pointed_dripstone", "minecraft:magma", "minecraft:obsidian", "minecraft:coal_ore", "minecraft:deepslate_coal_ore", "minecraft:iron_ore", "minecraft:deepslate_iron_ore", "vc:spent_coal"];
 
 // ---- Rocks (v0.48): loose pebbles. Stepping on them is always a sound, even sneaking (see gen_rocks.py for the types)
@@ -1235,3 +1239,22 @@ export const CRITTER_BOW_BOOST = 0.5; // the Critter Bow's arrows get this much 
 export const SILK_STEP_SOUND = "mob.slime.small"; // the soft squish of silk underfoot; [Mob] may replace it with a custom sound
 export const SILK_MOTES = 3; // faint motes tried per player every half second above a hollow
 
+
+// ---- What a meteorite holds (owner, Dec 18: "inside the Meteor's I'd like there to be stuff inside so either it's full of iron or meteoric iron which grants more iron per block ... a mixed meteor which has a bit of gold and iron ... an infested meteorite filled with Critters and silk ... still hot")
+export const METEOR_TYPE_ODDS = [0.28, 0.52, 0.68, 0.84]; // cumulative: iron 28%, meteoric iron 24%, mixed 16%, infested 16%, hot 16%
+export const INFESTED_CRITTERS = [9, 13]; // the brood hatched inside an infested meteorite (on top of the usual first brood)
+export const HOT_BURN_EVERY = 20; // ticks: standing on a hot meteorite crust hurts this often
+
+// ---- Hollowing ore (owner, Dec 18: "when a Critter goes on top of an ore block it'll ... do a little animation ... and then the block gets replaced with the Hollowed out version.
+// this is also how the cave critters produce their eggs. If there's no nest to be found then they just hold it in till a nest is placed down.") Quartz and ancient debris are left alone.
+export const ORE_TWIN = (() => {
+  const m = { "minecraft:nether_gold_ore": "vc:depleted_nether_gold" };
+  for (const o of ["coal", "iron", "copper", "gold", "redstone", "lapis", "emerald", "diamond"]) {
+    m["minecraft:" + o + "_ore"] = "vc:depleted_" + o;
+    m["minecraft:deepslate_" + o + "_ore"] = "vc:depleted_deepslate_" + o;
+  }
+  return m;
+})();
+export const CRITTER_HOLLOW_SECS = 4; // how long a Critter works at an ore (the `hollow` animation, vc:act 5)
+export const CRITTER_NEST_REACH = 8; // a Critter holding an egg lays it into an empty nest this close
+export const CRITTER_FLOOR_EGGS = false; // the old timed egg on a chamber floor: off, eggs now come from hollowing ore and go into nests
