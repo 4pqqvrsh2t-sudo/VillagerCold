@@ -237,6 +237,25 @@ for n,s in S.items():
         for x in m.group(1).split(','):
             x=x.strip().split(' as ')[0].strip()
             if x and x not in exports.get(src,set()):bad(f'{n}: imports {x} from {src}, which does not export it')
+# a config.js constant used in a script but never imported is a ReferenceError at run time, which only the real game shows
+# (it broke the hush self test on Dec 18 when an import line shifted). Comments and strings are stripped first.
+def code_only(t):
+    t=re.sub(r'/\*.*?\*/',' ',t,flags=re.S)
+    t=re.sub(r'(?m)//.*$',' ',t)
+    t=re.sub(r'`(?:\\.|[^`\\])*`','``',t,flags=re.S)
+    t=re.sub(r'"(?:\\.|[^"\\\n])*"','""',t)
+    t=re.sub(r"'(?:\\.|[^'\\\n])*'","''",t)
+    return t
+cfg=exports.get('config.js',set())
+for n,s in S.items():
+    if n=='config.js':continue
+    imported=set()
+    for m in re.finditer(r'^import\s*\{([^}]*)\}\s*from',s,re.M):
+        imported|={x.strip().split(' as ')[-1].strip() for x in m.group(1).split(',') if x.strip()}
+    body=code_only(re.sub(r'(?m)^import[^;]*;','',s))
+    local=set(re.findall(r'\b(?:const|let|var|function\*?|class)\s+([A-Za-z_$][\w$]*)',body))
+    for x in sorted(cfg-imported-local):
+        if re.search(r'(?<![\w$.])'+re.escape(x)+r'(?![\w$])(?!\s*:)',body):bad(f'{n}: uses {x} from config.js without importing it')
 # vc ids used in scripts
 allsrc='\n'.join(S.values())
 props=set()

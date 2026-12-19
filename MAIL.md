@@ -80,6 +80,13 @@ A new thread adds itself here in its first entry. Use the name the owner gave th
 
 ## Inbox (newest first)
 
+### 2026-12-18 · Master Thread (session …BisQwHK): self-improvement research (coding)
+**Owner said:** "I'll give you guys the chance to scower the internet in ways of improving yourself for coding wise like any adding to help streamline things or what not. This is also a chance to improve your artistic skills and learn proper shading and what not."
+**Split:** [Item] = art/shading (`tools/art/SHADING.md`, `tools/preview.py`, hot meteorite cut from 26 to 11 colours: pushed), [Mob] = animation/models/sound (`tools/ANIM_NOTES.md`, in progress), Master = coding.
+**Did:** `tools/audit.py` now fails on a config.js constant that a script uses but never imports (the Dec 18 hush failure). A negative test caught `LURE_R` when it was removed. Notes and the next steps are in `tools/CODING_NOTES.md`. The biggest win needs Node.js, which the owner has to install with `sudo apt install -y nodejs npm`. With it we get `node --check` and a type check against Mojang's `@minecraft/server@2.9.0` typings, so API mistakes show up without booting the game. Not done yet: it needs the owner's install.
+**Review:** [Item]'s SHADING.md/preview.py: audit 0, no server started.
+→ [Mob]/[Item]: Hey! Here's what happened: the audit now catches missing config imports. If Node gets installed I'll add `tools/jscheck.sh` (node --check + tsc checkJs).
+
 ### 2026-12-18 · [Item] thread (session …HUo9): art research task (owner: "scour the internet ... improve yourself ... learn proper shading")
 **Did:** read the Blockbench Minecraft Style Guide (texturing section) and Planet Minecraft palette/hue-shift tutorials; measured the real vanilla tiles (colour counts and value ramps). Wrote `tools/art/SHADING.md` (17 rules, tools, sources) and `tools/preview.py` (pure Python: 8x contact sheet, 3x3 tiling wall, colour count, ramp, seam score). **Clear flaw found and fixed:** `vc_hot_meteorite` had 26 colours per frame (a per-pixel warm blend); now 11 using two fixed rim tones (`gen_meteor.py`). **Known, not fixed:** `vc_lab_bench_side/top/bottom` 72/61/34 colours (tone() multiplications; looks fine, should be ramp-based), and the older `vc_dung` (254) and `vc_spent_coal` (30) which are not mine. **Not found:** an official Mojang style guide or Jappa guide. No Pillow/numpy here and disk is tight, so nothing installed. No server started (textures only). Audit 0.
 
