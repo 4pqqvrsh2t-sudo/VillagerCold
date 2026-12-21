@@ -18,6 +18,11 @@ LANG = "VillagerCold_RP/texts/en_US.lang"      # a stamp the scripts can show ({
 l = open(LANG, encoding="utf-8").read()
 l = re.sub(r"^vc\.rp\.version=.*\n?", "", l, flags=re.M)
 open(LANG, "w", encoding="utf-8").write(l.rstrip("\n") + "\nvc.rp.version=v%s\n" % n)
+VJ = "VillagerCold_BP/scripts/version.js"      # the behavior pack's own stamp, shown on join next to the resource pack's
+if os.path.exists(VJ):
+    j = open(VJ, encoding="utf-8").read()
+    j = re.sub(r'VC_VERSION = "[^"]*"', 'VC_VERSION = "v%s"' % n, j)
+    open(VJ, "w", encoding="utf-8").write(j)
 c = open("CLAUDE.md", encoding="utf-8").read()
 c = re.sub(r"\*Current version: v[\d.]+ \([^)]*\)\.\*", "*Current version: v%s (%s).*" % (n, datetime.date.today().strftime("%B %-d, %Y")), c, count=1)
 open("CLAUDE.md", "w", encoding="utf-8").write(c)
