@@ -225,6 +225,30 @@
     },
     "vc_biofilm_3": {
       "textures": "textures/blocks/vc_biofilm_3"
+    },
+    "vc_biofilm_hang_0": {
+      "textures": "textures/blocks/vc_biofilm_hang_0"
+    },
+    "vc_biofilm_hang_tip_0": {
+      "textures": "textures/blocks/vc_biofilm_hang_tip_0"
+    },
+    "vc_biofilm_hang_1": {
+      "textures": "textures/blocks/vc_biofilm_hang_1"
+    },
+    "vc_biofilm_hang_tip_1": {
+      "textures": "textures/blocks/vc_biofilm_hang_tip_1"
+    },
+    "vc_biofilm_hang_2": {
+      "textures": "textures/blocks/vc_biofilm_hang_2"
+    },
+    "vc_biofilm_hang_tip_2": {
+      "textures": "textures/blocks/vc_biofilm_hang_tip_2"
+    },
+    "vc_biofilm_hang_3": {
+      "textures": "textures/blocks/vc_biofilm_hang_3"
+    },
+    "vc_biofilm_hang_tip_3": {
+      "textures": "textures/blocks/vc_biofilm_hang_tip_3"
     }
   }
 }

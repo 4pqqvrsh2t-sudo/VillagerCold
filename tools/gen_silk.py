@@ -45,34 +45,52 @@ def strands(px, seed, n=3, dark=True):
             if dark and i % 2: put(px, x + i * dx, y + i * dy + 1, S_DARK) if px[(y + i * dy + 1) * 16 + min(15, x + i * dx)][:3] != S_LIGHT else None
     return px
 
-GREYS = [(176, 178, 182), (146, 148, 154), (118, 120, 128), (92, 94, 102)]   # silk grey specks: light .. dark
+# Owner (Dec 21): the silk ground must be hard to notice and use Minecraft's own colours. Everything is the vanilla tile; the silk is cobweb white/grey.
+WEB = [(255, 255, 255), (228, 233, 233), (196, 206, 210)]   # the vanilla cobweb's three tones
 
-def speck(tile, seed, dirt_p, grass_p=0.0, tone=1.0):
-    """Keep the vanilla tile as it is and scatter grey silk specks over it (owner: keep the green, a good amount of grey in the dirt).
-    Specks follow the tile's own light and dark (a dark dirt pixel gets a dark grey), a few pair up into short strands."""
+def sheen(tile, seed, p, k=0.3, only_green=False):
+    """A faint grey sheen: a few pixels pulled part-way toward the cobweb grey (never replaced outright)."""
     out = list(tile)
     for i, c in enumerate(tile):
         x, y = i % 16, i // 16
-        green = c[1] > c[0] + 14 and c[1] > c[2] + 14
-        p = grass_p if green else dirt_p
+        if only_green and not (c[1] > c[0] + 14 and c[1] > c[2] + 14): continue
         if h(x, y, seed) < p:
-            lum = (c[0] + c[1] + c[2]) / 3
-            g = GREYS[0] if lum > 120 else GREYS[1] if lum > 95 else GREYS[2] if lum > 70 else GREYS[3]
-            out[i] = (clamp(g[0] * tone), clamp(g[1] * tone), clamp(g[2] * tone), 255)
-            if x < 15 and h(x, y, seed + 1) < 0.22 and (i + 1) < 256 and h(x + 1, y, seed) > p:   # a short thread
-                out[i + 1] = (clamp(GREYS[2][0] * tone), clamp(GREYS[2][1] * tone), clamp(GREYS[2][2] * tone), 255)
+            g = WEB[2]
+            out[i] = tuple(clamp(c[j] * (1 - k) + g[j] * k) for j in range(3)) + (255,)
+    return out
+
+def roots(tile, seed, n=5, top=7):
+    """Fine silk roots rising through the dirt part of a side tile: one pixel wide, mostly straight with a sideways step now and then,
+    longer toward the bottom edge, pale cobweb greys (no pure white). Spaced columns so they never clump."""
+    out = list(tile)
+    for k in range(n):
+        x = (1, 4, 6, 10, 13)[k % 5] + int(h(k, 1, seed) * 2) - (k == 3)
+        y0 = 8 + int(h(k, 2, seed) * 6)
+        yb = 15 - (1 if k in (1, 3) else 0)   # some roots hang free of the bottom edge
+        for y in range(yb, y0 - 1, -1):
+            if y < yb and h(x, y, seed + k) > 0.7: x += 1 if h(y, k, seed) > 0.5 else -1
+            x = max(0, min(15, x))
+            # lighter near the bottom, finer (greyer) toward the tip
+            out[y * 16 + x] = (WEB[1] if y > y0 + 1 and h(x, y, seed + 5) > 0.3 else WEB[2]) + (255,)
+    return out
+
+def specks(tile, seed, p, k=0.55):
+    out = list(tile)
+    for i, c in enumerate(tile):
+        if h(i % 16, i // 16, seed) < p:
+            out[i] = tuple(clamp(c[j] * (1 - k) + WEB[1][j] * k) for j in range(3)) + (255,)
     return out
 
 def grass_top():
     # vanilla's top tile is grey (the game tints it by biome); tint it with the same plains green the side fringe is baked in
     t = [(clamp(c[0] * 0.75), clamp(c[1] * 1.18), clamp(c[2] * 0.48), 255) for c in vt("grass_block_top")]
-    return speck(t, 31, 0.0, 0.05)
-def grass_side(): return speck(vt("grass_block_side"), 33, 0.24, 0.04)
-def silk_dirt(): return speck(vt("dirt"), 35, 0.24)
-def silk_sand(): return speck(vt("sand"), 37, 0.12, tone=1.05)
-def silk_red_sand(): return speck(vt("red_sand"), 39, 0.14)
-def silk_mud(): return speck(vt("mud"), 41, 0.2, tone=0.8)
-def silk_snow(): return speck(vt("snow"), 43, 0.1, tone=1.15)
+    return sheen(t, 31, 0.07, 0.3)
+def grass_side(): return roots(vt("grass_block_side"), 33, 5)
+def silk_dirt(): return specks(vt("dirt"), 35, 0.05)
+def silk_sand(): return specks(vt("sand"), 37, 0.035, 0.45)
+def silk_red_sand(): return specks(vt("red_sand"), 39, 0.04, 0.45)
+def silk_mud(): return specks(vt("mud"), 41, 0.05, 0.4)
+def silk_snow(): return sheen(vt("snow"), 43, 0.06, 0.45)
 
 # block id -> (label, name used for the loot (what it drops), face textures: {material key: tile function}, map colour)
 SILK_GROUND = {

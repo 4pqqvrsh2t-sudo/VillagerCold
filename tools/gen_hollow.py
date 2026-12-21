@@ -276,40 +276,104 @@ def pouch_frames(n=8):
         frames.append(px)
     return frames
 
-# ------------------------------------------------------------ biofilm (glow-lichen-like film, blue-violet; yellow rare signal)
-BIO = {  # lit state -> (light, base, mid, dark)
-    0: ((104, 98, 176), (78, 72, 144), (54, 50, 106), (36, 32, 74)),
-    1: ((150, 140, 232), (112, 104, 202), (80, 74, 160), (52, 48, 116)),
-    2: ((214, 208, 255), (160, 150, 244), (118, 108, 214), (78, 70, 164)),
-    3: ((255, 238, 140), (236, 200, 70), (190, 148, 40), (130, 94, 30)),
+# ------------------------------------------------------------ biofilm (glowing blue-violet strands, redstone-dust style; yellow rare signal)
+# Palette: the amethyst / end-rod family (vanilla tones). Per lit state: (core highlight, core, halo, halo dark). Yellow = glowstone/gold tones.
+BIO = {
+    0: ((167, 122, 226), (123, 86, 187), (84, 56, 140), (56, 38, 98)),
+    1: ((203, 168, 255), (167, 122, 226), (123, 86, 187), (84, 56, 140)),
+    2: ((240, 226, 255), (203, 168, 255), (167, 122, 226), (123, 86, 187)),
+    3: ((255, 240, 168), (255, 214, 96), (214, 150, 52), (150, 96, 34)),
 }
 BIO_LIGHT = {0: 2, 1: 4, 2: 6, 3: 9}
 
-def biofilm_mask():
-    """Lichen-like patches: ~40% of the tile, blobs with ragged edges, a few lone specks. Same shape for every lit state."""
-    m = {}
-    for y in range(16):
-        for x in range(16):
-            v = 0.55 * h(x // 4, y // 4, 3) + 0.30 * h(x // 2, y // 2, 8) + 0.15 * h(x, y, 5)
-            if v > 0.50: m[(x, y)] = True
-    for (x, y) in list(m):   # no lone specks
-        if not any(((x + a, y + b) in m) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))): del m[(x, y)]
-    return m
+def biofilm_cells():
+    """Strand network: four arms from a small knot in the middle, each reaching its edge at the SAME pixel on every tile (left y=7, right y=8,
+    top x=8, bottom x=7), so neighbouring tiles join into one unbroken line like redstone dust. Arms wander at most one pixel off the line
+    and put out a few short twigs; no filled areas. Returns (core, halo) sets."""
+    core, halo = set(), set()
+    ends = {"l": (0, 7), "r": (15, 8), "t": (8, 0), "b": (7, 15)}
+    knot = [(7, 7), (8, 7), (7, 8), (8, 8)]
+    core.update(knot)
+    for key, (ex, ey) in ends.items():
+        x, y = (7, 7) if key in "lt" else (8, 8)
+        n = 0
+        while (x, y) != (ex, ey) and n < 40:
+            n += 1
+            dx = (ex > x) - (ex < x); dy = (ey > y) - (ey < y)
+            near_edge = abs(ex - x) + abs(ey - y) <= 2
+            wob = 0 if near_edge else int(h(x, y, 61 + len(key)) * 3) - 1   # -1, 0, 1 sideways
+            if key in "lr":
+                if abs(ex - x) > 0: x += dx
+                if dy and (wob or abs(ey - y) > abs(ex - x)): y += dy
+                elif wob and 2 < x < 13: y += wob
+            else:
+                if abs(ey - y) > 0: y += dy
+                if dx and (wob or abs(ex - x) > abs(ey - y)): x += dx
+                elif wob and 2 < y < 13: x += wob
+            core.add((x, y))
+    # twigs: short side branches off the arms
+    arm = sorted(core)
+    for i, (x, y) in enumerate(arm):
+        if 2 < x < 13 and 2 < y < 13 and (x, y) not in knot and h(x, y, 71) > 0.82:
+            horiz = (x - 1, y) in core or (x + 1, y) in core
+            sgn = 1 if h(x, y, 72) > 0.5 else -1
+            for j in range(1, 2 + int(h(x, y, 73) * 3)):
+                tx, ty = (x, y + sgn * j) if horiz else (x + sgn * j, y)
+                if 1 <= tx <= 14 and 1 <= ty <= 14: core.add((tx, ty))
+    for (x, y) in list(core):   # soft halo beside the core, never on the tile edge so the joins stay a clean line
+        if not (1 <= x <= 14 and 1 <= y <= 14): continue
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            q = (x + dx, y + dy)
+            if q not in core and 1 <= q[0] <= 14 and 1 <= q[1] <= 14 and h(q[0], q[1], 75) > 0.45: halo.add(q)
+    return core, halo
 
 def biofilm_tile(state):
-    L, B, M, D = BIO[state]
-    m = biofilm_mask()
+    C1, C2, H1, H2 = BIO[state]
+    core, halo = biofilm_cells()
     px = blank()
-    for (x, y) in m:
-        up, lf = (x, y - 1) in m, (x - 1, y) in m
-        dn, rt = (x, y + 1) in m, (x + 1, y) in m
-        r = h(x, y, 17)
-        if not up and not lf: c = L           # lit top-left edge
-        elif not dn or not rt: c = D if r > 0.35 else M   # shaded lower-right edge
-        else: c = B if r > 0.3 else M
-        if up and lf and dn and rt and r > 0.93: c = L   # a bright glint in the body
-        put(px, x, y, c)
+    for (x, y) in halo:
+        put(px, x, y, H2 if (x + y) % 2 else H1)
+    for (x, y) in core:
+        bright = (x, y) in ((7, 7), (8, 8), (7, 8), (8, 7)) or h(x, y, 77) > 0.8
+        put(px, x, y, C1 if bright else C2)
     return px
+
+def hang_tile(state, tip):
+    """Strands hanging from the top edge (fixed columns 3, 8, 12 so stacked pieces join), drooping and wavering; the tip piece ends in beads."""
+    C1, C2, H1, H2 = BIO[state]
+    px = blank()
+    for col, ph, end in ((3, 1.0, 11), (8, 2.2, 15), (12, 3.4, 8)):
+        for y in range(16):
+            if tip and y > end: break
+            x = col + round(math.sin(y * 0.3 + ph) * 1.1) if 2 < y < 14 else col
+            put(px, x, y, C1 if h(x, y, 81) > 0.82 else C2)
+            if (y % 3 == 1) and h(col, y, 83) > 0.3: put(px, x + 1, y, H1) if px[y * 16 + min(15, x + 1)][3] == 0 else None
+        if tip:
+            x = col + round(math.sin(end * 0.3 + ph) * 1.1)
+            put(px, x, end + 1, C1); put(px, x, end + 2, H1)
+    return px
+
+def sheet_geometry(mask):
+    """One thin sheet per set face (bits d u n s e w). 'On the solid block below' = a sheet on the cell floor, etc."""
+    order = [("d", "up"), ("u", "down"), ("n", "south"), ("s", "north"), ("e", "west"), ("w", "east")]   # state -> gh.panel_box key
+    cubes = []
+    for i, (st, key) in enumerate(order):
+        if mask >> i & 1:
+            o, sz = gh.panel_box(key, 0.2)
+            dims = {"north": (sz[0], sz[1]), "south": (sz[0], sz[1]), "east": (sz[2], sz[1]), "west": (sz[2], sz[1]), "up": (sz[0], sz[2]), "down": (sz[0], sz[2])}
+            cubes.append({"origin": o, "size": sz, "uv": {d: {"uv": [0, 0], "uv_size": list(dims[d])} for d in dims}})
+    return {"description": {"identifier": "geometry.vc_biofilm_%d" % mask, "texture_width": 16, "texture_height": 16},
+            "bones": [{"name": "film", "pivot": [0, 0, 0], "cubes": cubes}]}
+
+def sheet_box(mask):
+    order = ["up", "down", "south", "north", "west", "east"]
+    lo, hi = [8, 8, 8], [-8, -8, -8]
+    for i, key in enumerate(order):
+        if mask >> i & 1:
+            o, sz = gh.panel_box(key, 1)
+            for a in range(3):
+                lo[a] = min(lo[a], o[a]); hi[a] = max(hi[a], o[a] + sz[a])
+    return {"origin": lo, "size": [hi[a] - lo[a] for a in range(3)]}
 
 # ------------------------------------------------------------ geometry
 def cube(o, s, mat, uvsize=None):
@@ -424,25 +488,45 @@ def main():
     nb["minecraft:block"]["permutations"] = [{"condition": "q.block_state('vc:egg') == %d" % n, "components": {"minecraft:geometry": "geometry.vc_critter_nest_%d" % n}} for n in (1, 2)]
     gh.dump(os.path.join(BP, "blocks", "critter_nest.json"), nb)
     lang.append("tile.vc:critter_nest.name=Critter Nest")
-    # 5b biofilm: one-face film like web_film, state vc:lit 0..3 (dormant, pulse, signal head, yellow signal head)
+    # 5b biofilm: multi-face like glow lichen / sculk vein. Six bool states (a sheet lying on the solid block in that direction:
+    # d below, u above, n/s/e/w beside) and vc:lit 0..3 (dormant, pulse, signal head, YELLOW signal head). One geometry per face combination.
     for st in range(4):
         tile("vc_biofilm_%d" % st, biofilm_tile(st))
-    gh.dump(os.path.join(RP, "models/blocks", "biofilm.geo.json"), gh.panel_geometry("geometry.vc_biofilm", 0.2))
-    bf = gh.panel_block_json("vc:biofilm", "geometry.vc_biofilm", "vc_biofilm_0", "alpha_test", 0.1, 0.2, "tile.vc:biofilm.name", "#4e4890")
-    bd = bf["minecraft:block"]
-    bd["description"]["menu_category"] = dict(GROUP)
-    bd["description"]["states"] = {"vc:lit": [0, 1, 2, 3]}
-    bd["components"]["minecraft:light_emission"] = BIO_LIGHT[0]
+    gh.dump(os.path.join(RP, "models/blocks", "biofilm.geo.json"), {"format_version": "1.12.0", "minecraft:geometry": [sheet_geometry(m) for m in range(64)]})
+    bits = ["d", "u", "n", "s", "e", "w"]
     perms = []
-    for f in gh.FACES6:
-        for st in range(4):
-            perms.append({"condition": "q.block_state('minecraft:block_face') == '%s' && q.block_state('vc:lit') == %d" % (f, st),
-                          "components": {"minecraft:geometry": "geometry.vc_biofilm_" + f, "minecraft:light_emission": BIO_LIGHT[st],
-                                         "minecraft:material_instances": {"*": {"texture": "vc_biofilm_%d" % st, "render_method": "alpha_test"}},
-                                         "minecraft:selection_box": dict(zip(("origin", "size"), gh.panel_box(f, 1)))}})
-    bd["permutations"] = perms
+    for m in range(64):
+        cond = " && ".join("q.block_state('vc:%s') == %s" % (b, "true" if m >> i & 1 else "false") for i, b in enumerate(bits))
+        perms.append({"condition": cond, "components": {"minecraft:geometry": "geometry.vc_biofilm_%d" % m, "minecraft:selection_box": sheet_box(m) if m else {"origin": [-8, 0, -8], "size": [16, 1, 16]}}})
+    for st in range(4):
+        perms.append({"condition": "q.block_state('vc:lit') == %d" % st, "components": {"minecraft:light_emission": BIO_LIGHT[st],
+                      "minecraft:material_instances": {"*": {"texture": "vc_biofilm_%d" % st, "render_method": "alpha_test"}}}})
+    bf = {"format_version": "1.21.60", "minecraft:block": {
+        "description": {"identifier": "vc:biofilm", "menu_category": dict(GROUP), "states": dict({"vc:" + b: [False, True] for b in bits}, **{"vc:lit": [0, 1, 2, 3]})},
+        "components": {"minecraft:geometry": "geometry.vc_biofilm_1", "minecraft:material_instances": {"*": {"texture": "vc_biofilm_0", "render_method": "alpha_test"}},
+                       "minecraft:collision_box": False, "minecraft:destructible_by_mining": {"seconds_to_destroy": 0.1}, "minecraft:light_dampening": 0,
+                       "minecraft:light_emission": BIO_LIGHT[0], "minecraft:map_color": "#7b56bb", "minecraft:display_name": "tile.vc:biofilm.name"},
+        "permutations": perms}}
     gh.dump(os.path.join(BP, "blocks", "biofilm.json"), bf)
     lang.append("tile.vc:biofilm.name=Biofilm")
+    # 5c hanging biofilm: a cross model of strands drooping from the roof, vc:lit 0..3 and vc:tip (the bottom piece ends in beads)
+    for st in range(4):
+        tile("vc_biofilm_hang_%d" % st, hang_tile(st, False)); tile("vc_biofilm_hang_tip_%d" % st, hang_tile(st, True))
+    cg = cross_geometry(); cg["minecraft:geometry"][0]["description"]["identifier"] = "geometry.vc_biofilm_hang"
+    gh.dump(os.path.join(RP, "models/blocks", "biofilm_hang.geo.json"), cg)
+    hp = []
+    for st in range(4):
+        for tip in (False, True):
+            hp.append({"condition": "q.block_state('vc:lit') == %d && q.block_state('vc:tip') == %s" % (st, "true" if tip else "false"),
+                       "components": {"minecraft:light_emission": BIO_LIGHT[st], "minecraft:material_instances": {"*": {"texture": "vc_biofilm_hang_%s%d" % ("tip_" if tip else "", st), "render_method": "alpha_test"}}}})
+    bh = {"format_version": "1.21.60", "minecraft:block": {
+        "description": {"identifier": "vc:biofilm_hang", "menu_category": dict(GROUP), "states": {"vc:lit": [0, 1, 2, 3], "vc:tip": [False, True]}},
+        "components": {"minecraft:geometry": "geometry.vc_biofilm_hang", "minecraft:material_instances": {"*": {"texture": "vc_biofilm_hang_0", "render_method": "alpha_test"}},
+                       "minecraft:collision_box": False, "minecraft:destructible_by_mining": {"seconds_to_destroy": 0.1}, "minecraft:light_dampening": 0,
+                       "minecraft:light_emission": BIO_LIGHT[0], "minecraft:map_color": "#7b56bb", "minecraft:display_name": "tile.vc:biofilm_hang.name"},
+        "permutations": hp}}
+    gh.dump(os.path.join(BP, "blocks", "biofilm_hang.json"), bh)
+    lang.append("tile.vc:biofilm_hang.name=Hanging Biofilm")
     # 6 pheromone pouch (animated, glows a little)
     fr = pouch_frames()
     gv.write_flipbook("vc_hollow_pouch", fr, 6, list(range(len(fr))))
