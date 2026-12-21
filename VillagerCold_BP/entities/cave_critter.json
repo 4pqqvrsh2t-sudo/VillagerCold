@@ -69,6 +69,11 @@
           "type": "bool",
           "default": false,
           "client_sync": true
+        },
+        "vc:encased": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
         }
       }
     },
@@ -102,6 +107,18 @@
           "priority": 2,
           "speed_multiplier": 1.0,
           "track_target": true
+        }
+      },
+      "vc:encased": {
+        "minecraft:movement": {
+          "value": 0
+        },
+        "minecraft:knockback_resistance": {
+          "value": 1.0
+        },
+        "minecraft:pushable": {
+          "is_pushable": false,
+          "is_pushable_by_piston": false
         }
       }
     },
@@ -150,6 +167,26 @@
           "component_groups": [
             "vc:chase"
           ]
+        }
+      },
+      "vc:encase": {
+        "add": {
+          "component_groups": [
+            "vc:encased"
+          ]
+        },
+        "set_property": {
+          "vc:encased": true
+        }
+      },
+      "vc:break_out": {
+        "remove": {
+          "component_groups": [
+            "vc:encased"
+          ]
+        },
+        "set_property": {
+          "vc:encased": false
         }
       }
     },

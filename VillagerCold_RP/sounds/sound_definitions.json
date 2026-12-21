@@ -308,6 +308,28 @@
           "volume": 1.0
         }
       ]
+    },
+    "vc.cave_critter.weep": {
+      "category": "hostile",
+      "max_distance": 16,
+      "sounds": [
+        {
+          "name": "sounds/vc/weep_1",
+          "volume": 0.5
+        },
+        {
+          "name": "sounds/vc/weep_2",
+          "volume": 0.5
+        },
+        {
+          "name": "sounds/vc/weep_3",
+          "volume": 0.5
+        },
+        {
+          "name": "sounds/vc/weep_4",
+          "volume": 0.5
+        }
+      ]
     }
   }
 }

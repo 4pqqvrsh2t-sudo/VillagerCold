@@ -14,6 +14,10 @@ for path in (BP, RP):
     s = re.sub(r"(\"version\": )\[\s*%d,\s*%d,\s*%d\s*\]" % tuple(old), r"\g<1>[%d, %d, %d]" % tuple(new), s)
     s = s.replace(" v" + o, " v" + n)
     open(path, "w", encoding="utf-8").write(s)
+LANG = "VillagerCold_RP/texts/en_US.lang"      # a stamp the scripts can show ({"translate": "vc.rp.version"}): an old resource pack on the phone shows the old number
+l = open(LANG, encoding="utf-8").read()
+l = re.sub(r"^vc\.rp\.version=.*\n?", "", l, flags=re.M)
+open(LANG, "w", encoding="utf-8").write(l.rstrip("\n") + "\nvc.rp.version=v%s\n" % n)
 c = open("CLAUDE.md", encoding="utf-8").read()
 c = re.sub(r"\*Current version: v[\d.]+ \([^)]*\)\.\*", "*Current version: v%s (%s).*" % (n, datetime.date.today().strftime("%B %-d, %Y")), c, count=1)
 open("CLAUDE.md", "w", encoding="utf-8").write(c)

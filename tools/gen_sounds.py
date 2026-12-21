@@ -530,22 +530,22 @@ for line in LINES:
 # exactly where you are". Four detuned roars (the real roar recipe, an octave or two down) in unison, the owner's scream recordings under them,
 # a sub boom and a stone crack on the attack, a long cave tail. 5.5 s, heard out to 128 blocks.
 def hive_roar(seed=900, dur=5.5):
+    # Dec 21 (owner: "random loud lighting noises"): the first version had a sub boom, a stone crack and a long low rumble, which is exactly a
+    # thunderclap. Now it is all throat: higher roars (the bass is cut at 90 Hz), the owner's wail and monster recordings, two screams from
+    # the scream sets under it, no boom, no crack, a short dead cave tail. Still huge: seven voices.
     n = at(dur); layers = []
-    for k, (f_lo, f_hi, mf) in enumerate([(46, 74, 0.0), (52, 86, 1.2), (40, 66, 2.4), (60, 98, 3.6)]):
-        r = roar(seed + k, dur - 0.4 - 0.1 * k, f_lo, f_hi, mf)
+    for k, (f_lo, f_hi, mf) in enumerate([(86, 138, 0.0), (98, 156, 1.2), (74, 120, 2.4), (112, 176, 3.6)]):
+        r = roar(seed + k, dur - 0.5 - 0.1 * k, f_lo, f_hi, mf)
         layers.append(dsp.gain(dsp.pad(r, n), 0.8))
-    wails = dsp.drive(tile(dsp.resample(WAIL, 0.55), n, at(0.5)), 5)                                   # the owner's wail, two octaves of dread down
-    wails = dsp.biquad(dsp.mul(wails, dsp.env(n, [(0, 0), (0.15, 1), (dur * 0.6, 0.8), (dur, 0)], SR)), SR, "lp", 3000)
-    mon = dsp.biquad(dsp.drive(tile(dsp.resample(MON_A, 0.45), n, at(0.0)), 4), SR, "lp", 2600)
+    wails = dsp.drive(tile(dsp.resample(WAIL, 0.62), n, at(0.5)), 5)
+    wails = dsp.biquad(dsp.mul(wails, dsp.env(n, [(0, 0), (0.15, 1), (dur * 0.6, 0.8), (dur, 0)], SR)), SR, "lp", 3400)
+    mon = dsp.biquad(dsp.drive(tile(dsp.resample(MON_A, 0.55), n, at(0.0)), 4), SR, "lp", 3000)
     mon = dsp.mul(mon, dsp.env(n, [(0, 0), (0.1, 1), (dur * 0.7, 0.8), (dur, 0)], SR))
-    boom = [math.sin(2 * math.pi * (34 + 16 * math.exp(-i / SR * 4)) * i / SR) * math.exp(-i / SR * 2.2) for i in range(at(2.5))]
-    crack = dsp.biquad(dsp.resample(ROLL[at(1.35):at(2.2)], 0.55), SR, "lp", 3200)
-    crack = dsp.mul(crack, dsp.env(len(crack), [(0, 1), (0.3, 0.5), (0.8, 0)], SR))
-    s = dsp.mix(*layers, dsp.gain(wails, 0.7), dsp.gain(mon, 0.6), dsp.gain(dsp.pad(boom, n), 1.2), dsp.gain(dsp.pad(crack, n), 0.9))
-    s = dsp.fold(dsp.norm(s, 0.9), 1.25)
-    s = dsp.biquad(s, SR, "lp", 7000)
-    tail = [random.Random(seed).random() for _ in range(0)]
-    return echo(s, [(0.11, 0.3), (0.23, 0.22), (0.41, 0.16), (0.7, 0.1), (1.1, 0.06), (1.6, 0.03)])
+    human = [dsp.gain(dsp.pad(anguish(seed + 40 + k, dur - 1.0, f0, f1, v), n), 0.55) for k, (f0, f1, v) in enumerate([(120, 330, HUMAN_A), (140, 380, HUMAN_O)])]
+    s = dsp.mix(*layers, *human, dsp.gain(wails, 0.7), dsp.gain(mon, 0.6))
+    s = dsp.biquad(dsp.biquad(s, SR, "hp", 90), SR, "lp", 6500)
+    s = dsp.fold(dsp.norm(s, 0.9), 1.15)
+    return echo(s, [(0.09, 0.25), (0.19, 0.14), (0.33, 0.07)])
 
 # hollow ambience: "something eerie like something's wrong but it's still in the background like deafening silence". 34 s, very quiet and sparse:
 # a low beating drone (two sines a few hertz apart under a slow breathing swell), a thin band of air, a few glassy notes that are wrong (a
@@ -584,6 +584,14 @@ add("vc.cave_critter.hive_roar", ["hive_roar_1", "hive_roar_2"], max_distance=12
 _amb = dsp.fade(hollow_ambience(700, 30.0), SR, 0.01, 0.01)   # baked quiet: a background bed, peak 0.22
 dsp.write(os.path.join(OUT, "hollow_ambience_1.wav"), _amb, SR, peak=0.22); print("hollow_ambience_1 %.1fs" % (len(_amb) / SR))
 add("vc.hollow.ambience", ["hollow_ambience_1"], category="ambient", max_distance=48)
+
+# Dec 21 (owner: Cave Critters "huddled up in a corner crying"): a quiet weep for the huddled sleepers only. Same sob recipe as before (weep()),
+# but baked soft (peak 0.4, event volume 0.5) and only heard within 16 blocks; a hum under the breath, no stone grit, no loud wail.
+for _i, (_sd, _dur, _per, _base) in enumerate([(401, 3.6, 1.5, 118), (402, 4.2, 1.7, 108), (403, 3.2, 1.3, 126), (404, 4.6, 1.9, 112)]):
+    _w = dsp.fade(weep(_sd, _dur, _per, _base), SR, 0.03, 0.25)
+    dsp.write(os.path.join(OUT, "weep_%d.wav" % (_i + 1)), _w, SR, peak=0.4)
+add("vc.cave_critter.weep", ["weep_%d" % i for i in range(1, 5)], max_distance=16)
+defs["vc.cave_critter.weep"]["sounds"] = [dict(x, volume=0.5) for x in defs["vc.cave_critter.weep"]["sounds"]]
 
 sd = os.path.join(ROOT, "VillagerCold_RP/sounds/sound_definitions.json")
 json.dump({"format_version": "1.14.0", "sound_definitions": defs}, open(sd, "w"), indent=2)

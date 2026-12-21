@@ -41,7 +41,9 @@
         "attack_b": "animation.vc_cave_critter.attack_b",
         "attack_c": "animation.vc_cave_critter.attack_c",
         "attack_d": "animation.vc_cave_critter.attack_d",
-        "attack_e": "animation.vc_cave_critter.attack_e"
+        "attack_e": "animation.vc_cave_critter.attack_e",
+        "frozen": "animation.vc_cave_critter.frozen",
+        "break_out": "animation.vc_cave_critter.break_out"
       },
       "scripts": {
         "pre_animation": [

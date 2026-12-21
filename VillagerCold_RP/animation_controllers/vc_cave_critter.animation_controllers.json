@@ -33,6 +33,9 @@
           ],
           "transitions": [
             {
+              "encased": "q.property('vc:encased')"
+            },
+            {
               "strike": "q.property('vc:strike')"
             },
             {
@@ -58,6 +61,9 @@
             "sleep"
           ],
           "transitions": [
+            {
+              "encased": "q.property('vc:encased')"
+            },
             {
               "hostile": "q.property('vc:hostile') && !q.property('vc:screaming')"
             },
@@ -101,6 +107,9 @@
           ],
           "transitions": [
             {
+              "encased": "q.property('vc:encased')"
+            },
+            {
               "strike": "q.property('vc:strike')"
             },
             {
@@ -124,6 +133,9 @@
           ],
           "transitions": [
             {
+              "encased": "q.property('vc:encased')"
+            },
+            {
               "hostile": "!query.property('vc:screaming') && query.property('vc:hostile')"
             },
             {
@@ -137,6 +149,9 @@
             "stare"
           ],
           "transitions": [
+            {
+              "encased": "q.property('vc:encased')"
+            },
             {
               "scream": "q.property('vc:screaming')"
             },
@@ -157,6 +172,9 @@
             "wake"
           ],
           "transitions": [
+            {
+              "encased": "q.property('vc:encased')"
+            },
             {
               "scream": "q.property('vc:screaming')"
             },
@@ -180,6 +198,9 @@
             "smash"
           ],
           "transitions": [
+            {
+              "encased": "q.property('vc:encased')"
+            },
             {
               "scream": "query.property('vc:screaming')"
             },
@@ -212,6 +233,9 @@
           ],
           "transitions": [
             {
+              "encased": "q.property('vc:encased')"
+            },
+            {
               "smash": "q.property('vc:smash')"
             },
             {
@@ -225,6 +249,34 @@
             }
           ],
           "blend_transition": 0.08
+        },
+        "encased": {
+          "animations": [
+            "frozen"
+          ],
+          "transitions": [
+            {
+              "break_out": "!q.property('vc:encased')"
+            }
+          ],
+          "blend_transition": 0.15
+        },
+        "break_out": {
+          "animations": [
+            "break_out"
+          ],
+          "transitions": [
+            {
+              "encased": "q.property('vc:encased')"
+            },
+            {
+              "hostile": "q.property('vc:hostile') && q.all_animations_finished"
+            },
+            {
+              "idle": "q.all_animations_finished"
+            }
+          ],
+          "blend_transition": 0.25
         }
       }
     },
