@@ -60,18 +60,24 @@ def sheen(tile, seed, p, k=0.3, only_green=False):
     return out
 
 def roots(tile, seed, n=5, top=7):
-    """Fine silk roots rising through the dirt part of a side tile: one pixel wide, mostly straight with a sideways step now and then,
-    longer toward the bottom edge, pale cobweb greys (no pure white). Spaced columns so they never clump."""
+    """Thin silk roots in the lower half of a side tile: blended into the dirt at part strength (not drawn solid white), a main root
+    that wavers and thins out upward plus short branching rootlets, with gaps; the dirt still reads as vanilla from a distance."""
     out = list(tile)
-    for k in range(n):
-        x = (1, 4, 6, 10, 13)[k % 5] + int(h(k, 1, seed) * 2) - (k == 3)
-        y0 = 8 + int(h(k, 2, seed) * 6)
-        yb = 15 - (1 if k in (1, 3) else 0)   # some roots hang free of the bottom edge
-        for y in range(yb, y0 - 1, -1):
-            if y < yb and h(x, y, seed + k) > 0.7: x += 1 if h(y, k, seed) > 0.5 else -1
+    def mix(x, y, k):
+        if not (0 <= x < 16 and 0 <= y < 16): return
+        c = out[y * 16 + x]; g = WEB[2]
+        out[y * 16 + x] = tuple(clamp(c[j] * (1 - k) + g[j] * k) for j in range(3)) + (255,)
+    for r in range(n):
+        x = (2, 7, 12, 4, 9)[r % 5] + int(h(r, 1, seed) * 2)
+        y0 = 9 + int(h(r, 2, seed) * 4)
+        for y in range(15, y0 - 1, -1):
+            if h(x, y, seed + r) > 0.74: x += 1 if h(y, r, seed) > 0.5 else -1
             x = max(0, min(15, x))
-            # lighter near the bottom, finer (greyer) toward the tip
-            out[y * 16 + x] = (WEB[1] if y > y0 + 1 and h(x, y, seed + 5) > 0.3 else WEB[2]) + (255,)
+            k = 0.42 if y > 12 else 0.32 if y > 10 else 0.24     # fades toward the tip
+            if h(x, y, seed + 9) > 0.12: mix(x, y, k)           # gaps
+            if y < 15 and y > y0 + 1 and h(x, y, seed + 11) > 0.84:   # a rootlet branching sideways and down
+                d = 1 if h(x, y, seed + 12) > 0.5 else -1
+                mix(x + d, y + 1, 0.3); mix(x + 2 * d, y + 2, 0.2)
     return out
 
 def specks(tile, seed, p, k=0.55):

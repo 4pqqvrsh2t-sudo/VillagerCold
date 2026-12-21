@@ -287,44 +287,37 @@ BIO = {
 BIO_LIGHT = {0: 2, 1: 4, 2: 6, 3: 9}
 
 def biofilm_cells():
-    """Strand network: four arms from a small knot in the middle, each reaching its edge at the SAME pixel on every tile (left y=7, right y=8,
-    top x=8, bottom x=7), so neighbouring tiles join into one unbroken line like redstone dust. Arms wander at most one pixel off the line
-    and put out a few short twigs; no filled areas. Returns (core, halo) sets."""
+    """An irregular mesh of thin strands, like the web film but denser: 2 fixed points on every edge (4 and 11, so neighbouring tiles
+    join), ~6 uneven interior knots, each edge point runs to a nearby knot and the knots tie to each other, every strand wavering one pixel.
+    No straight crosses, no filled areas. Returns (core, halo) sets."""
     core, halo = set(), set()
-    ends = {"l": (0, 7), "r": (15, 8), "t": (8, 0), "b": (7, 15)}
-    knot = [(7, 7), (8, 7), (7, 8), (8, 8)]
-    core.update(knot)
-    for key, (ex, ey) in ends.items():
-        x, y = (7, 7) if key in "lt" else (8, 8)
-        n = 0
-        while (x, y) != (ex, ey) and n < 40:
-            n += 1
-            dx = (ex > x) - (ex < x); dy = (ey > y) - (ey < y)
-            near_edge = abs(ex - x) + abs(ey - y) <= 2
-            wob = 0 if near_edge else int(h(x, y, 61 + len(key)) * 3) - 1   # -1, 0, 1 sideways
-            if key in "lr":
-                if abs(ex - x) > 0: x += dx
-                if dy and (wob or abs(ey - y) > abs(ex - x)): y += dy
-                elif wob and 2 < x < 13: y += wob
-            else:
-                if abs(ey - y) > 0: y += dy
-                if dx and (wob or abs(ex - x) > abs(ey - y)): x += dx
-                elif wob and 2 < y < 13: x += wob
-            core.add((x, y))
-    # twigs: short side branches off the arms
-    arm = sorted(core)
-    for i, (x, y) in enumerate(arm):
-        if 2 < x < 13 and 2 < y < 13 and (x, y) not in knot and h(x, y, 71) > 0.82:
-            horiz = (x - 1, y) in core or (x + 1, y) in core
-            sgn = 1 if h(x, y, 72) > 0.5 else -1
-            for j in range(1, 2 + int(h(x, y, 73) * 3)):
-                tx, ty = (x, y + sgn * j) if horiz else (x + sgn * j, y)
-                if 1 <= tx <= 14 and 1 <= ty <= 14: core.add((tx, ty))
-    for (x, y) in list(core):   # soft halo beside the core, never on the tile edge so the joins stay a clean line
+    edge = [(0, 4), (0, 11), (15, 4), (15, 11), (4, 0), (11, 0), (4, 15), (11, 15)]
+    knots = [(int(2 + h(k, 1, 91) * 11), int(2 + h(k, 2, 91) * 11)) for k in range(6)]
+    def strand(p, q, seed):
+        (x0, y0), (x1, y1) = p, q
+        n = max(abs(x1 - x0), abs(y1 - y0), 1)
+        mx, my = (x0 + x1) / 2, (y0 + y1) / 2
+        j = int(h(x0 + y1, y0 + x1, seed) * 3) - 1   # one bend, a pixel off
+        pts = []
+        for i in range(n + 1):
+            t = i / n
+            bend = j * (1 - abs(2 * t - 1)) * (1.0 if min(x0, x1, y0, y1) > 0 or True else 0)
+            if abs(x1 - x0) >= abs(y1 - y0): pts.append((round(x0 + (x1 - x0) * t), round(y0 + (y1 - y0) * t + bend)))
+            else: pts.append((round(x0 + (x1 - x0) * t + bend), round(y0 + (y1 - y0) * t)))
+        for (x, y) in pts: core.add((max(0, min(15, x)), max(0, min(15, y))))
+    for e in edge:   # each edge point to its nearest knot, the second nearest for half of them
+        ds = sorted(knots, key=lambda k: (k[0] - e[0]) ** 2 + (k[1] - e[1]) ** 2)
+        strand(e, ds[0], 3)
+        if h(e[0], e[1], 95) > 0.5: strand(e, ds[1], 4)
+    for i, k in enumerate(knots):   # knots tie to their nearest neighbours
+        ds = sorted((q for q in knots if q != k), key=lambda q: (q[0] - k[0]) ** 2 + (q[1] - k[1]) ** 2)
+        strand(k, ds[0], 5 + i)
+        if h(k[0], k[1], 96) > 0.45: strand(k, ds[1], 20 + i)
+    for (x, y) in list(core):   # sparse halo beside strands, away from the tile edge so joins stay a clean line
         if not (1 <= x <= 14 and 1 <= y <= 14): continue
         for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
             q = (x + dx, y + dy)
-            if q not in core and 1 <= q[0] <= 14 and 1 <= q[1] <= 14 and h(q[0], q[1], 75) > 0.45: halo.add(q)
+            if q not in core and 1 <= q[0] <= 14 and 1 <= q[1] <= 14 and h(q[0], q[1], 75) > 0.72: halo.add(q)
     return core, halo
 
 def biofilm_tile(state):
@@ -334,7 +327,7 @@ def biofilm_tile(state):
     for (x, y) in halo:
         put(px, x, y, H2 if (x + y) % 2 else H1)
     for (x, y) in core:
-        bright = (x, y) in ((7, 7), (8, 8), (7, 8), (8, 7)) or h(x, y, 77) > 0.8
+        bright = h(x, y, 77) > 0.74
         put(px, x, y, C1 if bright else C2)
     return px
 
