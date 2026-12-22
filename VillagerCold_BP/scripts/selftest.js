@@ -315,7 +315,9 @@ export function createSelfTest(ctx) {
           }
           if (pond < 30 || bad > 0) return { type, pond, withoutIron: bad };
           if (c(/lava/) < 60) return { type, lava: c(/lava/) };
-          out.push("hot: " + pond + " pond/river lava blocks over meteoric iron, " + (n["vc:hot_meteorite"] || 0) + " hot crust, " + p.hotCells + " cells");
+          // Dec 21: it starts fires round the rim, and a few never go out (netherrack set into the crust)
+          if ((n["minecraft:fire"] || 0) < 8 || (n["minecraft:netherrack"] || 0) < 3) return { type, fires: n["minecraft:fire"], netherrack: n["minecraft:netherrack"] };
+          out.push("hot: " + pond + " pond/river lava blocks over meteoric iron, " + (n["vc:hot_meteorite"] || 0) + " hot crust, " + p.hotCells + " cells, " + n["minecraft:fire"] + " fires");
           continue;
         }
         out.push(type + ": " + Object.keys(n).filter((k) => /iron|gold|meteoric/.test(k)).map((k) => k.replace("minecraft:", "") + " " + n[k]).join(", "));
@@ -343,7 +345,25 @@ export function createSelfTest(ctx) {
       if (!(H.spirals >= 6)) bad.push("ore spirals " + H.spirals);
       if (!(H.floorVeins >= 15)) bad.push("floor veins " + H.floorVeins);
       if (!p.edits.some((e) => e[3] === "^minecraft:deepslate")) bad.push("no sealed shell");
-      if (p.edits.filter((e) => typeof e[3] === "string" && e[3].startsWith("vc:biofilm|") && !["up", "down", "north", "south", "east", "west"].includes(e[3].slice(11))).length) bad.push("a biofilm has no face");
+      // Dec 21: multi-face Biofilm (a mask 1..63 of the faces it lies on), all one network, with hanging strands
+      const bfs = p.edits.filter((e) => typeof e[3] === "string" && e[3].startsWith("vc:biofilm|"));
+      if (bfs.some((e) => !(Number(e[3].slice(11)) >= 1 && Number(e[3].slice(11)) <= 63))) bad.push("a biofilm has no face to lie on");
+      const bset = new Set(bfs.map((e) => e[0] + "," + e[1] + "," + e[2]));
+      let biggest = 0;
+      const seenB = new Set();
+      for (const k0 of bset) {
+        if (seenB.has(k0)) continue;
+        const st = [k0]; seenB.add(k0); let n2 = 0;
+        while (st.length) {
+          const [x, y, z] = st.pop().split(",").map(Number); n2++;
+          for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (let dz = -1; dz <= 1; dz++) { const q = x + dx + "," + (y + dy) + "," + (z + dz); if (bset.has(q) && !seenB.has(q)) { seenB.add(q); st.push(q); } }
+        }
+        biggest = Math.max(biggest, n2);
+      }
+      if (biggest < bset.size * 0.95) bad.push("the Biofilm is in pieces: the biggest is " + biggest + " of " + bset.size);
+      if ((by["vc:biofilm_hang"] || 0) < 40) bad.push("hanging Biofilm only " + (by["vc:biofilm_hang"] || 0));
+      const sp = (p.spots || [[]])[0] || [];
+      if (sp.filter((q) => q[4] === 0).length < 2 || sp.filter((q) => q[4] === 1).length < 1) bad.push("Cave Critter spots: " + JSON.stringify(sp.map((q) => q[4])));
       if (H.nests.length < 30) bad.push("nests " + H.nests.length);
       if (!(H.films >= 150)) bad.push("web film only " + H.films);
       if (!H.dry || H.dry.length < 1) bad.push("no dry spot on the surface");
@@ -486,6 +506,10 @@ export function createSelfTest(ctx) {
         if (bio < 300) bad.push("biofilm " + bio);
         const cc = dim.getEntities({ type: "vc:cave_critter", location: { x: px, y: py, z: pz }, maxDistance: 80 }).length;
         if (cc < 3) bad.push("cave critters " + cc);
+        const ccs = dim.getEntities({ type: "vc:cave_critter", location: { x: px, y: py, z: pz }, maxDistance: 80 });
+        const enc = ccs.filter((e) => e.getDynamicProperty("vc:enc") === true).length, hud = ccs.filter((e) => typeof e.getDynamicProperty("vc:hud") === "string").length;
+        if (enc < 1 || hud < 2) bad.push("encased " + enc + ", huddled " + hud);
+        const hang = count("vc:biofilm_hang");
         // the dry spots last: waiting for their ground to load lets the middle unload
         for (const [dx, dtop, dz] of s.hl.dry || []) {
           try { dim.runCommand("tickingarea add circle " + dx + " " + dtop + " " + dz + " 1 vctest7"); } catch (err) {}
@@ -498,7 +522,7 @@ export function createSelfTest(ctx) {
         }
         if (!(s.hl.dry || []).length) bad.push("no dry spot recorded");
         if (bad.length) return bad;
-        return bio + " biofilm, pouch at " + px + "," + py + "," + pz + ", " + eggs + " eggs, " + web + " web, " + mass + " mass, " + webbed + " nest cores, " + cc + " cave critters";
+        return bio + " biofilm, " + hang + " hanging, " + enc + " encased + " + hud + " huddled Cave Critters, pouch at " + px + "," + py + "," + pz + ", " + eggs + " eggs, " + web + " web, " + mass + " mass, " + webbed + " nest cores, " + cc + " cave critters";
       }
       return { never: why };
     });
@@ -509,7 +533,7 @@ export function createSelfTest(ctx) {
       await wait(80);
       dim.runCommand(`fill ${bx - 2} ${Y - 1} ${bz - 2} ${bx + 30} ${Y - 1} ${bz + 2} stone`);
       dim.runCommand(`fill ${bx - 2} ${Y} ${bz - 2} ${bx + 30} ${Y + 3} ${bz + 2} air`);
-      for (let i = 0; i <= 24; i++) dim.getBlock({ x: bx + i, y: Y, z: bz }).setPermutation(MC.BlockPermutation.resolve("vc:biofilm", { "minecraft:block_face": "up" }));
+      for (let i = 0; i <= 24; i++) dim.getBlock({ x: bx + i, y: Y, z: bz }).setPermutation(MC.BlockPermutation.resolve("vc:biofilm", { "vc:d": true }));
       dim.getBlock({ x: bx + 28, y: Y, z: bz }).setType("vc:pheromone_pouch");
       const fake = { d: dim.id, x: bx, z: bz, hl: { p: [bx + 28, Y, bz], ps: [[bx + 28, Y, bz]], f: Y - 1, r: [40, 40], h: 20 } };
       if (!ctx.biofilmSignal(dim, fake, { x: bx, y: Y, z: bz }, true)) return "no biofilm found to start on";

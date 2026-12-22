@@ -13,7 +13,7 @@
 //   - "several veins of depleted ore" in the walls.
 //   - "tons of Critters and Critter eggs" at the bottom: plan.tp is where the first brood hatches, crowded round the pouch and the nests.
 //   - Two ways in: under a random biome (hidden), or a shaft from a meteor pit that goes "down and down", webbier the deeper it goes (opts.shaft).
-import { HOLLOW_R, HOLLOW_H, HOLLOW_NESTS, HOLLOW_BROOD, HOLLOW_PILLARS, HOLLOW_BRACES, HOLLOW_ARCHES, HOLLOW_CLIFFS, HOLLOW_POUCHES, HOLLOW_SPIRALS, HOLLOW_FLOOR_VEINS, BIOFILM_ON_FRAME, BIOFILM_WALL_TRIES, BIOFILM_NERVES, HOLLOW_WATER_CLEAR } from "./config.js";
+import { HOLLOW_R, HOLLOW_H, HOLLOW_NESTS, HOLLOW_BROOD, HOLLOW_PILLARS, HOLLOW_BRACES, HOLLOW_ARCHES, HOLLOW_CLIFFS, HOLLOW_POUCHES, HOLLOW_SPIRALS, HOLLOW_FLOOR_VEINS, HOLLOW_HUDDLES, HOLLOW_HUDDLE_SIZE, HOLLOW_ENCASED, BIOFILM_ON_FRAME, BIOFILM_VEINS, BIOFILM_MAX, BIOFILM_HANG_CHANCE, BIOFILM_NERVES, HOLLOW_WATER_CLEAR } from "./config.js";
 
 const ORES = ["coal", "iron", "copper", "gold", "redstone", "diamond"];
 const WALL = /^minecraft:(stone|deepslate|tuff|granite|diorite|andesite|dirt|gravel|calcite|cobblestone|sandstone|red_sandstone|terracotta|[a-z_]*ore)$/;
@@ -334,6 +334,7 @@ export function* hollowPlanGen(cx, cz, seed, topAt, typeAt, opts) {
   // 6. Critter web: now only on the ceiling and some edges (owner, Dec 18: "still there are critter webs hanging from the ceiling")
   const taken = new Set(pouchCells); // cells that are not free air any more
   const piles = [];
+  const mass = new Set(); // web mass: the Biofilm can lie on it
   const nPiles = 16 + Math.floor(R0() * 6);
   for (let i = 0; i < nPiles; i++) {
     const th = ((i + R0() * 0.6) / nPiles) * 6.283;
@@ -353,7 +354,7 @@ export function* hollowPlanGen(cx, cz, seed, topAt, typeAt, opts) {
           const v = Math.hypot(dx, dy * (roof ? 1.2 : 1.6), dz);
           if (v > r || (roof ? dy > 0 : dy < -1)) continue;
           const px = x + dx, pz = z + dz, pyy = y + dy, k = K(px, pyy, pz);
-          if (inside(px, pyy, pz) && !rock.has(k) && !taken.has(k)) { taken.add(k); put(px, pyy, pz, "vc:critter_web_mass"); }
+          if (inside(px, pyy, pz) && !rock.has(k) && !taken.has(k)) { taken.add(k); mass.add(k); put(px, pyy, pz, "vc:critter_web_mass"); }
         }
   }
   yield;
@@ -396,77 +397,155 @@ export function* hollowPlanGen(cx, cz, seed, topAt, typeAt, opts) {
   }
   yield;
 
-  // 7. Biofilm (owner, Dec 18): one-face sheets that glow faintly, all over the frame, on the walls and roof and a decent bit on the floor.
-  // The face is the face of the rock it lies on (rock to the east: "west"; on a roof: "down"; on a floor: "up"). First the nerves: strips from the
-  // walls and floor that run over the rock to the nearest pouch, the way a signal travels (main.js walks a pulse along them the same greedy way).
-  const film = new Map(); // "x,y,z" -> face
-  const FACES = [[1, 0, 0, "west"], [-1, 0, 0, "east"], [0, 0, 1, "north"], [0, 0, -1, "south"], [0, 1, 0, "down"], [0, -1, 0, "up"]];
-  const faceFor = (x, y, z) => {
-    if (solid(x, y - 1, z)) return "up";
-    for (const [dx, dy, dz, f] of FACES) if (solid(x + dx, y + dy, z + dz)) return f;
-    return null;
+  // 7. Biofilm (owner, Dec 18; redone Dec 21: "I want it to be a solid line from block to block ... like redstone ... I don't want it to be
+  // blocky ... a lot of times ... they would stop because it couldn't go on a certain block ... it has to warp around stone a lot").
+  // vc:biofilm is multi-face now, like glow lichen: one cell can lie on every rock face round it (state mask, bit 0 vc:d = on the block below,
+  // 1 vc:u above, 2 vc:n, 3 vc:s, 4 vc:e, 5 vc:w), so a strand bends round inside corners in one cell and wraps over an outside edge into the
+  // next. It is laid as ONE network: nerves are routed (A*, never a greedy walk that gives up) over the rock, web mass, pouches and through
+  // web to a pouch or to the network already there; veins branch off the network; the frame is coated from the network outwards, so every
+  // piece is joined to the rest. Strands hang from the roof and from under the arches (vc:biofilm_hang).
+  const film = new Map(); // key -> mask
+  const nerveCells = new Set();
+  const D6 = [[0, -1, 0], [0, 1, 0], [0, 0, -1], [0, 0, 1], [1, 0, 0], [-1, 0, 0]];
+  const holds = (x, y, z) => solid(x, y, z) || mass.has(K(x, y, z)) || pouchCells.has(K(x, y, z)); // what it can lie on
+  const open = (x, y, z) => inside(x, y, z) && !holds(x, y, z) && !taken.has(K(x, y, z)); // web is no wall to it: it grows over it
+  const maskAt = (x, y, z) => { let m = 0; for (let i = 0; i < 6; i++) { const d = D6[i]; if (holds(x + d[0], y + d[1], z + d[2])) m |= 1 << i; } return m; };
+  const surfAt = (x, y, z) => (open(x, y, z) ? maskAt(x, y, z) : 0);
+  const nbr = [];
+  const stepsFrom = (x, y, z) => { // the cells a strand can run on to: along the same face, round an inside corner, or over an outside edge
+    nbr.length = 0;
+    const m = maskAt(x, y, z);
+    for (let i = 0; i < 6; i++) {
+      const d = D6[i], nx = x + d[0], ny = y + d[1], nz = z + d[2];
+      const m2 = surfAt(nx, ny, nz);
+      if (m2 & m) nbr.push([nx, ny, nz, 1]); // they share a face to lie on: the line goes straight on
+    }
+    for (let i = 0; i < 6; i++) {
+      if (!(m & (1 << i))) continue;
+      const n = D6[i];
+      for (let j = 0; j < 6; j++) {
+        const t = D6[j];
+        if (n[0] * t[0] + n[1] * t[1] + n[2] * t[2] !== 0 || holds(x + t[0], y + t[1], z + t[2])) continue;
+        const bx = x + n[0] + t[0], by = y + n[1] + t[1], bz = z + n[2] + t[2];
+        if (surfAt(bx, by, bz)) nbr.push([bx, by, bz, 1.4]); // over the edge, onto the next face of the same block
+      }
+    }
+    return nbr;
   };
-  const free = (x, y, z) => { const k = K(x, y, z); return !solid(x, y, z) && !taken.has(k) && !web.has(k); };
-  const coat = (x, y, z) => {
-    const k = K(x, y, z);
-    if (film.has(k) || !free(x, y, z)) return false;
-    const f = faceFor(x, y, z);
-    if (!f) return false;
-    film.set(k, f);
-    return true;
+  const lay = (k, x, y, z) => { if (!film.has(k)) film.set(k, maskAt(x, y, z)); };
+  // a strand from (sx,sy,sz) to near `goal`, or (join) to the network already laid; a binary-heap A* over the surface
+  const route = function* (sx, sy, sz, goal, join, maxN) {
+    const s0 = K(sx, sy, sz), g = new Map([[s0, 0]]), from = new Map(), heap = [];
+    const hh = (x, y, z) => Math.hypot(goal[0] - x, goal[1] - y, goal[2] - z);
+    const push = (f, k) => { heap.push([f, k]); let i = heap.length - 1; while (i > 0) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };
+    const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let i = 0; for (;;) { const l = 2 * i + 1, r = l + 1; let m = i; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === i) break; [heap[m], heap[i]] = [heap[i], heap[m]]; i = m; } } return top; };
+    push(hh(sx, sy, sz), s0);
+    let end = s0, endH = hh(sx, sy, sz), n = 0;
+    while (heap.length && n < maxN) {
+      if ((++n & 127) === 0 && Date.now() - T0 > SLICE_MS) { yield; T0 = Date.now(); }
+      const [f, k] = pop();
+      const [x, y, z] = UK(k), gk = g.get(k), h = hh(x, y, z);
+      if (f - h > gk + 1e-6) continue; // a stale entry
+      if (h < endH) { endH = h; end = k; }
+      if (h < 4.5 || (join && k !== s0 && film.has(k))) { end = k; break; }
+      for (const [nx, ny, nz, c] of stepsFrom(x, y, z)) {
+        const k2 = K(nx, ny, nz), g2 = gk + c * (film.has(k2) ? 0.6 : 1); // it likes to run alongside what is there
+        if (g.has(k2) && g.get(k2) <= g2) continue;
+        g.set(k2, g2); from.set(k2, k);
+        push(g2 + hh(nx, ny, nz), k2);
+      }
+    }
+    const out = [];
+    for (let k = end; k !== undefined; k = from.get(k)) out.push(k);
+    return out;
   };
   const nearestPouch = (x, y, z) => { let b = pouches[0], bd = 1e9; for (const p of pouches) { const d = Math.hypot(p[0] - x, p[1] - y, p[2] - z); if (d < bd) { bd = d; b = p; } } return b; };
-  let nerves = 0;
-  for (let i = ri(BIOFILM_NERVES), tries = 0; i > 0 && tries < 200; tries++) {
-    // a start on the floor or low on a wall
-    const th = R0() * 6.283, rad = 0.2 + R0() * 0.75;
-    let x = Math.round(cx + Math.cos(th) * Rx * rad), z = Math.round(cz + Math.sin(th) * Rz * rad);
-    const c = colAt(x, z);
-    if (!c) continue;
-    let y = c[0];
-    if (!free(x, y, z)) continue;
-    const goal = nearestPouch(x, y, z);
-    const seen = new Set();
-    let steps = 0;
-    for (; steps < 260; steps++) {
-      if (Date.now() - T0 > SLICE_MS) { yield; T0 = Date.now(); }
-      coat(x, y, z);
-      seen.add(K(x, y, z));
-      if (Math.hypot(goal[0] - x, goal[1] - y, goal[2] - z) < 4) break;
-      let best = null, bd = 1e9;
-      for (let dx = -1; dx <= 1; dx++)
-        for (let dy = -1; dy <= 1; dy++)
-          for (let dz = -1; dz <= 1; dz++) {
-            if (!dx && !dy && !dz) continue;
-            const nx = x + dx, ny = y + dy, nz = z + dz, k = K(nx, ny, nz);
-            if (seen.has(k) || !free(nx, ny, nz) || !faceFor(nx, ny, nz)) continue;
-            const d = Math.hypot(goal[0] - nx, goal[1] - ny, goal[2] - nz);
-            if (d < bd) { bd = d; best = [nx, ny, nz]; }
-          }
-      if (!best) break;
-      [x, y, z] = best;
+  const floorStart = () => {
+    for (let t = 0; t < 40; t++) {
+      const th = R0() * 6.283, rad = 0.15 + R0() * 0.85;
+      const x = Math.round(cx + Math.cos(th) * Rx * rad), z = Math.round(cz + Math.sin(th) * Rz * rad);
+      const c = colAt(x, z);
+      if (!c) continue;
+      const y = R0() < 0.6 ? c[0] : c[0] + Math.floor(R0() * Math.min(8, c[1] - c[0] - 1)); // on the floor, or low on a wall
+      if (surfAt(x, y, z)) return [x, y, z];
     }
-    if (steps > 8) { nerves++; i--; }
-    if (tries % 6 === 0) yield;
+    return null;
+  };
+  let nerves = 0;
+  const nNerves = ri(BIOFILM_NERVES);
+  for (let i = 0, tries = 0; i < nNerves && tries < nNerves * 3; tries++) {
+    const s = floorStart();
+    if (!s) continue;
+    const goal = nearestPouch(s[0], s[1], s[2]);
+    const p = yield* route(s[0], s[1], s[2], i < pouches.length ? pouches[i] : goal, i >= pouches.length, 9000); // every pouch gets its own first
+    if (p.length < 6) continue;
+    for (const k of p) { const [x, y, z] = UK(k); lay(k, x, y, z); nerveCells.add(k); }
+    nerves++; i++;
   }
-  // the frame: most of its open faces
-  let m2 = 0;
-  for (const k of rock.keys()) {
+  // every piece of the frame is tied in: a strand from somewhere on it to the network
+  for (const f of frame) {
+    for (let t = 0; t < 6; t++) {
+      const q = pick(f.pts), r = q[3] + 1;
+      const x = Math.round(q[0] + (R0() * 2 - 1) * r), y = Math.round(q[1] + (R0() * 2 - 1) * r), z = Math.round(q[2] + (R0() * 2 - 1) * r);
+      if (!surfAt(x, y, z)) continue;
+      const p = yield* route(x, y, z, nearestPouch(x, y, z), true, 6000);
+      for (const k of p) { const [a, b, c] = UK(k); lay(k, a, b, c); nerveCells.add(k); }
+      break;
+    }
+  }
+  // veins: thin lines branching off the network, wandering on along the rock (they keep their heading, so they flow rather than scribble)
+  const filmKeys = () => [...film.keys()];
+  let fk = filmKeys();
+  const nVeins = ri(BIOFILM_VEINS);
+  for (let v = 0; v < nVeins && fk.length; v++) {
+    if (Date.now() - T0 > SLICE_MS) { yield; T0 = Date.now(); }
+    let [x, y, z] = UK(pick(fk));
+    let hx = R0() * 2 - 1, hy = R0() < 0.35 ? 1 : (R0() * 2 - 1) * 0.6, hz = R0() * 2 - 1; // some climb the walls to the roof
+    const len = 8 + Math.floor(R0() * 28);
+    for (let s = 0; s < len; s++) {
+      let best = null, bs = -1e9;
+      for (const [nx, ny, nz] of stepsFrom(x, y, z)) {
+        const k = K(nx, ny, nz);
+        if (film.has(k) && R0() < 0.85) continue;
+        const sc = (nx - x) * hx + (ny - y) * hy + (nz - z) * hz + R0() * 0.9;
+        if (sc > bs) { bs = sc; best = [nx, ny, nz]; }
+      }
+      if (!best) break;
+      hx = hx * 0.7 + (best[0] - x) * 0.3; hy = hy * 0.7 + (best[1] - y) * 0.3; hz = hz * 0.7 + (best[2] - z) * 0.3;
+      [x, y, z] = best;
+      lay(K(x, y, z), x, y, z);
+    }
+    if ((v & 31) === 31) fk = filmKeys();
+  }
+  // the frame: "practically all over the place especially on the arches". Grown out from the network over the frame's faces, in broad
+  // flowing patches (a smooth noise picks where), so it reads as one living skin over the rock, never loose squares
+  const q1 = R0() * 9, q2 = R0() * 9, q3 = R0() * 9;
+  const lush = (x, y, z) => Math.sin(x * 0.23 + q1) + Math.sin(y * 0.31 + q2) + Math.sin(z * 0.27 + q3) + Math.sin((x - z) * 0.13 + q1 * 2);
+  const onFrame = (x, y, z) => { for (const d of D6) if (rock.has(K(x + d[0], y + d[1], z + d[2]))) return true; return false; };
+  const grow = [...film.keys()].filter((k) => { const [x, y, z] = UK(k); return onFrame(x, y, z); });
+  const th0 = 2 - 4 * BIOFILM_ON_FRAME; // the share of the frame it covers
+  let gi = 0;
+  while (gi < grow.length && film.size < BIOFILM_MAX) {
+    if ((gi & 255) === 0 && Date.now() - T0 > SLICE_MS) { yield; T0 = Date.now(); }
+    const [x, y, z] = UK(grow[gi++]);
+    for (const [nx, ny, nz] of stepsFrom(x, y, z)) {
+      const k = K(nx, ny, nz);
+      if (film.has(k) || !onFrame(nx, ny, nz) || lush(nx, ny, nz) < th0) continue;
+      lay(k, nx, ny, nz);
+      grow.push(k);
+    }
+  }
+  // strands hanging down: from the roof and from under the frame, where the Biofilm lies only on the rock above
+  const hang = new Map(); // key -> 1 for the tip
+  for (const [k, m] of film) {
+    if (!(m & 2) || m & 1 || nerveCells.has(k) || R0() > BIOFILM_HANG_CHANCE) continue; // it lies on rock above and none below
     const [x, y, z] = UK(k);
-    for (const [dx, dy, dz] of FACES) if (R0() < BIOFILM_ON_FRAME / 2) coat(x - dx, y - dy, z - dz);
-    if ((++m2 & 255) === 0) if (Date.now() - T0 > SLICE_MS) { yield; T0 = Date.now(); }
-  }
-  // walls and roof, and a decent bit on the floor
-  for (let i = 0; i < BIOFILM_WALL_TRIES; i++) {
-    const x = Math.round(cx + (R0() * 2 - 1) * Rx * 1.05), z = Math.round(cz + (R0() * 2 - 1) * Rz * 1.05);
-    const c = colAt(x, z);
-    if (!c) continue;
-    const q = R0();
-    const y = q < 0.3 ? c[0] : q < 0.5 ? c[1] - 1 : c[0] + 1 + Math.floor(R0() * (c[1] - c[0] - 2));
-    if (q >= 0.5 && ![[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dz]) => !colAt(x + dx, z + dz))) continue; // only against a wall
-    // a little patch, the way glow lichen spreads
-    for (let n2 = 0; n2 < 4; n2++) coat(x + pick([-1, 0, 1]), y + (q < 0.3 ? 0 : pick([-1, 0, 1])), z + pick([-1, 0, 1]));
-    if ((i & 63) === 0) if (Date.now() - T0 > SLICE_MS) { yield; T0 = Date.now(); }
+    const len = 1 + Math.floor(R0() * 4);
+    let n2 = 0;
+    for (let d = 1; d <= len; d++) { if (!open(x, y - d, z) || film.has(K(x, y - d, z)) || maskAt(x, y - d, z)) break; n2 = d; }
+    if (m === 2) { film.delete(k); hang.set(k, n2 === 0 ? 1 : 0); } // a pure roof cell becomes the top of the strand
+    else if (n2 === 0) continue;
+    for (let d = 1; d <= n2; d++) hang.set(K(x, y - d, z), d === n2 ? 1 : 0);
   }
   const py = pouches[0][1];
   const cc = colAt(cx, cz) || [floorY, floorY + H];
@@ -509,11 +588,31 @@ export function* hollowPlanGen(cx, cz, seed, topAt, typeAt, opts) {
     yield;
   }
 
-  for (const [k, f] of film) {
+  // the nests took some cells: keep only pieces still joined to the network (bits cut off would just start and stop)
+  for (const k of taken) film.delete(k);
+  const seenB = new Set();
+  for (const k0 of film.keys()) {
+    if (seenB.has(k0)) continue;
+    const comp = [k0];
+    seenB.add(k0);
+    for (let i = 0; i < comp.length; i++) {
+      if ((i & 1023) === 1023 && Date.now() - T0 > SLICE_MS) { yield; T0 = Date.now(); }
+      const [x, y, z] = UK(comp[i]);
+      for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (let dz = -1; dz <= 1; dz++) {
+        const k = K(x + dx, y + dy, z + dz);
+        if (film.has(k) && !seenB.has(k)) { seenB.add(k); comp.push(k); }
+      }
+    }
+    if (comp.length < 40) for (const k of comp) { film.delete(k); hang.delete(k); for (let d = 1; d <= 5; d++) { const [x, y, z] = UK(k); hang.delete(K(x, y - d, z)); } }
+  }
+  for (const [k, m] of film) {
     if (Date.now() - T0 > SLICE_MS) { yield; T0 = Date.now(); }
     const [x, y, z] = UK(k);
-    if (taken.has(k)) continue; // a nest took it
-    E.push([x, y, z, "vc:biofilm|" + f]);
+    E.push([x, y, z, "vc:biofilm|" + m]);
+  }
+  for (const [k, tip] of hang) {
+    const [x, y, z] = UK(k);
+    if (!taken.has(k)) E.push([x, y, z, "vc:biofilm_hang|" + tip]);
   }
   yield;
 
@@ -719,12 +818,66 @@ export function* hollowPlanGen(cx, cz, seed, topAt, typeAt, opts) {
     }
     if (p) tp.push(p);
   }
+  // the Cave Critters (owner, Dec 21): "small groups of Cave critters ... like normal just huddled up in a corner crying. Next some of them are
+  // incased in the compressed critter web ... frozen alive meaning that parts of their body is exposed and others aren't." A spot is
+  // [x, y, z, facing, mode, group]: mode 0 huddled (sleeping, weeping, facing the wall), mode 1 encased (a broken shell of web mass round it).
+  // (They used to stand at the web mass piles, so they were spawned inside them.)
   const spots = [];
-  for (const p of piles) {
-    if (p.roof) continue;
-    const c = colAt(p.x, p.z);
-    const toward = Math.atan2(cz - p.z, cx - p.x) + Math.PI; // facing out, to the wall
-    if (c) spots.push([p.x, c[1] > 0 ? c[0] : c[0], p.z, toward]);
+  const clearCol = (x, y, z) => { for (let dy = 0; dy < 3; dy++) { const k = K(x, y + dy, z); if (!inside(x, y + dy, z) || rock.has(k) || taken.has(k) || pouchCells.has(k) || web.has(k) || hang.has(k)) return false; } return true; };
+  const awayFromPiles = (x, z, d) => !piles.some((p) => Math.hypot(p.x - x, p.z - z) < d);
+  const used = [];
+  const nGroups = ri(HOLLOW_HUDDLES);
+  for (let g2 = 0, tries = 0; g2 < nGroups && tries < 60; tries++) {
+    if (Date.now() - T0 > SLICE_MS) { yield; T0 = Date.now(); }
+    const th = R0() * 6.283, out = Math.atan2(Math.sin(th) * Rz, Math.cos(th) * Rx);
+    let at = null;
+    for (let rad = 0.97; rad > 0.6 && !at; rad -= 0.04) { // as far out as there is floor: into the corner where it meets the wall
+      const x = Math.round(cx + Math.cos(th) * Rx * rim(th) * rad), z = Math.round(cz + Math.sin(th) * Rz * rim(th) * rad);
+      const c = colAt(x, z);
+      if (c && clearCol(x, c[0], z) && awayFromPiles(x, z, 6) && !used.some((u) => Math.hypot(u[0] - x, u[2] - z) < 14)) at = [x, c[0], z];
+    }
+    if (!at) continue;
+    const n = ri(HOLLOW_HUDDLE_SIZE), side = out + Math.PI / 2;
+    let placed = 0;
+    for (let m = 0; m < n * 3 && placed < n; m++) {
+      const o = (placed % 2 ? 1 : -1) * Math.ceil(placed / 2) * 1.6 + (R0() - 0.5) * 0.6, back = (R0() - 0.5) * 1.2;
+      const x = Math.round(at[0] + Math.cos(side) * o - Math.cos(out) * back), z = Math.round(at[2] + Math.sin(side) * o - Math.sin(out) * back);
+      const c = colAt(x, z);
+      if (!c || Math.abs(c[0] - at[1]) > 1 || !clearCol(x, c[0], z) || spots.some((q) => q[0] === x && q[2] === z)) continue;
+      spots.push([x, c[0], z, out + (R0() - 0.5) * 0.7, 0, g2]); // huddled together, facing the wall
+      placed++;
+    }
+    if (placed) { used.push(at); g2++; }
+  }
+  const nEnc = ri(HOLLOW_ENCASED);
+  for (let e2 = 0, tries = 0; e2 < nEnc && tries < 80; tries++) {
+    if (Date.now() - T0 > SLICE_MS) { yield; T0 = Date.now(); }
+    const th = R0() * 6.283, rad = 0.3 + R0() * 0.55;
+    const x = Math.round(cx + Math.cos(th) * Rx * rad), z = Math.round(cz + Math.sin(th) * Rz * rad);
+    const c = colAt(x, z);
+    if (!c || c[1] - c[0] < 6 || !clearCol(x, c[0], z) || !awayFromPiles(x, z, 9) || spots.some((q) => Math.hypot(q[0] - x, q[2] - z) < 8)) continue;
+    const y = c[0];
+    for (let dy = 0; dy < 3; dy++) put(x, y + dy, z, "minecraft:air"); // the body
+    // the shell: web mass set round it with gaps, thicker at the feet and thinning up the body, so an arm, a shoulder or the face shows
+    const tilt = R0() * 6.283;
+    for (let dx = -1; dx <= 1; dx++)
+      for (let dz = -1; dz <= 1; dz++)
+        for (let dy = -1; dy <= 3; dy++) {
+          if (!dx && !dz && dy >= 0 && dy < 3) continue;
+          const a = Math.cos(Math.atan2(dz, dx) - tilt); // one side of it is buried deeper than the other
+          const ch = dy <= 0 ? 0.85 : dy === 1 ? 0.6 + 0.25 * a : dy === 2 ? 0.35 + 0.35 * a : 0.3 + 0.3 * a;
+          const k = K(x + dx, y + dy, z + dz);
+          if (R0() >= ch || !inside(x + dx, y + dy, z + dz) || rock.has(k) || pouchCells.has(k)) continue;
+          taken.add(k);
+          put(x + dx, y + dy, z + dz, "vc:critter_web_mass");
+        }
+    for (let k2 = 0; k2 < 6; k2++) { // a few lumps further out, where it was set into the web
+      const dx = pick([-2, 2, -2, 2, 0, 1, -1]), dz = pick([-2, 2, 0, 1, -1]);
+      if (inside(x + dx, y, z + dz) && !rock.has(K(x + dx, y, z + dz))) put(x + dx, y + (R0() < 0.3 ? 1 : 0), z + dz, "vc:critter_web_mass");
+    }
+    for (let dy = 0; dy < 3; dy++) taken.add(K(x, y + dy, z));
+    spots.push([x, y, z, R0() * 6.283, 1, -1]);
+    e2++;
   }
   const midPt = floorPt(cx + Math.round(Rx * 0.25), cz) || [cx, floorY + 1, cz];
   return {
@@ -739,6 +892,6 @@ export function* hollowPlanGen(cx, cz, seed, topAt, typeAt, opts) {
     imp: "hollow",
     tp,
     biome: "",
-    hollow: { pouch: pouches[0], pouches, floorY, films, dry, silked, roofY: roofC, nests, veins, shaft, piles: piles.length, webs: web.size, Rx, Rz, H, frame: frame.map((f) => f.kind), biofilm: film.size, nerves, spirals, floorVeins },
+    hollow: { pouch: pouches[0], pouches, floorY, films, dry, silked, roofY: roofC, nests, veins, shaft, piles: piles.length, webs: web.size, Rx, Rz, H, frame: frame.map((f) => f.kind), biofilm: film.size, hang: hang.size, nerves, spirals, floorVeins },
   };
 }

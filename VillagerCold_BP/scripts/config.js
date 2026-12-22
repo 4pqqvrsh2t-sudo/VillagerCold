@@ -1239,7 +1239,12 @@ export const HOLLOW_CELL_CHANCE = 0.12; // chance a new 512-block cell has a hol
 export const HOLLOW_UNDER_METEOR = 0.3; // chance a meteor site has a shaft that keeps going down to one
 export const HOLLOW_CRITTERS = [30, 40]; // Critters hatched at a hollow ("tons of Critters")
 export const HOLLOW_CRITTER_CAP = 52;
-export const HOLLOW_CAVE_CRITTERS = [3, 4]; // sleeping Cave Critters
+export const HOLLOW_CAVE_CRITTERS = [3, 4]; // (no longer used for a Hollow: its Cave Critters are the huddles and the encased below)
+export const HOLLOW_HUDDLES = [2, 3]; // groups of Cave Critters huddled crying in a corner of a Hollow (owner, Dec 21)
+export const HOLLOW_HUDDLE_SIZE = [2, 3]; // Cave Critters in each huddle
+export const HOLLOW_ENCASED = [2, 4]; // Cave Critters frozen in web mass ("frozen alive"), silent until woken, then they break out
+export const HUDDLE_WEEP_SECS = [8, 20]; // a huddle weeps this often (vc.cave_critter.weep, [Mob], quiet, heard within 16 blocks)
+export const ENCASED_BREAK_TICKS = 26; // the break_out gesture before the rage starts ([Mob]: 1.3 s)
 export const HOLLOW_PULL_R = 90; // the pouch draws Critters and roaming Cave Critters from this far
 // The Hollow's rock frame (owner, Dec 18: "arch's and pillars of rock holding the Hollow together like they carved it out", "a few like random cliffs in
 // the rock arches. So instead of it going all the way to the top they kinda stop abruptly"): how many of each, [min, max]
@@ -1251,9 +1256,11 @@ export const HOLLOW_POUCHES = [5, 8]; // pheromone pouches set inside the rock f
 export const HOLLOW_SPIRALS = [12, 18]; // small spirals of Hollowed ore wound round the arches
 export const HOLLOW_FLOOR_VEINS = [26, 38]; // Hollowed ore veins in the floor, like ordinary ore veins
 // Biofilm (owner, Dec 18): faint blue-violet glow, "practically all over the place especially on the arches and a decent bit on the floor"
-export const BIOFILM_ON_FRAME = 0.5; // share of the rock frame's open faces it covers
-export const BIOFILM_WALL_TRIES = 5000; // random tries on the walls, roof and floor
-export const BIOFILM_NERVES = [34, 46]; // strips laid from the walls and floor to the nearest pouch (the way a signal runs)
+export const BIOFILM_ON_FRAME = 0.55; // about this share of the rock frame's faces, in broad patches grown out from the network
+export const BIOFILM_NERVES = [34, 46]; // strands routed over the rock from the floor and walls to a pouch or into the network (the way a signal runs)
+export const BIOFILM_VEINS = [150, 210]; // thin lines branching off the network over walls, roof and floor (8-35 cells each)
+export const BIOFILM_MAX = 16000; // cells: a cap on the frame coating
+export const BIOFILM_HANG_CHANCE = 0.22; // a roof or underside cell becomes strands hanging 1-5 down (vc:biofilm_hang)
 export const HOLLOW_WATER_CLEAR = 8; // no silk ground or dry spot within this of water (owner: "the dry spots can't and neither can the greyer blocks")
 // Biofilm as nerves (owner, Dec 18): a woken Cave Critter makes the Biofilm round it pulse a little brighter, and sends a pulse of light along it to the
 // nearest pouch. Pheromone builds up in the Hollow with every signal and fades over about 5 minutes; too much and the whole hive wakes
@@ -1272,6 +1279,15 @@ export const BIOFILM_IDLE_CHANCE = 0.05; // a second, per Hollow with a player i
 export const HOLLOW_AMBIENCE_TICKS = 700; // the eerie loop over the Hollow's ground (vc.hollow.ambience, 30 s) starts again this often
 export const HOT_SMOKE_PAD = 14; // a hot meteor's smoke fog reaches this far past its crater (owner: "smoky and kinda foggy like the nether ... but not too much")
 export const HOT_STEAM = 4; // steam puffs tried a second round a player near a hot meteorite
+// Dec 21 (owner): "for the hot meteor it should start fires but also snow or water can't be placed inside of it ... water can't be placed inside
+// of the hot meteor so reuse the same thing from the nether but if you're 3 blocks away from the rim then yes water can be placed ... snow no.
+// And it should clear out any trees near it". Distances are past the crater's edge (its rim is 5 wide).
+export const HOT_WATER_PAD = 8; // no water within the crater and 5 + 3 blocks past its edge (3 past the rim), like the Nether
+export const HOT_SNOW_PAD = 20; // no snow, powder snow or ice this far past the crater's edge
+export const HOT_TREE_PAD = 26; // every tree (logs, leaves, vines) within this far past the crater's edge is gone
+export const HOT_FIRE_CHANCE = 0.05; // fires lit on the scorched ground near the rim
+export const HOT_FIRE_PAD = 9; // ...out to this far past the crater's edge
+export const HOT_ETERNAL = [5, 9]; // fires in the crater that never go out (on netherrack set into the crust)
 export const WEB_SLOW = 4; // slowness amplifier while standing in Critter web (about a cobweb)
 export const MASS_BOUNCE = 0.55; // how much of a fall comes back off a web mass (a slime block is 1)
 export const MASS_STICK_TICKS = 14; // how long it holds you after you touch it

@@ -8,7 +8,7 @@ import * as MC from "@minecraft/server"; // for the newer classes (BlockVolume, 
 import { DAY, TYPES, STAGE_DAYS, NEXT, CONTAG, RATES, SEVERITY, SNEEZE, COUGH, BABY_SUSCEPTIBILITY, SEEKER_SUSCEPTIBILITY, SEEKER_CHANCE, EXTREME_CHANCE, GERM_BOOST, FIT_CHANCE, PERCEIVE, LEVELS, MEMORY_DAYS, REP_DAYS, SIM_RADIUS, SCAN_TICKS, STRESS_RAIN, STRESS_COLD, STRESS_SLEEPLESS, STRESS_DECAY, STRESS_SLEEP_DECAY, STRESS_FED, ACQUIRED_DAYS, HARD_LIFE_DAYS, SOFT_LIFE_DAYS, TOUCH_CHANCE, FACE_TOUCH_SECS, HAND_INFECT, REST_BONUS, SICKDAY_CHANCE, WELL_QUALITY, CISTERN_MAX, CISTERN_LOW, POUR_UNITS, STATION_RANGE, STATION_MAX, BOTTLE_EVERY, BOTTLE_BATCH, BOTTLE_STOCK_MAX, RIVER_SEARCH, STALE_PER_DAY, FORGE, HUNGER_PER_DAY, HUNGRY_AT, SATED_AT, STRESS_HUNGRY, LARDER_RANGE, LARDER_MAX, CRAFT_MIN_WHEAT, KEEP_BREAD, TAKE_HOME_CHANCE, ERRAND_TICKS, FOOD_VALUE, DRINK_STRESS, IRRITATION, GI_BASE, STRAINS, STRAIN_ORDER, BREATH_BASE, TOUCH_BASE, sdef, normPath, NORO, RELATED, NORO_SEV_CONTAG, GI_SEVERITY_DAYS, VIRAL_WATER, SPLASH_RADIUS, SPLASH_BASE, PUDDLE_INFECT_DAYS, PUDDLE_TOUCH, AIR_SYDNEY, BURST_SYDNEY, FOOD_INFECT, STRESS_DEHYDRATION, RUNOFF_PER_PUDDLE, BIOME_RULES, PUDDLE_DAYS, CLEAN_GERM, CLEAN_CHANCE, VOMIT_PERCEIVE, FP_DAYS, QUARANTINE_DAYS, GOSSIP_DAYS, GOSSIP_RADIUS, GOSSIP_BONUS, LONELY_TICKS, WATER_SEARCH, NIGHT_COUGH, DISTURB_RADIUS, DISTURB_STRESS, REFUSE_TRADE, APPETITE_TARGET, APPETITE_SEV, HARD_BLOCKS, WELL_MAX, WELL_SEEP_PER_DAY, BREAK_CHANCE, STUMBLE_CHANCE, WAKE_CHANCE, DEADLY_WEAK_IMMUNE, WEAK_LIFE_MAX, ANIMALS, ANIMAL_INFECT_CHANCE, ANIMAL_SPILLOVER, TAINT_INFECT, FEAR_RADIUS, BLEED_EVERY, RAW_MEATS, BUDGET_MS, SURFACE_CAP, STALE_TICKS, VILLAGE_LINK, WORKERS_MIN, WORKERS_CRISIS, ONE_NEED_HARDSHIP, NEGLECT_RAMP, UNSUP_DECLINE, LEAVE_BASE, STAY_DEATH_AFTER, STAY_DEATH_CHANCE, TREK_MAX, TREK_SUCCESS, DEPART_DIST, DEPART_MIN_DIST, DEPART_SEEN_R, DEPART_MAX_SECS, TRANSIT_TICKS_PER_BLOCK, ROAD_SPEED, ROAD_MIN, ROAD_MAX, ROAD_CHANCE, ROADS_MAX, ROAD_TILES_PER_SEC, ROAD_TILES_PER_DAY, VILLAGE_SAME, CELL, CELL_MIN_TILES, AID_MAX, AID_KEEP_PER_VILLAGER, GHOST_RANGE, VILLAGES_MAX, TRANSIT_MAX, PATH_CONVERTIBLE, PATH_IDS, ROUTES, CATEGORIES, TAXONOMY, RETIRED, RAW_COOKED, TAPEWORM_MEATS, COOK_BLOCKS, COOK_RANGE, RAW_FOODPOISON, RAW_TAPEWORM, STAPH_CROSS, CUT_FORGE_CHANCE, CUT_DAYS, LEPTO_QUALITY, LEPTO_WADE, CAVE_CUT_HIT, CAVE_DIE, CAVE_TURN, CAVE_FOOD_INFECT, CAVE_HANDS_INFECT, CAVE_FARM_DAYS, CAVE_FARM_CELL, CAVE_SEARCH, CAVE_ATTACK, CAVE_SAFE_FOOD, ZOMBIE_TYPES, CROP_BLOCKS, WATER_GIARDIA, WATER_HEPA, ANIMAL_INFECT_MILD, ANIMAL_SEED_MILD, ANIMAL_SPILL_MILD, CAT_STRAINS, CAT_WILD_INFECT, CAT_VILLAGE_DIST, CAT_WILD_CAP, CAT_WILD_CHANCE, CAVE_NIGHT_FROM, CAVE_NIGHT_TO, CAVE_PATH_FACTOR, CAVE_CLUSTER_WEIGHT, CAVE_SITE_SCATTER, PROF_EVENTS, CAVE_SHADE_RANGE, AREA_CAP, AREA_CHUNKS, VISIT_RADIUS, AREA_VISITED_LOAD, AREA_VISITED_DROP, AREA_RING_MIN, AREA_RING_MAX, AREA_RING_DROP, AREA_EVERY, WATER_CHOLERA, WATER_CRYPTO, WATER_TYPHOID, WATER_FLUKE, CARRIER_HANDS, LISTERIA_DAYS, LISTERIA_OLD, BOTULISM_DAYS, BOTULISM_OLD, ERGOT_DAYS, ERGOT_OLD, RABIES_DIE, RABIES_BITE, RABIES_BITE_RATE, WASTING_TURN, FLUKE_RANGE, MOB_STRAINS, TRADER_GIFT, TRADER_RANGE, TRADER_GIVE_DIST, TRADER_POTION, IRON_DUST, POOP_ANIMALS, POOP_EVERY_DAYS, POOP_BLOCK_CHANCE, POOP_RADIUS, POOP_TAINT, POOP_TAINT_MAX, POOP_PUFF_DROP, DIP_DAYS, POOP_LIFE_DAYS, POOP_RAIN_SPEED, POOP_FARMER_CLEAR, POOP_MAX, POOP_RANGE, STAIN_BUTCHER, STAIN_FARMER, STAIN_OTHER, RINSE_CHANCE, STAIN_RED_Q, STAIN_BROWN_Q, STAIN_GREY_Q, STAIN_SHOW, STAIN_DECAY_FLOW, STAIN_DECAY_STILL, MIX_DIRTY_BIAS, LEAK_Q, TABLET_Q, DRINK_RINSE, LINGER, CLOUD_OUT_HALF, CLOUD_HALF_OPEN, CLOUD_BASE, CLOUD_RADIUS, CLOUD_MAX, CLOUD_MERGE, CONE, INDOOR_WALLS, WALL_REACH, POP_PLOT_FEEDS, POP_ITEMS_PER_HEAD, POP_WATER_PER_HEAD, POP_EXTRA_MID, POP_EXTRA_BIG, BED_SCAN_DAYS, BREED_UPKEEP_PER_DAY, BREED_URGENT_GAP, BREED_URGENT_SHARE, BREED_URGENT_PER_GAP, BREED_URGENT_MIN, BREED_URGENT_MAX, BREED_COOLDOWN_DAYS, BREED_COOLDOWN_URGENT, BREED_HUNGER_MIN, BREED_WEAK_MAX, BREED_STRESS_MAX, BREED_PAIR_RANGE, COURT_SECS, BIRTH_FOOD, BREED_DAY_SHARE, BABY_BASE_SPREAD, ROUGH_FROM, ROUGH_TO, ROUGH_RATE, ROUGH_CEIL, ROUGH_SLEEP, ROUGH_RANGE, RESETTLE_DAYS, RESETTLE_CHANCE, STUB_ADOPT_DAYS, STUB_STAY, ELDER_AGE_DAYS, ELDER_SPAWN, ELDER_MIN, ELDER_IMMUNE, TRUST_PERSONAL, TRUST_CHAT, TRUST_GIFT, TRUST_CAUGHT, TRUST_THREAT, TRUST_WITNESS, TRUST_HIT, TRUST_HELP, ROAD_WORD, GULLIBLE_TRUE, LIE_FIND_PER_DAY, BELIEF_SPREAD, PERSUADE_COOL_DAYS, THREAT_COMPLY_DAYS, NOTEBOOK_MAX, FOLK_MYTH_CHANCE, MISSING_MINUTES, MISSING_ASSUME_DAYS, DANGER_RADIUS, DANGER_SECS, GOSSIP_MIN_SECS, ZOMBIE_CONVERT_KEEP, EDU_TYPE, SCI_TYPE, EDU_VILLAGE_CHANCE, LAB_VILLAGE_CHANCE, SCI_BENCH_RANGE, SCI_BENCH_SECS, READ_WINDOWS, READ_CHANCE, READ_SECS, READ_STRESS, SCI_ASK_SECS, SCI_SAMPLE_BASE, SCI_REFUSE_COOL_DAYS, SCI_BENCH_WORK_SECS, SCI_TREAT_BASE, REMEDY_WAIT_DAYS, REMEDY_STAGE_CUT, REMEDY_HARM_STRESS, REMEDY_LOG_MAX, REMEDY_BASES, KIT_START, KIT_MAX, NEEDLE_RISK, NEEDLE_RISK_BY, RINSE_CLEAR, RINSE_CLEAR_BY, RINSE_LOAD, STERILE_FAIL_BY, SYRINGE_BREAK, KIT_LOSS_PER_DAY, KIT_ASK_DAYS, KIT_PAY, TEACH_STERILE_BASE, HECK_VILLAGE_CHANCE, HECK_TRUST, HECK_THREATS, HECK_LIES, HECK_FAILS, HECK_CRISIS, HECK_PERSUADE, HECK_EVERY_SECS, HECK_RANGE, HECK_MYTH, HECK_TRUST_HIT, HECK_STRESS, HECK_DRAG, SERUM_DAYS, PLAYER_BLOOD_BASE, CRITTER_TYPE, METEOR_CELL, METEOR_CELL_CHANCE, METEOR_DIST, METEOR_EDITS_PER_TICK, CRATER_R, SCORCH_R, DEBRIS, CAVERN_R, CRATER_DEPTH, TUNNELS, TUNNEL_LEN, CHAMBERS, CHAMBER_R, TUNNEL_DROP, TUNNEL_GAP, TUNNEL_VGAP, SITE_NOMOB_R, METEOR_WATER_CLEAR, METEOR_BIOME_DENY, METEOR_BIOME_BLOCKS, CRITTERS_PER_CHAMBER, CRITTER_WAKE_R, CRITTER_CALM_SECS, CRITTER_ROAM_CHANCE, CRITTER_ROAM_R, CRITTER_SEE_LIGHT, CRITTER_LIGHT_SITE_R, LIGHT_BLOCKS, RAGE_WINDUP_SECS, RAGE_PUSH, RAGE_DAMAGE, RAGE_GIVE_UP, RAGE_HARD_SECS, RAGE_AGONY_SECS, RAGE_SPRINT_SECS, RAGE_STALK_HEALTH, RAGE_BREAK_NIGHT_SECS, RAGE_STUCK_SECS, CHASE_BPS, SMASH_MAX_SECS, SMASH_COOLDOWN_SECS, SMASH_BREAKS_PER_SEC, LIGHT_SCAN_EVERY, LIGHT_FAR_R, HUNT_BPS, DESTROY_AFTER_SECS, DESTROY_MAX_SECS, DESTROY_BORED, DESTROY_FIND_R, DESTROY_SWEEP, DESTROY_VILLAGE_R, DESTROY_VILLAGE_MARGIN, DESTROY_VILLAGE_SECS, DESTROY_TRAVEL_R, LEDGE_HEIGHTS, LEDGE_TICKS, RAGE_NATIVE_R, RAGE_PREY_TAG, SMASH_SWING_TICKS, SMASH_DEPTH, SMASH_SHAKE, CRITTER_SEE_LIGHT_ROOFED, CRITTER_LIGHT_EVERY_SECS, RAGE_SWIPE_KNOCK, RAGE_STIR, GRAB_R, BREAK_SECS, PUNCH_REACH, WRECK_SPEED, PUNCH_SPLASH, SMALL_TYPE, CRITTERS_AT_SITE, CRITTER_CAP, CRITTER_SUN_SECS, CRITTER_SHADE_SECS, CRITTER_RETREAT_AT, CRITTER_PACK, CRITTER_BITE, CRITTER_ORE_EVERY_SECS, CRITTER_ORE_R, CRITTER_ORE_PER_HATCH, CRITTER_SPENT_COAL, HUSH_HEAR_R, HUSH_TRIES, HUSH_GAP_SECS, HUSH_FORGET_SECS, HUSH_STARE_R, HUSH_MUSIC_EVERY_SECS, HUSH_STEP_CHANCE, HUSH_ANNOY, HUSH_ANNOY_PROJECTILE, HUSH_ANGRY_AT, HUSH_ANGER_MAX, HUSH_ANGER_DECAY, HUSH_LISTEN_ANGRY, HUSH_TWIST_MAX, LURE_CHANCE, LURE_R, LURE_GAP_SECS, METEOR_TYPE_ODDS, METEOR_BUDGET_MS, INFESTED_CRITTERS, HOT_BURN_EVERY, ORE_TWIN, CRITTER_HOLLOW_SECS, CRITTER_NEST_REACH, CRITTER_FLOOR_EGGS, ROCK_BLOCKS, CRITTER_SUN_DAMAGE, ROCKS_CHAMBER, ROCKS_TUNNEL, ROCKS_PIT, ROCKS_SNEAK_VIBRATION, VAX_WATER_BOTTLES, VAX_GROW_DAYS, VAX_FEED_WINDOW, VAX_BOIL_SECS, VAX_EGG_DOSES, VAX_EGG_KIND, VAX_VIAL_MAX, VAX_SHELF, VAX_MAX_ADJUVANTS, VAX_EXEMPT, VAX_BASE, GORGE_SEEDS, GORGE_DAYS, GORGE_ITEMS, CRITTER_EGG_SECS, CRITTER_EGG_CAP, CRITTER_LAY_ANIM_SECS, CRITTER_JOIN_R, VAX_COLD_RATES, VAX_COLD_CHESTS, VAX_SCAN_SECS, VAX_COLD_CAP_DAYS, VAX_WEAK_BELOW, ADJUVANTS, DISTIL_BASES, FLASK_BASE, FLASK_HEAT, FLASK_MAX, FLASK_RADIUS, FLASK_BREW_SECS, DRINK_SICK_SECS, DRINK_SICK, PATHOGEN, RX, TEST_SYRINGES, LIGHT_REWAKE_SECS } from "./config.js";
 import { hollowPlanGen } from "./hollow.js";
 import { CRITTER_BOW_BOOST, SILK_STEP_SOUND, SILK_MOTES, HOLLOW_PULL_R, HOLLOW_CELL_CHANCE, HOLLOW_UNDER_METEOR, HOLLOW_CRITTERS, HOLLOW_CRITTER_CAP, HOLLOW_CAVE_CRITTERS, WEB_SLOW, MASS_BOUNCE, MASS_STICK_TICKS } from "./config.js";
-import { BIOFILM_GLOW_R, BIOFILM_GLOW_SECS, BIOFILM_GLOW_MAX, SIGNAL_STEP_TICKS, SIGNAL_MAX_STEPS, SIGNAL_YELLOW_CHANCE, HIVE_PH_WAKE, HIVE_PH_KILL, HIVE_PH_DECAY, HIVE_PH_AT, BIOFILM_IDLE_CHANCE, HOLLOW_AMBIENCE_TICKS, HOT_SMOKE_PAD, HOT_STEAM } from "./config.js";
+import { BIOFILM_GLOW_R, BIOFILM_GLOW_SECS, BIOFILM_GLOW_MAX, SIGNAL_STEP_TICKS, SIGNAL_MAX_STEPS, SIGNAL_YELLOW_CHANCE, HIVE_PH_WAKE, HIVE_PH_KILL, HIVE_PH_DECAY, HIVE_PH_AT, BIOFILM_IDLE_CHANCE, HOLLOW_AMBIENCE_TICKS, HOT_SMOKE_PAD, HOT_STEAM, HOT_WATER_PAD, HOT_SNOW_PAD, HOT_TREE_PAD, HOT_FIRE_CHANCE, HOT_FIRE_PAD, HOT_ETERNAL, ENCASED_BREAK_TICKS, HUDDLE_WEEP_SECS } from "./config.js";
 import { REGION_BY_MARK, REGIONS, PERSONALITIES, PERSONALITY_BITS, ELDER_BITS, BABBLE, SYMPTOMS, FOOD_WORDS, MYTHS, GOAL_MYTH, LIES, TRUST_WORDS, TALES, STORIES, CONF_TAILS, PERSON_DESC, REGION_TALK, PASTIMES } from "./talk_data.js";
 import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
 import { createHygiene } from "./hygiene.js";
@@ -18,6 +18,7 @@ import { createSelfTest } from "./selftest.js";
 import { createCritterSounds } from "./critter_sounds.js";
 import "./critter_bow.js"; // the Critter Bow looses its arrows from script (see that file)
 import { onUseOn } from "./events.js";
+import { VC_VERSION } from "./version.js";
 import { createVillageWells } from "./well.js";
 import { walk, setDrive, stopDrive, driveTick, WALK_SPEED, noDrive, holdStill, isOpen } from "./path.js";
 
@@ -5106,6 +5107,11 @@ try {
     if (!ev.initialSpawn) return;
     const p = ev.player;
     system.runTimeout(() => {
+      // both packs' versions (Dec 21): if the resource pack line shows an older number, or "vc.rp.version", the phone is still using an old
+      // resource pack (new sounds and animations will not show): turn the world's resource pack off and on again, or delete the old one
+      try {
+        p.sendMessage({ rawtext: [{ text: "\u00a77[Cold] behavior pack " + VC_VERSION + ", resource pack " }, { translate: "vc.rp.version" }] });
+      } catch (e) {}
       try {
         if (!p.getDynamicProperty("vc:nbk")) {
           giveKit(p, NEW_IN_V38); // everyone gets a notebook once
@@ -12019,6 +12025,43 @@ function* meteorPlanGen(cx, cz, seed, topAt, typeAt, biomeAt, force) {
         for (let y = surf(nx, nz) + 1; y <= sy; y++) put(nx, y, nz, "minecraft:blackstone"); // the bank
       }
     hotCells = cells.size;
+    // Dec 21 (owner): "it should start fires ... And it should clear out any trees near it". Every tree near the crater is gone (logs,
+    // leaves and vines: leaves left hanging from a tree further out decay once their log is cut), then fires on the scorched ground near
+    // the rim (they burn out on their own: nothing near them is left to catch) and a few that never go out, on netherrack set into the crust.
+    const RX = Math.ceil(R * Math.max(SX, SY));
+    const TR = RX + HOT_TREE_PAD;
+    for (let dx = -TR; dx <= TR; dx++)
+      for (let dz = -TR; dz <= TR; dz++) { if (Date.now() - T0 > SLICE_MS) { yield; T0 = Date.now(); }
+        const r = norm(dx, dz);
+        if (r <= R + 5 || Math.hypot(dx, dz) > TR) continue;
+        const x = cx + dx, z = cz + dz;
+        const top = topAt(x, z);
+        const lg = ground(x, z);
+        if (top <= lg || wet(x, top, z)) continue;
+        for (let y = lg + 1; y <= Math.min(top, lg + 34); y++) put(x, y, z, "minecraft:air");
+      }
+    const fire = (x, y, z) => {
+      edits.delete(x + "," + y + "," + z); // laid after the ground under it
+      put(x, y, z, "minecraft:fire");
+    };
+    for (let dx = -(RX + HOT_FIRE_PAD); dx <= RX + HOT_FIRE_PAD; dx++)
+      for (let dz = -(RX + HOT_FIRE_PAD); dz <= RX + HOT_FIRE_PAD; dz++) {
+        const r = norm(dx, dz);
+        if (r <= R + 5 || r > R + HOT_FIRE_PAD || R0() >= HOT_FIRE_CHANCE) continue;
+        const x = cx + dx, z = cz + dz;
+        if (cells.has(x + "," + z)) continue;
+        fire(x, ground(x, z) + 1, z);
+      }
+    const nEternal = HOT_ETERNAL[0] + Math.floor(R0() * (HOT_ETERNAL[1] - HOT_ETERNAL[0] + 1));
+    for (let k = 0; k < nEternal; k++) {
+      const a = R0() * Math.PI * 2, rr2 = R * (0.55 + R0() * 0.35);
+      const x = Math.floor(cx + Math.cos(a) * rr2 * SX), z = Math.floor(cz + Math.sin(a) * rr2 * SY);
+      if (Math.hypot(x - mcx, z - mcz) < 6) continue;
+      const e2 = edits.get(x + "," + floorXZ(x, z) + "," + z);
+      if (!e2 || /lava/.test(e2[3])) continue;
+      put(x, floorXZ(x, z), z, "minecraft:netherrack");
+      fire(x, floorXZ(x, z) + 1, z);
+    }
   }
   // the small Critters live all through the tunnels, crowded towards the Cave Critters' den (owner, Dec 14)
   const den = chambers[kindOut.indexOf("den")];
@@ -12033,7 +12076,7 @@ function* meteorPlanGen(cx, cz, seed, topAt, typeAt, biomeAt, force) {
       tp.push(tpts[j]);
     }
   }
-  return { edits: [...edits.values()], chambers, kinds: kindOut, spots, y: g, R, D, meteor: [mcx, my, mcz], imp, tp, biome, mtype, tpm, hotCells };
+  return { edits: [...edits.values()], chambers, kinds: kindOut, spots, y: g, R, D, meteor: [mcx, my, mcz], imp, tp, biome, mtype, tpm, hotCells, rx: Math.ceil(R * Math.max(SX, SY)) };
 }
 function siteOf(e) {
   let v;
@@ -12185,6 +12228,8 @@ function meteorTick() {
       J.site.mt = plan.mtype;
       J.site.tpm = plan.tpm && plan.tpm.length ? plan.tpm : undefined;
       J.site.R = plan.R;
+    J.site.rx = plan.rx; // the crater's widest radius (a stretched bowl)
+      J.site.rx = plan.rx;
       J.site.imp = plan.imp;
       J.site.tp = plan.tp;
       return;
@@ -12239,7 +12284,10 @@ function meteorTick() {
         if (rid === "vc:critter_nest") {
           // the nest holds the egg in its vc:egg state (0 empty, 1 Cave Critter Egg, 2 Large Egg)
           if (b.typeId === "minecraft:air" && under && !under.isAir && !under.isLiquid) b.setPermutation(BlockPermutation.resolve(rid, { "vc:egg": Number(dir) }));
-        } else if (rid === "vc:web_film" || rid === "vc:biofilm") {
+        } else if (rid === "vc:biofilm" || rid === "vc:biofilm_hang") {
+          // Biofilm (Dec 21): a mask of the faces it lies on (bfStates), or a hanging strand (1 = the tip); it grows over web
+          if (b.typeId === "minecraft:air" || BF_OVER.test(b.typeId)) b.setPermutation(BlockPermutation.resolve(rid, rid === "vc:biofilm" ? bfStates(Number(dir)) : { "vc:tip": dir === "1" }));
+        } else if (rid === "vc:web_film") {
           // a sheet of web film on a wall or the roof: the state is the face of the block it lies on
           if (b.typeId === "minecraft:air") b.setPermutation(BlockPermutation.resolve(rid, { "minecraft:block_face": dir }));
         } else if (b.typeId === "minecraft:air" && under && !under.isAir && !under.isLiquid) b.setPermutation(BlockPermutation.resolve(rid, { "minecraft:cardinal_direction": dir }));
@@ -12290,8 +12338,28 @@ function endSite(ok) {
     if ((J.site.kinds || [])[ci] && J.site.kinds[ci] !== "den") return; // only a den has critters in it: the others are empty
     const hollowCh = J.site.hl && ci === J.site.ch.length - 1; // the Critter Hollow's own chamber is always the last one
     const cnt = hollowCh ? HOLLOW_CAVE_CRITTERS : CRITTERS_PER_CHAMBER;
-    const n = cnt[0] + Math.floor(R() * (cnt[1] - cnt[0] + 1));
     const nooks = ((J.site.sp || [])[ci] || []).slice();
+    if (hollowCh && nooks.length && nooks[0].length > 4) {
+      // the Hollow (owner, Dec 21): small huddles crying in the corners, and some frozen alive in web mass (spots from hollow.js)
+      for (const nk of nooks) {
+        try {
+          const at = { x: nk[0] + 0.5, y: nk[1], z: nk[2] + 0.5 };
+          const e = dim.spawnEntity(CRITTER_TYPE, at);
+          e.setDynamicProperty("vc:home", JSON.stringify([idx, ci]));
+          e.setDynamicProperty("vc:spot", JSON.stringify([at.x, at.y, at.z]));
+          faceTo(e, at.x + Math.cos(nk[3]) * 5, at.z + Math.sin(nk[3]) * 5);
+          if (nk[4] === 1) {
+            e.setDynamicProperty("vc:enc", true);
+            e.triggerEvent("vc:encase"); // [Mob]: still, not pushable, the frozen pose
+          } else {
+            e.setDynamicProperty("vc:hud", idx + ":" + nk[5]);
+            setProp(e, "vc:sleeping", true);
+          }
+        } catch (err) {}
+      }
+      return;
+    }
+    const n = cnt[0] + Math.floor(R() * (cnt[1] - cnt[0] + 1));
     for (let k = 0; k < n; k++) {
       try {
         // hiding in the shadows along the edge, one to a nook, facing the wall, weeping
@@ -12545,6 +12613,8 @@ function stopChase(e, c) {
 // group, 0.32) now sets the pace; `report` in the tester prints the measured speed to tune it.
 function startRage(e, c, target, real, now) {
   if (RAGING.includes(c.m)) return;
+  if (c.breakUntil && real < c.breakUntil) return;
+  if (isEncased(e)) return breakOut(e, c, target);
   c.m = "windup";
   setProp(e, "vc:sleeping", false); // never weeping while it rages
   c.vic = target.id;
@@ -13485,6 +13555,7 @@ function caveNoise(player, l, kind) {
   if (H.anger >= HUSH_ANGRY_AT) return wake();
   // every critter in earshot freezes and turns its head to the one who made the sound
   for (const x of nest) {
+    if (isEncased(x)) continue; // frozen in the web: it does not turn its head
     const c = critters.get(x.id) || { m: "sleep", w: {} };
     critters.set(x.id, c);
     if (c.m !== "stare") c.prev = c.m;
@@ -14842,7 +14913,7 @@ function hushStep(list, real) {
   // more than one voice at a time (critterVoice), and a player is lured at most once per LURE_GAP_SECS
   for (const e of list) {
     const c = critters.get(e.id);
-    if (!c || RAGING.includes(c.m) || c.m === "windup" || c.m === "agony" || c.m === "stare" || Math.random() >= LURE_CHANCE) continue;
+    if (!c || RAGING.includes(c.m) || c.m === "windup" || c.m === "agony" || c.m === "stare" || Math.random() >= LURE_CHANCE || isEncased(e)) continue;
     let near = null;
     for (const p of world.getPlayers()) {
       try {
@@ -14976,6 +15047,8 @@ function critterOne(e, now, real, night, sites) {
     } catch (err) {}
   }
   if (RAGING.includes(c.m)) return rageStep(e, c, now, real, night);
+  if (c.breakUntil && real < c.breakUntil) return; // breaking out of its web
+  if (isEncased(e)) return; // frozen in the web: no roaming, no sound, nothing, until something wakes it (startRage)
   if (c.swing && c.m !== "hunt") {
     c.swing = 0;
     setProp(e, "vc:smash", false);
@@ -16055,6 +16128,71 @@ system.runInterval(() => {
 // that arrives leaves pheromone in that Hollow, which fades over about 5 minutes; too much, or one yellow signal, and the whole hive wakes with a roar and
 // hunts the player who set it off. Now and then a random pulse runs on its own. Lit blocks are tracked here and always put back (state only, never saved).
 const BIOFILM = "vc:biofilm";
+const BF_HANG = "vc:biofilm_hang";
+const BF_TYPES = [BIOFILM, BF_HANG];
+const BF_OVER = /^vc:(critter_web|web_film)$/; // the Biofilm grows over web
+const BF_BITS = ["vc:d", "vc:u", "vc:n", "vc:s", "vc:e", "vc:w"]; // [Item]: bit 0 on the block below, 1 above, 2 north, 3 south, 4 east, 5 west
+function bfStates(m) {
+  const o = {};
+  BF_BITS.forEach((k, i) => (o[k] = !!(m & (1 << i))));
+  return o;
+}
+// ---- the Hollow's Cave Critters (owner, Dec 21): some are frozen alive in web mass. They make no sound and do nothing until something wakes
+// them; then they break out of the web ([Mob]'s vc:break_out, 1.3 s) and the rage starts.
+const isEncased = (e) => {
+  try {
+    return e.getDynamicProperty("vc:enc") === true;
+  } catch (err) {
+    return false;
+  }
+};
+function breakOut(e, c, target) {
+  try {
+    e.setDynamicProperty("vc:enc", undefined);
+    e.triggerEvent("vc:break_out");
+    c.breakUntil = system.currentTick + ENCASED_BREAK_TICKS;
+    const dim = e.dimension, l = e.location;
+    const bx = Math.floor(l.x), by = Math.floor(l.y), bz = Math.floor(l.z);
+    for (let dx = -2; dx <= 2; dx++)
+      for (let dy = -1; dy <= 3; dy++)
+        for (let dz = -2; dz <= 2; dz++) {
+          const b = dim.getBlock({ x: bx + dx, y: by + dy, z: bz + dz });
+          if (!b || b.typeId !== MASS_ID || (Math.abs(dx) === 2 || Math.abs(dz) === 2 ? Math.random() < 0.5 : false)) continue;
+          b.setType("minecraft:air");
+          dim.spawnParticle("minecraft:basic_smoke_particle", { x: b.x + 0.5, y: b.y + 0.5, z: b.z + 0.5 });
+        }
+    dim.playSound("mob.zombie.woodbreak", l, { volume: 1, pitch: 0.6 });
+    dim.playSound("block.slime.place", l, { volume: 1, pitch: 0.5 });
+  } catch (err) {}
+  system.runTimeout(() => {
+    try {
+      if (!e.isValid) return;
+      c.breakUntil = 0;
+      startRage(e, c, target, system.currentTick, nowTicks());
+    } catch (err) {}
+  }, ENCASED_BREAK_TICKS);
+}
+// huddles weep (owner, Dec 21: "huddled up in a corner crying"): one of each huddle now and then, quietly, never while a stare or rage is on
+const weepAt = new Map();
+system.runInterval(() => {
+  try {
+    const real = system.currentTick;
+    for (const p of world.getPlayers()) {
+      for (const e of p.dimension.getEntities({ type: CRITTER_TYPE, location: p.location, maxDistance: 24 })) {
+        const g = e.getDynamicProperty("vc:hud");
+        if (typeof g !== "string") continue;
+        const c = critters.get(e.id);
+        if (c && c.m !== "sleep") continue;
+        if ((weepAt.get(g) || 0) > real) continue;
+        let hushed = false;
+        for (const H of hushes.values()) if (H.d === e.dimension.id && dist(H.at, e.location) < HUSH_STARE_R) hushed = true;
+        weepAt.set(g, real + Math.round((HUDDLE_WEEP_SECS[0] + Math.random() * (HUDDLE_WEEP_SECS[1] - HUDDLE_WEEP_SECS[0])) * 20));
+        if (hushed) continue;
+        e.dimension.playSound("vc.cave_critter.weep", e.location, { volume: 0.8, pitch: 0.92 + Math.random() * 0.16 });
+      }
+    }
+  } catch (err) {}
+}, 20);
 const bfLit = new Map(); // "dim|x,y,z" -> { dim, x, y, z, until, ph }: Biofilm pulsing round a woken critter
 const bfPulses = []; // signals on their way: { dim, x, y, z, goal, site, yellow, seen, steps, ph, by }
 const hivePh = new Map(); // site key -> { v, t } pheromone level and the tick it was last worked out
@@ -16064,7 +16202,7 @@ const siteKey = (s) => s.d + "|" + s.x + "," + s.z;
 function setLit(dim, x, y, z, v) {
   try {
     const b = dim.getBlock({ x, y, z });
-    if (!b || b.typeId !== BIOFILM) return false;
+    if (!b || (b.typeId !== BIOFILM && b.typeId !== BF_HANG)) return false;
     if (b.permutation.getState("vc:lit") !== v) b.setPermutation(b.permutation.withState("vc:lit", v));
     return true;
   } catch (err) {
@@ -16078,7 +16216,7 @@ function hollowAt(dimId, x, y, z) {
 function nearestBiofilm(dim, l, r) {
   let best = null, bd = 1e9;
   try {
-    const it = dim.getBlocks(new MC.BlockVolume({ x: Math.floor(l.x) - r, y: Math.floor(l.y) - r, z: Math.floor(l.z) - r }, { x: Math.floor(l.x) + r, y: Math.floor(l.y) + r, z: Math.floor(l.z) + r }), { includeTypes: [BIOFILM] }, true).getBlockLocationIterator();
+    const it = dim.getBlocks(new MC.BlockVolume({ x: Math.floor(l.x) - r, y: Math.floor(l.y) - r, z: Math.floor(l.z) - r }, { x: Math.floor(l.x) + r, y: Math.floor(l.y) + r, z: Math.floor(l.z) + r }), { includeTypes: BF_TYPES }, true).getBlockLocationIterator();
     let n = 0;
     for (const q of it) {
       const d = Math.hypot(q.x - l.x, q.y - l.y, q.z - l.z);
@@ -16092,7 +16230,7 @@ function nearestBiofilm(dim, l, r) {
 function biofilmGlow(dim, l, secs) {
   const r = BIOFILM_GLOW_R, until = system.currentTick + secs * 20;
   try {
-    const it = dim.getBlocks(new MC.BlockVolume({ x: Math.floor(l.x) - r, y: Math.floor(l.y) - r, z: Math.floor(l.z) - r }, { x: Math.floor(l.x) + r, y: Math.floor(l.y) + r, z: Math.floor(l.z) + r }), { includeTypes: [BIOFILM] }, true).getBlockLocationIterator();
+    const it = dim.getBlocks(new MC.BlockVolume({ x: Math.floor(l.x) - r, y: Math.floor(l.y) - r, z: Math.floor(l.z) - r }, { x: Math.floor(l.x) + r, y: Math.floor(l.y) + r, z: Math.floor(l.z) + r }), { includeTypes: BF_TYPES }, true).getBlockLocationIterator();
     let n = 0;
     for (const q of it) {
       if (Math.hypot(q.x - l.x, q.y - l.y, q.z - l.z) > r) continue;
@@ -16137,6 +16275,16 @@ function signalArrives(P) {
 function hiveWake(s, dim, byId) {
   const h = pheromone(s);
   h.v = 0;
+  // the roar only when there are Cave Critters to wake (owner, Dec 21: "random loud lighting noises" with nothing to show for it)
+  let any = false;
+  try {
+    const R0 = Math.max(s.hl.r[0], s.hl.r[1]) + 20;
+    for (const e of dim.getEntities({ type: "vc:cave_critter", location: { x: s.hl.p[0], y: s.hl.f + 10, z: s.hl.p[2] }, maxDistance: R0 })) {
+      const c = critters.get(e.id);
+      if (!c || !RAGING.includes(c.m)) any = true;
+    }
+  } catch (err) {}
+  if (!any) return;
   let target = null;
   for (const p of world.getPlayers()) {
     if (p.dimension.id !== dim.id) continue;
@@ -16219,9 +16367,14 @@ system.runInterval(() => {
           try {
             b = P.dim.getBlock({ x, y, z });
           } catch (err) {}
-          if (b && b.typeId === BIOFILM) { bd = d; best = [x, y, z]; }
+          if (b && (b.typeId === BIOFILM || b.typeId === BF_HANG)) { bd = d; best = [x, y, z]; }
         }
-    if (!best || ++P.steps > SIGNAL_MAX_STEPS) { bfPulses.splice(i, 1); if (dGoal < 12) signalArrives(P); continue; } // the strip ran out
+    if (++P.steps > SIGNAL_MAX_STEPS) { bfPulses.splice(i, 1); if (dGoal < 12) signalArrives(P); continue; }
+    if (!best) {
+      // a branch that ends: the light runs back along it and takes the next way (the network is one piece, so it always gets there)
+      if (!P.trail || !P.trail.length) { bfPulses.splice(i, 1); if (dGoal < 12) signalArrives(P); continue; }
+      best = P.trail.pop();
+    } else (P.trail || (P.trail = [])).push([P.x, P.y, P.z]);
     [P.x, P.y, P.z] = best;
     setLit(P.dim, P.x, P.y, P.z, P.yellow ? 3 : 2);
   }
@@ -16320,3 +16473,62 @@ system.runInterval(() => {
     }
   } catch (err) {}
 }, HOT_BURN_EVERY);
+// Dec 21 (owner): no water in a hot meteor, "reuse the same thing from the nether but if you're 3 blocks away from the rim then yes water can
+// be placed", and no snow at all in it or near it. A bucket of water (or of fish) poured in hisses away like in the Nether; snow, powder snow
+// and ice can't be placed; water that flows in, snow that falls and ice that forms are cleared by a slow sweep.
+const hotPast = (s, x, z) => Math.hypot(x + 0.5 - s.x, z + 0.5 - s.z) - (s.rx || s.R || 20); // how far past the crater's edge
+function hotSiteNear(dimId, x, z, pad) {
+  for (const s of loadSites()) if (s.mt === "hot" && s.d === dimId && hotPast(s, x, z) < pad) return s;
+  return null;
+}
+const HOT_WET_ITEMS = /^minecraft:(water_bucket|cod_bucket|salmon_bucket|pufferfish_bucket|tropical_fish_bucket|axolotl_bucket|tadpole_bucket)$/;
+const HOT_COLD_ITEMS = /^minecraft:(powder_snow_bucket|snow|snow_layer|ice|packed_ice|blue_ice)$/;
+const HOT_WET_BLOCKS = ["minecraft:water", "minecraft:flowing_water"];
+const HOT_COLD_BLOCKS = ["minecraft:snow_layer", "minecraft:snow", "minecraft:powder_snow", "minecraft:ice", "minecraft:frosted_ice"];
+function hiss(dim, l) {
+  try {
+    dim.playSound("random.fizz", l, { volume: 0.7, pitch: 1.8 + Math.random() * 0.6 });
+    for (let i = 0; i < 6; i++) dim.spawnParticle("minecraft:basic_smoke_particle", { x: l.x + Math.random(), y: l.y + Math.random() * 0.6, z: l.z + Math.random() });
+  } catch (err) {}
+}
+try {
+  world.beforeEvents.playerInteractWithBlock.subscribe((ev) => {
+    const it = ev.itemStack;
+    if (!it) return;
+    const wetItem = HOT_WET_ITEMS.test(it.typeId), coldItem = !wetItem && HOT_COLD_ITEMS.test(it.typeId);
+    if (!wetItem && !coldItem) return;
+    const o = { up: [0, 1, 0], down: [0, -1, 0], north: [0, 0, -1], south: [0, 0, 1], east: [1, 0, 0], west: [-1, 0, 0] }[String(ev.blockFace).toLowerCase()] || [0, 1, 0];
+    const b = ev.block, at = { x: b.x + o[0], y: b.y + o[1], z: b.z + o[2] };
+    if (!hotSiteNear(b.dimension.id, at.x, at.z, wetItem ? HOT_WATER_PAD : HOT_SNOW_PAD)) return;
+    ev.cancel = true;
+    if (!ev.isFirstEvent) return;
+    const dim = b.dimension;
+    system.run(() => hiss(dim, at));
+  });
+} catch (e) {
+  console.warn("[Cold] hot meteor water rule unavailable: " + e);
+}
+let hotSweep = 0;
+system.runInterval(() => {
+  try {
+    const players = world.getPlayers();
+    for (const s of loadSites()) {
+      if (s.mt !== "hot" || !players.some((p) => p.dimension.id === s.d && Math.hypot(p.location.x - s.x, p.location.z - s.z) < 96)) continue;
+      const dim = world.getDimension(s.d);
+      const W = Math.ceil((s.rx || s.R || 20) + HOT_SNOW_PAD);
+      const strip = 8, n = Math.ceil((2 * W + 1) / strip), k = hotSweep % n; // one strip a second, the whole zone every few seconds
+      const z0 = s.z - W + k * strip;
+      const vol = new MC.BlockVolume({ x: s.x - W, y: (s.y || 64) - 24, z: z0 }, { x: s.x + W, y: (s.y || 64) + 20, z: Math.min(s.z + W, z0 + strip - 1) });
+      let hissed = 0;
+      for (const q of dim.getBlocks(vol, { includeTypes: HOT_WET_BLOCKS.concat(HOT_COLD_BLOCKS) }, true).getBlockLocationIterator()) {
+        const b = dim.getBlock(q);
+        if (!b) continue;
+        const wetB = HOT_WET_BLOCKS.includes(b.typeId);
+        if (hotPast(s, q.x, q.z) >= (wetB ? HOT_WATER_PAD : HOT_SNOW_PAD)) continue;
+        b.setType("minecraft:air");
+        if (wetB && hissed++ < 3) hiss(dim, q);
+      }
+    }
+    hotSweep++;
+  } catch (err) {}
+}, 20);

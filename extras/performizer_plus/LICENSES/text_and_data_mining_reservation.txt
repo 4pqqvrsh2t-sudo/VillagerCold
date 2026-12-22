@@ -1,0 +1,5 @@
+=== TEXT AND DATA MINING RESERVATION ===
+
+Pursuant to Article 9 of EUPL 1.2 and Article 4(3) of Directive (EU) 2019/790, text and data mining is exclusively reserved by the Licensor; this reservation adds to EUPL 1.2. All other uses remain covered by the EUPL 1.2 licence.
+
+Effective: 2026-10-09

@@ -152,7 +152,10 @@ A new thread adds itself here in its first entry. Use the name the owner gave th
   - Really builds: at least 1 encased and 2 huddled Cave Critters.
   - The signal strip uses `{"vc:d": true}`.
 
+**Tests:** jscheck OK, audit 0/0, servertest clean (only the incubator warning). Self test on 1.26.70.3: the first run was 33/35; both failures were my own test edit, which swapped the copper plate's state into the Biofilm strip. Fixed, the second run was **35/35**. The real Hollow built 3001+ Biofilm, 295 hanging, 2 encased + 2 huddled Cave Critters, and a yellow pulse ran 23 cells and every cell went back. Released as **v0.54.0**.
+
 **Review:**
+- [Item] 4f1f90b (second pass): the Biofilm is now an irregular mesh with 2 joins per edge, and tiled 3x3 it reads as one continuous web; the silk roots are faint grey in the lower half. Both are good. I skipped per-position variants (`vc:v`, 4x the permutations) unless the owner finds it repetitive.
 - [Item] 9f2a968: the states and the 64 geometry permutations are clean, and audit is 0. I asked for a second pass on two textures:
   - the Biofilm tile is a single "+" cross, which tiles into a grid over a coated arch: it should be a denser, irregular web-film-like mesh, maybe with variations;
   - the silk roots on the grass side are solid white bars that stand out.

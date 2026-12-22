@@ -1,0 +1,280 @@
+[
+    {
+        "atlas_tile": "magma",
+        "flipbook_texture": "textures/blocks/magma",
+        "frames": [
+            0
+        ]
+    },
+    {
+        "atlas_tile": "prismarine",
+        "flipbook_texture": "textures/blocks/prismarine_rough",
+        "frames": [
+            0
+        ]
+    },
+    {
+        "atlas_tile": "sea_lantern",
+        "flipbook_texture": "textures/blocks/sea_lantern",
+        "frames": [
+            0
+        ]
+    },
+    {
+        "atlas_tile": "command_block_front",
+        "flipbook_texture": "textures/blocks/command_block_front",
+        "frames": [
+            0
+        ]
+    },
+    {
+        "atlas_tile": "command_block_back",
+        "flipbook_texture": "textures/blocks/command_block_back",
+        "frames": [
+            0
+        ]
+    },
+    {
+        "atlas_tile": "command_block_side",
+        "flipbook_texture": "textures/blocks/command_block_side",
+        "frames": [
+            0
+        ]
+    },
+    {
+        "atlas_tile": "command_block_conditional_side",
+        "flipbook_texture": "textures/blocks/command_block_conditional",
+        "frames": [
+            0
+        ]
+    },
+    {
+        "atlas_tile": "command_block_repeating_front",
+        "flipbook_texture": "textures/blocks/repeating_command_block_front",
+        "frames": [
+            0
+        ]
+    },
+    {
+        "atlas_tile": "command_block_repeating_back",
+        "flipbook_texture": "textures/blocks/repeating_command_block_back",
+        "frames": [
+            0
+        ]
+    },
+    {
+        "atlas_tile": "command_block_repeating_side",
+        "flipbook_texture": "textures/blocks/repeating_command_block_side",
+        "frames": [
+            0
+        ]
+    },
+    {
+        "atlas_tile": "command_block_repeating_conditional_side",
+        "flipbook_texture": "textures/blocks/repeating_command_block_conditional",
+        "frames": [
+            0
+        ]
+    },
+    {
+        "atlas_tile": "command_block_chain_front",
+        "flipbook_texture": "textures/blocks/chain_command_block_front",
+        "frames": [
+            0
+        ]
+    },
+    {
+        "atlas_tile": "command_block_chain_back",
+        "flipbook_texture": "textures/blocks/chain_command_block_back",
+        "frames": [
+            0
+        ]
+    },
+    {
+        "atlas_tile": "command_block_chain_side",
+        "flipbook_texture": "textures/blocks/chain_command_block_side",
+        "frames": [
+            0
+        ]
+    },
+    {
+        "atlas_tile": "command_block_chain_conditional_side",
+        "flipbook_texture": "textures/blocks/chain_command_block_conditional",
+        "frames": [
+            0
+        ]
+    },
+    {
+        "atlas_tile": "blast_furnace_front_on",
+        "flipbook_texture": "textures/blocks/blast_furnace_front_on",
+        "frames": [
+            0
+        ]
+    },
+    {
+        "atlas_tile": "smoker_front_on",
+        "flipbook_texture": "textures/blocks/smoker_front_on",
+        "frames": [
+            0
+        ]
+    },
+    {
+        "atlas_tile": "lantern",
+        "flipbook_texture": "textures/blocks/lantern",
+        "frames": [
+            0
+        ]
+    },
+    {
+        "atlas_tile": "stonecutter2_saw",
+        "flipbook_texture": "textures/blocks/stonecutter2_saw",
+        "frames": [
+            0
+        ]
+    },
+    {
+        "atlas_tile": "campfire_log_lit",
+        "flipbook_texture": "textures/blocks/campfire_log_lit",
+        "frames": [
+            0
+        ]
+    },
+    {
+        "atlas_tile": "crimson_log_side",
+        "flipbook_texture": "textures/blocks/huge_fungus/crimson_log_side",
+        "frames": [
+            0
+        ]
+    },
+    {
+        "atlas_tile": "warped_stem_side",
+        "flipbook_texture": "textures/blocks/huge_fungus/warped_stem_side",
+        "frames": [
+            0
+        ]
+    },
+    {
+        "atlas_tile": "respawn_anchor_top",
+        "flipbook_texture": "textures/blocks/respawn_anchor_top",
+        "frames": [
+            0
+        ]
+    },
+    {
+        "atlas_tile": "respawn_anchor_top",
+        "flipbook_texture": "textures/blocks/respawn_anchor_top",
+        "frames": [
+            0
+        ]
+    },
+    {
+        "atlas_tile": "respawn_anchor_top",
+        "flipbook_texture": "textures/blocks/respawn_anchor_top",
+        "frames": [
+            0
+        ]
+    },
+    {
+        "atlas_tile": "respawn_anchor_top",
+        "flipbook_texture": "textures/blocks/respawn_anchor_top",
+        "frames": [
+            0
+        ]
+    },
+    {
+        "atlas_tile": "respawn_anchor_top",
+        "flipbook_texture": "textures/blocks/respawn_anchor_top_off",
+        "frames": [
+            0
+        ]
+    },
+    {
+        "atlas_tile": "sculk_sensor_tendril_active",
+        "flipbook_texture": "textures/blocks/sculk_sensor_tendril_active",
+        "frames": [
+            0
+        ]
+    },
+    {
+        "atlas_tile": "sculk_sensor_tendril_inactive",
+        "flipbook_texture": "textures/blocks/sculk_sensor_tendril_inactive",
+        "frames": [
+            0
+        ]
+    },
+    {
+        "atlas_tile": "sculk",
+        "flipbook_texture": "textures/blocks/sculk",
+        "frames": [
+            0
+        ]
+    },
+    {
+        "atlas_tile": "sculk_vein",
+        "flipbook_texture": "textures/blocks/sculk_vein",
+        "frames": [
+            0
+        ]
+    },
+    {
+        "atlas_index": 1,
+        "atlas_tile": "sculk_catalyst_side",
+        "atlas_tile_variant": 1,
+        "flipbook_texture": "textures/blocks/sculk_catalyst_side_bloom",
+        "frames": [
+            0
+        ]
+    },
+    {
+        "atlas_index": 1,
+        "atlas_tile": "sculk_catalyst_top",
+        "atlas_tile_variant": 1,
+        "flipbook_texture": "textures/blocks/sculk_catalyst_top_bloom",
+        "frames": [
+            0
+        ]
+    },
+    {
+        "atlas_tile": "copper_lantern",
+        "flipbook_texture": "textures/blocks/copper_lantern",
+        "frames": [
+            0
+        ]
+    },
+    {
+        "atlas_tile": "exposed_copper_lantern",
+        "flipbook_texture": "textures/blocks/exposed_copper_lantern",
+        "frames": [
+            0
+        ]
+    },
+    {
+        "atlas_tile": "oxidized_copper_lantern",
+        "flipbook_texture": "textures/blocks/oxidized_copper_lantern",
+        "frames": [
+            0
+        ]
+    },
+    {
+        "atlas_tile": "weathered_copper_lantern",
+        "flipbook_texture": "textures/blocks/weathered_copper_lantern",
+        "frames": [
+            0
+        ]
+    },
+    {
+        "atlas_tile": "soul_lantern",
+        "flipbook_texture": "textures/blocks/soul_lantern",
+        "frames": [
+            0
+        ]
+    },
+    {
+        "atlas_index": 1,
+        "atlas_tile": "firefly_bush",
+        "flipbook_texture": "textures/blocks/firefly_bush_firefly",
+        "frames": [
+            0
+        ]
+    }
+]
