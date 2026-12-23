@@ -261,7 +261,8 @@ allsrc='\n'.join(S.values())
 props=set()
 for e in ents.values():
     props|=set(e['description'].get('properties',{}))
-defined=known|set(ents)|props|set(parts)
+fogs={J[f]['minecraft:fog_settings']['description']['identifier'] for f in J if 'minecraft:fog_settings' in J[f]}
+defined=known|set(ents)|props|set(parts)|fogs
 for b in blocks.values():defined|=set(b['description'].get('states',{}))
 used=set(re.findall(r'["\'`](vc:[a-z0-9_]+)["\'`]',allsrc))
 dynprops=set(re.findall(r"""(?:get|set)DynamicProperty\(\s*["'`](vc:[a-z0-9_]+)""",allsrc))|set(re.findall(r"""(?:get|set)Property\(\s*["'`](vc:[a-z0-9_]+)""",allsrc))

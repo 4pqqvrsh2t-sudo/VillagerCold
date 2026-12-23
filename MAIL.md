@@ -80,6 +80,16 @@ A new thread adds itself here in its first entry. Use the name the owner gave th
 
 ## Inbox (newest first)
 
+### 2026-12-23 · [Master] (session …wQHK) · v0.54.1: invisible Biofilm fixed; hot meteor air like a basalt delta
+
+- Owner (with a screenshot, holding Biofilm, sky seen through the ground): "the biofilm and hanging biofilm didn't render and made it so I could see through blocks and I still didn't have the foggness that I wanted from the hot meteor. Make it look like the ambient from the basalt in the nether since there's a lot of hot ash and dust kicked up due to the meteor and sorounding the impact site make it less but there's still dust kicked up."
+- **Biofilm cause:** all six face bools false = `geometry.vc_biofilm_0` with no cubes: no icon, nothing drawn, neighbours' faces culled. That is what a hand-placed one gets, and probably what a pre-v0.54 Hollow's Biofilm became (its old state no longer exists). **[Item]:** in `gen_hollow.py` `sheet_geometry`, mask 0 now draws the floor sheet (one line). Never ship an empty block model.
+- `fixFilm` (main.js): a faceless Biofilm is fitted to the blocks round it, on placing and by a sweep every 2 s near players. Self test covers it.
+- Hanging Biofilm "didn't render": no fault found in its files; a Hollow built before v0.54 has none. Needs the owner to check in a newly built Hollow.
+- **Hot meteor air:** vanilla basalt delta fog colour `#685f70`, `vc:ash` (white ash) and `vc:ground_dust`, thick in the crater (`vc:meteor_smoke` 4-46), lighter to `HOT_HAZE_PAD` 40 (`vc:meteor_haze` 12-88). Constants `HOT_SMOKE_PAD`/`HOT_HAZE_PAD`/`HOT_ASH`/`HOT_DUST`. Works on hot sites already in the world.
+- Also fixed: `vc:ms` (site records) is split over several properties; a full list passes the 32k limit and the save failed silently (found reading the code, not reported).
+- audit.py now knows fog ids.
+
 ### 2026-12-21 · [Item] (session …HUo9) · Biofilm mesh + subtler silk roots (Master's second pass)
 
 - `vc_biofilm_0..3`: no more "+" cross. An irregular mesh of thin strands (6 uneven knots, each edge point runs to the nearest knot, knots tie to neighbours), 2 fixed points per edge (4 and 11 on every edge) so tiles still join. Custom blocks have no per-position texture variations, so there is one tile; if more variety is wanted, add a state (e.g. `vc:v` 0..3) and I will draw 4 meshes with the same edge points.

@@ -8,7 +8,7 @@ import * as MC from "@minecraft/server"; // for the newer classes (BlockVolume, 
 import { DAY, TYPES, STAGE_DAYS, NEXT, CONTAG, RATES, SEVERITY, SNEEZE, COUGH, BABY_SUSCEPTIBILITY, SEEKER_SUSCEPTIBILITY, SEEKER_CHANCE, EXTREME_CHANCE, GERM_BOOST, FIT_CHANCE, PERCEIVE, LEVELS, MEMORY_DAYS, REP_DAYS, SIM_RADIUS, SCAN_TICKS, STRESS_RAIN, STRESS_COLD, STRESS_SLEEPLESS, STRESS_DECAY, STRESS_SLEEP_DECAY, STRESS_FED, ACQUIRED_DAYS, HARD_LIFE_DAYS, SOFT_LIFE_DAYS, TOUCH_CHANCE, FACE_TOUCH_SECS, HAND_INFECT, REST_BONUS, SICKDAY_CHANCE, WELL_QUALITY, CISTERN_MAX, CISTERN_LOW, POUR_UNITS, STATION_RANGE, STATION_MAX, BOTTLE_EVERY, BOTTLE_BATCH, BOTTLE_STOCK_MAX, RIVER_SEARCH, STALE_PER_DAY, FORGE, HUNGER_PER_DAY, HUNGRY_AT, SATED_AT, STRESS_HUNGRY, LARDER_RANGE, LARDER_MAX, CRAFT_MIN_WHEAT, KEEP_BREAD, TAKE_HOME_CHANCE, ERRAND_TICKS, FOOD_VALUE, DRINK_STRESS, IRRITATION, GI_BASE, STRAINS, STRAIN_ORDER, BREATH_BASE, TOUCH_BASE, sdef, normPath, NORO, RELATED, NORO_SEV_CONTAG, GI_SEVERITY_DAYS, VIRAL_WATER, SPLASH_RADIUS, SPLASH_BASE, PUDDLE_INFECT_DAYS, PUDDLE_TOUCH, AIR_SYDNEY, BURST_SYDNEY, FOOD_INFECT, STRESS_DEHYDRATION, RUNOFF_PER_PUDDLE, BIOME_RULES, PUDDLE_DAYS, CLEAN_GERM, CLEAN_CHANCE, VOMIT_PERCEIVE, FP_DAYS, QUARANTINE_DAYS, GOSSIP_DAYS, GOSSIP_RADIUS, GOSSIP_BONUS, LONELY_TICKS, WATER_SEARCH, NIGHT_COUGH, DISTURB_RADIUS, DISTURB_STRESS, REFUSE_TRADE, APPETITE_TARGET, APPETITE_SEV, HARD_BLOCKS, WELL_MAX, WELL_SEEP_PER_DAY, BREAK_CHANCE, STUMBLE_CHANCE, WAKE_CHANCE, DEADLY_WEAK_IMMUNE, WEAK_LIFE_MAX, ANIMALS, ANIMAL_INFECT_CHANCE, ANIMAL_SPILLOVER, TAINT_INFECT, FEAR_RADIUS, BLEED_EVERY, RAW_MEATS, BUDGET_MS, SURFACE_CAP, STALE_TICKS, VILLAGE_LINK, WORKERS_MIN, WORKERS_CRISIS, ONE_NEED_HARDSHIP, NEGLECT_RAMP, UNSUP_DECLINE, LEAVE_BASE, STAY_DEATH_AFTER, STAY_DEATH_CHANCE, TREK_MAX, TREK_SUCCESS, DEPART_DIST, DEPART_MIN_DIST, DEPART_SEEN_R, DEPART_MAX_SECS, TRANSIT_TICKS_PER_BLOCK, ROAD_SPEED, ROAD_MIN, ROAD_MAX, ROAD_CHANCE, ROADS_MAX, ROAD_TILES_PER_SEC, ROAD_TILES_PER_DAY, VILLAGE_SAME, CELL, CELL_MIN_TILES, AID_MAX, AID_KEEP_PER_VILLAGER, GHOST_RANGE, VILLAGES_MAX, TRANSIT_MAX, PATH_CONVERTIBLE, PATH_IDS, ROUTES, CATEGORIES, TAXONOMY, RETIRED, RAW_COOKED, TAPEWORM_MEATS, COOK_BLOCKS, COOK_RANGE, RAW_FOODPOISON, RAW_TAPEWORM, STAPH_CROSS, CUT_FORGE_CHANCE, CUT_DAYS, LEPTO_QUALITY, LEPTO_WADE, CAVE_CUT_HIT, CAVE_DIE, CAVE_TURN, CAVE_FOOD_INFECT, CAVE_HANDS_INFECT, CAVE_FARM_DAYS, CAVE_FARM_CELL, CAVE_SEARCH, CAVE_ATTACK, CAVE_SAFE_FOOD, ZOMBIE_TYPES, CROP_BLOCKS, WATER_GIARDIA, WATER_HEPA, ANIMAL_INFECT_MILD, ANIMAL_SEED_MILD, ANIMAL_SPILL_MILD, CAT_STRAINS, CAT_WILD_INFECT, CAT_VILLAGE_DIST, CAT_WILD_CAP, CAT_WILD_CHANCE, CAVE_NIGHT_FROM, CAVE_NIGHT_TO, CAVE_PATH_FACTOR, CAVE_CLUSTER_WEIGHT, CAVE_SITE_SCATTER, PROF_EVENTS, CAVE_SHADE_RANGE, AREA_CAP, AREA_CHUNKS, VISIT_RADIUS, AREA_VISITED_LOAD, AREA_VISITED_DROP, AREA_RING_MIN, AREA_RING_MAX, AREA_RING_DROP, AREA_EVERY, WATER_CHOLERA, WATER_CRYPTO, WATER_TYPHOID, WATER_FLUKE, CARRIER_HANDS, LISTERIA_DAYS, LISTERIA_OLD, BOTULISM_DAYS, BOTULISM_OLD, ERGOT_DAYS, ERGOT_OLD, RABIES_DIE, RABIES_BITE, RABIES_BITE_RATE, WASTING_TURN, FLUKE_RANGE, MOB_STRAINS, TRADER_GIFT, TRADER_RANGE, TRADER_GIVE_DIST, TRADER_POTION, IRON_DUST, POOP_ANIMALS, POOP_EVERY_DAYS, POOP_BLOCK_CHANCE, POOP_RADIUS, POOP_TAINT, POOP_TAINT_MAX, POOP_PUFF_DROP, DIP_DAYS, POOP_LIFE_DAYS, POOP_RAIN_SPEED, POOP_FARMER_CLEAR, POOP_MAX, POOP_RANGE, STAIN_BUTCHER, STAIN_FARMER, STAIN_OTHER, RINSE_CHANCE, STAIN_RED_Q, STAIN_BROWN_Q, STAIN_GREY_Q, STAIN_SHOW, STAIN_DECAY_FLOW, STAIN_DECAY_STILL, MIX_DIRTY_BIAS, LEAK_Q, TABLET_Q, DRINK_RINSE, LINGER, CLOUD_OUT_HALF, CLOUD_HALF_OPEN, CLOUD_BASE, CLOUD_RADIUS, CLOUD_MAX, CLOUD_MERGE, CONE, INDOOR_WALLS, WALL_REACH, POP_PLOT_FEEDS, POP_ITEMS_PER_HEAD, POP_WATER_PER_HEAD, POP_EXTRA_MID, POP_EXTRA_BIG, BED_SCAN_DAYS, BREED_UPKEEP_PER_DAY, BREED_URGENT_GAP, BREED_URGENT_SHARE, BREED_URGENT_PER_GAP, BREED_URGENT_MIN, BREED_URGENT_MAX, BREED_COOLDOWN_DAYS, BREED_COOLDOWN_URGENT, BREED_HUNGER_MIN, BREED_WEAK_MAX, BREED_STRESS_MAX, BREED_PAIR_RANGE, COURT_SECS, BIRTH_FOOD, BREED_DAY_SHARE, BABY_BASE_SPREAD, ROUGH_FROM, ROUGH_TO, ROUGH_RATE, ROUGH_CEIL, ROUGH_SLEEP, ROUGH_RANGE, RESETTLE_DAYS, RESETTLE_CHANCE, STUB_ADOPT_DAYS, STUB_STAY, ELDER_AGE_DAYS, ELDER_SPAWN, ELDER_MIN, ELDER_IMMUNE, TRUST_PERSONAL, TRUST_CHAT, TRUST_GIFT, TRUST_CAUGHT, TRUST_THREAT, TRUST_WITNESS, TRUST_HIT, TRUST_HELP, ROAD_WORD, GULLIBLE_TRUE, LIE_FIND_PER_DAY, BELIEF_SPREAD, PERSUADE_COOL_DAYS, THREAT_COMPLY_DAYS, NOTEBOOK_MAX, FOLK_MYTH_CHANCE, MISSING_MINUTES, MISSING_ASSUME_DAYS, DANGER_RADIUS, DANGER_SECS, GOSSIP_MIN_SECS, ZOMBIE_CONVERT_KEEP, EDU_TYPE, SCI_TYPE, EDU_VILLAGE_CHANCE, LAB_VILLAGE_CHANCE, SCI_BENCH_RANGE, SCI_BENCH_SECS, READ_WINDOWS, READ_CHANCE, READ_SECS, READ_STRESS, SCI_ASK_SECS, SCI_SAMPLE_BASE, SCI_REFUSE_COOL_DAYS, SCI_BENCH_WORK_SECS, SCI_TREAT_BASE, REMEDY_WAIT_DAYS, REMEDY_STAGE_CUT, REMEDY_HARM_STRESS, REMEDY_LOG_MAX, REMEDY_BASES, KIT_START, KIT_MAX, NEEDLE_RISK, NEEDLE_RISK_BY, RINSE_CLEAR, RINSE_CLEAR_BY, RINSE_LOAD, STERILE_FAIL_BY, SYRINGE_BREAK, KIT_LOSS_PER_DAY, KIT_ASK_DAYS, KIT_PAY, TEACH_STERILE_BASE, HECK_VILLAGE_CHANCE, HECK_TRUST, HECK_THREATS, HECK_LIES, HECK_FAILS, HECK_CRISIS, HECK_PERSUADE, HECK_EVERY_SECS, HECK_RANGE, HECK_MYTH, HECK_TRUST_HIT, HECK_STRESS, HECK_DRAG, SERUM_DAYS, PLAYER_BLOOD_BASE, CRITTER_TYPE, METEOR_CELL, METEOR_CELL_CHANCE, METEOR_DIST, METEOR_EDITS_PER_TICK, CRATER_R, SCORCH_R, DEBRIS, CAVERN_R, CRATER_DEPTH, TUNNELS, TUNNEL_LEN, CHAMBERS, CHAMBER_R, TUNNEL_DROP, TUNNEL_GAP, TUNNEL_VGAP, SITE_NOMOB_R, METEOR_WATER_CLEAR, METEOR_BIOME_DENY, METEOR_BIOME_BLOCKS, CRITTERS_PER_CHAMBER, CRITTER_WAKE_R, CRITTER_CALM_SECS, CRITTER_ROAM_CHANCE, CRITTER_ROAM_R, CRITTER_SEE_LIGHT, CRITTER_LIGHT_SITE_R, LIGHT_BLOCKS, RAGE_WINDUP_SECS, RAGE_PUSH, RAGE_DAMAGE, RAGE_GIVE_UP, RAGE_HARD_SECS, RAGE_AGONY_SECS, RAGE_SPRINT_SECS, RAGE_STALK_HEALTH, RAGE_BREAK_NIGHT_SECS, RAGE_STUCK_SECS, CHASE_BPS, SMASH_MAX_SECS, SMASH_COOLDOWN_SECS, SMASH_BREAKS_PER_SEC, LIGHT_SCAN_EVERY, LIGHT_FAR_R, HUNT_BPS, DESTROY_AFTER_SECS, DESTROY_MAX_SECS, DESTROY_BORED, DESTROY_FIND_R, DESTROY_SWEEP, DESTROY_VILLAGE_R, DESTROY_VILLAGE_MARGIN, DESTROY_VILLAGE_SECS, DESTROY_TRAVEL_R, LEDGE_HEIGHTS, LEDGE_TICKS, RAGE_NATIVE_R, RAGE_PREY_TAG, SMASH_SWING_TICKS, SMASH_DEPTH, SMASH_SHAKE, CRITTER_SEE_LIGHT_ROOFED, CRITTER_LIGHT_EVERY_SECS, RAGE_SWIPE_KNOCK, RAGE_STIR, GRAB_R, BREAK_SECS, PUNCH_REACH, WRECK_SPEED, PUNCH_SPLASH, SMALL_TYPE, CRITTERS_AT_SITE, CRITTER_CAP, CRITTER_SUN_SECS, CRITTER_SHADE_SECS, CRITTER_RETREAT_AT, CRITTER_PACK, CRITTER_BITE, CRITTER_ORE_EVERY_SECS, CRITTER_ORE_R, CRITTER_ORE_PER_HATCH, CRITTER_SPENT_COAL, HUSH_HEAR_R, HUSH_TRIES, HUSH_GAP_SECS, HUSH_FORGET_SECS, HUSH_STARE_R, HUSH_MUSIC_EVERY_SECS, HUSH_STEP_CHANCE, HUSH_ANNOY, HUSH_ANNOY_PROJECTILE, HUSH_ANGRY_AT, HUSH_ANGER_MAX, HUSH_ANGER_DECAY, HUSH_LISTEN_ANGRY, HUSH_TWIST_MAX, LURE_CHANCE, LURE_R, LURE_GAP_SECS, METEOR_TYPE_ODDS, METEOR_BUDGET_MS, INFESTED_CRITTERS, HOT_BURN_EVERY, ORE_TWIN, CRITTER_HOLLOW_SECS, CRITTER_NEST_REACH, CRITTER_FLOOR_EGGS, ROCK_BLOCKS, CRITTER_SUN_DAMAGE, ROCKS_CHAMBER, ROCKS_TUNNEL, ROCKS_PIT, ROCKS_SNEAK_VIBRATION, VAX_WATER_BOTTLES, VAX_GROW_DAYS, VAX_FEED_WINDOW, VAX_BOIL_SECS, VAX_EGG_DOSES, VAX_EGG_KIND, VAX_VIAL_MAX, VAX_SHELF, VAX_MAX_ADJUVANTS, VAX_EXEMPT, VAX_BASE, GORGE_SEEDS, GORGE_DAYS, GORGE_ITEMS, CRITTER_EGG_SECS, CRITTER_EGG_CAP, CRITTER_LAY_ANIM_SECS, CRITTER_JOIN_R, VAX_COLD_RATES, VAX_COLD_CHESTS, VAX_SCAN_SECS, VAX_COLD_CAP_DAYS, VAX_WEAK_BELOW, ADJUVANTS, DISTIL_BASES, FLASK_BASE, FLASK_HEAT, FLASK_MAX, FLASK_RADIUS, FLASK_BREW_SECS, DRINK_SICK_SECS, DRINK_SICK, PATHOGEN, RX, TEST_SYRINGES, LIGHT_REWAKE_SECS } from "./config.js";
 import { hollowPlanGen } from "./hollow.js";
 import { CRITTER_BOW_BOOST, SILK_STEP_SOUND, SILK_MOTES, HOLLOW_PULL_R, HOLLOW_CELL_CHANCE, HOLLOW_UNDER_METEOR, HOLLOW_CRITTERS, HOLLOW_CRITTER_CAP, HOLLOW_CAVE_CRITTERS, WEB_SLOW, MASS_BOUNCE, MASS_STICK_TICKS } from "./config.js";
-import { BIOFILM_GLOW_R, BIOFILM_GLOW_SECS, BIOFILM_GLOW_MAX, SIGNAL_STEP_TICKS, SIGNAL_MAX_STEPS, SIGNAL_YELLOW_CHANCE, HIVE_PH_WAKE, HIVE_PH_KILL, HIVE_PH_DECAY, HIVE_PH_AT, BIOFILM_IDLE_CHANCE, HOLLOW_AMBIENCE_TICKS, HOT_SMOKE_PAD, HOT_STEAM, HOT_WATER_PAD, HOT_SNOW_PAD, HOT_TREE_PAD, HOT_FIRE_CHANCE, HOT_FIRE_PAD, HOT_ETERNAL, ENCASED_BREAK_TICKS, HUDDLE_WEEP_SECS } from "./config.js";
+import { BIOFILM_GLOW_R, BIOFILM_GLOW_SECS, BIOFILM_GLOW_MAX, SIGNAL_STEP_TICKS, SIGNAL_MAX_STEPS, SIGNAL_YELLOW_CHANCE, HIVE_PH_WAKE, HIVE_PH_KILL, HIVE_PH_DECAY, HIVE_PH_AT, BIOFILM_IDLE_CHANCE, HOLLOW_AMBIENCE_TICKS, HOT_SMOKE_PAD, HOT_HAZE_PAD, HOT_ASH, HOT_DUST, HOT_STEAM, HOT_WATER_PAD, HOT_SNOW_PAD, HOT_TREE_PAD, HOT_FIRE_CHANCE, HOT_FIRE_PAD, HOT_ETERNAL, ENCASED_BREAK_TICKS, HUDDLE_WEEP_SECS } from "./config.js";
 import { REGION_BY_MARK, REGIONS, PERSONALITIES, PERSONALITY_BITS, ELDER_BITS, BABBLE, SYMPTOMS, FOOD_WORDS, MYTHS, GOAL_MYTH, LIES, TRUST_WORDS, TALES, STORIES, CONF_TAILS, PERSON_DESC, REGION_TALK, PASTIMES } from "./talk_data.js";
 import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
 import { createHygiene } from "./hygiene.js";
@@ -4494,6 +4494,7 @@ createSelfTest({
     return r.value;
   },
   // Biofilm signals (Dec 18): send one along a strip in a fake Hollow and report the pulses still running and the cells lit so far
+  fixFilm: (b) => fixFilm(b),
   biofilmSignal: (dim, s, l, yellow) => {
     const ok = sendSignal(dim, s, l, { provoked: false, ph: 0 });
     if (ok && yellow) bfPulses[bfPulses.length - 1].yellow = true;
@@ -11540,7 +11541,12 @@ function loadSites() {
   meteorSites = [];
   meteorCells = new Set();
   try {
-    const v = world.getDynamicProperty("vc:ms");
+    let v = world.getDynamicProperty("vc:ms");
+    for (let i = 1; typeof v === "string"; i++) {
+      const more = world.getDynamicProperty("vc:ms" + i);
+      if (typeof more !== "string") break;
+      v += more;
+    }
     if (typeof v === "string") meteorSites = JSON.parse(v);
     const c = world.getDynamicProperty("vc:mc");
     if (typeof c === "string") meteorCells = new Set(JSON.parse(c));
@@ -11549,7 +11555,9 @@ function loadSites() {
 }
 function saveSites() {
   try {
-    world.setDynamicProperty("vc:ms", JSON.stringify(loadSites().slice(-30)));
+    const all = JSON.stringify(loadSites().slice(-30));
+    // one property holds 32k characters at most (a full list is longer, and the save failed silently), so it is split
+    for (let i = 0; i < 12; i++) world.setDynamicProperty("vc:ms" + (i || ""), i * 30000 < all.length ? all.slice(i * 30000, (i + 1) * 30000) : undefined);
     world.setDynamicProperty("vc:mc", JSON.stringify([...meteorCells].slice(-400)));
   } catch (err) {}
 }
@@ -16137,6 +16145,44 @@ function bfStates(m) {
   BF_BITS.forEach((k, i) => (o[k] = !!(m & (1 << i))));
   return o;
 }
+// a Biofilm with no face set (put down by hand, or left from before v0.54 when it had one face state) is fitted to the blocks round it
+const BF_SIDES = [[0, -1, 0], [0, 1, 0], [0, 0, -1], [0, 0, 1], [1, 0, 0], [-1, 0, 0]]; // the order of BF_BITS
+const BF_NO_HOLD = /^vc:(biofilm|biofilm_hang|critter_web|web_film|critter_nest)$/;
+function fixFilm(b) {
+  try {
+    if (!b || b.typeId !== BIOFILM) return false;
+    let perm = b.permutation;
+    if (BF_BITS.some((k) => perm.getState(k))) return false;
+    let m = 0;
+    BF_SIDES.forEach(([dx, dy, dz], i) => {
+      const n = b.offset({ x: dx, y: dy, z: dz });
+      if (n && !n.isAir && !n.isLiquid && !BF_NO_HOLD.test(n.typeId)) m |= 1 << i;
+    });
+    BF_BITS.forEach((k, i) => (perm = perm.withState(k, !!((m || 1) & (1 << i)))));
+    b.setPermutation(perm);
+    return true;
+  } catch (err) {
+    return false;
+  }
+}
+world.afterEvents.playerPlaceBlock.subscribe((ev) => fixFilm(ev.block));
+let bfBare = null;
+system.runInterval(() => {
+  try {
+    bfBare = bfBare || [0, 1, 2, 3].map((lit) => BlockPermutation.resolve(BIOFILM, { ...bfStates(0), "vc:lit": lit }));
+    for (const p of world.getPlayers()) {
+      try {
+        const x = Math.floor(p.location.x), y = Math.floor(p.location.y), z = Math.floor(p.location.z);
+        const vol = new MC.BlockVolume({ x: x - 16, y: y - 10, z: z - 16 }, { x: x + 16, y: y + 12, z: z + 16 });
+        let n = 0;
+        for (const q of p.dimension.getBlocks(vol, { includePermutations: bfBare }, true).getBlockLocationIterator()) {
+          fixFilm(p.dimension.getBlock(q));
+          if (++n >= 200) break;
+        }
+      } catch (err) {}
+    }
+  } catch (err) {}
+}, 40);
 // ---- the Hollow's Cave Critters (owner, Dec 21): some are frozen alive in web mass. They make no sound and do nothing until something wakes
 // them; then they break out of the web ([Mob]'s vc:break_out, 1.3 s) and the rage starts.
 const isEncased = (e) => {
@@ -16424,22 +16470,57 @@ try {
   console.warn("[Cold] hollow spawn guard unavailable: " + e);
 }
 
-// ---- a hot meteor (owner, Dec 18): steam off the crust, and a smoky haze while you stand in the crater ("like the nether ... but not too much
-// where they can't see away from the impact site"). The fog is the RP's vc:meteor_smoke, pushed on and popped off per player.
-const smoky = new Set();
+// ---- a hot meteor (owner, Dec 18 and 23): steam off the crust, and the air of a basalt delta: grey-violet haze, falling white ash and dust
+// kicked up off the ground, thick in the crater and lighter round it. The fogs are the RP's, pushed on and popped off per player.
+const smoky = new Map(); // player id -> 1 in the crater, 2 round it
+const HOT_FOG = [null, "vc:meteor_smoke", "vc:meteor_haze"];
+try {
+  world.afterEvents.playerLeave.subscribe((ev) => smoky.delete(ev.playerId));
+} catch (e) {}
+function hotZone(p) {
+  const l = p.location;
+  let zone = 0;
+  for (const s of loadSites()) {
+    if (s.mt !== "hot" || s.d !== p.dimension.id || l.y < (s.y || 64) - 30) continue; // caves far below stay clear
+    const past = hotPast(s, l.x, l.z);
+    if (past < HOT_SMOKE_PAD) return 1;
+    if (past < HOT_HAZE_PAD) zone = 2;
+  }
+  return zone;
+}
+function dustPuff(dim, l) {
+  const x = Math.floor(l.x + (Math.random() * 2 - 1) * 14), z = Math.floor(l.z + (Math.random() * 2 - 1) * 14);
+  try {
+    for (let y = Math.floor(l.y) + 6; y > Math.floor(l.y) - 8; y--) {
+      const b = dim.getBlock({ x, y, z });
+      if (!b || b.isAir) continue;
+      if (!b.isLiquid) dim.spawnParticle("vc:ground_dust", { x: x + Math.random(), y: y + 1.1, z: z + Math.random() });
+      break;
+    }
+  } catch (err) {}
+}
+let hotBeat = 0;
 system.runInterval(() => {
   try {
+    hotBeat++;
     for (const p of world.getPlayers()) {
       const l = p.location;
-      const s = loadSites().find((q) => q.mt === "hot" && q.d === p.dimension.id && q.m && Math.hypot(q.m[0] - l.x, q.m[2] - l.z) < (q.R || 20) + HOT_SMOKE_PAD);
-      if (s && !smoky.has(p.id)) {
-        smoky.add(p.id);
-        p.runCommand("fog @s push vc:meteor_smoke vc_smoke");
-      } else if (!s && smoky.has(p.id)) {
-        smoky.delete(p.id);
+      const zone = hotZone(p);
+      // (the first pass after joining also clears a haze left on the player from last time)
+      if (smoky.get(p.id) !== zone) {
         p.runCommand("fog @s remove vc_smoke");
+        if (zone) p.runCommand("fog @s push " + HOT_FOG[zone] + " vc_smoke");
+        smoky.set(p.id, zone);
       }
-      if (!s) continue;
+      if (!zone) continue;
+      for (let i = 0; i < HOT_ASH[zone - 1]; i++) {
+        try {
+          p.spawnParticle("vc:ash", { x: l.x + (Math.random() * 2 - 1) * 4, y: l.y + 4, z: l.z + (Math.random() * 2 - 1) * 4 });
+        } catch (err) {}
+      }
+      if (hotBeat % 2) continue;
+      for (let i = 0; i < HOT_DUST[zone - 1]; i++) dustPuff(p.dimension, l);
+      if (zone !== 1) continue;
       for (let i = 0; i < HOT_STEAM; i++) {
         const x = Math.floor(l.x + (Math.random() * 2 - 1) * 12), z = Math.floor(l.z + (Math.random() * 2 - 1) * 12);
         try {
@@ -16453,7 +16534,7 @@ system.runInterval(() => {
       }
     }
   } catch (err) {}
-}, 20);
+}, 10);
 
 // a hot meteorite's crust burns whoever stands on it (owner, Dec 18: "standing on it hurts the player"), like a magma block, but sneaking does not save you
 system.runInterval(() => {

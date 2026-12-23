@@ -1,12 +1,40 @@
 {
   "format_version": "1.16.100",
   "minecraft:fog_settings": {
-    "description": { "identifier": "vc:meteor_smoke" },
+    "description": {
+      "identifier": "vc:meteor_smoke"
+    },
     "distance": {
-      "air": { "fog_start": 6, "fog_end": 58, "fog_color": "#4b4541", "render_distance_type": "fixed" },
-      "water": { "fog_start": 0, "fog_end": 40, "fog_color": "#2f3a3a", "render_distance_type": "fixed" },
-      "lava": { "fog_start": 0, "fog_end": 2, "fog_color": "#992d06", "render_distance_type": "fixed" },
-      "lava_resistance": { "fog_start": 0, "fog_end": 6, "fog_color": "#992d06", "render_distance_type": "fixed" }
+      "air": {
+        "fog_start": 4,
+        "fog_end": 46,
+        "fog_color": "#685f70",
+        "render_distance_type": "fixed"
+      },
+      "water": {
+        "fog_start": 0,
+        "fog_end": 40,
+        "fog_color": "#2f3a3a",
+        "render_distance_type": "fixed"
+      },
+      "lava": {
+        "fog_start": 0,
+        "fog_end": 2,
+        "fog_color": "#992d06",
+        "render_distance_type": "fixed"
+      },
+      "lava_resistance": {
+        "fog_start": 0,
+        "fog_end": 6,
+        "fog_color": "#992d06",
+        "render_distance_type": "fixed"
+      },
+      "weather": {
+        "fog_start": 4,
+        "fog_end": 46,
+        "fog_color": "#685f70",
+        "render_distance_type": "fixed"
+      }
     }
   }
 }

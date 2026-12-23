@@ -550,6 +550,10 @@ export function createSelfTest(ctx) {
       if (left) return left + " cells left lit after the pulse passed";
       const n = ctx.biofilmGlow(dim, { x: bx + 5, y: Y, z: bz });
       if (n < 10) return "glow lit only " + n;
+      const bare = dim.getBlock({ x: bx + 2, y: Y, z: bz + 2 });
+      bare.setType("vc:biofilm");
+      ctx.fixFilm(bare);
+      if (bare.permutation.getState("vc:d") !== true) return "a Biofilm with no face was not fitted to the floor";
       try { dim.runCommand("tickingarea remove vctest6"); } catch (err) {}
       return "a yellow pulse ran " + lit + " cells to the pouch and every cell went back; the glow took " + n + " cells";
     });

@@ -350,8 +350,9 @@ def sheet_geometry(mask):
     """One thin sheet per set face (bits d u n s e w). 'On the solid block below' = a sheet on the cell floor, etc."""
     order = [("d", "up"), ("u", "down"), ("n", "south"), ("s", "north"), ("e", "west"), ("w", "east")]   # state -> gh.panel_box key
     cubes = []
+    draw = mask or 1   # never an empty model: with no face set it was invisible and the phone cut away the blocks behind it
     for i, (st, key) in enumerate(order):
-        if mask >> i & 1:
+        if draw >> i & 1:
             o, sz = gh.panel_box(key, 0.2)
             dims = {"north": (sz[0], sz[1]), "south": (sz[0], sz[1]), "east": (sz[2], sz[1]), "west": (sz[2], sz[1]), "up": (sz[0], sz[2]), "down": (sz[0], sz[2])}
             cubes.append({"origin": o, "size": sz, "uv": {d: {"uv": [0, 0], "uv_size": list(dims[d])} for d in dims}})

@@ -1277,7 +1277,12 @@ export const HIVE_PH_DECAY = 2.5 / 300; // lost a second: one wake and kill fade
 export const HIVE_PH_AT = 3.5; // the hive wakes at this much (a second wake and kill within a few minutes)
 export const BIOFILM_IDLE_CHANCE = 0.05; // a second, per Hollow with a player inside: a random pulse ("every now and then you'll see a random pulse")
 export const HOLLOW_AMBIENCE_TICKS = 700; // the eerie loop over the Hollow's ground (vc.hollow.ambience, 30 s) starts again this often
-export const HOT_SMOKE_PAD = 14; // a hot meteor's smoke fog reaches this far past its crater (owner: "smoky and kinda foggy like the nether ... but not too much")
+// Dec 23 (owner): "make it look like the ambient from the basalt in the nether since there's a lot of hot ash and dust kicked up ... and
+// surrounding the impact site make it less but there's still dust kicked up". Two zones: the crater (thick) and the ground round it (light).
+export const HOT_SMOKE_PAD = 4; // the thick haze (fog vc:meteor_smoke) reaches this far past the crater's edge
+export const HOT_HAZE_PAD = 40; // the light haze (vc:meteor_haze) reaches this far past it
+export const HOT_ASH = [3, 1]; // ash bursts round a player twice a second: [crater, around it]
+export const HOT_DUST = [6, 2]; // dust puffs kicked off the ground a second: [crater, around it]
 export const HOT_STEAM = 4; // steam puffs tried a second round a player near a hot meteorite
 // Dec 21 (owner): "for the hot meteor it should start fires but also snow or water can't be placed inside of it ... water can't be placed inside
 // of the hot meteor so reuse the same thing from the nether but if you're 3 blocks away from the rim then yes water can be placed ... snow no.
